@@ -2,7 +2,6 @@ import {
   AnimationGroup,
   AssetContainer,
   LoadAssetContainerAsync,
-  PBRMaterial,
   Quaternion,
   Scene,
   TransformNode,
@@ -12,6 +11,7 @@ import {
 } from '@babylonjs/core';
 import '@babylonjs/loaders/glTF';
 import { asset } from '../shared/asset.ts';
+import { ink, toonMeshes } from './toon.ts';
 
 export interface ClipInfo {
   name: string;
@@ -56,7 +56,7 @@ export class Cast {
         const info = (await (await fetch(asset(`characters/${id}.json`))).json()) as CharacterJson;
         const container = await LoadAssetContainerAsync(asset(info.file), this.scene);
         for (const g of container.animationGroups) g.stop();
-        for (const m of container.materials) if (m instanceof PBRMaterial) m.maxSimultaneousLights = 8;
+        toonMeshes(container.meshes, this.scene, (n) => ({ unlit: n.startsWith('unlit_'), shine: /sword|blade|helmet|gauntlet/i.test(n) ? 0.6 : 0 }));
         return { id, info, container, clips: new Map(info.animations.map((a) => [a.name, a])) };
       })();
       this.loading.set(id, p);
@@ -93,6 +93,7 @@ export class Actor {
       m.alwaysSelectAsActiveMesh = true;
       m.receiveShadows = true;
     }
+    ink(this.meshes, 0.011 * (ch.info.height / 2));
     for (const g of this.entries.animationGroups) {
       g.stop();
       this.groups.set(g.name.replace(/^.*:/, '').replace(/^Clone of /, ''), g);

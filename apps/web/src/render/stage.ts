@@ -15,12 +15,15 @@ import {
   Vector3,
   type AbstractMesh,
 } from '@babylonjs/core';
+import { Toon } from './toon.ts';
 
 /** How a shot wants the picture to look. Every value has a default; a shot sets what differs. */
 export interface Look {
   /** Background and fog colour */
   sky: string;
   fog: number;
+  /** Fog colour, if not the sky's */
+  fogColor?: string;
   /** Key light: direction it shines in, colour, strength */
   key: [number, number, number];
   keyColor: string;
@@ -108,7 +111,7 @@ export class Stage {
     // but must stay sharp: they don't glow, except the slash.
     this.glow.customEmissiveColorSelector = (_mesh, _sub, material, result) => {
       const m = material as StandardMaterial & { emissiveColor?: Color3 };
-      if (m.disableLighting && m.name !== 'slash') {
+      if ((m.disableLighting && m.name !== 'slash') || m.metadata?.noGlow) {
         result.set(0, 0, 0, 0);
         return;
       }
@@ -125,7 +128,7 @@ export class Stage {
     pipe.imageProcessingEnabled = true;
     const ip = pipe.imageProcessing;
     ip.toneMappingEnabled = true;
-    ip.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
+    ip.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_STANDARD;
     ip.vignetteEnabled = true;
     ip.vignetteColor = new Color4(0, 0, 0, 0);
     ip.vignetteStretch = 0.5;
@@ -144,7 +147,7 @@ export class Stage {
     const o = (this.current = { ...DEFAULT, ...l });
     const sky = Color3.FromHexString(o.sky);
     this.scene.clearColor = new Color4(sky.r, sky.g, sky.b, 1);
-    this.scene.fogColor = sky;
+    this.scene.fogColor = o.fogColor ? Color3.FromHexString(o.fogColor) : sky;
     this.scene.fogDensity = o.fog;
     this.key.direction = new Vector3(...o.key).normalize();
     this.key.position = this.key.direction.scale(-60);
@@ -162,6 +165,9 @@ export class Stage {
     ip.contrast = o.contrast;
     ip.vignetteWeight = o.vignette;
     this.pipeline.grain.intensity = o.grain;
+    // the light a fully lit surface gets: the cel bands are shares of it
+    const lum = (c: Color3): number => c.r * 0.299 + c.g * 0.587 + c.b * 0.114;
+    Toon.ref = lum(this.key.diffuse) * o.keyPower + lum(this.ambient.diffuse) * o.ambientPower;
   }
 
   /** The rim light shines from behind the subject, towards the camera. */

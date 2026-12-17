@@ -92,6 +92,8 @@ def preview(sid, E):
     sc.world.color = (0.02, 0.02, 0.05)
     cd = bpy.data.cameras.new('cam')
     cd.sensor_fit = 'VERTICAL'
+    cd.clip_start = 0.05
+    cd.clip_end = 20000
     cam = bpy.data.objects.new('cam', cd)
     sc.collection.objects.link(cam)
     sc.camera = cam

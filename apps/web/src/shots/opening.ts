@@ -1,6 +1,5 @@
 // The opening: the two silent title cards, the ninja on the wasteland, the NINJA logo flying away.
 import { Vector3 } from '@babylonjs/core';
-import { gSEQ1_LAYER1, gSEQ1_LAYER2 } from '../demo/files.ts';
 import { clamp, drawOf, mix, smooth } from './progress.ts';
 import type { Shot } from './shot.ts';
 
@@ -28,39 +27,51 @@ const titles: Shot = {
   },
 };
 
-/** Ninja pixels per metre at his depth: his sprite is about 300 pixels from crown to sole, he is 2.09 m. */
-const K = 0.0075;
-/** Where he stands on the near layer, in its pixels: there the 3D camera is centred on him, as the 1996 screen is. */
-const NINJA_AT = 1127;
+// The intro's camera, fitted to the layers of 1996 (to 2 pixels): it pans with the far layer's scroll and
+// trucks along a line 5.2 m in front of the ninja with the near layer's, so that he and the skull on its
+// pole cross the screen when and where they cross it in 1996; his size fixes the field of view.
+/** Vertical field of view */
+const FOV = 0.48;
+/** Screen pixels per radian at the centre, for 320 pixels across a 4:3 picture */
+const F = 160 / Math.tan(Math.atan(Math.tan(FOV / 2) * (4 / 3)));
+/** Metres the camera trucks per pixel of near-layer scroll, and the scroll at which it is level with him */
+const TRUCK = 0.007;
+const NEAR0 = 1280;
+const DIST = 5.21;
+/** Height over his feet (from the horizon and his feet in 1996) */
+const EYE = 0.98;
+/** The camera's turn when the far layer has scrolled all the way (358 px): it looks straight at the city */
+const END_YAW = Math.atan2(1900, 330);
 
 /**
- * The intro (gSEQ1, aSEQ1_NINJA): three layers scroll past at three speeds, the ninja stands on the
- * nearest. In 3D that is a camera trucking right past him; the far layers get their parallax for free.
- * Lightning: the palette flashes; here the sky and a light from it flash instead of the whole picture.
+ * The intro (gSEQ1, aSEQ1_NINJA): three layers of 1996 scroll at three speeds, the ninja stands on the
+ * nearest. In 3D all of it is modelled at real scale (blender/sets/wasteland.py): the camera pans with the
+ * far layer's scroll (the city and the clouds are 2 km away, so a pan is all that moves them) and trucks so
+ * that he is exactly where the near layer has him.
+ * Lightning: the palette flashes; here a light from the clouds flashes instead of the whole picture.
  */
 const intro: Shot = {
   scenes: ['intro'],
   fadeBank: 0,
   update(c) {
     c.sets.use('wasteland');
+    const far = drawOf(c.frame, 1)?.x ?? 0;
     const near = drawOf(c.frame, 2)?.x ?? 0;
     const lightning = c.stage.flash;
     c.stage.flash = 0;
-    c.stage.look({ sky: '#0a1030', fog: 0.012, key: [0.2, -0.5, 1], keyColor: '#9ab0ff', keyPower: 1.2 + lightning * 14, rimColor: '#aab8ff',
-      rimPower: 2.5 + lightning * 10, ambient: '#2a3468', ambientPower: 0.7 + lightning * 2, exposure: 1.25 + lightning * 0.6, bloom: 0.5 });
-    // camera: behind him, trucking along x as the near layer scrolls
-    const x = (near - NINJA_AT) * K;
-    c.stage.shoot(V(x + 0.15, 1.42, 2.9), V(x + 0.15, 1.5, -40), 0.66);
-    c.ninja.show().place(0, 0.02, -0.2, Math.PI).pose('stand', c.ticks / 57.1 / 3.6, c.dt);
-    // the sky and the sea with the city, painted in 1996, hung far behind
-    // Each backdrop turns with its own layer's scroll of 1996, so the far layers keep their parallax exactly:
-    // the 320 pixels on screen are centred on the camera's axis.
-    const turn = (pic: number, arc: number): number => {
-      const d = drawOf(c.frame, pic);
-      return d ? ((d.x + 160) / 700 - 0.5) * arc : 0;
-    };
-    c.fx.backdrop(gSEQ1_LAYER1, 260, 1.9, -30, 150, { brighten: 0.8 + lightning * 3, yaw: turn(gSEQ1_LAYER1, 1.9) }).position.x = x;
-    c.fx.backdrop(gSEQ1_LAYER2, 200, 2.2, -70, 162, { brighten: 0.8 + lightning * 1.5, yaw: turn(gSEQ1_LAYER2, 2.2) }).position.x = x;
+    c.stage.look({ sky: '#04051a', fog: 0.00035, fogColor: '#1a2452', key: [0.35, -0.45, -1], keyColor: '#a4aadc', keyPower: 1.25 + lightning * 6,
+      rimColor: '#ff5a8a', rimPower: 1.4 + lightning * 3, ambient: '#3a4a90', ambientPower: 0.55 + lightning * 1.5,
+      exposure: 1.1, contrast: 1.15, bloom: 0.35, grain: 0, vignette: 1.5 });
+    // Blender azimuth (from +x towards +y) of the camera's axis: pans right as the far layer scrolls
+    const az = END_YAW + (358 - far) / F;
+    const dir = (a: number): Vector3 => V(Math.cos(a), 0, -Math.sin(a));
+    const pos = V(TRUCK * (near - NEAR0), EYE + 0.02, DIST);
+    // the horizon sits at 59% down the 1996 screen: the camera looks a little up
+    const look = pos.add(dir(az).scale(100));
+    look.y += 100 * Math.tan(0.042);
+    c.stage.shoot(pos, look, FOV);
+    c.stage.aimRim(V(0, 1.2, 0));
+    c.ninja.show().place(0, 0.02, 0, Math.atan2(330, -1900)).pose('stand', c.ticks / 57.1 / 3.6, c.dt);
   },
 };
 

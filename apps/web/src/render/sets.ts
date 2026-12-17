@@ -1,6 +1,7 @@
-import { Color3, LoadAssetContainerAsync, PBRMaterial, Scene, TransformNode, Vector3, type AbstractMesh, type AssetContainer } from '@babylonjs/core';
+import { Constants, LoadAssetContainerAsync, Scene, TransformNode, Vector3, type AbstractMesh, type AssetContainer } from '@babylonjs/core';
 import '@babylonjs/loaders/glTF';
 import { asset } from '../shared/asset.ts';
+import { toonMeshes } from './toon.ts';
 
 /** What Blender writes next to a set's GLB: named points (in game metres) and its lamps. */
 export interface SetJson {
@@ -35,17 +36,14 @@ export class Sets {
     const root = new TransformNode(`set:${id}`, this.scene);
     container.addAllToScene();
     for (const n of container.rootNodes) n.parent = root;
-    for (const m of container.materials) {
-      if (!(m instanceof PBRMaterial)) continue;
-      m.maxSimultaneousLights = 8;
-      // no environment map: the only specular is the lights', and on bumpy normal maps at night it reads as wet
-      // plastic. Old render, tar and concrete get a dull one.
-      m.specularIntensity = 0.3;
-      if (m.name.startsWith('unlit_')) {
-        m.emissiveColor = m.albedoColor.clone();
-        m.emissiveTexture = m.albedoTexture;
-        m.emissiveIntensity = 0.7;
-        m.albedoColor = Color3.Black();
+    toonMeshes(container.meshes, this.scene, (n) => ({ unlit: n.startsWith('unlit_'), glow: /^cloud/.test(n) ? 1.0 : 0 }));
+    // light falling through the clouds: added to what is behind it, fading towards the ground
+    for (const m of root.getChildMeshes(false)) {
+      const mat = m.material;
+      if (mat && /shaft/.test(mat.name)) {
+        mat.alpha = 0.22;
+        mat.alphaMode = Constants.ALPHA_ADD;
+        m.isPickable = false;
       }
     }
     const meshes = root.getChildMeshes(false);

@@ -1,7 +1,9 @@
 // The 1996 picture beside the 3D one, at the same moments: the check that the remake keeps the original's
 // story, framing and timing. The left half is rendered headless from the demo of 1996 itself (no capture,
 // no browser); the right half is a screenshot of the 3D app frozen at that moment.
-//   node tools/compare/compare.ts [out.png] [seconds...]     (needs `yarn dev` running)
+//   node tools/compare/compare.ts [out.png] [seconds... | scene[:n]...]     (needs `yarn dev` running)
+// A scene name (from raw/timeline.json) stands for n moments spread evenly through it (default 6): frame by
+// frame checks of one scene, e.g. `compare.ts /tmp/chase.png chase:8`.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import puppeteer from 'puppeteer-core';
@@ -11,7 +13,17 @@ import { decodePng, encodePng } from '../raw/png.ts';
 const root = new URL('../../', import.meta.url);
 const args = process.argv.slice(2);
 const out = args[0]?.endsWith('.png') ? args.shift()! : new URL('docs/images/compare.png', root).pathname  // the docs keep it as compare.jpg;
-const MOMENTS = args.length ? args.map(Number) : [-12, 3, 31, 45, 55, 58.5, 61, 66, 72, 78, 82.5, 86, 95, 101, 105, 111, 112.6, 113.7, 119.5, 122.5, 126, 133, 150];
+const timeline = JSON.parse(readFileSync(new URL('raw/timeline.json', root), 'utf8')) as {
+  scenes: { scene: string; start: number; end: number }[];
+};
+const expand = (a: string): number[] => {
+  const [name, n] = a.split(':');
+  const sc = timeline.scenes.find((x) => x.scene === name);
+  if (!sc) return [Number(a)];
+  const k = Number(n ?? 6);
+  return Array.from({ length: k }, (_, i) => +(sc.start + ((i + 0.5) / k) * (sc.end - sc.start)).toFixed(2));
+};
+const MOMENTS = args.length ? args.flatMap(expand) : [-12, 3, 31, 45, 55, 58.5, 61, 66, 72, 78, 82.5, 86, 95, 101, 105, 111, 112.6, 113.7, 119.5, 122.5, 126, 133, 150];
 const URL_BASE = process.env.URL ?? 'http://localhost:5190/';
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const W = 400;
