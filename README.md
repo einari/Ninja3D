@@ -1,3 +1,112 @@
 # NINJA 3D
 
-*Ninja 2* (SCOOP & Melon, MS-DOS, 1996) remade in real-time 3D. Work in progress.
+*Ninja 2* by Melon Dezign and SCOOP (MS-DOS, 1996), remade in real-time 3D for the web.
+
+The demo of 1996 still runs: its graphics file, its scene code and its timer, ported to TypeScript, play
+the whole story unseen, frame for frame, against the original music. Nothing of it is shown. What it
+*draws* becomes a list: which picture, where, how. A director reads that list every frame and makes the
+same moment in 3D: a set built in Blender, three characters sculpted, painted, rigged and animated in
+Blender after the pictures of 1996, a camera that frames them the way the pictures did. The 3D picture
+cannot drift from the original, because the original decides every frame.
+
+![The 1996 picture (left of each pair) and the 3D one (right), at the same moments](docs/images/compare.jpg)
+
+*Left of each pair the monitor of 1996, rendered headless from the demo itself; right the 3D app frozen
+at the same moment. `node tools/compare/compare.ts` makes this sheet.*
+
+## Watch it
+
+```sh
+yarn install
+yarn dev                  # http://localhost:5190/
+```
+
+| Key | |
+|---|---|
+| click, Enter | start (the browser wants a gesture for the music) |
+| F | full screen |
+| ← → | seek 5 s back or forward |
+| Space | pause, resume |
+| C | the picture of 1996 beside the 3D one |
+
+URL options after `#`: `t=42` starts 42 s after the first note, `freeze` stops there (for pictures),
+`hud` shows the clock and the scene, `compare` opens with the 1996 picture beside, `low` turns off the
+expensive effects. Example: `http://localhost:5190/#t=95&hud&compare`.
+
+The cast viewer is at `/viewer/`: turn the characters, play every clip, and see the pictures of 1996
+each clip was made after.
+
+## How it was made
+
+The full write-up is in [docs/](docs/README.md). In short:
+
+- [From 2D to 3D](docs/2d-to-3d.md): the idea, what was kept, what was measured, what was built anew.
+- [The demo underneath](docs/the-demo-underneath.md): the port of 1996 and the display list the 3D reads.
+- [The original data](docs/original-data.md): `NINJA2.000`, 356 pictures, and what `raw/` holds.
+- [Characters](docs/characters.md), [animation](docs/animation.md), [sets](docs/sets.md), [logos](docs/logos.md):
+  everything built with Blender, by scripts, from the pictures.
+- [Shots](docs/shots.md): the director, cameras, light, fades and effects.
+- [Checking](docs/checking.md) and [lessons learned](docs/lessons-learned.md).
+
+## Building the assets
+
+Everything in `assets/` except `assets/original/` is built by scripts and checked in, so the app runs
+without Blender. To rebuild, with Blender 5 (`$BLENDER`, default `/Applications/Blender.app`):
+
+```sh
+node tools/raw/dump.ts                       # pictures of 1996 -> raw/pictures, assets/sheets
+node tools/raw/timeline.ts                   # the scene time table -> raw/timeline.json
+tools/build-models.sh characters             # ninja, kid, mutant -> assets/characters (about 1 min each)
+tools/build-models.sh characters ninja --reuse-mesh   # only the animation, keep the sculpt
+tools/build-models.sh sets                   # alley, wasteland, street, tower -> assets/sets
+tools/build-models.sh logos                  # the four title cards -> assets/logos
+tools/preview/preview.sh ninja views         # workbench pictures of a character, as a sheet
+tools/preview/preview.sh ninja anims         # every clip, six moments each
+```
+
+The `.blend` files land in `blender/out/` (not checked in): open them to look at what a script made.
+
+## Layout
+
+```
+assets/original/     NINJA2.000 (the graphics file of 1996) and the music, untouched
+assets/characters/   GLB + JSON per character: mesh, skin, clips, and what each clip copies
+assets/sets/         GLB + JSON per place: geometry, and named marks for people and cameras
+assets/logos/        the title cards, extruded from their pictures
+assets/sheets/       one contact sheet per picture group of 1996 (used by the viewer and the docs)
+raw/pictures/        all 356 pictures of NINJA2.000 as PNG, named after the demo's symbols
+raw/timeline.json    every scene, its start and end against the music, and what it draws
+blender/             the Blender scripts: core3d/ (the kit, from CORE 3D), characters/, sets/, build*.py
+apps/web/src/demo/   the demo of 1996 in TypeScript, with the display list
+apps/web/src/render/ the 3D side: stage, actors, sets, logos, pictures as textures, effects
+apps/web/src/shots/  one shot per scene of 1996, the director that runs them
+tools/               raw dump and timeline, preview sheets, screenshots, the comparison sheet
+docs/                how it was made
+```
+
+## Tests
+
+```sh
+yarn typecheck
+yarn test       # runs the demo to the credits; every scene has a shot, every clip and mark it asks for exists
+```
+
+## Credits
+
+*Ninja 2* by SCOOP & Melon, MS-DOS, 1996. From `NINJA2.NFO`:
+
+| Role | Authors |
+|---|---|
+| Coding | Adept / SCOOP |
+| Backgrounds & animations | Joachim Barrum & Michael Noguchi |
+| Music | Jason / Melon |
+| Timing | Adept & Jason |
+| Protected mode extender | PMODE, by TRAN |
+| Music player | MIDAS, by Petteri Kangaslampi and Jarno Paananen |
+
+The graphics file and the music in `assets/original/` are theirs, used here to show their work in a new way.
+Every person, place and logo in the 3D version is modelled after their pictures.
+
+The port of the demo to the web this remake runs on top of is
+[demoports/Ninja_2_by_Melon_and_Scoop](../demoports/Ninja_2_by_Melon_and_Scoop). The Blender kit
+(`blender/core3d/`) and the method come from CORE 3D (`DiMaga/Core3D`).

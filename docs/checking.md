@@ -1,0 +1,53 @@
+# Checking
+
+Three tools, used after every change: the comparison sheet, the preview sheets, and the tests.
+
+## 1996 beside 3D
+
+```sh
+yarn dev                                   # in one terminal
+node tools/compare/compare.ts              # docs/images/compare.png, 23 moments of the story
+node tools/compare/compare.ts /tmp/x.png 95 101 105     # only these seconds
+```
+
+For each moment the left half is the monitor of 1996: the demo run headless to that second in node, its
+front buffer through its palette. No capture, no browser: it is exactly what the demo draws. The right half
+is the 3D app in headless Chrome, opened at `#t=<s>&freeze` and screenshot after it has settled.
+
+![The comparison sheet](images/compare.jpg)
+
+Look for: is it the same scene; is the same person in the picture, the same size, at the same place; does
+he do the same thing; is the light from the same side; is it as dark. In the app the key C shows the same
+pair live.
+
+## Preview sheets
+
+```sh
+tools/preview/preview.sh ninja views       # four sides and the head, workbench, one sheet
+tools/preview/preview.sh ninja anims       # every clip at six moments, eight clips a sheet
+tools/build-models.sh sets alley --preview # every camera mark of the set
+```
+
+The character sheets are compared with the contact sheets of 1996 in `assets/sheets/`; the set renders with
+the paintings in `raw/pictures/` (see the alley's picture in [sets](sets.md)).
+
+`node tools/shot/shot.ts '<url>' /tmp/out 'ready:||wait:2000||shot:a||eval:<js>'` opens the app in headless
+Chrome, takes screenshots and evaluates expressions; `window.ninja3d` exposes the machine (`m`), the stage
+and the clock. That is how the black title card was found: `eval:ninja3d.stage.brightness` said 0 while
+the demo's bank said −12.
+
+## Tests
+
+```sh
+yarn test
+```
+
+`apps/web/test/demo.test.ts` runs the demo to the credits in node (about a second) and checks the bridge:
+
+- the credits start 143.6 s after the first note (the port's timing has not moved);
+- every scene the demo shows has a shot;
+- every frame of the story draws a picture the display list knows;
+- every clip a shot poses exists in the character's JSON;
+- every mark a shot asks for exists in the set's JSON.
+
+The last two catch the commonest mistake of all: renaming a clip or a mark in Blender and not in the shots.

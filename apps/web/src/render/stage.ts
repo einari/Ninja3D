@@ -10,6 +10,7 @@ import {
   PointLight,
   Scene,
   ShadowGenerator,
+  StandardMaterial,
   UniversalCamera,
   Vector3,
   type AbstractMesh,
@@ -103,6 +104,17 @@ export class Stage {
 
     this.glow = new GlowLayer('glow', scene, { blurKernelSize: 48 });
     this.glow.intensity = 0.8;
+    // Eyes, lamps and neon glow. The paintings of 1996 on backdrops and cards are emissive too (they are unlit),
+    // but must stay sharp: they don't glow, except the slash.
+    this.glow.customEmissiveColorSelector = (_mesh, _sub, material, result) => {
+      const m = material as StandardMaterial & { emissiveColor?: Color3 };
+      if (m.disableLighting && m.name !== 'slash') {
+        result.set(0, 0, 0, 0);
+        return;
+      }
+      const e = m.emissiveColor ?? Color3.Black();
+      result.set(e.r, e.g, e.b, 1);
+    };
 
     const pipe = (this.pipeline = new DefaultRenderingPipeline('look', true, scene, [this.camera]));
     pipe.samples = low ? 1 : 4;

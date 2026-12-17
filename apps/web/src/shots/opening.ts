@@ -30,8 +30,8 @@ const titles: Shot = {
 
 /** Ninja pixels per metre at his depth: his sprite is about 300 pixels from crown to sole, he is 2.09 m. */
 const K = 0.0075;
-/** Where the sprite stands on the near layer: sprite x = 1080.5 - layer 3 scroll. */
-const NINJA_AT = 1090.5;
+/** Where he stands on the near layer, in its pixels: there the 3D camera is centred on him, as the 1996 screen is. */
+const NINJA_AT = 1127;
 
 /**
  * The intro (gSEQ1, aSEQ1_NINJA): three layers scroll past at three speeds, the ninja stands on the
@@ -47,14 +47,20 @@ const intro: Shot = {
     const lightning = c.stage.flash;
     c.stage.flash = 0;
     c.stage.look({ sky: '#0a1030', fog: 0.012, key: [0.2, -0.5, 1], keyColor: '#9ab0ff', keyPower: 1.2 + lightning * 14, rimColor: '#aab8ff',
-      rimPower: 2.5 + lightning * 10, ambient: '#2a3468', ambientPower: 0.5 + lightning * 2, exposure: 1 + lightning * 0.6, bloom: 0.5 });
+      rimPower: 2.5 + lightning * 10, ambient: '#2a3468', ambientPower: 0.7 + lightning * 2, exposure: 1.25 + lightning * 0.6, bloom: 0.5 });
     // camera: behind him, trucking along x as the near layer scrolls
     const x = (near - NINJA_AT) * K;
     c.stage.shoot(V(x + 0.15, 1.42, 2.9), V(x + 0.15, 1.5, -40), 0.66);
     c.ninja.show().place(0, 0.02, -0.2, Math.PI).pose('stand', c.ticks / 57.1 / 3.6, c.dt);
     // the sky and the sea with the city, painted in 1996, hung far behind
-    c.fx.backdrop(gSEQ1_LAYER1, 260, 1.9, -30, 150, { brighten: 0.55 + lightning * 3 }).position.x = x * 0.2;
-    c.fx.backdrop(gSEQ1_LAYER2, 200, 1.5, -22, 70, { brighten: 0.6 + lightning * 1.5 }).position.x = x * 0.5;
+    // Each backdrop turns with its own layer's scroll of 1996, so the far layers keep their parallax exactly:
+    // the 320 pixels on screen are centred on the camera's axis.
+    const turn = (pic: number, arc: number): number => {
+      const d = drawOf(c.frame, pic);
+      return d ? ((d.x + 160) / 700 - 0.5) * arc : 0;
+    };
+    c.fx.backdrop(gSEQ1_LAYER1, 260, 1.9, -30, 150, { brighten: 0.8 + lightning * 3, yaw: turn(gSEQ1_LAYER1, 1.9) }).position.x = x;
+    c.fx.backdrop(gSEQ1_LAYER2, 200, 2.2, -70, 162, { brighten: 0.8 + lightning * 1.5, yaw: turn(gSEQ1_LAYER2, 2.2) }).position.x = x;
   },
 };
 

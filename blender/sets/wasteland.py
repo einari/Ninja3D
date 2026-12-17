@@ -37,7 +37,8 @@ def build(E):
         for j in range(n):
             x0, y0 = -120 + 240 * i / n, -10 + 200 * j / n
             x1, y1 = x0 + 240 / n, y0 + 200 / n
-            h = lambda x, y: -0.6 - 0.02 * max(0.0, y - 5) + 0.3 * math.sin(x * 0.11 + y * 0.07) * math.sin(y * 0.13)
+            # behind the ridge the ground drops away out of sight: there the painted sea of 1996 takes over
+            h = lambda x, y: -0.6 - 0.6 * max(0.0, y - 5) + 0.3 * math.sin(x * 0.11 + y * 0.07) * math.sin(y * 0.13)
             E.quad([(x0, y0, h(x0, y0)), (x1, y0, h(x1, y0)), (x1, y1, h(x1, y1)), (x0, y1, h(x0, y1))], 'ground', uv='box')
 
     # --- the ridge he stands on: a long hump of boulders across the picture
@@ -57,7 +58,7 @@ def build(E):
         B.boulder(E, (x, y, -0.55), (s * 1.3, s, s * 0.5), 'rock', rnd)
 
     # --- the skull on a pole (gSEQ1_LAYER3) and the broken post
-    sx, sy = 7.5, 3.6
+    sx, sy = -3.0, 1.6        # where the near layer of 1996 has it: 425 pixels left of him
     E.cyl((sx, sy, -0.5), (sx + 0.08, sy, 2.4), 0.06, 'wood_dark', segs=8)
     skull(E, (sx + 0.08, sy, 2.62))
     E.cyl((-14, 4.2, -0.5), (-14.1, 4.2, 1.4), 0.12, 'wood_dark', segs=8)
