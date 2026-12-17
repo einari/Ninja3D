@@ -214,7 +214,18 @@ def build_mesh(s, ar, log=print):
 
     # --- eyes: two red glints in the dark of the mask
     em = G.material('ninja_eyes', image=G.eye_texture('ninja_eyes', '#ff2010', '#ffa060', '#200404', '#200404', glow=True), rough=0.3, glow=3.0)
-    parts = [tails] + G.eyes_and_mouth(NAME, H, FACE, em, teeth=False)
+    eyes = G.eyes_and_mouth(NAME, H, FACE, em, teeth=False)
+    # the mask covers the eyes; in 1996 they glow through it, red: bring them out through the cloth
+    for o in eyes:
+        if 'eye' in o.name.lower():
+            cx = sum(v.co.x for v in o.data.vertices) / len(o.data.vertices)
+            cz = sum(v.co.z for v in o.data.vertices) / len(o.data.vertices)
+            for v in o.data.vertices:
+                v.co.y -= 0.02
+                v.co.x = cx + (v.co.x - cx) * 1.5          # slanted slits, wider than tall, as drawn
+                v.co.z = cz + (v.co.z - cz) * 0.8 + (v.co.x - cx) * (0.35 if cx > 0 else -0.35)
+            o.data.update()
+    parts = [tails] + eyes
     proxy = G.proxy_field(s, T, H, 1.6, 1.6, 1.15, 1.1)
     obs, sculpt = G.build(NAME, ar, [head, hood, body, legs, hands, feet, sash], proxy, parts, log=log)
     obs += swords(s, ar, core)
