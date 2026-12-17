@@ -49,11 +49,11 @@ const chase: Shot = {
     const far = c.sets.mark('street', 'chase_far');
     const near = c.sets.mark('street', 'chase_near');
     // the kid: from the far end to past the camera; the mutant comes into sight at picture 12, catches up
-    const k = Vector3.Lerp(far, near, smooth(0.05, 1.0, s) * 1.08);
+    const k = Vector3.Lerp(far, near, mix(0.62, 1.0, smooth(0.0, 1.0, s)));
     c.kid.show().place(k.x - 0.6, 0.15, k.z, 0).pose('run', c.ticks / 57.1 / 0.42, c.dt);
     const u = smooth(0.25, 1.0, s);
     if (u > 0) {
-      const p = Vector3.Lerp(far, near, u * 1.0);
+      const p = Vector3.Lerp(far, near, mix(0.5, 0.97, u));
       c.mutant.show().place(p.x + 0.8, 0.15, p.z - 3, 0).pose('run', c.ticks / 57.1 / 0.62, c.dt);
     }
   },
@@ -98,7 +98,7 @@ const air: Shot = {
     const y = 40 + t * mix(14, 4, smooth(4, 9, t));
     c.ninja.show().place(0, y, 0, 0.2 + turning * 2.4).pose('fall', t / 1.6, c.dt);
     c.ninja.root.rotation.x = 0;
-    c.stage.shoot(V(1.4, y - 2.4, 4.2), V(0, y + 1.6, 0), 0.85);
+    c.stage.shoot(V(0.5, y - 0.2, 3.3), V(0, y + 1.1, 0), 0.8);
     c.fx.speedLines(!!lines, V(0, y, 0), t, 30 * (1 - turning));
     // the clouds of 1996 on a wide band all round, from below his feet to far over his head
     c.fx.backdrop(gSEQ11_CLOUDS, 50, Math.PI * 1.6, 0, 1, { brighten: 1.1 });

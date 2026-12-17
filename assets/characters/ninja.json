@@ -99,7 +99,7 @@
     {
       "name": "guard",
       "title": "Ready to fight",
-      "source": "ninja/aSEQ15",
+      "source": "ninja/aSEQ14",
       "duration": 0.7,
       "loop": true,
       "events": [],

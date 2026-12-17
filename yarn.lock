@@ -22,6 +22,14 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@ninja3d/compare@workspace:tools/compare":
+  version: 0.0.0-use.local
+  resolution: "@ninja3d/compare@workspace:tools/compare"
+  dependencies:
+    puppeteer-core: "npm:^24.0.0"
+  languageName: unknown
+  linkType: soft
+
 "@ninja3d/shot@workspace:tools/shot":
   version: 0.0.0-use.local
   resolution: "@ninja3d/shot@workspace:tools/shot"

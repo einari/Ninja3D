@@ -60,7 +60,7 @@
     {
       "name": "rise",
       "title": "Rises",
-      "source": "mutant/aSEQ14",
+      "source": "mutant/aSEQ15",
       "duration": 1.2,
       "loop": false,
       "events": [],
@@ -69,7 +69,7 @@
     {
       "name": "roar",
       "title": "Roars",
-      "source": "mutant/aSEQ16",
+      "source": "mutant/aSEQ17",
       "duration": 1.0,
       "loop": false,
       "events": [
@@ -99,7 +99,7 @@
           "name": "cut"
         },
         {
-          "time": 0.78,
+          "time": 0.9,
           "name": "fall"
         }
       ],

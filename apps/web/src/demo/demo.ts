@@ -92,13 +92,13 @@ export function* demo(m: Machine): Steps {
   m.scene = 'faceoff';
   yield* AnimPlay(m, aSEQ13, 4, 11, 4, at(gSEQ13_BACK), null, true, true);
   yield* AnimPlay(m, aSEQ13 + 2, 2, 8, 8, at(gSEQ13_BACK), null, false, true);
-  m.scene = 'mutant-up';
-  yield* AnimPlay(m, aSEQ14, 6, 5, 25, null, null, true, true);
   m.scene = 'ninja-up';
+  yield* AnimPlay(m, aSEQ14, 6, 5, 25, null, null, true, true);
+  m.scene = 'mutant-up';
   yield* AnimPlay(m, aSEQ15, 2, 5, 20, null, null, true, true);
-  m.scene = 'mutant-close';
-  yield* AnimPlay(m, aSEQ16, 6, 5, 26, null, null, true, true);
   m.scene = 'ninja-close';
+  yield* AnimPlay(m, aSEQ16, 6, 5, 26, null, null, true, true);
+  m.scene = 'mutant-close';
   yield* AnimPlay(m, aSEQ17, 2, 5, 20, null, null, true, true);
 
   m.scene = 'attack';

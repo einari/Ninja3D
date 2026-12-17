@@ -377,11 +377,11 @@ def anims(s):
                                             (0.72, FLAT), (0.76, UP1), (0.82, CALL), (0.88, BECKON), (0.92, CALL), (0.96, BECKON), (1.0, CALL)),
         title='Lands', events=[(0.1, 'impact')], blend=0.05, floor=False)
 
-    # --- close-ups of the fight: fists ready (aSEQ15, aSEQ17)
+    # --- the fight: he comes on, fists ready (aSEQ14, aSEQ16)
     GUARD = M(P(loc=(0, 0.02, -0.12), hips=(8, 0, 12), spine=(6, 0, -4), chest=(6, 0, -8), head=(-10, 0, 0),
                 ikL=(0.12, -0.24, 0, 0, 14), ikR=(0.14, 0.24, 0, 0, 30)),
               H(L=(-0.06, -0.62, -0.1), R=(0.06, -0.42, -0.3)), P(elbowL=(1, 0.3, -0.2), elbowR=(1, 0.3, -0.2)), G.FIST)
-    add('guard', 'aSEQ15', 0.7, layer(lambda t: GUARD, lambda t: P(chest=(2 * math.sin(TAU * t), 0, 0), **{'hand.L': (0, 0, 4 * math.sin(TAU * t))})),
+    add('guard', 'aSEQ14', 0.7, layer(lambda t: GUARD, lambda t: P(chest=(2 * math.sin(TAU * t), 0, 0), **{'hand.L': (0, 0, 4 * math.sin(TAU * t))})),
         loop=True, title='Ready to fight', wind=(0, 2, 0))
 
     # --- the sword drawn from the back and held before the eyes (gSEQ18_ATTACK)

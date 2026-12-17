@@ -1,0 +1,13 @@
+{
+  "name": "@ninja3d/compare",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The 1996 picture beside the 3D one at the same moments",
+  "scripts": {
+    "start": "node compare.ts"
+  },
+  "dependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}

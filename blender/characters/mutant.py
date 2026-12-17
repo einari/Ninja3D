@@ -201,13 +201,13 @@ def anims(s):
     add('turn', 'aSEQ8', 1.0, spline((0, LOOK), (0.6, M(LOOK, P(hips=(10, 0, 50), chest=(-6, 0, 40), head=(-30, 0, 20)))), (1.0, M(LOOK, P(hips=(10, 0, 70), chest=(-6, 0, 30), head=(-26, 0, 0))))),
         title='Turns round')
 
-    # rising to his full size, fists out (aSEQ14), roaring (aSEQ16, aSEQ21_LAUGH)
+    # rising to his full size, growling (aSEQ15), roaring (aSEQ17, aSEQ21_LAUGH)
     TALL = M(P(loc=(0, 0.0, 0.02), hips=(-2, 0, 0), spine=(-14, 0, 0), chest=(-14, 0, 0), head=(4, 0, 0),
                ikL=(0.2, -0.16, 0, 0, 20), ikR=(0.2, 0.18, 0, 0, 24)),
              H(L=(0.7, -0.4, -0.45), R=(0.72, -0.4, -0.4)), P(elbowL=(1, 0.5, -0.2), elbowR=(1, 0.5, -0.2)), G.FIST)
-    add('rise', 'aSEQ14', 1.2, spline((0, STANCE), (0.6, TALL), (1.0, TALL)), title='Rises', blend=0.1)
+    add('rise', 'aSEQ15', 1.2, spline((0, STANCE), (0.6, TALL), (1.0, TALL)), title='Rises', blend=0.1)
     ROAR = M(TALL, P(head=(-24, 0, 0), chest=(-18, 0, 0), jaw=(28, 0, 0)), H(L=(0.85, -0.2, -0.2), R=(0.86, -0.2, -0.18)), G.CLAW)
-    add('roar', 'aSEQ16', 1.0, layer(spline((0, TALL), (0.3, ROAR), (1.0, ROAR)), shake(0.6, 9)), title='Roars', events=[(0.3, 'roar')])
+    add('roar', 'aSEQ17', 1.0, layer(spline((0, TALL), (0.3, ROAR), (1.0, ROAR)), shake(0.6, 9)), title='Roars', events=[(0.3, 'roar')])
     LAUGH = M(TALL, P(head=(-30, 0, 0), chest=(-16, 0, 0), jaw=(22, 0, 0)), H(L=(0.4, -0.5, -0.5), R=(0.42, -0.5, -0.5)))
     add('laugh', 'aSEQ21_LAUGH', 0.7, layer(lambda t: LAUGH, lambda t: P(chest=(-4 * abs(math.sin(TAU * t * 2)), 0, 0), jaw=(8 * abs(math.sin(TAU * t * 2)), 0, 0),
                                                                     loc=(0, 0, 0.02 * abs(math.sin(TAU * t * 2))))), loop=True, title='Laughs')
@@ -215,7 +215,7 @@ def anims(s):
     # cut through (aSEQ21_CUT): the laugh stops, he sags and falls back
     HIT = M(TALL, P(head=(10, 0, 0), chest=(14, 0, 0), jaw=(10, 0, 0)), H(L=(0.2, -0.6, -0.3), R=(0.25, -0.55, -0.35)), G.OPEN)
     DOWN = M(lie_back(s, hands=((0.8, 0.2, 0.4), (0.7, 0.2, -0.2)), head=(20, 0, 30), knees=0.2, spread=0.2), G.OPEN)
-    add('cut', 'aSEQ21_CUT', 2.6, spline((0, LAUGH), (0.12, HIT), (0.4, M(HIT, P(loc=(0, 0.1, -0.3), hips=(30, 0, 0)))), (0.7, M(DOWN, P(loc=(0, 0, 0.3)))), (0.8, DOWN), (1.0, DOWN)),
-        title='Cut down', events=[(0.1, 'cut'), (0.78, 'fall')], blend=0.03, floor=False)
+    add('cut', 'aSEQ21_CUT', 2.6, spline((0, LAUGH), (0.12, HIT), (0.55, M(HIT, P(loc=(0, 0.04, -0.1), hips=(14, 0, 0)))), (0.75, M(HIT, P(loc=(0, 0.1, -0.35), hips=(34, 0, 0)))), (0.92, DOWN), (1.0, DOWN)),
+        title='Cut down', events=[(0.1, 'cut'), (0.9, 'fall')], blend=0.03, floor=False)
     add('dead', 'gSEQ22_BACK', 2.0, lambda t: DOWN, loop=True, title='Lies dead')
     return a

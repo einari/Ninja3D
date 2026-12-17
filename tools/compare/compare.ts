@@ -1,0 +1,99 @@
+// The 1996 picture beside the 3D one, at the same moments: the check that the remake keeps the original's
+// story, framing and timing. The left half is rendered headless from the demo of 1996 itself (no capture,
+// no browser); the right half is a screenshot of the 3D app frozen at that moment.
+//   node tools/compare/compare.ts [out.png] [seconds...]     (needs `yarn dev` running)
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import puppeteer from 'puppeteer-core';
+import { createRunner } from '../../apps/web/src/demo/demo.ts';
+import { decodePng, encodePng } from '../raw/png.ts';
+
+const root = new URL('../../', import.meta.url);
+const args = process.argv.slice(2);
+const out = args[0]?.endsWith('.png') ? args.shift()! : new URL('docs/images/compare.png', root).pathname;
+const MOMENTS = args.length ? args.map(Number) : [-12, 3, 31, 45, 55, 58.5, 61, 66, 72, 78, 82.5, 86, 95, 101, 105, 111, 112.6, 113.7, 119.5, 122.5, 126, 133, 150];
+const URL_BASE = process.env.URL ?? 'http://localhost:5190/';
+const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const W = 400;
+const H = 300;
+
+const graphics = new Uint8Array(readFileSync(new URL('assets/original/NINJA2.000', root)));
+
+/** The monitor of 1996 at `s` seconds after the first note, as RGBA at W x H. */
+const musicStart = ((): number => {
+  const r = createRunner(graphics);
+  while (r.m.musicStartMs === null) r.advanceTo(r.m.time + 500);
+  return r.m.musicStartMs;
+})();
+
+function original(s: number): { rgba: Uint8Array; scene: string } {
+  const r = createRunner(graphics);
+  r.advanceTo(musicStart + s * 1000);
+  const m = r.m;
+  const rgba = new Uint8Array(W * H * 4);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const sx = Math.floor((x * m.width) / W);
+      const sy = Math.floor((y * m.height) / H);
+      const c = m.front[sy * m.width + sx];
+      for (let k = 0; k < 3; k++) rgba[(y * W + x) * 4 + k] = (m.palette[c * 3 + k] << 2) | (m.palette[c * 3 + k] >> 4);
+      rgba[(y * W + x) * 4 + 3] = 255;
+    }
+  }
+  return { rgba, scene: m.shown.scene };
+}
+
+function scaled(png: Buffer): Uint8Array {
+  const { width, height, rgba } = decodePng(png);
+  const outPx = new Uint8Array(W * H * 4);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const s = (Math.floor((y * height) / H) * width + Math.floor((x * width) / W)) * 4;
+      outPx.set(rgba.subarray(s, s + 4), (y * W + x) * 4);
+    }
+  }
+  return outPx;
+}
+
+const browser = await puppeteer.launch({
+  executablePath: CHROME,
+  headless: true,
+  args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'],
+  defaultViewport: { width: 800, height: 600 },
+});
+const rows: Uint8Array[] = [];
+try {
+  for (const s of MOMENTS) {
+    const page = await browser.newPage();
+    await page.goto(`${URL_BASE}#t=${s}&freeze`, { waitUntil: 'load' });
+    await page.waitForFunction('window.ninja3d && ninja3d.ready', { timeout: 60000, polling: 100 });
+    await new Promise((r) => setTimeout(r, 2500));
+    const shot = Buffer.from(await page.screenshot({ type: 'png' }));
+    await page.close();
+    const o = original(s);
+    const row = new Uint8Array(W * 2 * H * 4);
+    const right = scaled(shot);
+    for (let y = 0; y < H; y++) {
+      row.set(o.rgba.subarray(y * W * 4, (y + 1) * W * 4), y * W * 8);
+      row.set(right.subarray(y * W * 4, (y + 1) * W * 4), y * W * 8 + W * 4);
+    }
+    rows.push(row);
+    console.log(`${s.toFixed(1).padStart(6)} s  ${o.scene}`);
+  }
+} finally {
+  await browser.close();
+}
+// two pairs per row
+const per = 2;
+const sheetW = W * 2 * per + 8 * (per - 1);
+const sheetH = Math.ceil(rows.length / per) * (H + 8) - 8;
+const sheet = new Uint8Array(sheetW * sheetH * 4);
+for (let k = 3; k < sheet.length; k += 4) sheet[k] = 255;
+rows.forEach((row, i) => {
+  const ox = (i % per) * (W * 2 + 8);
+  const oy = Math.floor(i / per) * (H + 8);
+  for (let y = 0; y < H; y++) sheet.set(row.subarray(y * W * 8, (y + 1) * W * 8), ((oy + y) * sheetW + ox) * 4);
+});
+mkdirSync(dirname(out), { recursive: true });
+writeFileSync(out, encodePng(sheetW, sheetH, sheet));
+console.log(out);

@@ -152,7 +152,7 @@ function start(): void {
   seek(START_S === null ? 0 : musicStartDemoMs + START_S * 1000);
   last = performance.now();
   stage.engine.runRenderLoop(frame);
-  (window as unknown as { ninja3d: object }).ninja3d = { ready: true, seek: (s: number) => seek(musicStartDemoMs + s * 1000), clock, stage };
+  (window as unknown as { ninja3d: object }).ninja3d = { ready: true, seek: (s: number) => seek(musicStartDemoMs + s * 1000), clock, stage, get m() { return runner.m; } };
 }
 
 addEventListener('keydown', (event) => {

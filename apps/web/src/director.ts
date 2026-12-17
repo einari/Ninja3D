@@ -32,8 +32,8 @@ export class Director {
     // The palette fade of the colour banks the frame draws with (live, not from the frame: the fades of 1996
     // change the palette between two shows). The brightest of them wins: a scene that fades one layer in over
     // a black one is not black.
-    const used = new Set(frame.draws.map((d) => (d.bank >> 6) & 3));
-    if (shot?.fadeBank !== undefined || !used.size) used.add(shot?.fadeBank ?? 0);
+    const used = shot?.fadeBank !== undefined ? new Set([shot.fadeBank]) : new Set(frame.draws.map((d) => (d.bank >> 6) & 3));
+    if (!used.size) used.add(0);
     const fade = Math.max(...[...used].map((b) => m.banks[b]?.fade ?? -64));
     stage.brightness = fade < 0 ? (64 + fade) / 64 : 1;
     stage.flash = fade > 0 ? fade / 63 : 0;

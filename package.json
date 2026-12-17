@@ -16,7 +16,8 @@
     "test": "yarn workspace @ninja3d/web test",
     "raw": "node tools/raw/dump.ts",
     "models": "tools/build-models.sh",
-    "shot": "yarn workspace @ninja3d/shot start"
+    "shot": "yarn workspace @ninja3d/shot start",
+    "compare": "node tools/compare/compare.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

@@ -110,10 +110,9 @@ const surprise: Shot = {
   update(c) {
     alley(c, { fog: 0.0, keyPower: 2.4 });
     const s = runShare(c.m, c.frac);
+    // the close-up of 1996 (aANGRY) shows only his head in profile, turning to us
     c.mutant.show().place(0.7, 0, -5.0, 0.3).pose('surprise', s, c.dt);
-    c.kid.show().pose('held', s * 3, c.dt);
-    hang(c);
-    faceCam(c, 2.6, -1.0, 0.5, 0.25);
+    faceCam(c, 1.5, -1.35, 0.5, 0.05);
   },
 };
 
@@ -206,8 +205,7 @@ const fight: Shot = {
         alley(c, blue);
         c.mutant.pose(scene === 'mutant-up' ? 'rise' : 'roar', s, c.dt);
         c.ninja.show(false);
-        const h = scene === 'mutant-up' ? V(0.6, 1.5, -4.2) : V(0.6, 2.0, -4.0);
-        c.stage.shoot(V(h.x - 0.3, h.y - 0.6, h.z + (scene === 'mutant-up' ? 4.2 : 2.2)), h, scene === 'mutant-up' ? 0.85 : 0.6);
+        faceCam(c, scene === 'mutant-up' ? 2.4 : 1.4, 0.0, scene === 'mutant-up' ? 0.7 : 0.55, -0.25);
         break;
       }
       case 'ninja-up':
@@ -215,9 +213,13 @@ const fight: Shot = {
       case 'attack': {
         alley(c, blue);
         c.mutant.show(false);
-        c.ninja.pose(scene === 'attack' ? 'draw' : 'guard', scene === 'attack' ? s : s * 2, c.dt);
+        // aSEQ14 and aSEQ16: he comes on, fists ready, the camera backing away before him
+        const coming = scene !== 'attack';
+        const step = coming ? s * (scene === 'ninja-up' ? 1.4 : 0.8) : 0;
+        c.ninja.place(ninjaAt.x, 0, ninjaAt.z - step, Math.PI + 0.1);
+        c.ninja.pose(coming ? 'walk' : 'draw', coming ? c.ticks / 57.1 / 1.6 : s, c.dt);
         const close = scene !== 'ninja-up';
-        const t = V(ninjaAt.x, close ? 1.75 : 1.3, ninjaAt.z);
+        const t = V(ninjaAt.x, close ? 1.75 : 1.3, ninjaAt.z - step);
         c.stage.shoot(V(t.x + 0.3, t.y - (close ? 0.2 : 0.7), t.z - (close ? 1.9 : 3.6)), t, close ? 0.62 : 0.85);
         break;
       }
@@ -249,13 +251,13 @@ const laugh: Shot = {
     c.mutant.show().place(at.x, 0, at.z, 0.1);
     if (!cutting) {
       c.mutant.pose('laugh', animShare(c.m, c.frac), c.dt);
-      c.stage.shoot(V(at.x - 0.6, 1.3, at.z + 4.4), V(at.x, 1.8, at.z), 0.75);
+      faceCam(c, 2.6, -0.35, 0.75, -0.4);
       return;
     }
     const pic = Math.max(0, pictureOf(c.frame, aSEQ21_CUT, 11));
     const s = clamp((pic + c.frac) / 11);
     c.mutant.pose('cut', s, c.dt);
-    c.stage.shoot(V(at.x - 0.6, 1.3, at.z + 4.4), V(at.x, 1.6 - s * 0.6, at.z), 0.75);
+    c.stage.shoot(V(at.x - 0.8, 1.4, at.z + 3.2), V(at.x, 1.6 - s * 0.6, at.z), 0.75);
     const chest = c.mutant.bone('chest');
     chest?.computeWorldMatrix(true);
     c.fx.bloodFrom(chest?.getAbsolutePosition() ?? at, s > 0.08 && s < 0.6 ? 900 : 0);
