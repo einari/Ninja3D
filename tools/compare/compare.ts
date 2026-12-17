@@ -10,7 +10,7 @@ import { decodePng, encodePng } from '../raw/png.ts';
 
 const root = new URL('../../', import.meta.url);
 const args = process.argv.slice(2);
-const out = args[0]?.endsWith('.png') ? args.shift()! : new URL('docs/images/compare.png', root).pathname;
+const out = args[0]?.endsWith('.png') ? args.shift()! : new URL('docs/images/compare.png', root).pathname  // the docs keep it as compare.jpg;
 const MOMENTS = args.length ? args.map(Number) : [-12, 3, 31, 45, 55, 58.5, 61, 66, 72, 78, 82.5, 86, 95, 101, 105, 111, 112.6, 113.7, 119.5, 122.5, 126, 133, 150];
 const URL_BASE = process.env.URL ?? 'http://localhost:5190/';
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';

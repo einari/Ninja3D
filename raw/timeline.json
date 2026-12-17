@@ -1098,7 +1098,7 @@
    ]
   },
   {
-   "scene": "mutant-up",
+   "scene": "ninja-up",
    "start": 104.11,
    "end": 106.3,
    "frames": 124,
@@ -1145,7 +1145,7 @@
    ]
   },
   {
-   "scene": "ninja-up",
+   "scene": "mutant-up",
    "start": 106.3,
    "end": 108.05,
    "frames": 99,
@@ -1188,7 +1188,7 @@
    ]
   },
   {
-   "scene": "mutant-close",
+   "scene": "ninja-close",
    "start": 108.05,
    "end": 110.33,
    "frames": 129,
@@ -1235,7 +1235,7 @@
    ]
   },
   {
-   "scene": "ninja-close",
+   "scene": "mutant-close",
    "start": 110.33,
    "end": 112.08,
    "frames": 99,
@@ -1637,6 +1637,63 @@
       327,
       328,
       329
+     ],
+     "x": [
+      0,
+      0
+     ],
+     "y": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "scene": "Credits",
+   "start": 143.61,
+   "end": 143.61,
+   "frames": 1,
+   "ticks": [
+    8241,
+    8241
+   ],
+   "uses": [
+    {
+     "op": "copy",
+     "group": "gSEQ9_LAYER1",
+     "pics": [
+      154
+     ],
+     "x": [
+      0,
+      0
+     ],
+     "y": [
+      0,
+      0
+     ]
+    },
+    {
+     "op": "fog",
+     "group": "gSEQ9_FOG",
+     "pics": [
+      153
+     ],
+     "x": [
+      214,
+      214
+     ],
+     "y": [
+      0,
+      0
+     ]
+    },
+    {
+     "op": "layer",
+     "group": "gSEQ22_LAYER1",
+     "pics": [
+      301
      ],
      "x": [
       0,
