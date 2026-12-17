@@ -112,7 +112,7 @@ const surprise: Shot = {
     const s = runShare(c.m, c.frac);
     // the close-up of 1996 (aANGRY) shows only his head in profile, turning to us
     c.mutant.show().place(0.7, 0, -5.0, 0.3).pose('surprise', s, c.dt);
-    faceCam(c, 1.5, -1.35, 0.5, 0.05);
+    faceCam(c, 1.5, 1.35, 0.5, 0.05);
   },
 };
 

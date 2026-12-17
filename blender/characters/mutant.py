@@ -212,10 +212,10 @@ def anims(s):
     add('laugh', 'aSEQ21_LAUGH', 0.7, layer(lambda t: LAUGH, lambda t: P(chest=(-4 * abs(math.sin(TAU * t * 2)), 0, 0), jaw=(8 * abs(math.sin(TAU * t * 2)), 0, 0),
                                                                     loc=(0, 0, 0.02 * abs(math.sin(TAU * t * 2))))), loop=True, title='Laughs')
 
-    # cut through (aSEQ21_CUT): the laugh stops, he sags and falls back
+    # cut through (aSEQ21_CUT): the laugh stops, the cut goes through him, he sags; he never falls in 1996 (gSEQ22 shows him in pieces)
     HIT = M(TALL, P(head=(10, 0, 0), chest=(14, 0, 0), jaw=(10, 0, 0)), H(L=(0.2, -0.6, -0.3), R=(0.25, -0.55, -0.35)), G.OPEN)
     DOWN = M(lie_back(s, hands=((0.8, 0.2, 0.4), (0.7, 0.2, -0.2)), head=(20, 0, 30), knees=0.2, spread=0.2), G.OPEN)
-    add('cut', 'aSEQ21_CUT', 2.6, spline((0, LAUGH), (0.12, HIT), (0.55, M(HIT, P(loc=(0, 0.04, -0.1), hips=(14, 0, 0)))), (0.75, M(HIT, P(loc=(0, 0.1, -0.35), hips=(34, 0, 0)))), (0.92, DOWN), (1.0, DOWN)),
-        title='Cut down', events=[(0.1, 'cut'), (0.9, 'fall')], blend=0.03, floor=False)
+    add('cut', 'aSEQ21_CUT', 2.6, spline((0, LAUGH), (0.12, HIT), (0.6, M(HIT, P(loc=(0, 0.04, -0.1), hips=(14, 0, 0)))), (1.0, M(HIT, P(loc=(0, 0.08, -0.2), hips=(22, 0, 0), head=(24, 0, 0))))),
+        title='Cut through', events=[(0.1, 'cut')], blend=0.03)
     add('dead', 'gSEQ22_BACK', 2.0, lambda t: DOWN, loop=True, title='Lies dead')
     return a

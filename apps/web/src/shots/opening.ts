@@ -53,8 +53,8 @@ const intro: Shot = {
     c.stage.shoot(V(x + 0.15, 1.42, 2.9), V(x + 0.15, 1.5, -40), 0.66);
     c.ninja.show().place(0, 0.02, -0.2, Math.PI).pose('stand', c.ticks / 57.1 / 3.6, c.dt);
     // the sky and the sea with the city, painted in 1996, hung far behind
-    c.fx.backdrop(gSEQ1_LAYER1, 260, 1.9, -30, 150, { brighten: 0.85 + lightning * 3 }).position.x = x * 0.2;
-    c.fx.backdrop(gSEQ1_LAYER2, 200, 1.5, -22, 70, { brighten: 0.9 + lightning * 1.5 }).position.x = x * 0.5;
+    c.fx.backdrop(gSEQ1_LAYER1, 260, 1.9, -30, 150, { brighten: 0.55 + lightning * 3 }).position.x = x * 0.2;
+    c.fx.backdrop(gSEQ1_LAYER2, 200, 1.5, -22, 70, { brighten: 0.6 + lightning * 1.5 }).position.x = x * 0.5;
   },
 };
 

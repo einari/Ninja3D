@@ -89,7 +89,7 @@
     },
     {
       "name": "cut",
-      "title": "Cut down",
+      "title": "Cut through",
       "source": "mutant/aSEQ21_CUT",
       "duration": 2.6,
       "loop": false,
@@ -97,10 +97,6 @@
         {
           "time": 0.1,
           "name": "cut"
-        },
-        {
-          "time": 0.9,
-          "name": "fall"
         }
       ],
       "blend": 0.03
