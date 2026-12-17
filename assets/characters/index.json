@@ -20,6 +20,20 @@
         "slash",
         "raise"
       ]
+    },
+    {
+      "id": "kid",
+      "name": "Kid",
+      "title": "The kid",
+      "description": "Out too late in 2035. Runs fast, but not fast enough.",
+      "file": "characters/kid.glb",
+      "height": 1.433,
+      "animations": [
+        "run",
+        "held",
+        "lie",
+        "afraid"
+      ]
     }
   ]
 }

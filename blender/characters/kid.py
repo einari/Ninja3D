@@ -1,0 +1,214 @@
+"""The kid - chased through the streets by the mutant.
+
+From the pictures (raw/sheets/aSEQ3_CHASE, aSEQ4_CHASE, aSEQ5_MKID): a small boy with a big
+cartoon head, a wild shock of orange-yellow hair standing up and back, big blue-grey eyes and a
+small snub nose; a raspberry-red sweatshirt with long sleeves, dark blue jeans, chunky brown
+shoes. He runs leaning far forward with his fists pumping.
+
+What identifies him: the yellow hair (the brightest thing in every picture he is in), the red
+of the shirt, his size next to the mutant.
+"""
+import math
+
+import numpy as np
+
+from core3d import figure as G
+from core3d import sean_sculpt as SS
+from core3d.anim import Anim, layer, spline
+from core3d.dynamics import Chain
+from core3d.locks import Locks, bez
+from core3d.moves import M, P, arms, gait, lie_back, reach
+from core3d.rig import V, add_chain, humanoid
+from core3d.sculpt import Ell, Field, Fn, smax, smoothstep
+
+NAME = 'Kid'
+TITLE = 'The kid'
+DESCRIPTION = 'Out too late in 2035. Runs fast, but not fast enough.'
+FPS = 60
+EXPORT = dict(export_image_format='WEBP', export_image_quality=86, export_optimize_animation_size=True,
+              export_optimize_animation_keep_anim_armature=True)
+C = dict(skin='#e8a878', dark='#9a5a3a', hi='#ffdcb0', red='#f08070', lip='#c07060', brow='#d89020', hair='#ffb000',
+         shirt='#c02a52', shirt_d='#4a0a22', shirt_hi='#f06a8a', jeans='#2c4a80', jeans_d='#0c1a38', jeans_hi='#5a7ab8',
+         shoe='#7a4a1a', shoe_d='#2a1406', shoe_hi='#b07a3a', sole='#3a2410', sole_d='#140a04')
+HEAD_K = 1.32
+FACE = G.Face(jaw=0.84, chin=0.78, brow=0.4, cheek=0.0, jowl=0.0, nose=0.7, nose_w=0.95, lips=0.8, lid=0.004, scowl=-1.2, neck=0.75)
+STILLS = [('run', 0.25, (-40, 6, 4.4, (0, 0, 0.7)))]
+CHAINS = [Chain(['quiff1', 'quiff2'], 260, 10, 2.0, 0.7)]
+
+
+def skeleton():
+    s = humanoid(hip_h=0.58, torso=0.4, neck=0.055, head=0.3, shoulder_w=0.15, shoulder_drop=0.035, upper_arm=0.2, forearm=0.18,
+                 hand=0.15, arm_down=55, foot=0.2, pelvis_w=0.07, stance=0.03, ankle_h=0.06)
+    G.add_fingers(s, 0.78)
+    hc = s.at('head', 0.4)
+    G.add_jaw(s, hc, HEAD_K)
+    k = hc + V(0, 0.05, 0.12)
+    add_chain(s, 'quiff', 'head', [k, k + V(0, 0.07, 0.05), k + V(0, 0.15, 0.06)])
+    return s
+
+
+def build_mesh(s, ar, log=print):
+    T = G.Torso(s, 0.74, 0.8)
+    H = G.HeadSpace(s.at('head', 0.4), HEAD_K, 1.02, 1.0, -0.06)
+    core = G.torso_field(T, 0.003, 0.3, lo=(-0.3, -0.3, T.base - 0.12), hi=(0.3, 0.25, T.base + 0.6))
+    sh, el, wr = (np.array(s.head(b)) for b in ('upperarm.L', 'forearm.L', 'hand.L'))
+    kn, an = np.array(s.head('shin.L')), np.array(s.head('foot.L'))
+    wz = T.p(0, 0, 1.08)[2]
+    tv = lambda Pw: T.inv(*Pw.T)
+
+    # --- sweatshirt, long sleeves, loose over the jeans
+    F = Field((-0.34, -0.2, wz - 0.06), (0.34, 0.2, T.p(0, 0, 1.62)[2]), 0.0022, reach=0.04)
+    sl, x, y, z = F._box(F.lo, F.lo + F.n * F.v, 0)
+    F.d = (core.on(x, y, z) - 0.012).astype(np.float32)
+    G.arms(F, s, 0.82, 0.8)
+    F.d -= 0.008
+    F.add(T.cone((0, 0.01, 1.5), (0, 0.006, 1.55), 0.076, 0.072), 0.015)
+    cx, cy, cz = T.inv(x, y, z)
+    rr = np.sqrt(cx ** 2 + (cy - 0.006) ** 2)
+    F.d = smax(F.d, np.where(cz > 1.46, 0.064 - rr, -1.0).astype(np.float32), 0.004)
+    reach_t = np.linalg.norm(wr - sh) / np.linalg.norm(el - sh)
+
+    def cuff(x, y, z):
+        t, _, _ = G.axis_coords(sh, el, np.abs(x), y, z)
+        return t - (reach_t - 0.06)
+    F.d = smax(F.d, cuff(x, y, z).astype(np.float32) * 0.15, 0.004)
+    F.d = smax(F.d, (wz - 0.03 - z).astype(np.float32), 0.004)
+
+    def folds(x, y, z):
+        cx, cy, cz = T.inv(x, y, z)
+        a = np.arctan2(cx, -cy)
+        d = 0.004 * np.exp(-((cz - 1.1) / 0.06) ** 2) * G.ridge(cz * 260 + 2.5 * np.sin(a * 2), 1.4)
+        t, b, _ = G.axis_coords(sh, el, np.abs(x), y, z)
+        return d + 0.004 * smoothstep(0.7, 1.0, t) * (np.abs(x) > 0.1) * G.ridge(b * 3 + t * 30, 1.5)
+    F.warp(folds, F.lo, F.lo + F.n * F.v)
+
+    def shirt_paint(Pw, n, ao, cav, Q):
+        p = G.cloth(Pw, n, ao, cav, C['shirt'], C['shirt_d'], C['shirt_hi'], 0.88, 0.18, 2)
+        cx, cy, cz = T.inv(*Pw.T)
+        t, _, _ = G.axis_coords(sh, el, np.abs(Pw[:, 0]), Pw[:, 1], Pw[:, 2])
+        p.lay(0.6 * G.line(np.hypot(cx, cy - 0.006) - 0.07, 0.003) * (cz > 1.45), C['shirt_d'])      # ribbed collar
+        p.lay(0.6 * smoothstep(reach_t - 0.2, reach_t - 0.16, t) * (np.abs(Pw[:, 0]) > 0.1), C['shirt_d'])
+        p.lay(0.5 * smoothstep(wz + 0.02, wz - 0.01, Pw[:, 2]), C['shirt_d'])
+        return p
+    shirt = G.Piece('shirt', F, shirt_paint, G.TORSO + ['forearm.L', 'forearm.R'], 4400, quads=True, blur=1, reach=0.007, uv=1.0)
+
+    hands = G.Piece('hands', G.hand_field(s, 0.0011), lambda Pw, n, ao, cav, Q: G.hand_paint(s, Pw, n, ao, cav, C), lambda Pv, Q, sk: G.hand_weights(s, Pv),
+                    2000, mirror=True, uv=0.8, reach=0.003, hide=lambda Pv, Q: (Pv - wr) @ G.frame(s, 'hand.L')[1] < -0.03)
+
+    # --- jeans
+    F = Field((-0.24, -0.2, an[2]), (0.24, 0.2, wz + 0.02), 0.0024, reach=0.04)
+    sl, x, y, z = F._box(F.lo, F.lo + F.n * F.v, 0)
+    F.d = np.where(z > s.params['hip_h'] - 0.04, core.on(x, y, z) - 0.008, 1.0).astype(np.float32)
+    G.legs(F, s, 0.72, 0.7, 0.0)
+    on = lambda b, t: tuple(np.array(s.at(b, t)))
+    F.add(Ell(on('thigh.L', 0.5), (0.068, 0.068, 0.13)), 0.03, sym=True)
+    F.add(Ell(on('shin.L', 0.5), (0.052, 0.054, 0.13)), 0.03, sym=True)
+    G.apart(F, s, s.params['hip_h'] - 0.06)
+    F.warp(G.trouser_folds(s, 0.8, 1.0, (0.55, 0.85)), (0, -0.2, an[2]), (0.24, 0.2, wz), sym=True)
+    F.cut(Fn(lambda x, y, z: z - an[2] - 0.035 + 0 * x, (-0.3, -0.2, 0), (0.3, 0.2, an[2] + 0.035)), 0.008)
+
+    def jeans_paint(Pw, n, ao, cav, Q):
+        p = G.cloth(Pw, n, ao, cav, C['jeans'], C['jeans_d'], C['jeans_hi'], 0.9, 0.3, 4)
+        side = n[:, 0] * np.sign(Pw[:, 0]) > 0.5
+        p.lay(0.5 * G.line(Pw[:, 1] - 0.002, 0.0012) * side, C['jeans_d'])
+        p.lay(0.35 * G.line(Pw[:, 1] - 0.008, 0.0008) * G.dashes(Pw[:, 2], 0.006) * side, '#c8a060')
+        p.lay(0.4 * smoothstep(0.2, 0.9, G.noise3(Pw, 40, 3)) * (Pw[:, 1] < 0), C['jeans_hi'])        # worn at the knees
+        return p
+    jeans = G.Piece('jeans', F, jeans_paint, G.LEGS, 3600, quads=True, blur=1, reach=0.008, uv=0.85,
+                    hide=lambda Pv, Q: (Pv[:, 2] > wz - 0.02) & (core.sample(Pv) < 0.004))
+
+    # --- chunky shoes (Sean's high-tops, short and wide)
+    SF, so, si = G.scaled_shoe(SS, s, 0.215, 1.25, 1.05)
+
+    def shoe_paint(Pw, n, ao, cav, q):
+        p = G.cloth(q, n, ao, cav, C['shoe'], C['shoe_d'], C['shoe_hi'], 0.55, 0.2, 8)
+        ol = SS.shoe_outline(q[:, 0], q[:, 1], 0.118, -0.0005)
+        sole = (q[:, 2] < 0.035) & ((ol > 0) | (q[:, 2] < 0.03))
+        p.lay(sole, C['sole'], 0.7)
+        return p
+    shoes = G.Piece('shoes', SF, shoe_paint, lambda Pv, Q, sk: G.foot_weights(s, Pv), 1800, mirror=True, out=so, inv=si, uv=0.75, reach=0.006)
+
+    # --- the big head
+    HF = G.head_sculpt(FACE)
+    head = G.Piece('head', HF, lambda Pw, n, ao, cav, Q: G.face_paint(Q, n, ao, cav, FACE, C, None, 0.0, 0.6),
+                   lambda Pv, Q, sk: G.head_weights(Q, FACE), 6800, out=H.out, inv=H.inv, sym=True, uv=2.0, reach=0.005,
+                   hide=lambda Pv, Q: (Q[:, 2] < -0.19) | ((np.abs(Q[:, 0]) < 0.03) & (Q[:, 1] > -0.079) & (Q[:, 1] < -0.008) & (np.abs(Q[:, 2] - G.MOUTH_Z) < 0.018)))
+
+    # --- the scalp under the hair: a shell over the skull above the hairline, painted as hair
+    Sc = Field((-0.11, -0.13, -0.12), (0.11, 0.15, 0.15), 0.0018, reach=0.02)
+    sl, x, y, z = Sc._box(Sc.lo, Sc.lo + Sc.n * Sc.v, 0)
+    sk_ = np.minimum(Ell((0, 0.02, 0.036), (0.0765, 0.097, 0.088)).sd(x, y, z), HF.on(x, y, z))
+    line = z - np.interp(y, [-0.1, -0.06, 0.0, 0.06, 0.13], [0.07, 0.05, -0.01, -0.06, -0.09])      # the hairline
+    d = smax(np.abs(sk_ - 0.004) - 0.0045, -line, 0.004)
+    Sc.d = d.astype(np.float32)
+    Sc.d -= (0.0015 * G.ridge(np.arctan2(x, -(y - 0.02)) * 14 + z * 30, 1.4)).astype(np.float32)
+
+    def scalp_paint(Pw, n, ao, cav, Q):
+        p = G.cloth(Q, n, ao, cav, C['hair'], '#a04a00', '#fff080', 0.5, 0.0, 12)
+        p.lay(0.4 * G.line(np.sin(np.arctan2(Q[:, 0], -(Q[:, 1] - 0.02)) * 60 + Q[:, 2] * 40), 0.3, 0.2), '#c06a00')
+        return p
+    scalp = G.Piece('scalp', Sc, scalp_paint, 'head', 2400, out=H.out, inv=H.inv, uv=0.7, reach=0.004)
+
+    # --- the shock of hair: thick locks swept up and back from the crown
+    hm = G.material('kid_hair', image=G.strand_texture('kid_hair', '#b05a00', '#ffb000', '#fff070', 0.5), rough=0.5, double=True)
+    L = Locks()
+    r = np.random.default_rng(11)
+    hp = lambda *a: H.pt(*a)
+
+    def quiff_w(t):
+        a = float(smoothstep(0.15, 0.5, t)) * 0.7
+        b = float(smoothstep(0.5, 0.9, t))
+        return {'head': 1 - a, 'quiff1': a * (1 - b), 'quiff2': a * b}
+    for i in range(60):
+        u, v = r.uniform(-1, 1), r.uniform(0, 1)
+        a = np.array((u * 0.065, -0.07 + v * 0.17, 0.095 - 0.05 * v - 0.035 * u * u))
+        d = np.array((u * 0.6 + r.normal() * 0.25, 0.5 + v * 0.8 + r.normal() * 0.2, 0.9 - 0.4 * v + r.normal() * 0.2))
+        d /= np.linalg.norm(d)
+        ln = r.uniform(0.07, 0.13) * (1.2 - 0.3 * abs(u))
+        pts = bez(hp(*a), hp(*(a + d * ln * 0.3 + (0, 0, 0.02))), hp(*(a + d * ln * 0.7 + (0, 0.01, 0.012))), hp(*(a + d * ln + (0, 0.02, -0.01))), 6)
+        L.lock(pts, 0.022 * r.uniform(0.8, 1.2), 0.008, V(0, -0.2, 1), quiff_w, profile=lambda t: min(1, 0.5 + 2 * t) * max(0.0, 1 - t ** 1.6), seed=i)
+    for i in range(20):                                                   # round the back and over the ears
+        a = math.radians(-100 + 200 * i / 19)
+        p0 = (math.sin(a) * 0.08, 0.02 + math.cos(a) * 0.095, 0.03)
+        p1 = (math.sin(a) * 0.084, 0.02 + math.cos(a) * 0.1, -0.05 - 0.01 * (i % 3))
+        L.lock(bez(hp(*p0), hp(p0[0] * 1.08, p0[1] * 1.06, 0.0), hp(p1[0] * 1.1, p1[1] * 1.05, -0.03), hp(*p1), 5), 0.024, 0.008,
+               V(math.sin(a), math.cos(a), 0.2), lambda t: {'head': 1.0}, profile=lambda t: max(0.0, 1 - t ** 2.5), seed=60 + i)
+    hair = L.object('Kid_hair', hm)
+    em = G.material('kid_eyes', image=G.eye_texture('kid_eyes', '#3a5a7a', '#8ab0d0', '#f4f0ec', '#f0ece0', pupil=0.2, size=0.36), rough=0.15)
+    parts = [hair] + G.eyes_and_mouth(NAME, H, FACE, em)
+    proxy = G.proxy_field(s, T, H, 0.8, 0.8, 0.72, 0.7)
+    return G.build(NAME, ar, [head, scalp, shirt, hands, jeans, shoes], proxy, parts, log=log)
+
+
+def anims(s):
+    H = lambda L=None, R=None: arms(s, L=L, R=R)
+    TAU = 2 * math.pi
+    a = []
+
+    def add(name, src, dur, fn, loop=False, title='', events=(), wind=(0, 0, 0), blend=None, floor=True):
+        base = fn if callable(fn) else (lambda t: fn)
+        a.append(Anim(name, f'kid/{src}', dur, base, loop, title, list(events), wind, blend, floor))
+
+    # running for his life, leaning far forward, fists pumping (aSEQ3_CHASE, aSEQ4_CHASE)
+    run = gait(P(chest=(10, 0, 0), head=(-26, 0, 0)), stride=0.62, lift=0.2, stance=0.34, bounce=0.05, drop=0.05, lean=22, twist=14,
+               reach=reach(s), arm_swing=0.55, fore=0.95, arm_lift=0.2, arm_out=0.08, width=0.015, toe_off=50, heel=-20)
+    add('run', 'aSEQ3_CHASE', 0.42, lambda t: M(run(t), G.FIST), loop=True, title='Runs', wind=(0, 6, 0))
+
+    # held up by the collar, kicking (aSEQ5_MKID, 6 pictures in a loop)
+    HANG = M(P(loc=(0, 0, 0.0), hips=(-6, 0, 0), spine=(-4, 0, 0), chest=(-6, 0, 0), head=(-22, 0, 0),
+               ikL=(0.04, -0.08, 0.08, 40, 0), ikR=(0.04, 0.06, 0.04, 30, 0)),
+             H(L=(0.85, -0.2, 0.25), R=(0.85, -0.1, 0.1)), G.OPEN)
+    KICK = M(HANG, P(head=(-14, 0, 8), ikL=(0.06, -0.2, 0.18, 10, 0), ikR=(0.04, 0.12, 0.02, 50, 0)), H(L=(0.9, -0.1, 0.4), R=(0.8, -0.3, 0.0)))
+    add('held', 'aSEQ5_MKID', 0.6, spline((0, HANG), (0.5, KICK), (1.0, HANG), loop=True), loop=True, title='Held up, kicking',
+        events=[(0.2, 'scream')], floor=False)
+
+    # lying where he fell (gSEQ22_BACK)
+    LIE = M(lie_back(s, hands=((0.7, 0.18, 0.5), (0.6, 0.18, -0.3)), head=(10, 0, 30), knees=0.3, spread=0.12), G.RELAX)
+    add('lie', 'gSEQ22_BACK', 2.0, layer(lambda t: LIE, lambda t: P(chest=(1.5 * math.sin(TAU * t), 0, 0))), loop=True, title='Lies still')
+
+    # standing, afraid (the chase begins)
+    AFRAID = M(P(loc=(0, 0.02, -0.03), hips=(-4, 0, 0), chest=(-8, 0, 0), head=(-10, 0, 0), ikL=(0.03, -0.04, 0, 0, 10), ikR=(0.03, 0.06, 0, 0, 14)),
+               H(L=(-0.1, -0.6, 0.1), R=(-0.12, -0.6, 0.06)), G.FIST)
+    add('afraid', 'aSEQ3_CHASE', 0.5, layer(lambda t: AFRAID, lambda t: P(chest=(0, 0, 2 * math.sin(TAU * t * 2)), head=(0, 0, -3 * math.sin(TAU * t * 2)))),
+        loop=True, title='Afraid')
+    return a

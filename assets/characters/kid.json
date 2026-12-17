@@ -1,0 +1,48 @@
+{
+  "id": "kid",
+  "name": "Kid",
+  "title": "The kid",
+  "description": "Out too late in 2035. Runs fast, but not fast enough.",
+  "file": "characters/kid.glb",
+  "height": 1.433,
+  "triangles": 25643,
+  "animations": [
+    {
+      "name": "run",
+      "title": "Runs",
+      "source": "kid/aSEQ3_CHASE",
+      "duration": 0.42,
+      "loop": true,
+      "events": []
+    },
+    {
+      "name": "held",
+      "title": "Held up, kicking",
+      "source": "kid/aSEQ5_MKID",
+      "duration": 0.6,
+      "loop": true,
+      "events": [
+        {
+          "time": 0.2,
+          "name": "scream"
+        }
+      ]
+    },
+    {
+      "name": "lie",
+      "title": "Lies still",
+      "source": "kid/gSEQ22_BACK",
+      "duration": 2.0,
+      "loop": true,
+      "events": []
+    },
+    {
+      "name": "afraid",
+      "title": "Afraid",
+      "source": "kid/aSEQ3_CHASE",
+      "duration": 0.5,
+      "loop": true,
+      "events": []
+    }
+  ]
+}
