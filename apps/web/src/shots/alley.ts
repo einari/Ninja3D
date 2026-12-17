@@ -1,6 +1,6 @@
 // The alley: seven paintings of 1996 are one place seen from different cameras (blender/sets/alley.py).
 // Babylon coordinates: the door is at z = -8, the open end at z = +26; actors with yaw 0 face +z.
-import { Plane, Vector3 } from '@babylonjs/core';
+import { Plane, Quaternion, Vector3 } from '@babylonjs/core';
 import {
   aSEQ12_NINJA, aSEQ21_CUT, aSEQ9_NINJA, aSEQ22_NINJA,
 } from '../demo/files.ts';
@@ -62,12 +62,23 @@ const chase: Shot = {
 const caught: Shot = {
   scenes: ['caught'],
   update(c) {
-    alley(c, { keyPower: 1.2 });
-    camera(c, 'caught', 0.9, V(-0.6, 0, 0.6));
+    alley(c, { keyPower: 1.6, key: [-0.6, -0.6, -0.5], ambientPower: 1.2 });
     const s = animShare(c.m, c.frac);
-    c.mutant.show().place(0.9, 0, -4.9, Math.PI * 0.8).pose('hold', s, c.dt);
+    // 1996 (aSEQ5_MKID): from behind the mutant's right shoulder, his fist huge in the left foreground, the
+    // kid held up at arm's length against the fence, kicking, screaming
+    c.mutant.show().place(1.2, 0, -5.6, Math.PI * 0.55).pose('hold', s, c.dt);
     c.kid.show().pose('held', s, c.dt);
     hang(c);
+    const kid = c.kid.bone('head');
+    kid?.computeWorldMatrix(true);
+    const k = kid?.getAbsolutePosition() ?? V(2, 1.8, -5);
+    const m = c.mutant.root.position;
+    const back = V(m.x - k.x, 0, m.z - k.z).normalize();
+    const side = V(-back.z, 0, back.x);
+    const from = k.add(back.scale(2.6)).add(side.scale(-1.9)).add(V(0, -0.2, 0));
+    c.stage.shoot(from, k.add(V(0, -0.45, 0)).add(side.scale(-0.75)), 0.95);
+    // he faces us, as in the pictures
+    c.kid.root.rotationQuaternion = Quaternion.RotationYawPitchRoll(Math.atan2(from.x - k.x, from.z - k.z), 0, 0);
   },
 };
 
@@ -77,7 +88,7 @@ function hang(c: Ctx): void {
   if (!hand) return;
   hand.computeWorldMatrix(true);
   const p = hand.getAbsolutePosition();
-  c.kid.place(p.x - 0.1, p.y - 1.25, p.z + 0.05, c.mutant.root.rotationQuaternion!.toEulerAngles().y + Math.PI * 0.6);
+  c.kid.place(p.x - 0.1, p.y - 1.5, p.z + 0.05, c.mutant.root.rotationQuaternion!.toEulerAngles().y + Math.PI * 0.6);
 }
 
 /** aSEQ6_LEGS (16 pictures, 8 ticks): the ninja's legs step into the picture; far off the mutant with the kid. */
@@ -133,8 +144,8 @@ const turn: Shot = {
     alley(c);
     camera(c, 'above', 0.85);
     const s = runShare(c.m, c.frac);
-    c.ninja.show().place(-2.6, 0, 0.5, Math.PI * 0.85).pose('stand', s, c.dt);
-    c.mutant.show().place(0.7, 0, -5.0, 0.3).pose('turn', s, c.dt);
+    c.ninja.show().place(-2.6, 0, -5.4, Math.PI * 0.6).pose('cross', s, c.dt);
+    c.mutant.show().place(0.9, 0, -6.6, 0.3).pose('turn', s, c.dt);
     c.kid.show().pose('held', s * 3, c.dt);
     hang(c);
   },
