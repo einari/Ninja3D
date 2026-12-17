@@ -38,7 +38,7 @@ CHAINS = []
 
 
 def skeleton():
-    s = humanoid(hip_h=1.06, torso=0.86, neck=0.05, head=0.25, shoulder_w=0.47, shoulder_drop=0.06, upper_arm=0.5, forearm=0.46, hand=0.4,
+    s = humanoid(hip_h=1.06, torso=0.86, neck=0.11, head=0.25, shoulder_w=0.47, shoulder_drop=0.06, upper_arm=0.5, forearm=0.46, hand=0.4,
                  arm_down=46, foot=0.34, pelvis_w=0.15, stance=0.1, hunch=30, head_hunch=8, ankle_h=0.1)
     G.add_fingers(s, 2.1)
     hc = s.at('head', 0.4)

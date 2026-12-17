@@ -329,8 +329,8 @@ def anims(s):
     add('stand', 'aSEQ1_NINJA', 3.6, layer(lambda t: STAND, breathe(0.8, 2)), loop=True, title='Stands above the city', wind=windy(1.3))
 
     # --- arms crossed on the tower (aSEQ7_BODY / aSEQ7_HEAD)
-    CROSS = M(TALL, P(chest=(-6, 0, 0), head=(4, 0, 0)), H(L=(-0.42, -0.5, -0.18), R=(-0.36, -0.42, -0.3)),
-              P(elbowL=(1.2, -0.2, -0.4), elbowR=(1.2, -0.2, -0.6)), G.FIST)
+    CROSS = M(TALL, P(chest=(-6, 0, 0), head=(4, 0, 0)), H(L=(-0.72, -0.36, -0.1), R=(-0.64, -0.28, -0.22)),
+              P(elbowL=(1.2, -0.3, -0.4), elbowR=(1.2, -0.3, -0.6)), G.FIST)
     add('cross', 'aSEQ7_BODY', 2.4, layer(lambda t: CROSS, breathe(1.0, 1)), loop=True, title='Arms crossed', wind=windy(1.0))
 
     # --- walking (aSEQ6_LEGS walks in, aSEQ22_NINJA walks away into the fog)

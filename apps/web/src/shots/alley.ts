@@ -20,7 +20,7 @@ function alley(c: Ctx, extra: Partial<Parameters<Ctx['stage']['look']>[0]> = {})
   c.stage.lamp.diffuse.set(1, 0.78, 0.3);
   c.stage.lamp.intensity = 40;
   c.stage.lamp.range = 14;
-  c.fx.backdrop(155, 70, 1.6, -4, 46, { brighten: 1.6, yaw: Math.PI });   // the far city of gSEQ9_LAYER2 beyond the open end
+  c.fx.backdrop(154, 70, 1.6, -6, 46, { brighten: 0.35, yaw: Math.PI });   // the ruined city of gSEQ9_LAYER1 beyond the open end
 }
 
 /** One of the cameras of the paintings, by its name in the set. */
@@ -113,12 +113,19 @@ const surprise: Shot = {
     c.mutant.show().place(0.7, 0, -5.0, 0.3).pose('surprise', s, c.dt);
     c.kid.show().pose('held', s * 3, c.dt);
     hang(c);
-    const head = c.mutant.bone('head');
-    head?.computeWorldMatrix(true);
-    const h = head?.getAbsolutePosition() ?? V(0.7, 2, -5);
-    c.stage.shoot(V(h.x - 0.9, h.y + 0.05, h.z + 1.1), V(h.x, h.y + 0.05, h.z), 0.55);
+    faceCam(c, 2.6, -1.0, 0.5, 0.25);
   },
 };
+
+/** A camera in front of the mutant's face, `d` metres off, `side` radians round from straight on. */
+function faceCam(c: Ctx, d: number, side: number, fov: number, up = 0.1): Vector3 {
+  const head = c.mutant.bone('head');
+  head?.computeWorldMatrix(true);
+  const h = head?.getAbsolutePosition().clone() ?? V(0.7, 2, -5);
+  const yaw = c.mutant.root.rotationQuaternion!.toEulerAngles().y + side;
+  c.stage.shoot(V(h.x + Math.sin(yaw) * d, h.y + up, h.z + Math.cos(yaw) * d), h, fov);
+  return h;
+}
 
 /** aSEQ8 (4 pictures, 3 times): from above; the ninja stands in the alley, the mutant turns round. */
 const turn: Shot = {
@@ -138,6 +145,9 @@ const turn: Shot = {
 function endView(c: Ctx, fogAlpha: number): void {
   alley(c, { fog: 0.02 + fogAlpha * 0.03, sky: '#0a0e2a' });
   camera(c, 'end', 0.9);
+  // the fog of gSEQ9_FOG / gSEQ22_FOG drifting across the open end
+  const f = drawOf(c.frame, 153) ?? drawOf(c.frame, 302);
+  c.fx.backdrop(f?.pic ?? 153, 30, 1.2, 0.0, 9, { brighten: 0.2 + fogAlpha * 0.2, yaw: Math.PI }).rotation.y = Math.PI + (f ? f.x / 700 - 0.3 : 0) * 0.6;
 }
 
 const jump: Shot = {
@@ -146,7 +156,8 @@ const jump: Shot = {
     endView(c, 0.3);
     const crouching = c.m.aWrap === 4;
     const pic = pictureOf(c.frame, aSEQ9_NINJA, 18);
-    const at = V(0, 0, 5);
+    const at = V(0, 0, 1.5);
+    camera(c, 'end', 0.9, V(0, -0.4, 2.4));
     if (crouching) {
       c.ninja.show().place(at.x, 0, at.z, Math.PI).pose('crouch', animShare(c.m, c.frac), c.dt);
     } else {
@@ -163,20 +174,20 @@ const landing: Shot = {
     endView(c, 0.3);
     const pic = Math.max(0, pictureOf(c.frame, aSEQ12_NINJA, 35));
     const s = clamp((pic + c.frac * 0.5) / 34);
-    c.ninja.show().place(0, 0, 4, Math.PI).pose('land', s, c.dt);
+    c.ninja.show().place(0, 0, 1.6, Math.PI).pose('land', s, c.dt);
     // the 14-step shake table of 1996 moves the picture by up to 10 rows: here it moves the camera
     const d = c.frame.draws.find((x) => x.op === 'layer' && x.pic >= aSEQ12_NINJA && x.pic < aSEQ12_NINJA + 35);
     const rows = d ? d.y - 20 : 0;
-    camera(c, 'end', 0.9, V(0, rows * 0.012, 0));
+    camera(c, 'end', 0.9, V(0, -0.3 + rows * 0.012, 2.6));
   },
 };
 
 /** aSEQ13 then the close-ups (aSEQ14..17), the draw (gSEQ18) and the slash (aSEQ19). */
 const fight: Shot = {
-  scenes: ['faceoff', 'mutant-up', 'ninja-up', 'mutant-close', 'ninja-close', 'attack', 'slash'],
+  scenes: ['faceoff', 'mutant-up', 'ninja-up', 'mutant-close', 'ninja-close', 'attack', 'slash', 'flash'],
   update(c) {
     const scene = c.frame.scene;
-    const s = scene === 'attack' ? clamp(c.ticks / 61) : runShare(c.m, c.frac);
+    const s = scene === 'attack' ? clamp(c.ticks / 61) : scene === 'flash' ? 1 : runShare(c.m, c.frac);
     const ninjaAt = V(-0.2, 0, 1.2);
     const mutantAt = V(0.6, 0, -4.2);
     c.mutant.show().place(mutantAt.x, 0, mutantAt.z, 0.05);
@@ -210,6 +221,7 @@ const fight: Shot = {
         c.stage.shoot(V(t.x + 0.3, t.y - (close ? 0.2 : 0.7), t.z - (close ? 1.9 : 3.6)), t, close ? 0.62 : 0.85);
         break;
       }
+      case 'flash':
       case 'slash': {
         alley(c, { ...blue, sky: '#000010', keyPower: 1.0, ambientPower: 0.2, exposure: 0.9 });
         c.mutant.show(false);
@@ -257,10 +269,10 @@ const head: Shot = {
     alley(c, { sky: '#00001a', fog: 0.05, keyPower: 2.6, keyColor: '#9ab0ff', exposure: 1.1 });
     const at = V(0.6, 0, -4.2);
     c.mutant.show().place(at.x, 0, at.z, 0.2).pose('roar', 0.6 + 0.4 * ((c.ticks / 40) % 1), c.dt);
-    const d = drawOf(c.frame, 282, 1);
-    const drift = d ? (d.x % 500) / 140 : 0;
-    const h = V(at.x, 2.0, at.z);
-    c.stage.shoot(V(h.x - 0.5 + drift * 0.4, h.y + 0.2 - drift * 0.3, h.z + 1.6), h, 0.55, 0.15);
+    // the head of 1996 drifts up and to the right across the picture: the camera drifts the other way
+    const drift = clamp(c.ticks / (80 * 3));
+    const h = faceCam(c, 1.6, -0.3 + drift * 0.6, 0.6, 0.55 - drift * 0.3);
+    c.fx.bloodFrom(h.add(V(0, -0.25, 0)), 400);
   },
 };
 
@@ -269,13 +281,14 @@ const fog: Shot = {
   scenes: ['fog'],
   update(c) {
     endView(c, 0.8);
+    camera(c, 'end', 0.9, V(0, 0.2, 1.0));
     const pic = Math.max(0, pictureOf(c.frame, aSEQ22_NINJA, 27));
     const s = clamp((pic + c.frac) / 27);
     const walk = c.ticks / 57.1;
     const p = V(-0.2, 0, mix(0.5, 16, clamp(walk / 14)));
     c.ninja.show().place(p.x, 0, p.z, 0).pose('walk', walk / 1.3, c.dt);
-    c.mutant.show().place(1.6, 0, -2.5, 0.6).pose('dead', 0, c.dt);
-    c.kid.show().place(-1.8, 0, -3.5, -0.8).pose('lie', walk / 2, c.dt);
+    c.mutant.show().place(1.9, 0, 1.0, 0.9).pose('dead', 0, c.dt);
+    c.kid.show().place(-1.6, 0, 0.0, -0.8).pose('lie', walk / 2, c.dt);
     void s;
   },
 };

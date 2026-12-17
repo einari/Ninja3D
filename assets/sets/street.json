@@ -1,0 +1,66 @@
+{
+ "id": "street",
+ "title": "The street",
+ "paintings": [
+  "gSEQ3_LAYER1",
+  "gSEQ3_LAYER2",
+  "gSEQ3_LAYER3"
+ ],
+ "marks": {
+  "cam_top": [
+   0.5,
+   27.0,
+   14.0
+  ],
+  "look_top": [
+   0.5,
+   27.0,
+   -40.0
+  ],
+  "cam_street": [
+   0.5,
+   1.6,
+   14.0
+  ],
+  "look_street": [
+   0.5,
+   1.9,
+   -40.0
+  ],
+  "chase_far": [
+   0.5,
+   0.0,
+   -70.0
+  ],
+  "chase_near": [
+   2.0,
+   0.0,
+   10.0
+  ]
+ },
+ "lamps": [
+  {
+   "name": "lamp_neon",
+   "pos": [
+    -7.5,
+    3.6,
+    -4.0
+   ],
+   "color": "#ff3a8a",
+   "power": 40.0,
+   "range": 12.0
+  },
+  {
+   "name": "lamp_street",
+   "pos": [
+    -6.9,
+    4.8,
+    -7.8
+   ],
+   "color": "#c0d0ff",
+   "power": 30.0,
+   "range": 12.0
+  }
+ ],
+ "triangles": 15544
+}

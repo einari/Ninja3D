@@ -29,8 +29,12 @@ export class Director {
     }
     const stage = c.stage;
     // The palette fade of 1996 dims the 3D picture: -64 is black, 0 normal, above 0 towards white.
-    // live, not from the frame: the fades of 1996 change the palette between two shows
-    const fade = m.banks[shot?.fadeBank ?? 0]?.fade ?? 0;
+    // The palette fade of the colour banks the frame draws with (live, not from the frame: the fades of 1996
+    // change the palette between two shows). The brightest of them wins: a scene that fades one layer in over
+    // a black one is not black.
+    const used = new Set(frame.draws.map((d) => (d.bank >> 6) & 3));
+    if (shot?.fadeBank !== undefined || !used.size) used.add(shot?.fadeBank ?? 0);
+    const fade = Math.max(...[...used].map((b) => m.banks[b]?.fade ?? -64));
     stage.brightness = fade < 0 ? (64 + fade) / 64 : 1;
     stage.flash = fade > 0 ? fade / 63 : 0;
     if (shot) {

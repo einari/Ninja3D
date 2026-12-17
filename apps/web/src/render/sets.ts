@@ -38,10 +38,13 @@ export class Sets {
     for (const m of container.materials) {
       if (!(m instanceof PBRMaterial)) continue;
       m.maxSimultaneousLights = 8;
+      // no environment map: the only specular is the lights', and on bumpy normal maps at night it reads as wet
+      // plastic. Old render, tar and concrete get a dull one.
+      m.specularIntensity = 0.3;
       if (m.name.startsWith('unlit_')) {
         m.emissiveColor = m.albedoColor.clone();
         m.emissiveTexture = m.albedoTexture;
-        m.emissiveIntensity = 1.5;
+        m.emissiveIntensity = 0.7;
         m.albedoColor = Color3.Black();
       }
     }
