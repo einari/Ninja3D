@@ -1,0 +1,156 @@
+{
+  "id": "ninja",
+  "name": "Ninja",
+  "title": "The ninja",
+  "description": "Masked, red-hooded and very quiet. He walks out of the fog when somebody needs help.",
+  "file": "characters/ninja.glb",
+  "height": 2.092,
+  "triangles": 28745,
+  "animations": [
+    {
+      "name": "stand",
+      "title": "Stands above the city",
+      "source": "ninja/aSEQ1_NINJA",
+      "duration": 3.6,
+      "loop": true,
+      "events": [],
+      "props": {
+        "sword": "back"
+      }
+    },
+    {
+      "name": "cross",
+      "title": "Arms crossed",
+      "source": "ninja/aSEQ7_BODY",
+      "duration": 2.4,
+      "loop": true,
+      "events": [],
+      "props": {
+        "sword": "back"
+      }
+    },
+    {
+      "name": "walk",
+      "title": "Walks",
+      "source": "ninja/aSEQ22_NINJA",
+      "duration": 1.3,
+      "loop": true,
+      "events": [],
+      "props": {
+        "sword": "back"
+      }
+    },
+    {
+      "name": "crouch",
+      "title": "Crouches to jump",
+      "source": "ninja/aSEQ9_NINJA",
+      "duration": 0.7,
+      "loop": true,
+      "events": [],
+      "props": {
+        "sword": "back"
+      }
+    },
+    {
+      "name": "leap",
+      "title": "Leaps",
+      "source": "ninja/aSEQ9_NINJA",
+      "duration": 0.98,
+      "loop": false,
+      "events": [
+        {
+          "time": 0.32,
+          "name": "jump"
+        }
+      ],
+      "blend": 0.05,
+      "props": {
+        "sword": "back"
+      }
+    },
+    {
+      "name": "fall",
+      "title": "Falls",
+      "source": "ninja/aSEQ11_NINJA",
+      "duration": 1.6,
+      "loop": true,
+      "events": [],
+      "props": {
+        "sword": "back"
+      }
+    },
+    {
+      "name": "land",
+      "title": "Lands",
+      "source": "ninja/aSEQ12_NINJA",
+      "duration": 4.9,
+      "loop": false,
+      "events": [
+        {
+          "time": 0.1,
+          "name": "impact"
+        }
+      ],
+      "blend": 0.05,
+      "props": {
+        "sword": "back"
+      }
+    },
+    {
+      "name": "guard",
+      "title": "Ready to fight",
+      "source": "ninja/aSEQ15",
+      "duration": 0.7,
+      "loop": true,
+      "events": [],
+      "props": {
+        "sword": "back"
+      }
+    },
+    {
+      "name": "draw",
+      "title": "Draws the sword",
+      "source": "ninja/gSEQ18_ATTACK",
+      "duration": 1.1,
+      "loop": false,
+      "events": [
+        {
+          "time": 0.42,
+          "name": "draw"
+        }
+      ],
+      "blend": 0.05,
+      "props": {
+        "sword": "draw"
+      }
+    },
+    {
+      "name": "slash",
+      "title": "Slashes",
+      "source": "ninja/aSEQ19",
+      "duration": 0.9,
+      "loop": false,
+      "events": [
+        {
+          "time": 0.36,
+          "name": "slash"
+        }
+      ],
+      "blend": 0.04,
+      "props": {
+        "sword": "hand"
+      }
+    },
+    {
+      "name": "raise",
+      "title": "Raises the sword",
+      "source": "ninja/gSEQ20_STAND",
+      "duration": 2.0,
+      "loop": true,
+      "events": [],
+      "props": {
+        "sword": "hand"
+      }
+    }
+  ]
+}

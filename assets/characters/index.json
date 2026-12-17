@@ -1,0 +1,25 @@
+{
+  "characters": [
+    {
+      "id": "ninja",
+      "name": "Ninja",
+      "title": "The ninja",
+      "description": "Masked, red-hooded and very quiet. He walks out of the fog when somebody needs help.",
+      "file": "characters/ninja.glb",
+      "height": 2.092,
+      "animations": [
+        "stand",
+        "cross",
+        "walk",
+        "crouch",
+        "leap",
+        "fall",
+        "land",
+        "guard",
+        "draw",
+        "slash",
+        "raise"
+      ]
+    }
+  ]
+}
