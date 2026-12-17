@@ -225,7 +225,9 @@ const fight: Shot = {
       }
       case 'flash':
       case 'slash': {
-        alley(c, { ...blue, sky: '#000010', keyPower: 1.0, ambientPower: 0.2, exposure: 0.9 });
+        // 1996 shows only the white arc on black: the alley goes dark, the ninja is a rim of light
+        alley(c, { ...blue, sky: '#000004', fog: 0.06, keyPower: 0.25, ambientPower: 0.05, rimPower: 5, exposure: 0.7 });
+        c.stage.lamp.intensity = 0;
         c.mutant.show(false);
         c.ninja.pose('slash', s, c.dt);
         c.stage.shoot(V(ninjaAt.x + 0.5, 1.4, ninjaAt.z - 3.4), V(ninjaAt.x, 1.2, ninjaAt.z), 0.8);
