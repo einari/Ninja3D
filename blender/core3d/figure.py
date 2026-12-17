@@ -876,7 +876,7 @@ def eyes_and_mouth(name, space: HeadSpace, f: Face, mat, teeth=True):
     return obs
 
 
-def eye_texture(name, iris='#5a3420', iris_hi='#a8683a', white='#ece4dc', teeth='#e6dcc4', glow=False, pupil=0.17, size=0.33):
+def eye_texture(name, iris='#5a3420', iris_hi='#a8683a', white='#ece4dc', teeth='#e6dcc4', glow=False, pupil=0.17, size=0.33, mouth=('#120205', '#6e1820')):
     u, v = np.meshgrid((np.arange(256) + 0.5) / 256, (np.arange(256) + 0.5) / 256)
     c = np.ones((256, 256, 3)) * rgb(white)[None, None]
     x, y = (u - 0.25) / 0.24, (v - 0.75) / 0.24
@@ -900,7 +900,7 @@ def eye_texture(name, iris='#5a3420', iris_hi='#a8683a', white='#ece4dc', teeth=
     c[th & gaps] = rgb(teeth) * 0.55
     m = v < 0.5
     t = smoothstep(0.1, 0.5, v)[..., None]
-    c[m] = (rgb('#120205')[None, None] * (1 - t) + rgb('#6e1820')[None, None] * t)[m]
+    c[m] = (rgb(mouth[0])[None, None] * (1 - t) + rgb(mouth[1])[None, None] * t)[m]
     return K.np_image(name, c)
 
 

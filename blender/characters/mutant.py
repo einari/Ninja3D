@@ -17,7 +17,7 @@ import numpy as np
 from core3d import figure as G
 from core3d import sean_sculpt as SS
 from core3d.anim import Anim, layer, spline
-from core3d.moves import M, P, arms, gait, lie_back, reach, shake
+from core3d.moves import M, P, arms, lie_back, reach, run, shake
 from core3d.rig import humanoid
 from core3d.sculpt import Cone, Ell, Field, Fn, smax, smoothstep
 
@@ -27,12 +27,13 @@ DESCRIPTION = 'Two and a half metres of muscle under a helmet. Laughs a lot, unt
 FPS = 60
 EXPORT = dict(export_image_format='WEBP', export_image_quality=86, export_optimize_animation_size=True,
               export_optimize_animation_keep_anim_armature=True)
-C = dict(bare=True, skin='#a8a640', dark='#3a3a08', hi='#e0dc80', red='#8a7a30', lip='#3a2a10', brow='#202008', hair='#202008',
-         vest='#3a3470', vest_d='#0e0c24', vest_hi='#6a62a8', blue='#1c58a8', blue_d='#061a40', blue_hi='#4a90e0',
-         yellow='#f0d000', yellow_d='#7a5a00', glove='#76849a', glove_d='#262c38', glove_hi='#b0bccc',
+C = dict(bare=True, skin='#b0a844', dark='#5a5418', hi='#d8d070', red='#8a7a30', lip='#3a2a10', brow='#202008', hair='#202008',
+         vest='#2e2654', vest_d='#120c26', vest_hi='#4c4080', blue='#1c58a8', blue_d='#061a40', blue_hi='#4a90e0',
+         yellow='#f0e000', yellow_d='#a08a00', glove='#76849a', glove_d='#262c38', glove_hi='#b0bccc',
          pants='#1a2440', pants_d='#060a14', pants_hi='#3a4a70', boot='#6a3a14', boot_d='#200e04', boot_hi='#a0662a')
-HEAD_K = 1.15
-FACE = G.Face(jaw=1.25, chin=1.2, brow=1.7, cheek=1.6, nose=0.5, nose_w=0.8, lips=0.4, scowl=1.6, neck=2.0, open=0.004, brows=False)
+HEAD_K = 1.22
+# a skull of a face: a huge jaw and chin, a heavy brow over deep sockets, a flat nose, thin lips round a wide mouth
+FACE = G.Face(jaw=1.55, chin=1.5, brow=2.3, cheek=1.9, nose=0.35, nose_w=1.4, lips=0.35, scowl=2.2, neck=2.2, open=0.006, brows=False)
 STILLS = [('stance', 0.0, (-30, 4, 9.0, (0, -0.2, 1.3))), ('roar', 0.5, (-20, 2, 7.0, (0, -0.3, 1.6)))]
 CHAINS = []
 
@@ -48,7 +49,7 @@ def skeleton():
 
 def build_mesh(s, ar, log=print):
     T = G.Torso(s, 1.95, 1.6)
-    H = G.HeadSpace(s.at('head', 0.4), HEAD_K, 1.0, 1.0, -0.04)
+    H = G.HeadSpace(s.at('head', 0.4), HEAD_K, 1.38, 1.08, -0.12)
     core = G.torso_field(T, 0.005, 1.6, chest=1.08, lo=(-0.62, -0.75, T.base - 0.24), hi=(0.62, 0.5, T.base + 1.2))
     sh, el, wr = (np.array(s.head(b)) for b in ('upperarm.L', 'forearm.L', 'hand.L'))
     kn, an = np.array(s.head('shin.L')), np.array(s.head('foot.L'))
@@ -147,23 +148,37 @@ def build_mesh(s, ar, log=print):
     boots = G.Piece('boots', SF, boot_paint, lambda Pv, Q, k: G.foot_weights(s, Pv), 2400, mirror=True, out=so, inv=si, uv=0.8, reach=0.008)
 
     # --- the head: a skull face, the jaw that opens
-    HF = G.head_sculpt(FACE)
-    HF.add(Ell((0.088, 0.02, 0.0), (0.018, 0.04, 0.04)), 0.01, sym=True)                         # discs over the ears
-    HF.add(Ell((0, 0.02, 0.07), (0.018, 0.1, 0.05)), 0.03)                                       # the crest
+    def helmet(F):
+        F.add(Ell((0, 0.03, 0.045), (0.088, 0.11, 0.095)), 0.02)                                 # the helmet over the skull
+        F.add(Ell((0, 0.05, -0.04), (0.08, 0.075, 0.07)), 0.03)                                  # down over the back of the neck
+        F.add(Cone((0.084, 0.012, -0.002), (0.104, 0.012, -0.002), 0.036, 0.034), 0.006, sym=True)   # discs over the ears
+        F.cut(Ell((0.108, 0.012, -0.002), (0.008, 0.022, 0.022)), 0.004, sym=True)
+        # the face of 1996 is drawn, not modelled: everything is made bigger so that it reads under flat light
+        F.add(Cone((0.008, -0.096, 0.012), (0.062, -0.078, 0.04), 0.014, 0.01), 0.01, sym=True)      # an angry brow, low in the middle
+        F.cut(Ell((0.034, -0.1, -0.006), (0.021, 0.02, 0.015), (0, 0, -12)), 0.006, sym=True)         # deep sockets under it
+        F.add(Ell((0.056, -0.074, -0.03), (0.022, 0.022, 0.017)), 0.012, sym=True)                   # cheekbones
+        F.add(Ell((0, -0.07, -0.112), (0.05, 0.035, 0.022)), 0.02)                                   # the chin, square
+        F.cut(Ell((0.009, -0.112, -0.03), (0.007, 0.01, 0.006)), 0.003, sym=True)                    # nostrils of a skull
+    HF = G.head_sculpt(FACE, extra=helmet)
 
     def head_paint(Pw, n, ao, cav, Q):
         p = G.cloth(Q, n, ao, cav, C['blue'], C['blue_d'], C['blue_hi'], 0.35, 0.05, 3)
-        face = smoothstep(-0.055, -0.075, Q[:, 1] - 0.25 * np.clip(Q[:, 2] - 0.02, 0, 1)) * (Q[:, 2] < 0.05)
-        crest = smoothstep(0.03, 0.022, np.abs(Q[:, 0])) * (Q[:, 2] > 0.0)
+        # the yellow face: the whole front from the brow to the chin, a blue rim round it at the temples and jaw
+        ax = np.abs(Q[:, 0])
+        face = smoothstep(-0.045, -0.06, Q[:, 1] - 0.3 * np.clip(Q[:, 2] - 0.03, 0, 1)) * smoothstep(0.072, 0.06, ax + 0.25 * np.clip(-Q[:, 2] - 0.06, 0, 1))
+        crest = smoothstep(0.03, 0.022, ax) * (Q[:, 2] > -0.0)
         y = G.cloth(Q, n, ao, cav, C['yellow'], C['yellow_d'], '#fff8a0', 0.4, 0.05, 3)
         p.put(np.maximum(face, crest) > 0.5, y)
-        ax = np.abs(Q[:, 0])
-        p.lay(0.8 * smoothstep(0.03, 0.02, np.hypot(ax - 0.032, Q[:, 2] - 0.008)) * (Q[:, 1] < -0.05), '#1a0404')      # sockets
-        p.lay(0.8 * G.line(np.hypot(ax - 0.088, Q[:, 2]) - 0.026, 0.004) * (ax > 0.07), C['blue_d'])                  # rim of the discs
+        p.lay(0.85 * smoothstep(0.024, 0.014, np.hypot(ax - 0.032, Q[:, 2] - 0.004)) * (Q[:, 1] < -0.05), '#2a1004')    # sockets
+        p.lay(0.7 * G.line(np.hypot(ax - 0.1, Q[:, 2] + 0.002) - 0.026, 0.004) * (ax > 0.085), C['blue_d'])          # rim of the discs
+        p.lay(0.5 * G.line(np.abs(ax - 0.022) - 0.0, 0.003) * (Q[:, 2] > 0.04) * (Q[:, 1] < 0.0), C['yellow_d'])     # edge of the crest
+        p.lay(0.6 * smoothstep(0.76, 0.6, cav) * (face > 0.5), C['yellow_d'])    # wrinkles drawn in the creases
+        p.lay(0.9 * smoothstep(0.58, 0.42, cav) * (face > 0.5), '#3a2a00')      # and the deepest ones inked
+        p.lay(0.8 * smoothstep(0.012, 0.004, np.abs(Q[:, 2] - G.MOUTH_Z)) * smoothstep(0.045, 0.035, ax) * (Q[:, 1] < -0.06), '#3a0a04')  # the mouth line
         return p
     head = G.Piece('head', HF, head_paint, lambda Pv, Q, k: G.head_weights(Q, FACE), 6000, out=H.out, inv=H.inv, sym=True, uv=1.4, reach=0.006,
                    hide=lambda Pv, Q: (Q[:, 2] < -0.19) | ((np.abs(Q[:, 0]) < 0.03) & (Q[:, 1] > -0.079) & (Q[:, 1] < -0.008) & (np.abs(Q[:, 2] - G.MOUTH_Z) < 0.018 + FACE.open)))
-    em = G.material('mutant_eyes', image=G.eye_texture('mutant_eyes', '#ff1010', '#ff9050', '#300404', '#e8e0a0', glow=True, pupil=0.3), rough=0.3, glow=4.0)
+    em = G.material('mutant_eyes', image=G.eye_texture('mutant_eyes', '#ff1010', '#ff9050', '#ff3010', '#f0ecd0', glow=True, pupil=0.12, mouth=('#4a0408', '#d02030')), rough=0.3, glow=4.0)
     parts = G.eyes_and_mouth(NAME, H, FACE, em)
     proxy = G.proxy_field(s, T, H, 2.4, 2.1, 1.8, 1.6)
     return G.build(NAME, ar, [head, body, vest, hands, band, pants, boots], proxy, parts, log=log)
@@ -185,9 +200,10 @@ def anims(s):
         loop=True, title='Stands')
 
     # the lumbering chase, reaching for the kid (aSEQ3_CHASE, aSEQ4_CHASE)
-    run = gait(P(chest=(12, 0, 0), head=(-30, 0, 0)), stride=1.5, lift=0.26, stance=0.38, bounce=0.07, drop=0.12, lean=14, twist=12,
-               reach=reach(s), arm_swing=0.3, fore=0.6, arm_lift=0.3, arm_out=0.16, width=0.05, toe_off=40, heel=-16, sway=0.04)
-    add('run', 'aSEQ4_CHASE', 0.62, lambda t: M(run(t), G.CLAW), loop=True, title='Chases', events=[(0.0, 'step'), (0.5, 'step')])
+    # a heavy run: long strides, the body low and far forward, the claws reaching out in front
+    lumber = run(P(chest=(14, 0, 0), head=(-34, 0, 0)), stride=1.6, lift=0.36, stance=0.36, bounce=0.08, drop=0.14, lean=20, twist=10,
+                 reach=reach(s), pump=0.7, arm_out=0.18, width=0.06, toe_off=45, heel=-14)
+    add('run', 'aSEQ4_CHASE', 0.62, lambda t: M(lumber(t), G.CLAW, P(jaw=(14, 0, 0))), loop=True, title='Chases', events=[(0.0, 'step'), (0.5, 'step')])
 
     # holding the kid up in the right fist (aSEQ5_MKID)
     HOLD = M(LEGS, P(chest=(-4, 0, 10), head=(-10, 0, 14)), H(L=(0.3, -0.25, -0.8), R=(0.0, -0.8, 0.3)), P(elbowR=(1, 0.2, -0.3)), G.FIST,
@@ -206,9 +222,9 @@ def anims(s):
                ikL=(0.2, -0.16, 0, 0, 20), ikR=(0.2, 0.18, 0, 0, 24)),
              H(L=(0.7, -0.4, -0.45), R=(0.72, -0.4, -0.4)), P(elbowL=(1, 0.5, -0.2), elbowR=(1, 0.5, -0.2)), G.FIST)
     add('rise', 'aSEQ15', 1.2, spline((0, STANCE), (0.6, TALL), (1.0, TALL)), title='Rises', blend=0.1)
-    ROAR = M(TALL, P(head=(-24, 0, 0), chest=(-18, 0, 0), jaw=(28, 0, 0)), H(L=(0.85, -0.2, -0.2), R=(0.86, -0.2, -0.18)), G.CLAW)
+    ROAR = M(TALL, P(head=(8, 0, 0), chest=(-8, 0, 0), jaw=(30, 0, 0)), H(L=(0.85, -0.2, -0.2), R=(0.86, -0.2, -0.18)), G.CLAW)
     add('roar', 'aSEQ17', 1.0, layer(spline((0, TALL), (0.3, ROAR), (1.0, ROAR)), shake(0.6, 9)), title='Roars', events=[(0.3, 'roar')])
-    LAUGH = M(TALL, P(head=(-30, 0, 0), chest=(-16, 0, 0), jaw=(22, 0, 0)), H(L=(0.4, -0.5, -0.5), R=(0.42, -0.5, -0.5)))
+    LAUGH = M(TALL, P(head=(-4, 0, 0), chest=(-10, 0, 0), jaw=(24, 0, 0)), H(L=(0.4, -0.5, -0.5), R=(0.42, -0.5, -0.5)))
     add('laugh', 'aSEQ21_LAUGH', 0.7, layer(lambda t: LAUGH, lambda t: P(chest=(-4 * abs(math.sin(TAU * t * 2)), 0, 0), jaw=(8 * abs(math.sin(TAU * t * 2)), 0, 0),
                                                                     loc=(0, 0, 0.02 * abs(math.sin(TAU * t * 2))))), loop=True, title='Laughs')
 

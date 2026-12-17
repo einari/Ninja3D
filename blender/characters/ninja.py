@@ -34,10 +34,10 @@ EXPORT = dict(export_image_format='WEBP', export_image_quality=86, export_optimi
               export_optimize_animation_keep_anim_armature=True)
 # Albedo: the pictures are lit by night, so their navy is near black (#000737 .. #001747); the suit is
 # painted the navy a lamp would show, and the scenes' light brings it back down.
-C = dict(suit='#1d2a6c', suit_d='#060a26', suit_hi='#4a5cb0', mask='#141a3c', mask_d='#04060e', mask_hi='#2e3a70',
+C = dict(suit='#3c2c62', suit_d='#120a26', suit_hi='#6a54a0', mask='#4a3468', mask_d='#160c28', mask_hi='#7a62a8',
          red='#b0161c', red_d='#3a0206', red_hi='#ff5a40', wrap='#b47a60', wrap_d='#4a2418', wrap_hi='#e8b090',
          lacquer='#0c0c14', steel='#b8c4d4', hilt='#5a0a0e', gold='#c89a3a',
-         skin='#b47a60', dark='#4a2418', hi='#e8b090', lip='#141a3c', brow='#141a3c', hair='#141a3c')
+         skin='#b47a60', dark='#4a2418', hi='#e8b090', lip='#2a1c44', brow='#2a1c44', hair='#2a1c44')
 HEAD_K = 0.96
 FACE = G.Face(jaw=1.12, chin=1.05, brow=1.25, cheek=0.9, nose=0.8, nose_w=0.9, lips=0.6, scowl=1.2, neck=1.45, brows=False)
 STILLS = [('stand', 0.0, (-30, 6, 7.0, (0, 0, 1.1))), ('raise', 0.6, (-40, 4, 7.6, (0, 0, 1.2)))]
@@ -144,7 +144,7 @@ def build_mesh(s, ar, log=print):
 
     def mask_paint(Pw, n, ao, cav, Q):
         p = G.cloth(Q, n, ao, cav, C['mask'], C['mask_d'], C['mask_hi'], 0.8, 0.1, 5)
-        p.lay(0.55 * smoothstep(0.03, -0.01, Q[:, 2] + 0.25 * (Q[:, 1] + 0.06)), C['mask_d'])
+        p.lay(0.25 * smoothstep(0.03, -0.01, Q[:, 2] + 0.25 * (Q[:, 1] + 0.06)), C['mask_d'])
         return p
     head = G.Piece('head', HF, mask_paint, lambda Pv, Q, k: G.head_weights(Q, FACE), 5200, out=H.out, inv=H.inv, sym=True, uv=1.4, reach=0.006,
                    hide=lambda Pv, Q: (Q[:, 2] < -0.19) | ((Q[:, 1] > -0.01) & (Q[:, 2] > -0.12)))
@@ -154,8 +154,8 @@ def build_mesh(s, ar, log=print):
     sl, x, y, z = Hd._box(Hd.lo, Hd.lo + Hd.n * Hd.v, 0)
     skull = np.minimum(Ell((0, 0.02, 0.036), (0.0815, 0.1025, 0.0925)).sd(x, y, z), HF.on(x, y, z))
     neck = Cone((0, 0.025, -0.06), (0, 0.04, -0.27), 0.074, 0.1).sd(x, y, z)
-    shell = smax(np.minimum(skull, neck) - 0.012, -(np.minimum(skull, neck) - 0.003), 0.003)
-    opening = np.sqrt((x / 0.06) ** 2 + ((z + 0.035) / 0.075) ** 2) - 1.0          # oval round the face
+    shell = smax(np.minimum(skull, neck) - 0.02, -(np.minimum(skull, neck) - 0.006), 0.004)
+    opening = np.sqrt((x / 0.072) ** 2 + ((z + 0.03) / 0.092) ** 2) - 1.0          # a wide oval round the face, as drawn
     shell = smax(shell, np.where(y < -0.03, -opening * 0.05, -1.0), 0.004)
     Hd.d = shell.astype(np.float32)
     a = np.arctan2(x, -(y - 0.02))
@@ -165,7 +165,7 @@ def build_mesh(s, ar, log=print):
 
     def hood_paint(Pw, n, ao, cav, Q):
         p = G.cloth(Q, n, ao, cav, C['red'], C['red_d'], C['red_hi'], 0.8, 0.12, 7)
-        op = np.sqrt((Q[:, 0] / 0.06) ** 2 + ((Q[:, 2] + 0.035) / 0.075) ** 2)
+        op = np.sqrt((Q[:, 0] / 0.072) ** 2 + ((Q[:, 2] + 0.03) / 0.092) ** 2)
         p.lay(0.6 * smoothstep(1.25, 1.02, op) * (Q[:, 1] < -0.02), C['red_d'])      # the edge rolls in
         return p
     hood = G.Piece('hood', Hd, hood_paint, lambda Pv, Q, k: {'head': np.clip((Q[:, 2] + 0.2) / 0.08, 0, 1),

@@ -17,7 +17,7 @@ from core3d import sean_sculpt as SS
 from core3d.anim import Anim, layer, spline
 from core3d.dynamics import Chain
 from core3d.locks import Locks, bez
-from core3d.moves import M, P, arms, gait, lie_back, reach
+from core3d.moves import M, P, arms, lie_back, reach, run
 from core3d.rig import V, add_chain, humanoid
 from core3d.sculpt import Ell, Field, Fn, smax, smoothstep
 
@@ -27,11 +27,16 @@ DESCRIPTION = 'Out too late in 2035. Runs fast, but not fast enough.'
 FPS = 60
 EXPORT = dict(export_image_format='WEBP', export_image_quality=86, export_optimize_animation_size=True,
               export_optimize_animation_keep_anim_armature=True)
-C = dict(skin='#e8a878', dark='#9a5a3a', hi='#ffdcb0', red='#f08070', lip='#c07060', brow='#d89020', hair='#ffb000',
+C = dict(skin='#f8c4a0', dark='#c88060', hi='#ffe6d0', red='#f8a090', lip='#c06058', brow='#e0a020', hair='#ffe040',
          shirt='#c02a52', shirt_d='#4a0a22', shirt_hi='#f06a8a', jeans='#2c4a80', jeans_d='#0c1a38', jeans_hi='#5a7ab8',
          shoe='#7a4a1a', shoe_d='#2a1406', shoe_hi='#b07a3a', sole='#3a2410', sole_d='#140a04')
-HEAD_K = 1.32
-FACE = G.Face(jaw=0.84, chin=0.78, brow=0.4, cheek=0.0, jowl=0.0, nose=0.7, nose_w=0.95, lips=0.8, lid=0.004, scowl=-1.2, neck=0.75)
+# A cartoon boy, as drawn: the head nearly as wide as his shoulders, big round eyes, a button nose
+HEAD_K = 1.78
+FACE = G.Face(jaw=0.8, chin=0.7, brow=0.3, cheek=0.0, jowl=0.4, nose=0.55, nose_w=1.05, lips=0.9, lid=0.004, scowl=-1.2, neck=0.62)
+# the eyes are drawn on bulges of the face, big ovals, white with a blue iris (the eyeballs of the kit are too
+# small for a cartoon face)
+EYE_C = (0.031, -0.081, 0.008)
+EYE_W, EYE_H = 0.021, 0.027
 STILLS = [('run', 0.25, (-40, 6, 4.4, (0, 0, 0.7)))]
 CHAINS = [Chain(['quiff1', 'quiff2'], 260, 10, 2.0, 0.7)]
 
@@ -49,7 +54,7 @@ def skeleton():
 
 def build_mesh(s, ar, log=print):
     T = G.Torso(s, 0.74, 0.8)
-    H = G.HeadSpace(s.at('head', 0.4), HEAD_K, 1.02, 1.0, -0.06)
+    H = G.HeadSpace(s.at('head', 0.4), HEAD_K, 1.08, 1.0, -0.1)
     core = G.torso_field(T, 0.003, 0.3, lo=(-0.3, -0.3, T.base - 0.12), hi=(0.3, 0.25, T.base + 0.6))
     sh, el, wr = (np.array(s.head(b)) for b in ('upperarm.L', 'forearm.L', 'hand.L'))
     kn, an = np.array(s.head('shin.L')), np.array(s.head('foot.L'))
@@ -129,8 +134,27 @@ def build_mesh(s, ar, log=print):
     shoes = G.Piece('shoes', SF, shoe_paint, lambda Pv, Q, sk: G.foot_weights(s, Pv), 1800, mirror=True, out=so, inv=si, uv=0.75, reach=0.006)
 
     # --- the big head
-    HF = G.head_sculpt(FACE)
-    head = G.Piece('head', HF, lambda Pw, n, ao, cav, Q: G.face_paint(Q, n, ao, cav, FACE, C, None, 0.0, 0.6),
+    def bulges(F):
+        F.add(Ell(EYE_C, (EYE_W, 0.012, EYE_H)), 0.008, sym=True)
+
+    def head_paint(Pw, n, ao, cav, Q):
+        p = G.face_paint(Q, n, ao, cav, FACE, C, None, 0.0, 0.6)
+        ax = np.abs(Q[:, 0])
+        front = Q[:, 1] < -0.06
+        e = np.hypot((ax - EYE_C[0]) / EYE_W, (Q[:, 2] - EYE_C[2]) / EYE_H)
+        p.lay(smoothstep(1.08, 0.98, e) * front, '#201010')                       # the ink round the eye
+        p.lay(smoothstep(0.98, 0.9, e) * front, '#f8f4f0')                        # the white
+        # iris and pupil, looking a little inwards and up (afraid: at the mutant)
+        ir = np.hypot(ax - EYE_C[0] + 0.003, Q[:, 2] - EYE_C[2] - 0.002)
+        p.lay(smoothstep(0.0115, 0.0105, ir) * front, '#2a5a9a')
+        p.lay(smoothstep(0.0062, 0.0055, ir) * front, '#080810')
+        p.lay(smoothstep(0.0028, 0.0022, np.hypot(ax - EYE_C[0] + 0.0005, Q[:, 2] - EYE_C[2] - 0.0055)) * front, '#ffffff')
+        # brows: thick strokes, lifted in the middle
+        bz = EYE_C[2] + EYE_H + 0.009 + 0.006 * smoothstep(0.045, 0.015, ax)
+        p.lay(smoothstep(0.0035, 0.002, np.abs(Q[:, 2] - bz)) * (ax > 0.012) * (ax < 0.05) * front, '#c07a10')
+        return p
+    HF = G.head_sculpt(FACE, extra=bulges)
+    head = G.Piece('head', HF, head_paint,
                    lambda Pv, Q, sk: G.head_weights(Q, FACE), 6800, out=H.out, inv=H.inv, sym=True, uv=2.0, reach=0.005,
                    hide=lambda Pv, Q: (Q[:, 2] < -0.19) | ((np.abs(Q[:, 0]) < 0.03) & (Q[:, 1] > -0.079) & (Q[:, 1] < -0.008) & (np.abs(Q[:, 2] - G.MOUTH_Z) < 0.018)))
 
@@ -144,13 +168,13 @@ def build_mesh(s, ar, log=print):
     Sc.d -= (0.0015 * G.ridge(np.arctan2(x, -(y - 0.02)) * 14 + z * 30, 1.4)).astype(np.float32)
 
     def scalp_paint(Pw, n, ao, cav, Q):
-        p = G.cloth(Q, n, ao, cav, C['hair'], '#a04a00', '#fff080', 0.5, 0.0, 12)
-        p.lay(0.4 * G.line(np.sin(np.arctan2(Q[:, 0], -(Q[:, 1] - 0.02)) * 60 + Q[:, 2] * 40), 0.3, 0.2), '#c06a00')
+        p = G.cloth(Q, n, ao, cav, C['hair'], '#c08a00', '#fff8a0', 0.5, 0.0, 12)
+        p.lay(0.4 * G.line(np.sin(np.arctan2(Q[:, 0], -(Q[:, 1] - 0.02)) * 60 + Q[:, 2] * 40), 0.3, 0.2), '#d09a10')
         return p
     scalp = G.Piece('scalp', Sc, scalp_paint, 'head', 2400, out=H.out, inv=H.inv, uv=0.7, reach=0.004)
 
     # --- the shock of hair: thick locks swept up and back from the crown
-    hm = G.material('kid_hair', image=G.strand_texture('kid_hair', '#b05a00', '#ffb000', '#fff070', 0.5), rough=0.5, double=True)
+    hm = G.material('kid_hair', image=G.strand_texture('kid_hair', '#c89000', '#ffe040', '#fffab0', 0.5), rough=0.5, double=True)
     L = Locks()
     r = np.random.default_rng(11)
     hp = lambda *a: H.pt(*a)
@@ -175,7 +199,7 @@ def build_mesh(s, ar, log=print):
                V(math.sin(a), math.cos(a), 0.2), lambda t: {'head': 1.0}, profile=lambda t: max(0.0, 1 - t ** 2.5), seed=60 + i)
     hair = L.object('Kid_hair', hm)
     em = G.material('kid_eyes', image=G.eye_texture('kid_eyes', '#3a5a7a', '#8ab0d0', '#f4f0ec', '#f0ece0', pupil=0.2, size=0.36), rough=0.15)
-    parts = [hair] + G.eyes_and_mouth(NAME, H, FACE, em)
+    parts = [hair] + [o for o in G.eyes_and_mouth(NAME, H, FACE, em) if 'eye' not in o.name]
     proxy = G.proxy_field(s, T, H, 0.8, 0.8, 0.72, 0.7)
     return G.build(NAME, ar, [head, scalp, shirt, hands, jeans, shoes], proxy, parts, log=log)
 
@@ -190,14 +214,14 @@ def anims(s):
         a.append(Anim(name, f'kid/{src}', dur, base, loop, title, list(events), wind, blend, floor))
 
     # running for his life, leaning far forward, fists pumping (aSEQ3_CHASE, aSEQ4_CHASE)
-    run = gait(P(chest=(10, 0, 0), head=(-26, 0, 0)), stride=0.62, lift=0.2, stance=0.34, bounce=0.05, drop=0.05, lean=22, twist=14,
-               reach=reach(s), arm_swing=0.55, fore=0.95, arm_lift=0.2, arm_out=0.08, width=0.015, toe_off=50, heel=-20)
-    add('run', 'aSEQ3_CHASE', 0.42, lambda t: M(run(t), G.FIST), loop=True, title='Runs', wind=(0, 6, 0))
+    sprint = run(P(chest=(8, 0, 0), head=(-12, 0, 0)), stride=0.78, lift=0.26, stance=0.3, bounce=0.045, drop=0.07, lean=24, twist=16,
+                 reach=reach(s), pump=1.1, arm_out=0.1, width=0.02, toe_off=55, heel=-14)
+    add('run', 'aSEQ3_CHASE', 0.42, lambda t: M(sprint(t), G.FIST), loop=True, title='Runs', wind=(0, 6, 0))
 
     # held up by the collar, kicking (aSEQ5_MKID, 6 pictures in a loop)
     HANG = M(P(loc=(0, 0, 0.0), hips=(-6, 0, 0), spine=(-4, 0, 0), chest=(-6, 0, 0), head=(-22, 0, 0),
                ikL=(0.04, -0.08, 0.08, 40, 0), ikR=(0.04, 0.06, 0.04, 30, 0)),
-             H(L=(0.85, -0.2, 0.25), R=(0.85, -0.1, 0.1)), G.OPEN)
+             H(L=(0.85, -0.2, 0.25), R=(0.85, -0.1, 0.1)), G.OPEN, P(jaw=(24, 0, 0)))
     KICK = M(HANG, P(head=(-14, 0, 8), ikL=(0.06, -0.2, 0.18, 10, 0), ikR=(0.04, 0.12, 0.02, 50, 0)), H(L=(0.9, -0.1, 0.4), R=(0.8, -0.3, 0.0)))
     add('held', 'aSEQ5_MKID', 0.6, spline((0, HANG), (0.5, KICK), (1.0, HANG), loop=True), loop=True, title='Held up, kicking',
         events=[(0.2, 'scream')], floor=False)

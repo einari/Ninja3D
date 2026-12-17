@@ -297,3 +297,66 @@ UP = (0.1, -0.05, 0.95)
 SIDE = (0.95, -0.05, -0.15)
 BACK = (0.15, 0.55, -0.7)
 HIP = (0.2, 0.08, -0.62)
+
+
+def _catmull(pts, q):
+    """Closed-free Catmull-Rom through pts [(q, a, b), ...] (q ascending 0..1) at q."""
+    for i in range(len(pts) - 1):
+        if q <= pts[i + 1][0] or i == len(pts) - 2:
+            break
+    q0, q1 = pts[i][0], pts[i + 1][0]
+    u = 0.0 if q1 == q0 else max(0.0, min(1.0, (q - q0) / (q1 - q0)))
+    p0, p1, p2, p3 = pts[max(0, i - 1)], pts[i], pts[i + 1], pts[min(len(pts) - 1, i + 2)]
+    out = []
+    for k in (1, 2):
+        a, b, c, d = p0[k], p1[k], p2[k], p3[k]
+        out.append(0.5 * ((2 * b) + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (-a + 3 * b - 3 * c + d) * u ** 3))
+    return out
+
+
+def run(base, stride=0.9, lift=0.3, stance=0.3, leg=0.8, bounce=0.06, drop=0.06, lean=18.0, twist=12.0, reach=None,
+        pump=1.0, arm_out=0.08, width=0.02, toe_off=55.0, heel=-12.0, head_counter=True, extra=None):
+    """A running cycle as fn(t), from the four keys animators use: contact (the front foot lands ahead
+    of the hips, the back leg pushes off), down (the body at its lowest, the knee bent), passing (the
+    support leg under the hips, the free foot tucked up behind and coming through high) and flight
+    (both feet off the ground, the swing knee driving forward). Each foot is on the ground for
+    ``stance`` of the cycle, so there are two flights per cycle when stance < 0.5. The arms pump against
+    the legs, elbows bent near 90 degrees, the front fist coming up to the chest."""
+
+    def foot(p):
+        if p < stance:
+            q = p / stance
+            dy = -stride * 0.32 + stride * 0.82 * q
+            pitch = heel * (1 - smooth01(q * 3)) + toe_off * smooth01((q - 0.6) * 2.5)
+            return dy, 0.0, pitch
+        q = (p - stance) / (1 - stance)
+        # through the air: heel kick up behind, through high under the hips, reach forward, down
+        dy, dz = _catmull([(0.0, stride * 0.5, 0.0), (0.22, stride * 0.48, lift * 1.15), (0.5, stride * 0.05, lift * 1.0),
+                           (0.78, -stride * 0.42, lift * 0.55), (1.0, -stride * 0.32, 0.0)], q)
+        pitch = toe_off * (1 - smooth01(q * 2.0)) + heel * smooth01((q - 0.65) * 3)
+        return dy, max(0.0, dz), pitch
+
+    def fn(t):
+        pl = t % 1.0
+        pr = (t - 0.5) % 1.0
+        ly, lz, lp = foot(pl)
+        ry, rz, rp = foot(pr)
+        # lowest at the middle of each stance, highest in each flight
+        b = -math.cos(2 * math.pi * ((t - stance * 0.5) * 2))
+        s_ = math.sin(2 * math.pi * (t + 0.25 - stance * 0.5))
+        tw = twist * s_
+        pose = P(loc=(0, 0, -drop + bounce * b), hips=(lean * 0.45, 0, tw), spine=(lean * 0.3, 0, -tw * 0.7),
+                 chest=(lean * 0.25, 0, -tw * 0.9), head=(-lean * 0.8 if head_counter else 0, 0, tw * 0.4),
+                 ikL=(width, ly, lz, lp), ikR=(width, ry, rz, rp))
+        if reach:
+            for side, sg in (('L', -s_), ('R', s_)):
+                fwd = max(0.0, sg)
+                y = -sg * 0.5 * reach * pump - 0.12 * reach
+                z = -(0.62 - 0.4 * fwd * pump) * reach
+                pose = merge(pose, P(**{f'h{side}': (arm_out * reach, y, z)}))
+        p = add(base, pose) if base else pose
+        if extra:
+            p = add(p, extra(t))
+        return p
+
+    return fn

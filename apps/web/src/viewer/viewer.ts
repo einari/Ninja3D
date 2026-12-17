@@ -1,6 +1,7 @@
 // The cast, one at a time: turn them, play their clips, and see the pictures of 1996 each clip copies.
 import { ArcRotateCamera, Color4, DirectionalLight, Engine, HemisphericLight, MeshBuilder, PBRMaterial, Scene, ShadowGenerator, Vector3 } from '@babylonjs/core';
 import { Actor, Cast } from '../render/actors.ts';
+import { Toon } from '../render/toon.ts';
 import { asset } from '../shared/asset.ts';
 
 const canvas = document.getElementById('view') as HTMLCanvasElement;
@@ -20,7 +21,8 @@ camera.wheelPrecision = 60;
 camera.minZ = 0.05;
 const key = new DirectionalLight('key', new Vector3(-0.5, -1, -0.6), scene);
 key.position = new Vector3(5, 10, 6);
-key.intensity = 2.5;
+key.intensity = 2.0;
+Toon.ref = 2.0 * 1 + 0.6;
 const fill = new HemisphericLight('fill', new Vector3(0, 1, 0), scene);
 fill.intensity = 0.6;
 const shadows = new ShadowGenerator(2048, key);
@@ -67,13 +69,38 @@ function play(name: string, src: string, li: HTMLElement): void {
 
 for (const id of ['ninja', 'kid', 'mutant']) who.add(new Option(id, id));
 who.onchange = () => void show(who.value);
-const start = location.hash.slice(1) || 'ninja';
+// #id[/clip[/share[/view]]]: a frozen pose from a camera preset (front, side, back, head, face3q), for checks
+const [start = 'ninja', hClip, hShare, hView] = location.hash.slice(1).split('/');
 who.value = start;
 await show(start);
+if (hClip) clip = hClip;
+const frozen = hShare !== undefined ? Number(hShare) : undefined;
+const views: Record<string, [number, number, number, number]> = {
+  // alpha, beta, radius (heights), target height (share of height)
+  front: [Math.PI / 2, 1.45, 2.2, 0.55], side: [0, 1.45, 2.2, 0.55], back: [-Math.PI / 2, 1.45, 2.2, 0.55],
+  head: [Math.PI / 2, 1.75, 0.5, 0.9], up: [Math.PI / 2, 1.95, 0.7, 0.9], face3q: [Math.PI / 2 + 0.6, 1.45, 0.5, 0.9], bust: [Math.PI / 2 + 0.3, 1.5, 0.9, 0.8],
+};
+let fixed = false;
 engine.runRenderLoop(() => {
   const dt = engine.getDeltaTime() / 1000;
   t += dt;
-  actor?.run(clip, t, dt);
+  if (frozen !== undefined && actor) {
+    actor.pose(clip, frozen, 1);
+    if (hView && views[hView] && !fixed) {
+      const [a, b, r, h] = views[hView];
+      const H = actor.ch.info.height;
+      // aim at the head bone when looking at the head
+      const head = actor.bone('head');
+      const target = h > 0.75 && head ? head.getAbsolutePosition().clone() : new Vector3(0, H * h, 0);
+      if (h > 0.75 && head) target.y += 0.06 * H;
+      camera.target.copyFrom(target);
+      camera.alpha = a;
+      camera.beta = b;
+      camera.radius = r * H;
+      fixed = t > 0.5;
+    }
+  } else actor?.run(clip, t, dt);
   scene.render();
 });
+(window as unknown as { viewer: { ready: boolean } }).viewer = { get ready() { return fixed || (frozen === undefined && t > 1); } };
 addEventListener('resize', () => engine.resize());
