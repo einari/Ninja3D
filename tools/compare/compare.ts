@@ -85,6 +85,8 @@ try {
     const o = original(s);
     const row = new Uint8Array(W * 2 * H * 4);
     const right = scaled(shot);
+    // OVERLAY=1: the right half is the 3D frame with the 1996 frame laid over it at half strength, to check alignment
+    if (process.env.OVERLAY) for (let k = 0; k < right.length; k += 4) for (let c = 0; c < 3; c++) right[k + c] = (right[k + c]! + o.rgba[k + c]!) >> 1;
     for (let y = 0; y < H; y++) {
       row.set(o.rgba.subarray(y * W * 4, (y + 1) * W * 4), y * W * 8);
       row.set(right.subarray(y * W * 4, (y + 1) * W * 4), y * W * 8 + W * 4);

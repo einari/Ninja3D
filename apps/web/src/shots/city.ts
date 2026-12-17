@@ -1,7 +1,7 @@
 // The city (gSEQ3), the chase up the street (aSEQ3_CHASE), the ninja on the tower (gSEQ7), the leap into
 // the clouds (gSEQ11).
 import { Vector3 } from '@babylonjs/core';
-import { aSEQ11_NINJA, gSEQ11_CLOUDS, gSEQ3_LAYER3, gSEQ7_BACK } from '../demo/files.ts';
+import { aSEQ11_NINJA, gSEQ11_CLOUDS, gSEQ7_BACK } from '../demo/files.ts';
 import { clamp, drawOf, mix, pictureOf, smooth } from './progress.ts';
 import type { Ctx, Shot } from './shot.ts';
 
@@ -9,14 +9,14 @@ const V = (x: number, y: number, z: number): Vector3 => new Vector3(x, y, z);
 
 function street(c: Ctx): void {
   c.sets.use('street');
-  c.stage.look({ sky: '#0a0c26', fog: 0.012, key: [0.5, -0.6, -0.6], keyColor: '#6a7aff', keyPower: 1.1, rimColor: '#ff5aa0', rimPower: 2.4,
-    ambient: '#2a2a5a', ambientPower: 0.6, bloom: 0.4 });
-  const neon = c.sets.mark('street', 'lamp_neon', [-7.5, 3.6, -4]);
+  // a cold moon from behind the ruins, the pink of the neon on the tenement's corner
+  c.stage.look({ sky: '#0a0e2a', fog: 0.009, fogColor: '#34487c', key: [0.35, -0.5, 0.8], keyColor: '#8a9cff', keyPower: 1.3,
+    rimColor: '#9ab0ff', rimPower: 1.6, ambient: '#4a4c90', ambientPower: 1.1, exposure: 1.15, bloom: 0.45, grain: 0 });
+  const neon = c.sets.mark('street', 'lamp_neon', [5, 5, -9]);
   c.stage.lamp.position.copyFrom(neon);
-  c.stage.lamp.diffuse.set(1, 0.25, 0.55);
-  c.stage.lamp.intensity = 14;
-  c.stage.lamp.range = 12;
-  c.fx.backdrop(gSEQ3_LAYER3, 240, 1.4, -10, 110, { brighten: 0.9 });
+  c.stage.lamp.diffuse.set(1, 0.3, 0.6);
+  c.stage.lamp.intensity = 16;
+  c.stage.lamp.range = 14;
 }
 
 /**
@@ -27,35 +27,53 @@ const city: Shot = {
   scenes: ['city'],
   update(c) {
     street(c);
-    const near = drawOf(c.frame, 28)?.y ?? 0;
-    const s = clamp((near + c.frac * 0.4) / 344);
-    const eased = s;
+    // the near layer scrolls rows 29..344 of 600: the crane descends with it
+    const near = drawOf(c.frame, 28)?.y ?? 29;
+    const eased = clamp((near - 29) / (344 - 29));
     const top = c.sets.mark('street', 'cam_top');
     const low = c.sets.mark('street', 'cam_street');
     const pos = Vector3.Lerp(top, low, eased);
     const look = Vector3.Lerp(c.sets.mark('street', 'look_top'), c.sets.mark('street', 'look_street'), eased);
-    c.stage.shoot(pos, look, 0.9);
+    c.stage.shoot(pos, look, 0.96);
   },
 };
+
+type Key = [number, number, number];
+
+/** A point on a path of [share, x, y] keys (set metres, Blender ground axes), in Babylon's axes with its heading. */
+function follow(keys: Key[], s: number): { x: number; z: number; yaw: number } | undefined {
+  if (s < keys[0]![0] || s > keys[keys.length - 1]![0]) return undefined;
+  const at = (q: number): [number, number] => {
+    let i = 0;
+    while (i < keys.length - 2 && q > keys[i + 1]![0]) i++;
+    const [s0, x0, y0] = keys[i]!;
+    const [s1, x1, y1] = keys[i + 1]!;
+    const u = clamp((q - s0) / (s1 - s0));
+    return [mix(x0, x1, u), mix(y0, y1, u)];
+  };
+  const [x, y] = at(s);
+  const [x2, y2] = at(Math.min(keys[keys.length - 1]![0], s + 0.01));
+  const [x1, y1] = at(Math.max(keys[0]![0], s - 0.01));
+  return { x, z: -y, yaw: Math.atan2(x2 - x1, -(y2 - y1)) };
+}
 
 /** aSEQ3_CHASE (45 pictures, 7 ticks each): far up the street the kid runs towards us, the mutant after him. */
 const chase: Shot = {
   scenes: ['city-chase'],
   update(c) {
     street(c);
-    c.stage.shoot(c.sets.mark('street', 'cam_street'), c.sets.mark('street', 'look_street'), 0.9);
+    c.stage.shoot(c.sets.mark('street', 'cam_street'), c.sets.mark('street', 'look_street'), 0.96);
     const pic = Math.max(0, pictureOf(c.frame, 31, 45));
     const s = clamp((pic + c.frac) / 45);
-    const far = c.sets.mark('street', 'chase_far');
-    const near = c.sets.mark('street', 'chase_near');
-    // the kid: from the far end to past the camera; the mutant comes into sight at picture 12, catches up
-    const k = Vector3.Lerp(far, near, mix(0.62, 1.0, smooth(0.0, 1.0, s)));
-    c.kid.show().place(k.x - 0.6, 0.15, k.z, 0).pose('run', c.ticks / 57.1 / 0.42, c.dt);
-    const u = smooth(0.25, 1.0, s);
-    if (u > 0) {
-      const p = Vector3.Lerp(far, near, mix(0.5, 0.97, u));
-      c.mutant.show().place(p.x + 0.8, 0.15, p.z - 3, 0).pose('run', c.ticks / 57.1 / 0.62, c.dt);
-    }
+    // as in the pictures (ground positions in the set's metres, x right, y away from the camera): the kid
+    // comes from far up the street on the left, over the mounds, past the camera and out at the right; the
+    // mutant shows far behind him once, then lunges in after him close to the camera
+    const kidPath: Key[] = [[0.1, -12, 32], [0.36, -5, 16], [0.53, -1.2, 8.0], [0.66, -0.4, 4.6], [0.77, 1.3, 4.2], [0.87, 3.4, 3.9], [0.95, 6, 3.8]];
+    const mutPath: Key[] = [[0.3, -10, 26], [0.42, -8, 20], [0.7, -4.8, 7.5], [0.77, -3.2, 6.0], [0.87, 0.3, 4.6], [1.0, 5, 4]];
+    const kp = follow(kidPath, s);
+    if (kp) c.kid.show().place(kp.x, 0, kp.z, kp.yaw).pose('run', c.ticks / 57.1 / 0.42, c.dt);
+    const mp = s < 0.42 || s > 0.7 ? follow(mutPath, s) : undefined;
+    if (mp) c.mutant.show().place(mp.x, 0, mp.z, mp.yaw).pose('run', c.ticks / 57.1 / 0.62, c.dt);
   },
 };
 
