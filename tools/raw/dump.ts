@@ -54,7 +54,7 @@ for (let i = 0; i < file_offsets.length; i++) {
 writeFileSync(new URL('index.json', out), JSON.stringify(index, null, 1));
 
 // Contact sheets: every picture of one symbol group, scaled to half size, on a grey ground.
-const sheets = new URL('raw/sheets/', root);
+const sheets = new URL('assets/sheets/', root);
 mkdirSync(sheets, { recursive: true });
 const groups = new Map<string, typeof index>();
 for (const entry of index) {

@@ -1,6 +1,6 @@
 """The ninja - hero of Ninja 2.
 
-From the pictures (raw/sheets/aSEQ1_NINJA, aSEQ9_NINJA, aSEQ12_NINJA, aSEQ22_NINJA, gSEQ20_STAND):
+From the pictures (assets/sheets/aSEQ1_NINJA, aSEQ9_NINJA, aSEQ12_NINJA, aSEQ22_NINJA, gSEQ20_STAND):
 a superhero build, enormous shoulders and chest over a narrow waist and long thin legs, in a
 skin-tight navy suit. A red hood frames a face hidden behind a dark mask, with two red eyes;
 two long red tails fly from the back of the hood. A red sash with a knot and two tails at the
@@ -309,7 +309,7 @@ def BL(d, c=(0, 0, 1)):
 
 
 def anims(s):
-    """One clip per animation of the 1996 pictures; ``source`` names the picture group in raw/sheets."""
+    """One clip per animation of the 1996 pictures; ``source`` names the picture group in assets/sheets."""
     H = lambda L=None, R=None: arms(s, L=L, R=R)
     TAU = 2 * math.pi
     a = []

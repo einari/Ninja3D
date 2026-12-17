@@ -73,9 +73,10 @@ export class Sets {
     return this.all.get(id);
   }
 
-  /** A named point of a set, as a vector. */
+  /** A named point of a set (a mark or a lamp), as a vector. */
   mark(id: string, name: string, fallback: [number, number, number] = [0, 0, 0]): Vector3 {
-    const p = this.all.get(id)?.info.marks[name] ?? fallback;
+    const info = this.all.get(id)?.info;
+    const p = info?.marks[name] ?? info?.lamps.find((l) => l.name === name)?.pos ?? fallback;
     return new Vector3(p[0], p[1], p[2]);
   }
 }

@@ -1,0 +1,13 @@
+html, body { margin: 0; height: 100%; background: #05060c; color: #9fb4c9; font: 13px/1.45 ui-monospace, Menlo, monospace; overflow: hidden; }
+#view { position: fixed; inset: 0 340px 0 0; width: calc(100vw - 340px); height: 100vh; outline: none; touch-action: none; }
+#panel { position: fixed; top: 0; right: 0; width: 340px; height: 100vh; overflow: auto; padding: 16px; box-sizing: border-box; background: #0a0c16; }
+h1 { font: 700 22px/1 system-ui, sans-serif; color: #c0141c; margin: 0 0 14px; letter-spacing: 0.1em; }
+h1 span { color: #9fb4c9; font-weight: 300; }
+select { background: #111428; color: inherit; border: 1px solid #2a2f50; font: inherit; padding: 2px 4px; }
+ol { padding-left: 20px; }
+li { cursor: pointer; padding: 2px 0; }
+li.on { color: #fff; }
+li small { opacity: 0.55; }
+figure { margin: 12px 0 0; }
+figure img { width: 100%; image-rendering: pixelated; background: #222; }
+figcaption { opacity: 0.5; font-size: 11px; }
