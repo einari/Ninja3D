@@ -74,17 +74,19 @@ looks at it, so each place is built once and the cameras are put where the paint
 paintings, from the chase to the walk into the fog, turn out to be one alley seen from seven places.
 [Sets](sets.md).
 
-![The alley: the paintings of 1996 above, the 3D set from the same cameras below](images/alley.jpg)
+![The alley in six scenes: 1996 left, 3D right](images/alley.jpg)
 
-Not everything is rebuilt. Skies, the far city, fog banks and clouds stay the paintings of 1996, decoded at
-run time from `NINJA2.000` and hung on curved backdrops behind the 3D world. They were painted to be far
-away, and they still are.
+Everything is rebuilt, down to the storm clouds of the intro and the fog at the end. The first version
+hung the paintings of 1996 behind the 3D world for skies, far cities and fog; it looked like a game in front
+of a picture, and the comparison showed it in every frame. Now skies are gradient domes, clouds and fog are
+metaballs painted by direction, the far cities are boxes in flat paint. The whole world is cel-shaded with
+ink lines on the characters, as the drawings are. [The look](the-look.md).
 
 ## Built anew: logos
 
-The title cards are the pictures themselves, made solid: each picture's outline becomes a distance field,
-extruded with rounded edges, with the picture projected on its face. The 3D NINJA has exactly the letters
-of 1996. [Logos](logos.md).
+Text is set again in fonts that match it, and the hand-drawn NINJA logos are traced into Bezier outlines,
+then extruded and bevelled in Blender. The credits are text too, so they are sharp at any resolution.
+[Logos](logos.md).
 
 ## Compared: how to make such a pair
 

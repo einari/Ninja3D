@@ -10,7 +10,7 @@ group and says so: its `source` in the character's JSON is the group's symbol.
 | ninja | `stand` | aSEQ1_NINJA | 15 pictures in a loop on the rock, the wind in his tails |
 | | `cross` | aSEQ7_BODY | arms crossed on the tower |
 | | `walk` | aSEQ22_NINJA | walks away into the fog (also: the legs walking in, aSEQ6_LEGS) |
-| | `crouch`, `leap` | aSEQ9_NINJA | 4 pictures twice, then 14: down, and up out of the picture |
+| | `crouch`, `leap` | aSEQ9_NINJA | 4 pictures twice (ready), then 14: down into a crouch, up like a shot, straight as a spear, out of the picture |
 | | `fall` | aSEQ11_NINJA | 30 pictures: arms spread in the air |
 | | `land` | aSEQ12_NINJA | 35: head first, flat on the ground, up, and he beckons |
 | | `guard` | aSEQ14 | he comes on, fists ready |
@@ -24,7 +24,7 @@ group and says so: its `source` in the character's JSON is the group's symbol.
 | | `hold` | aSEQ5_MKID | the kid in his right fist at arm's length |
 | | `surprise`, `turn` | aANGRY, aSEQ8 | he hears something, turns round |
 | | `stance`, `rise`, `roar` | aSEQ13, aSEQ15, aSEQ17 | the fight: he stands, growls, roars |
-| | `laugh`, `cut` | aSEQ21_LAUGH, aSEQ21_CUT | he laughs, and the cut goes through him |
+| | `laugh`, `cut` | aSEQ21_LAUGH, aSEQ21_CUT | he laughs; the cut is drawn across him, he screams, he falls apart (see [shots](shots.md#the-cut-and-the-head)) |
 | | `dead` | gSEQ22_BACK | what is left |
 
 ![1996 above (aSEQ12_NINJA, 35 pictures), the clip `land` below](images/clip-land.jpg)
@@ -51,6 +51,17 @@ add('land', 'aSEQ12_NINJA', 4.9, spline((0, DIVE), (0.11, FLAT, 'cut'), (0.3, TW
 
 Keys are placed where the pictures turn: the landing's dive lasts the first 11% of its 35 pictures, he lies
 flat until 72%, is up by 82% and beckons twice. The share of the clip is the share of the pictures.
+
+## A real run
+
+The first runs were CORE 3D's walking `gait` sped up: both feet never left the ground at once and the
+arms swung like a walker's. `moves.run()` is a running cycle from the four keys animators use: contact (the
+front foot lands ahead of the hips), down (the body lowest, the knee bent), passing (the free foot tucked up
+high behind, coming through under the hips) and flight (both feet off the ground). Each foot is on the
+ground for 30 to 36 percent of the cycle, so there are two flights a cycle; the swing foot follows a
+Catmull-Rom curve through heel-kick, passing and reach; the arms pump against the legs with the elbows bent;
+the body leans into the run. The kid sprints (stride 0.78 m, lean 24 degrees), the mutant lumbers (stride
+1.6 m, low, claws out, mouth open).
 
 ## Posing, not playing
 

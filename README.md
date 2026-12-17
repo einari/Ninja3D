@@ -43,7 +43,7 @@ The full write-up is in [docs/](docs/README.md). In short:
 - [From 2D to 3D](docs/2d-to-3d.md): the idea, what was kept, what was measured, what was built anew.
 - [The demo underneath](docs/the-demo-underneath.md): the port of 1996 and the display list the 3D reads.
 - [The original data](docs/original-data.md): `NINJA2.000`, 356 pictures, and what `raw/` holds.
-- [Characters](docs/characters.md), [animation](docs/animation.md), [sets](docs/sets.md), [logos](docs/logos.md):
+- [The look](docs/the-look.md), [characters](docs/characters.md), [animation](docs/animation.md), [sets](docs/sets.md), [logos](docs/logos.md):
   everything built with Blender, by scripts, from the pictures.
 - [Shots](docs/shots.md): the director, cameras, light, fades and effects.
 - [Checking](docs/checking.md) and [lessons learned](docs/lessons-learned.md).
@@ -58,8 +58,9 @@ node tools/raw/dump.ts                       # pictures of 1996 -> raw/pictures,
 node tools/raw/timeline.ts                   # the scene time table -> raw/timeline.json
 tools/build-models.sh characters             # ninja, kid, mutant -> assets/characters (about 1 min each)
 tools/build-models.sh characters ninja --reuse-mesh   # only the animation, keep the sculpt
-tools/build-models.sh sets                   # alley, wasteland, street, tower -> assets/sets
-tools/build-models.sh logos                  # the four title cards -> assets/logos
+tools/build-models.sh sets                   # alley, wasteland, street, tower, sky -> assets/sets
+uv run --with potracer --with pillow --with numpy python tools/trace/trace.py   # drawn lettering -> assets/vector
+tools/build-models.sh logos                  # title cards, NINJA logo, credits as lettering -> assets/logos
 tools/preview/preview.sh ninja views         # workbench pictures of a character, as a sheet
 tools/preview/preview.sh ninja anims         # every clip, six moments each
 ```
@@ -73,7 +74,8 @@ Every build also saves its `.blend` file in `blender/out/`, checked in as the ra
 assets/original/     NINJA2.000 (the graphics file of 1996) and the music, untouched
 assets/characters/   GLB + JSON per character: mesh, skin, clips, and what each clip copies
 assets/sets/         GLB + JSON per place: geometry, and named marks for people and cameras
-assets/logos/        the title cards, extruded from their pictures
+assets/vector/       the drawn NINJA lettering traced into curves (SVG and JSON)
+assets/logos/        the title cards, the logo and the credits as extruded lettering
 assets/sheets/       one contact sheet per picture group of 1996 (used by the viewer and the docs)
 raw/pictures/        all 356 pictures of NINJA2.000 as PNG, named after the demo's symbols
 raw/timeline.json    every scene, its start and end against the music, and what it draws

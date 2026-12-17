@@ -11,18 +11,19 @@ where people stand, `at_*`; where cameras stand and look, `cam_*`, `look_*`), it
 count. Marks are written in Babylon's coordinates (Blender `(x, y, z)` is `(x, z, -y)`), so a shot reads
 them as they are: `c.sets.mark('alley', 'cam_chase')`.
 
-The geometry kit is CORE 3D's environment kit (`core3d.env.Env`, `masonry`, `surface`): boxes, cylinders,
-tori, prisms, boulders, tyres and cables with box-mapped UVs, and procedural materials for render,
-masonry, slabs, planks, painted metal and far-off windows, baked to textures. `blender/sets/kit.py` holds
+The geometry kit is CORE 3D's environment kit (`core3d.env.Env`, `masonry`): boxes, cylinders, tori,
+prisms, boulders, tyres and cables with box-mapped UVs. The materials are painted and flat
+(`sets/toonkit.py`, see [the look](the-look.md)). `blender/sets/kit.py` holds
 what the sets share: the blue night materials, barrels, crates, stacks of tyres, round vents, sewer
 gratings, drainpipes, and `cityscape()`, rows of dark blocks with a few lit windows for every horizon.
 
 | Set | Paintings | Triangles | Built |
 |---|---|---|---|
 | `alley` | gSEQ4_LAYER1, gSEQ5_BACK, gSEQ6_BACK, gSEQ8_BACK, gSEQ9_LAYER1, gSEQ13_BACK, gSEQ22_BACK | 11,700 | the alley and its end wall, the door under the lamp, the fence, the street beyond the pillar |
-| `wasteland` | gSEQ1_LAYER3 | 16,500 | the ridge of rock he stands on, stones, the skull on a pole, the plain |
-| `street` | gSEQ3_LAYER1, gSEQ3_LAYER2 | 15,500 | the tenement with fire escapes and the washing line, the WILDHOUSE neon, lamps, the street, a car |
-| `tower` | gSEQ7_BACK, gSEQ7_NINJA | 5,400 | the roof with parapet, water tank, vents, antenna, and the city 60 m below |
+| `wasteland` | gSEQ1_LAYER1..3 | 620,000 | the storm clouds, the plain, the city, the rocks, the skull on a pole |
+| `street` | gSEQ3_LAYER1..3 | 59,600 | the lamp, the tenement and its neon, the overpass, the ruined city |
+| `tower` | gSEQ7_BACK, gSEQ7_NINJA | 12,200 | his low wall, the car park, rows of tenements, the haze |
+| `sky` | gSEQ11_MBLURR, gSEQ11_CLOUDS, the fight's grounds | 32,500 | the tube of streaks, the cloud sea, the charged blue |
 
 ## Seven paintings, one alley
 
@@ -32,7 +33,7 @@ paintings are one place, painted from seven cameras: the same door in a recess, 
 light from the lamp over it, the same two round vents with slats, the sewer grating at the foot of the
 wall, the red-brown fence to the right with barrels, tyres and crates against it.
 
-![The paintings of 1996 above, the alley from the same cameras below](images/alley.jpg)
+![The alley in six scenes: 1996 left, 3D right](images/alley.jpg)
 
 So the alley is built once. Its end wall is at y = 8 m, the door 1.4 m wide in a recess of 0.7 m, the lamp
 2.5 m up with a warm point light under it (the only warm light in the alley, as in the paintings); the
@@ -40,14 +41,26 @@ walls are 5 m to each side; the alley runs 34 m to where it opens on the ruined 
 camera is a mark: where the painter must have stood to see what he painted, found by putting the camera
 there and comparing the preview render with the painting.
 
-## What stays painted
+## Everything modelled
 
-Skies, distant cities, fog banks, clouds: the paintings of 1996 are decoded at run time
-(`render/pictures.ts` reads `NINJA2.000`, palette and all) and hung on curved backdrops
-(`Effects.backdrop`): a band of a cylinder round the camera, unlit, colour 0 transparent. The intro's storm
-sky and sea with the far city, the street's skyline, the ruined city beyond the alley's end, the clouds of
-the fall, the fog drifting across the alley's end. They were painted to be far away and look right there;
-modelled again they would have looked worse and cost more.
+Since the second version nothing is a painting hung behind the world. What the paintings of 1996 have far
+away is modelled at its real size and distance, in flat paint ([the look](the-look.md)):
+
+- **The intro** (`wasteland.py`): the storm is 32 masses of metaball cloud 1.3 to 2.9 km away, curls along
+  their undersides, a dark ceiling over them, painted by direction so that the four moonlit breaks of
+  gSEQ1_LAYER1 are where the painting has them, with shafts of light under them. The plain runs flat to the
+  horizon; the city is 95 towers on a rise 1.9 km away, spires and two needles, a few windows lit; roads run
+  from it. The skull on its pole and the rocks are where the near layer has them.
+- **The street** (`street.py`): the lamp at the corner with its signs and floodlight, the tenement with
+  its rounded corner, the arched door and the neon WILDHOUSE as glowing tubes in a script font, fire
+  escapes and the washing line; the overpass on its pillar with round lamps and hanging cables; the ruined
+  city in the fog with shafts of light.
+- **The alley's open end** (`alley.py`): two pillars on plinths, ruins paler with distance, a rolling bank
+  of fog; the lamp's cone of light over the door.
+- **The city behind the ninja** (`tower.py`): his low wall, the car park, three rows of tenements with
+  their windows in grids, gantries in the haze.
+- **The sky** (`sky.py`): the leap's tube of streaks (the 1996 motion blur picture, painted procedurally
+  and scrolled), the cloud sea under a moonbeam, and the charged blue round the fight's close-ups.
 
 ## Lights
 

@@ -39,22 +39,29 @@ show, the shots' blue key brings it back to the pictures' colour.
 
 **Read the colour, then ask what light it was painted under.**
 
-## Some things should stay painted, and keep their own scroll
+## Match the style before the detail
 
-The intro's sky and sea were first one painting each on a fixed backdrop, and the 3D camera trucked past
-them. The parallax was the 3D one, not 1996's, and the far city on the right of the sea was never in the
-picture. Turning each backdrop by its own layer's scroll in the display list put the city where 1996 has
-it, at every second. Then the modelled plain in front hid the painted sea under a dark floor; letting the
-ground drop away behind the ridge let the painting take over at the horizon. And the glow layer, which
-makes eyes and lamps shine, made every painting soft: they are unlit, so emissive. They are excluded now.
+The first version was made to look good as 3D: soft light, photographic grime, the paintings of 1996 hung
+behind it, the letters of the logos extruded from their pixels. Every frame of the comparison said "a game
+in front of a picture". The second version changed the style first (cel shading, ink, flat painted
+materials, everything modelled, lettering as lettering), and the same models immediately read as the same
+film. Then the details: proportions of the faces, the run, the cut.
 
-**Model what the camera moves past. Hang what was painted to be far away, and move it with its own numbers.**
+**Decide the look against the original before tuning anything else. A frame that is right in detail and
+wrong in style is wrong.**
 
-## Thin pixels need room
+## Some things only look right painted, until they are modelled with their own numbers
 
-The MELON & SCOOP card has letters with strokes one pixel wide. Its distance field, at one sample per
-pixel, smoothed the strokes away; the extruded card had no small print. Upsampling the mask three times
-before the distance transform kept them.
+The intro's clouds, modelled as random metaballs, looked like a carpet of blobs. Painting them by direction
+from the camera put the breaks in the clouds where the painting has them; fitting the camera to the
+layers' scrolls put the city and the skull where 1996 has them. Neither needed a picture behind the world.
+
+## Letters are not pixels
+
+The first logos were the pictures made solid through a distance field: thin strokes melted, every edge was
+a smoothed staircase, the credits were a bitmap on a card that blurred when the window grew. Typed text is
+now set in a matching font, drawn lettering traced into curves. The layout stays the original's because
+each line is fitted to the box its ink has in the picture.
 
 ## Tools pay for themselves on the first day
 

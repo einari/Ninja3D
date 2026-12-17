@@ -16,6 +16,10 @@ is the 3D app in headless Chrome, opened at `#t=<s>&freeze` and screenshot after
 
 ![The comparison sheet](images/compare.jpg)
 
+`compare.ts` also takes scene names: `compare.ts /tmp/x.png chase:8 cut:6` spreads 8 and 6 moments evenly
+through those scenes, for frame-by-frame checks. `OVERLAY=1` lays the 1996 frame over the 3D one at half
+strength, to line up cameras.
+
 Look for: is it the same scene; is the same person in the picture, the same size, at the same place; does
 he do the same thing; is the light from the same side; is it as dark. In the app the key C shows the same
 pair live.

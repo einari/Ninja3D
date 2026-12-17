@@ -20,6 +20,7 @@ with pictures side by side.
 
 | Page | Answers |
 |---|---|
+| [The look](the-look.md) | Why cel shading and ink, and how painted flat materials, skies and clouds are made |
 | [Characters](characters.md) | How are the ninja, the kid and the mutant sculpted, painted and skinned in Blender? |
 | [Animation](animation.md) | How does a clip copy a picture group of 1996, and stay in step with it? |
 
@@ -28,8 +29,8 @@ with pictures side by side.
 | Page | Answers |
 |---|---|
 | [Sets](sets.md) | How do seven paintings become one alley? Where do the cameras stand? |
-| [Logos](logos.md) | How does a picture become a 3D logo with exactly its letters? |
-| [Shots](shots.md) | How is each scene filmed? Light, fades, flashes, backdrops, effects |
+| [Logos](logos.md) | How are the title cards, the NINJA logos and the credits set as real lettering? |
+| [Shots](shots.md) | How is each scene filmed? Light, fades, flashes, the cut, effects |
 
 ## Working on it
 

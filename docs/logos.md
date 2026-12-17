@@ -1,48 +1,69 @@
 # Logos
 
-The title cards of 1996 are pictures: the MELON & SCOOP card, the line "IN THE YEAR 2035...", the red
-NINJA 2 that zooms in from far too big, and the credits' NINJA. In 3D they are the same pictures, made
-solid:
+The title cards of 1996 are pictures: the MELON & SCOOP card, the line "THE YEAR IS 2035 A.D.", the red
+NINJA with its 2 painted on stroke by stroke, and the credits: a white NINJA over a grey 2, and eight pages
+of text. In 3D all of it is lettering again, sharp at any size:
 
 ```sh
-tools/build-models.sh logos --preview      # assets/logos/<id>.glb, previews in $NINJA3D_PREVIEW/logos
+uv run --with potracer --with pillow --with numpy python tools/trace/trace.py   # assets/vector/*.svg, *.json
+tools/build-models.sh logos --preview                                            # assets/logos/<id>.glb
 ```
 
-![The four logos, extruded from their pictures](images/logos.jpg)
+![The logos](images/logos.jpg)
 
-## From a picture to a solid
+## Two kinds of letters
 
-`blender/build_logo.py`, for each logo:
+**Typed text is set in a font.** Most of the text of 1996 was typed in a paint program, in a font. Each is
+matched with a font on the machine that has the same shapes, and set again with Blender's text objects
+(`text()` in `blender/build_logo.py`):
 
-1. **The mask.** Every pixel that is not colour 0, from `raw/pictures/<file>.png`.
-2. **The distance.** A signed distance to the mask's edge in pixels: erosion counts how deep inside,
-   dilation how far outside, then a few passes of smoothing take out the city-block steps. Thin pixel text
-   (1-pixel strokes in the MELON card) is upsampled 2 or 3 times first, or its strokes melt away.
-3. **The field.** On a voxel grid half a pixel fine, the 2D distance is looked up bilinearly (no staircase)
-   and combined with the depth into a rounded slab: `length(max(a, b, 0)) + min(max(a, b), 0) - edge`,
-   where `a` is the 2D distance plus the edge radius and `b` the distance from the front and back faces.
-4. **The mesh.** OpenVDB meshes the field; `lowpoly` brings it to 30,000 triangles.
-5. **The colour.** UVs are projected from the front: every vertex gets the picture's pixel in front of it.
-   The colour image is the picture, brightened, with its colours grown outwards over the transparent pixels,
-   so the rounded edges and the sides take the colour of the outline they are next to.
+| Text | 1996 | Font |
+|---|---|---|
+| SCOOP, PRODUCTION 1995/96, mel on | a round bold sans | Arial Rounded Bold |
+| THE YEAR IS 2035A.D. | a rough hand-lettered face | Papyrus |
+| the credits' pages | a serif | Times New Roman |
+| Thanks to everybody at Funcom! | a typewriter | Andale Mono |
+| the yin-yang and the infinity signs | | Arial Unicode |
 
-The result has exactly the letters Melon painted, with their bevels and highlights, at any size, from any
-side.
+**Drawn lettering is traced.** The NINJA of the logo and of the credits are Melon's drawings, not a font.
+`tools/trace/trace.py` masks their colour, upsamples the mask eight times with a bicubic filter, blurs it a
+little so the edge follows the drawn curve and not the pixel steps, and traces it with potrace into Bezier
+curves (`assets/vector/ninja.svg`, open it in any editor). The 2 of the logo is painted on in seven strokes
+(aSEQ2_LOGO); each stroke is traced, so the 3D 2 grows as the 1996 one does. The last stroke, whole, is also
+the grey 2 behind the credits' NINJA, which in 1996 is mostly hidden behind the letters and can't be traced
+there.
 
-| Logo | Picture | Size | Depth |
-|---|---|---|---|
-| `ninja` | gSEQ2_LOGO | 4.0 × 1.44 m | 0.42 m |
-| `melonscoop` | gMELONSCOOP | 4.0 × 2.98 m | 0.10 m |
-| `year2035` | g2035 | 4.0 × 0.43 m | 0.08 m |
-| `credits` | gCREDITSLOGO | 4.0 × 2.12 m | 0.24 m |
+## The layout is Melon's
+
+Every piece is fitted to the box its ink has in the picture of 1996 (`fit()`): the box is measured once in
+pixels (`CREDITS` in `build_logo.py` lists every line of every page with its box), and the text is scaled
+to it with its own proportions kept to within 12 to 60 percent. So the 3D card has its lines where the 1996
+card has them, at the same size, but in real letters.
+
+Pieces are extruded and bevelled: the logo's NINJA 6 pixels deep with a 0.9 pixel bevel, the title text a
+little, the credits' text not at all (flat, unlit white, fading as the palette colour does). The glTF holds
+one node per part: `logo`, and for the credits `page1` .. `page8`.
 
 ## On screen
 
 - **The title cards** turn slowly towards the camera out of the dark while a light sweeps over their
-  letters; their brightness is the palette fade of 1996 (130 retraces up, a hold, 130 down).
+  letters; their brightness is the palette fade of 1996.
 - **The NINJA logo** flies away. In 1996 `BitmapZoom` shrinks it from 7,600 pixels wide to 54; in 3D its
-  distance is set so that its width on screen is the zoomed width, frame by frame: `dist = 2 / ((w/320) *
-  tan(fov/2) * aspect)`. When the eight shine pictures of aSEQ2_LOGO run over it, a point light passes
-  over the 3D letters.
-- **The credits logo** hangs over the eight pages of text, which are the pictures of 1996 on a card under
-  it, faded in and out with the colour the demo fades (`SetCol(4, n, n, n)`).
+  distance is set so its width on screen is the zoomed width, frame by frame. When the eight shine pictures
+  run, `Logo.only('two', n)` shows stroke n of the 2. Motion blur trails it as `MotionBlurr` did.
+- **The credits**: the logo where the card has it, turning a little; the page the demo shows; its text
+  fades with the colour the demo fades (`SetCol(4, n, n, n)`).
+
+## Traps
+
+- potracer (the pure Python potrace) treats dark as ink: pass the inverted mask.
+- Blender's font curves at default resolution make a million triangles for eight pages of text. Resolution
+  3 and no bevel for small flat text; resolution 6 for the logos.
+- Picking fonts by eye at 320 pixels is easy to get wrong: Trattatello looked right in a list and wrong on
+  the card. Compare on the card.
+
+## Where
+
+- `tools/trace/trace.py`, `assets/vector/` (traced outlines)
+- `blender/build_logo.py` (fonts, boxes, extrusion), `blender/out/logo_*.blend`
+- `apps/web/src/render/logos.ts`, `shots/opening.ts`, `shots/credits.ts`

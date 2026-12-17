@@ -154,8 +154,8 @@ def beyond(E, rnd):
     T.flat(E, 'ruin_near', '#3a4470')
     T.flat(E, 'ruin_mid', '#4c5684')
     T.flat(E, 'ruin_far', '#5e6894')
-    T.flat(E, 'fog_bank', '#7c80b8')
-    T.flat(E, 'fog_lit', '#a4a8d8')
+    T.flat(E, 'fog_bank', '#5a5e98')
+    T.flat(E, 'fog_lit', '#7a80b8')
     T.sky_dome(E, 'sky', [(0.0, '#3a4478'), (0.15, '#262e5c'), (0.5, '#10163a'), (1.0, '#080a22')], radius=2500)
     E.quad([(-200, END, 0), (200, END, 0), (200, END - 400, 0), (-200, END - 400, 0)], 'flags', uv='box')
     for k in range(70):

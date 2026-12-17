@@ -90,8 +90,26 @@ brown boots.
   those follows the chest (`vest_weights`).
 - **The gauntlets** are the kit's hand field made fat (`fat = 1.8`) with a cone for the cuff.
 
+## The second version
+
+Compared frame by frame with the drawings, the first versions were too dark, too realistic and wrong in
+proportion. What changed:
+
+- **The mutant's face** is the drawn skull: a bigger head (`HEAD_K 1.22`, stretched 1.38 high), a huge jaw
+  and square chin, an angry brow low in the middle over deep sockets, cheekbones, a yellow face from brow to
+  chin rimmed in blue, the creases inked. His mouth opens on teeth: the jaw is a bone, `jaw=(30, 0, 0)` in a
+  pose opens it, and the roar, the laugh, the run and the cut all use it. His skin is the yellow-olive of the
+  drawings.
+- **The ninja** is purple, not navy, under the red hood; the hood's opening is wider; his eyes glow red
+  through the mask as slanted slits.
+- **The kid** is a cartoon boy: the head 1.78 times a man's, nearly as wide as his shoulders; big oval eyes
+  painted white with a blue iris, ringed in ink, on bulges of the face; thick brows lifted in fear; yellow
+  hair; his mouth open when he is held.
+
 ## How they are checked
 
 `tools/preview/preview.sh <id> views` renders each character in Blender's workbench from four sides and
 the head close, and puts them on one sheet; `anims` renders six moments of every clip. Those sheets were
-looked at next to the contact sheets of 1996 after every change. [Checking](checking.md).
+looked at next to the contact sheets of 1996 after every change. The viewer takes a frozen pose and a
+camera in its URL (`/viewer/#mutant/roar/0.6/head`), which is how the faces were tuned in the cel look the
+demo has. [Checking](checking.md).

@@ -45,9 +45,15 @@ Shots keep no state of their own, so seeking anywhere is exact.
 Most cameras are a set's marks: the painter's camera, sometimes nudged closer (`camera(c, 'end', 0.9,
 offset)`). Some follow the demo's numbers:
 
-- **intro**: trucks right with the near layer's scroll, 0.0075 m per pixel, behind the ninja's back.
-- **city**: cranes from the roofs (`cam_top`) to the street (`cam_street`) as the near layer scrolls its 344
-  rows.
+- **intro**: fitted to the three layers of 1996 to within two pixels: the camera pans with the far layer's
+  scroll (the clouds and the city are 2 km away, so only turning moves them) and trucks 7 mm per pixel of
+  the near layer's along a line 5.2 m in front of the ninja; field of view 0.48 rad from his size on screen.
+  The fit was a brute-force search over truck rate, distance, start and field of view against where he and
+  the skull cross the screen in a dozen frames.
+- **city**: cranes from the roofs (`cam_top`) to the street (`cam_street`) as the near layer scrolls from row
+  29 to 344.
+- **city-chase**: still; the kid and the mutant follow paths read off the sprites' positions in the 45
+  pictures of aSEQ3_CHASE (`follow()` in `shots/city.ts`).
 - **tower**: rises with the row at the centre of the 800-row picture, from his shins to his head.
 - **logo**: the logo moves, not the camera, to match `BitmapZoom`'s width.
 - **close-ups** of the mutant: `faceCam()` reads his head bone and stands in front of his face, at a distance
@@ -90,7 +96,22 @@ light: the key, the rim, the ambient and the painted sky all brighten with it.
 
 `render/effects.ts`, all switched off at every cut:
 
-- **Backdrops**: the paintings of 1996 on curved bands round the camera ([sets](sets.md#what-stays-painted)).
-- **Speed lines** in the fall, rushing down past him while the demo draws gSEQ11_MBLURR.
+- **Motion blur**: Babylon's object-based motion blur, its strength set by the shot (`look({ blur })`):
+  runners, the flying logo, the leap. In 1996 `MotionBlurr` averaged the screen with the last one.
+- **Streaks**: the leap and the drawn sword rush past the modelled tube of streaks, scrolled by the row
+  gSEQ11_MBLURR is drawn from.
+- **Speed lines** in the leap, rushing down past him.
+- **The cut**: see below.
 - **The slash**: aSEQ19 draws only a white arc. In 3D a crescent of light sweeps through the cut and fades.
 - **Blood**: a particle system at the mutant's chest when he is cut, at his neck in the head shot.
+
+## The cut and the head
+
+aSEQ21_CUT draws a thin red line across the mutant, from his left arm over the chest to his right arm, over
+eight pictures; then blood bursts along it and the arms drop. In 3D the line is a tube along half an ellipse
+in a tilted plane through his chest (`Effects.cutLine`), revealed with the pictures. At the burst a second
+instance of the mutant (`mutantTop`) is shown: the first keeps what is below the plane, the second what is
+above, by clip planes set per mesh while it draws (`Actor.slice`); the top half slides forward and down.
+
+The head (gSEQ21_HEAD) is the same trick with five planes: one at the neck, four round the head so the
+shoulders and the collar stay behind. It drifts through the dark blue, blood running from the neck.
