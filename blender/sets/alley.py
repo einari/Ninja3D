@@ -113,6 +113,10 @@ def build(E):
         E.box_mm((x0, END - 0.9, 1.6), (x1, END + 1.5, 1.9), 'dressed')
     K.sewer_arch(E, 2.9, END + 1.6, 0.8, 0.5)
 
+    # --- the dark mass in the foreground on the right of the chase painting (gSEQ4_LAYER1): a low roof
+    E.box_mm((1.4, -0.6, 0), (WIDTH, 3.2, 2.3), 'stucco_dark')
+    E.box_mm((1.3, -0.7, 2.3), (WIDTH, 3.3, 2.5), 'dressed')
+
     # --- junk along the walls
     for (x, y, s) in ((-4.3, -10, 0.55), (4.2, -17, 0.7), (-4.4, -20, 0.5)):
         K.crate(E, (x, y, 0), s, rnd.uniform(-20, 20))
@@ -133,7 +137,7 @@ def build(E):
     E.marker('at_center', (0, -2.0, 0))
     E.marker('at_end', (0, END + 3, 0))
     shots = {
-        'chase': ((-3.3, -9.5, 1.7), (0.7, BACK, 1.6), 50),
+        'chase': ((-3.0, -6.5, 4.6), (0.2, BACK, 0.4), 50),
         'caught': ((1.0, BACK - 5.4, 1.5), (2.2, BACK, 1.9), 52),
         'legs': ((0.7, -6.0, 0.35), (0.2, BACK, 2.0), 58),
         'above': ((-3.8, -3.0, 9.5), (0.3, BACK - 1.5, 0.0), 50),

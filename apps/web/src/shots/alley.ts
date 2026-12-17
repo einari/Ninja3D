@@ -43,9 +43,10 @@ const chase: Shot = {
     alley(c);
     camera(c, 'chase', 0.78);
     const s = runShare(c.m, c.frac);
-    const start = V(-9.5, 0, -4.2);
-    const corner = V(-3.0, 0, -5.0);
-    const door = V(0.9, 0, -6.6);
+    // as in aSEQ4_CHASE: in from the left, across in front of the door, behind the low roof on the right
+    const start = V(-3.6, 0, -0.2);
+    const corner = V(-0.8, 0, -3.2);
+    const door = V(2.8, 0, -5.8);
     const kidAt = (u: number): Vector3 => (u < 0.6 ? along(start, corner, u / 0.6) : along(corner, door, (u - 0.6) / 0.4));
     const k = kidAt(s * 1.12);
     c.kid.show().place(k.x, 0, k.z, yawTo(k, kidAt(Math.min(1, s * 1.12 + 0.05)) ) || 1.2).pose('run', s * 2.94 / 0.42, c.dt);

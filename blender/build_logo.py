@@ -29,7 +29,7 @@ PREVIEW = os.environ.get('NINJA3D_PREVIEW', '/tmp/ninja3d_preview')
 SUP = '/System/Library/Fonts/Supplemental/'
 FONTS = {
     'round': SUP + 'Arial Rounded Bold.ttf',
-    'year': SUP + 'Trattatello.ttf',
+    'year': SUP + 'Papyrus.ttc',
     'serif': SUP + 'Times New Roman.ttf',
     'mono': SUP + 'Andale Mono.ttf',
     'symbol': SUP + 'Arial Unicode.ttf',
@@ -226,8 +226,8 @@ def build_melonscoop():
 
 
 def build_year2035():
-    parts = [fit(text('THE YEAR IS', 'year', mat('year', '#d07a5c', rough=0.4), 'THE_YEAR_IS', extrude=0.1, bevel=0.004), (52, 111, 160, 127), keep=0.35),
-             fit(text('2035A.D.', 'year', mat('year', '#d07a5c', rough=0.4), 'A_D', extrude=0.1, bevel=0.004), (171, 111, 266, 127), keep=0.35)]
+    parts = [fit(text('THE YEAR IS', 'year', mat('year', '#d07a5c', rough=0.4), 'THE_YEAR_IS', extrude=0.1, bevel=0.004), (52, 111, 160, 127), keep=0.6),
+             fit(text('2035A.D.', 'year', mat('year', '#d07a5c', rough=0.4), 'A_D', extrude=0.1, bevel=0.004), (171, 111, 266, 127), keep=0.6)]
     return parts, (159, 119), 4.0 / 320
 
 
