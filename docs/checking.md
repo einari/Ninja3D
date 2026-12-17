@@ -33,8 +33,8 @@ the paintings in `raw/pictures/` (see the alley's picture in [sets](sets.md)).
 
 `node tools/shot/shot.ts '<url>' /tmp/out 'ready:||wait:2000||shot:a||eval:<js>'` opens the app in headless
 Chrome, takes screenshots and evaluates expressions; `window.ninja3d` exposes the machine (`m`), the stage
-and the clock. That is how the black title card was found: `eval:ninja3d.stage.brightness` said 0 while
-the demo's bank said −12.
+and the clock. That is how the black title card was explained: `eval:` of the stage's brightness said 0
+while the logo was there, lit, in front of the camera.
 
 ## Tests
 

@@ -39,13 +39,16 @@ show, the shots' blue key brings it back to the pictures' colour.
 
 **Read the colour, then ask what light it was painted under.**
 
-## Some things should stay painted
+## Some things should stay painted, and keep their own scroll
 
-The first wasteland had a modelled plain with a procedural mud texture under a sky backdrop; it looked like
-a wet carpet. The painted sea of 1996 behind a modelled near ground looked right at once. The same for
-clouds, fog and far cities.
+The intro's sky and sea were first one painting each on a fixed backdrop, and the 3D camera trucked past
+them. The parallax was the 3D one, not 1996's, and the far city on the right of the sea was never in the
+picture. Turning each backdrop by its own layer's scroll in the display list put the city where 1996 has
+it, at every second. Then the modelled plain in front hid the painted sea under a dark floor; letting the
+ground drop away behind the ridge let the painting take over at the horizon. And the glow layer, which
+makes eyes and lamps shine, made every painting soft: they are unlit, so emissive. They are excluded now.
 
-**Model what the camera moves past. Hang what was painted to be far away.**
+**Model what the camera moves past. Hang what was painted to be far away, and move it with its own numbers.**
 
 ## Thin pixels need room
 
@@ -55,6 +58,7 @@ before the distance transform kept them.
 
 ## Tools pay for themselves on the first day
 
-The comparison sheet took an hour to write. It found the swapped close-ups, the black scenes, the falling
-mutant, the camera inside the mutant's shoulder and the kid hanging into the frame of a close-up, each in
-seconds. CORE 3D taught the same lesson; it is worth repeating.
+The comparison sheet is about a hundred lines. It found the swapped close-ups, the black scenes, the falling
+mutant, the camera inside the mutant's shoulder, the kid hanging into a close-up of the mutant's face, the
+missing city of the intro and the soft paintings, each at a glance. CORE 3D taught the same lesson; it is
+worth repeating.

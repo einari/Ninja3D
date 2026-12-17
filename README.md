@@ -64,7 +64,8 @@ tools/preview/preview.sh ninja views         # workbench pictures of a character
 tools/preview/preview.sh ninja anims         # every clip, six moments each
 ```
 
-The `.blend` files land in `blender/out/` (not checked in): open them to look at what a script made.
+Every build also saves its `.blend` file in `blender/out/`, checked in as the raw Blender files: characters
+(sculpt, rig, clips), sets and logos, to open and look at what a script made.
 
 ## Layout
 
@@ -77,6 +78,7 @@ assets/sheets/       one contact sheet per picture group of 1996 (used by the vi
 raw/pictures/        all 356 pictures of NINJA2.000 as PNG, named after the demo's symbols
 raw/timeline.json    every scene, its start and end against the music, and what it draws
 blender/             the Blender scripts: core3d/ (the kit, from CORE 3D), characters/, sets/, build*.py
+blender/out/         the .blend files the scripts made
 apps/web/src/demo/   the demo of 1996 in TypeScript, with the display list
 apps/web/src/render/ the 3D side: stage, actors, sets, logos, pictures as textures, effects
 apps/web/src/shots/  one shot per scene of 1996, the director that runs them
