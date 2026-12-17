@@ -34,7 +34,7 @@ EXPORT = dict(export_image_format='WEBP', export_image_quality=86, export_optimi
               export_optimize_animation_keep_anim_armature=True)
 # Albedo: the pictures are lit by night, so their navy is near black (#000737 .. #001747); the suit is
 # painted the navy a lamp would show, and the scenes' light brings it back down.
-C = dict(suit='#3c2c62', suit_d='#120a26', suit_hi='#6a54a0', mask='#4a3468', mask_d='#160c28', mask_hi='#7a62a8',
+C = dict(suit='#563e86', suit_d='#24143e', suit_hi='#8068b8', mask='#5e4488', mask_d='#24143e', mask_hi='#8a70bc',
          red='#b0161c', red_d='#3a0206', red_hi='#ff5a40', wrap='#b47a60', wrap_d='#4a2418', wrap_hi='#e8b090',
          lacquer='#0c0c14', steel='#b8c4d4', hilt='#5a0a0e', gold='#c89a3a',
          skin='#b47a60', dark='#4a2418', hi='#e8b090', lip='#2a1c44', brow='#2a1c44', hair='#2a1c44')

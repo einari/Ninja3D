@@ -6,6 +6,11 @@
   "gSEQ11_CLOUDS"
  ],
  "marks": {
+  "at_aura": [
+   500.0,
+   -1.6,
+   -0.0
+  ],
   "at_rise": [
    0.0,
    -60.0,
@@ -18,5 +23,5 @@
   ]
  },
  "lamps": [],
- "triangles": 31538
+ "triangles": 32498
 }

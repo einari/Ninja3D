@@ -1,6 +1,6 @@
 // The alley: seven paintings of 1996 are one place seen from different cameras (blender/sets/alley.py).
 // Babylon coordinates: the door is at z = -8, the open end at z = +26; actors with yaw 0 face +z.
-import { Plane, Quaternion, Vector3 } from '@babylonjs/core';
+import { Plane, Quaternion, StandardMaterial, Texture, Vector3 } from '@babylonjs/core';
 import {
   aSEQ12_NINJA, aSEQ21_CUT, aSEQ9_NINJA, aSEQ22_NINJA,
 } from '../demo/files.ts';
@@ -220,18 +220,31 @@ const fight: Shot = {
         break;
       }
       case 'ninja-up':
-      case 'ninja-close':
-      case 'attack': {
-        alley(c, blue);
+      case 'ninja-close': {
+        // aSEQ14 and aSEQ16: he comes on, fists ready, against the charged blue of the close-ups
+        c.sets.use('sky');
+        c.stage.look({ ...blue, fog: 0, grain: 0 });
         c.mutant.show(false);
-        // aSEQ14 and aSEQ16: he comes on, fists ready, the camera backing away before him
-        const coming = scene !== 'attack';
-        const step = coming ? s * (scene === 'ninja-up' ? 1.4 : 0.8) : 0;
-        c.ninja.place(ninjaAt.x, 0, ninjaAt.z - step, Math.PI + 0.1);
-        c.ninja.pose(coming ? 'walk' : 'draw', coming ? c.ticks / 57.1 / 1.6 : s, c.dt);
+        const at = c.sets.mark('sky', 'at_aura');
+        const step = s * (scene === 'ninja-up' ? 1.2 : 0.6);
+        c.ninja.place(at.x, at.y, at.z + step, 0).pose('walk', c.ticks / 57.1 / 1.6, c.dt);
         const close = scene !== 'ninja-up';
-        const t = V(ninjaAt.x, close ? 1.75 : 1.3, ninjaAt.z - step);
-        c.stage.shoot(V(t.x + 0.3, t.y - (close ? 0.2 : 0.7), t.z - (close ? 1.9 : 3.6)), t, close ? 0.62 : 0.85);
+        const t = V(at.x, at.y + (close ? 1.75 : 1.5), at.z + step);
+        c.stage.shoot(V(t.x - 0.25, t.y - (close ? 0.25 : 0.35), t.z + (close ? 1.9 : 2.1)), t, close ? 0.62 : 0.72);
+        break;
+      }
+      case 'attack': {
+        // gSEQ18_ATTACK over gSEQ11_MBLURR: he draws the sword, the blue streaks rushing past behind him
+        c.sets.use('sky');
+        c.stage.look({ ...blue, fog: 0, grain: 0, keyPower: 2.0 });
+        c.mutant.show(false);
+        const at = c.sets.mark('sky', 'at_rise');
+        c.ninja.place(at.x, at.y, at.z, 0).pose('draw', s, c.dt);
+        c.stage.shoot(V(at.x + 0.4, at.y + 1.3, at.z + 2.6), V(at.x, at.y + 1.55, at.z), 0.75);
+        const st = c.stage.scene.getMaterialByName('streaks') as StandardMaterial | null;
+        const tex = st?.emissiveTexture as Texture | null;
+        const blur = c.frame.draws.find((d) => d.pic === 174);
+        if (tex) tex.vOffset = (blur ? blur.y : 0) / 256;
         break;
       }
       case 'flash':
