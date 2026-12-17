@@ -28,7 +28,7 @@ sys.path.insert(0, HERE)
 
 from core3d.env import Env  # noqa: E402
 
-ALL = ['alley', 'street', 'wasteland', 'tower']
+ALL = ['alley', 'wasteland', 'street', 'tower']
 OUT_BLEND = os.path.join(HERE, 'out')
 OUT = os.path.join(ROOT, 'assets', 'sets')
 PREVIEW = os.environ.get('NINJA3D_PREVIEW', '/tmp/ninja3d_preview')

@@ -1,0 +1,38 @@
+{
+ "id": "wasteland",
+ "title": "The wasteland",
+ "paintings": [
+  "gSEQ1_LAYER1",
+  "gSEQ1_LAYER2",
+  "gSEQ1_LAYER3"
+ ],
+ "marks": {
+  "at_ninja": [
+   0.0,
+   0.02,
+   -0.2
+  ],
+  "cam_intro": [
+   -1.0,
+   1.55,
+   5.0
+  ],
+  "look_intro": [
+   1.0,
+   2.2,
+   -30.0
+  ],
+  "cam_logo": [
+   0.0,
+   2.0,
+   3.0
+  ],
+  "look_logo": [
+   0.0,
+   4.0,
+   -30.0
+  ]
+ },
+ "lamps": [],
+ "triangles": 16452
+}
