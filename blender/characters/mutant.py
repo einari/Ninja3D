@@ -1,6 +1,6 @@
 """The mutant - the brute who chases the kid.
 
-From the pictures (raw/sheets/aSEQ3_CHASE, aSEQ14, aSEQ16, aSEQ21_LAUGH, aANGRY): a giant,
+From the pictures (assets/sheets/aSEQ3_CHASE, aSEQ14, aSEQ16, aSEQ21_LAUGH, aANGRY): a giant,
 hunched so far that the small head sits low between two mountains of shoulder. The skin is a
 sickly olive yellow, every muscle drawn. A dark purple-navy vest hangs open over a bare chest and
 belly, with a high padded collar that rises behind the head. The head is a blue helmet-mask with a

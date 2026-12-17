@@ -1,6 +1,6 @@
 """The kid - chased through the streets by the mutant.
 
-From the pictures (raw/sheets/aSEQ3_CHASE, aSEQ4_CHASE, aSEQ5_MKID): a small boy with a big
+From the pictures (assets/sheets/aSEQ3_CHASE, aSEQ4_CHASE, aSEQ5_MKID): a small boy with a big
 cartoon head, a wild shock of orange-yellow hair standing up and back, big blue-grey eyes and a
 small snub nose; a raspberry-red sweatshirt with long sleeves, dark blue jeans, chunky brown
 shoes. He runs leaning far forward with his fists pumping.
