@@ -85,7 +85,7 @@ const logo: Shot = {
     const z = c.frame.draws.find((d) => d.op === 'zoom')?.zoom;
     const w = z?.w ?? 320;
     const l = c.logos.ninja.show().glow(0.05);
-    c.stage.look({ sky: '#000000', fog: 0, key: [0.3, -0.4, -1], keyColor: '#ffe0d0', keyPower: 3.5, rimColor: '#ff5040', rimPower: 3,
+    c.stage.look({ blur: 1.5, sky: '#000000', fog: 0, key: [0.3, -0.4, -1], keyColor: '#ffe0d0', keyPower: 3.5, rimColor: '#ff5040', rimPower: 3,
       ambient: '#301818', ambientPower: 0.4, bloom: 0.8, vignette: 2.5 });
     const fov = 0.7;
     const aspect = c.stage.width / Math.max(1, c.stage.height);

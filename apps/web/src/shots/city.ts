@@ -62,6 +62,7 @@ const chase: Shot = {
   scenes: ['city-chase'],
   update(c) {
     street(c);
+    c.stage.motion.motionStrength = 1.2;
     c.stage.shoot(c.sets.mark('street', 'cam_street'), c.sets.mark('street', 'look_street'), 0.96);
     const pic = Math.max(0, pictureOf(c.frame, 31, 45));
     const s = clamp((pic + c.frac) / 45);
@@ -105,7 +106,7 @@ const air: Shot = {
   scenes: ['air'],
   update(c) {
     c.sets.use('sky');
-    c.stage.look({ sky: '#0a1448', fog: 0.0, key: [0.0, -1, 0.15], keyColor: '#c0d0ff', keyPower: 2.2, rimColor: '#e0e8ff', rimPower: 3.0,
+    c.stage.look({ blur: 1.0, sky: '#0a1448', fog: 0.0, key: [0.0, -1, 0.15], keyColor: '#c0d0ff', keyPower: 2.2, rimColor: '#e0e8ff', rimPower: 3.0,
       ambient: '#3a5ab0', ground: '#0a1030', ambientPower: 0.9, bloom: 0.5, exposure: 1.1, grain: 0 });
     const pic = Math.max(0, pictureOf(c.frame, aSEQ11_NINJA, 30));
     const t = c.ticks / 57.1;

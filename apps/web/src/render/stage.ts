@@ -10,6 +10,7 @@ import {
   PointLight,
   Scene,
   ShadowGenerator,
+  MotionBlurPostProcess,
   StandardMaterial,
   UniversalCamera,
   Vector3,
@@ -40,6 +41,8 @@ export interface Look {
   contrast: number;
   vignette: number;
   grain: number;
+  /** Motion blur of what moves fast (runners, the flying logo), as 1996's MotionBlurr trails: 0 off */
+  blur?: number;
 }
 
 const DEFAULT: Look = {
@@ -64,6 +67,7 @@ export class Stage {
   readonly lamp: PointLight;
   readonly shadows: ShadowGenerator;
   readonly glow: GlowLayer;
+  readonly motion: MotionBlurPostProcess;
   readonly pipeline: DefaultRenderingPipeline;
   /** The look now in force */
   current: Look = { ...DEFAULT };
@@ -120,6 +124,12 @@ export class Stage {
     };
 
     const pipe = (this.pipeline = new DefaultRenderingPipeline('look', true, scene, [this.camera]));
+    // object-based motion blur: smears what moves between two frames, so a runner's limbs and a flying logo
+    // trail as they do in 1996 (the screen there was averaged with the last one)
+    this.motion = new MotionBlurPostProcess('motion', scene, 1.0, this.camera);
+    this.motion.isObjectBased = true;
+    this.motion.motionBlurSamples = 16;
+    this.motion.motionStrength = 0;
     pipe.samples = low ? 1 : 4;
     pipe.fxaaEnabled = true;
     pipe.bloomEnabled = !low;
@@ -159,6 +169,7 @@ export class Stage {
     this.ambient.groundColor = Color3.FromHexString(o.ground);
     this.ambient.intensity = o.ambientPower;
     this.pipeline.bloomWeight = o.bloom;
+    this.motion.motionStrength = o.blur ?? 0;
     this.pipeline.bloomThreshold = 0.7;
     const ip = this.pipeline.imageProcessing;
     ip.exposure = o.exposure;

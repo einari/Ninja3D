@@ -40,7 +40,7 @@ const yawTo = (from: Vector3, to: Vector3): number => Math.atan2(to.x - from.x, 
 const chase: Shot = {
   scenes: ['chase'],
   update(c) {
-    alley(c);
+    alley(c, { blur: 1.2 });
     camera(c, 'chase', 0.78);
     const s = runShare(c.m, c.frac);
     // as in aSEQ4_CHASE: in from the left, across in front of the door, behind the low roof on the right
