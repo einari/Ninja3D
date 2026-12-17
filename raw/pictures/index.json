@@ -1,0 +1,3206 @@
+[
+ {
+  "index": 0,
+  "name": "gSEQ1_LAYER1",
+  "file": "000_gSEQ1_LAYER1.png",
+  "type": "PBM",
+  "width": 700,
+  "height": 269,
+  "colours": 11
+ },
+ {
+  "index": 1,
+  "name": "gSEQ1_LAYER2",
+  "file": "001_gSEQ1_LAYER2.png",
+  "type": "PBM",
+  "width": 700,
+  "height": 269,
+  "colours": 24
+ },
+ {
+  "index": 2,
+  "name": "gSEQ1_LAYER3",
+  "file": "002_gSEQ1_LAYER3.png",
+  "type": "PBM",
+  "width": 1400,
+  "height": 256,
+  "colours": 5
+ },
+ {
+  "index": 3,
+  "name": "aSEQ1_NINJA",
+  "file": "003_aSEQ1_NINJA.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 5
+ },
+ {
+  "index": 4,
+  "name": "aSEQ1_NINJA+1",
+  "file": "004_aSEQ1_NINJA-1.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 5
+ },
+ {
+  "index": 5,
+  "name": "aSEQ1_NINJA+2",
+  "file": "005_aSEQ1_NINJA-2.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 5
+ },
+ {
+  "index": 6,
+  "name": "aSEQ1_NINJA+3",
+  "file": "006_aSEQ1_NINJA-3.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 5
+ },
+ {
+  "index": 7,
+  "name": "aSEQ1_NINJA+4",
+  "file": "007_aSEQ1_NINJA-4.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 5
+ },
+ {
+  "index": 8,
+  "name": "aSEQ1_NINJA+5",
+  "file": "008_aSEQ1_NINJA-5.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 5
+ },
+ {
+  "index": 9,
+  "name": "aSEQ1_NINJA+6",
+  "file": "009_aSEQ1_NINJA-6.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 5
+ },
+ {
+  "index": 10,
+  "name": "aSEQ1_NINJA+7",
+  "file": "010_aSEQ1_NINJA-7.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 5
+ },
+ {
+  "index": 11,
+  "name": "aSEQ1_NINJA+8",
+  "file": "011_aSEQ1_NINJA-8.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 5
+ },
+ {
+  "index": 12,
+  "name": "aSEQ1_NINJA+9",
+  "file": "012_aSEQ1_NINJA-9.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 5
+ },
+ {
+  "index": 13,
+  "name": "aSEQ1_NINJA+10",
+  "file": "013_aSEQ1_NINJA-10.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 5
+ },
+ {
+  "index": 14,
+  "name": "aSEQ1_NINJA+11",
+  "file": "014_aSEQ1_NINJA-11.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 5
+ },
+ {
+  "index": 15,
+  "name": "aSEQ1_NINJA+12",
+  "file": "015_aSEQ1_NINJA-12.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 5
+ },
+ {
+  "index": 16,
+  "name": "aSEQ1_NINJA+13",
+  "file": "016_aSEQ1_NINJA-13.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 5
+ },
+ {
+  "index": 17,
+  "name": "aSEQ1_NINJA+14",
+  "file": "017_aSEQ1_NINJA-14.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 5
+ },
+ {
+  "index": 18,
+  "name": "aSEQ1_NINJA+15",
+  "file": "018_aSEQ1_NINJA-15.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 5
+ },
+ {
+  "index": 19,
+  "name": "aSEQ2_LOGO",
+  "file": "019_aSEQ2_LOGO.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 0
+ },
+ {
+  "index": 20,
+  "name": "aSEQ2_LOGO+1",
+  "file": "020_aSEQ2_LOGO-1.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 1
+ },
+ {
+  "index": 21,
+  "name": "aSEQ2_LOGO+2",
+  "file": "021_aSEQ2_LOGO-2.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 1
+ },
+ {
+  "index": 22,
+  "name": "aSEQ2_LOGO+3",
+  "file": "022_aSEQ2_LOGO-3.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 1
+ },
+ {
+  "index": 23,
+  "name": "aSEQ2_LOGO+4",
+  "file": "023_aSEQ2_LOGO-4.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 1
+ },
+ {
+  "index": 24,
+  "name": "aSEQ2_LOGO+5",
+  "file": "024_aSEQ2_LOGO-5.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 1
+ },
+ {
+  "index": 25,
+  "name": "aSEQ2_LOGO+6",
+  "file": "025_aSEQ2_LOGO-6.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 1
+ },
+ {
+  "index": 26,
+  "name": "aSEQ2_LOGO+7",
+  "file": "026_aSEQ2_LOGO-7.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 1
+ },
+ {
+  "index": 27,
+  "name": "gSEQ2_LOGO",
+  "file": "027_gSEQ2_LOGO.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 1
+ },
+ {
+  "index": 28,
+  "name": "gSEQ3_LAYER1",
+  "file": "028_gSEQ3_LAYER1.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 600,
+  "colours": 22
+ },
+ {
+  "index": 29,
+  "name": "gSEQ3_LAYER2",
+  "file": "029_gSEQ3_LAYER2.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 512,
+  "colours": 11
+ },
+ {
+  "index": 30,
+  "name": "gSEQ3_LAYER3",
+  "file": "030_gSEQ3_LAYER3.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 350,
+  "colours": 20
+ },
+ {
+  "index": 31,
+  "name": "aSEQ3_CHASE",
+  "file": "031_aSEQ3_CHASE.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 3
+ },
+ {
+  "index": 32,
+  "name": "aSEQ3_CHASE+1",
+  "file": "032_aSEQ3_CHASE-1.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 3
+ },
+ {
+  "index": 33,
+  "name": "aSEQ3_CHASE+2",
+  "file": "033_aSEQ3_CHASE-2.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 3
+ },
+ {
+  "index": 34,
+  "name": "aSEQ3_CHASE+3",
+  "file": "034_aSEQ3_CHASE-3.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 4
+ },
+ {
+  "index": 35,
+  "name": "aSEQ3_CHASE+4",
+  "file": "035_aSEQ3_CHASE-4.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 4
+ },
+ {
+  "index": 36,
+  "name": "aSEQ3_CHASE+5",
+  "file": "036_aSEQ3_CHASE-5.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 4
+ },
+ {
+  "index": 37,
+  "name": "aSEQ3_CHASE+6",
+  "file": "037_aSEQ3_CHASE-6.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 4
+ },
+ {
+  "index": 38,
+  "name": "aSEQ3_CHASE+7",
+  "file": "038_aSEQ3_CHASE-7.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 4
+ },
+ {
+  "index": 39,
+  "name": "aSEQ3_CHASE+8",
+  "file": "039_aSEQ3_CHASE-8.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 4
+ },
+ {
+  "index": 40,
+  "name": "aSEQ3_CHASE+9",
+  "file": "040_aSEQ3_CHASE-9.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 3
+ },
+ {
+  "index": 41,
+  "name": "aSEQ3_CHASE+10",
+  "file": "041_aSEQ3_CHASE-10.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 4
+ },
+ {
+  "index": 42,
+  "name": "aSEQ3_CHASE+11",
+  "file": "042_aSEQ3_CHASE-11.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 8
+ },
+ {
+  "index": 43,
+  "name": "aSEQ3_CHASE+12",
+  "file": "043_aSEQ3_CHASE-12.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 8
+ },
+ {
+  "index": 44,
+  "name": "aSEQ3_CHASE+13",
+  "file": "044_aSEQ3_CHASE-13.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 7
+ },
+ {
+  "index": 45,
+  "name": "aSEQ3_CHASE+14",
+  "file": "045_aSEQ3_CHASE-14.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 7
+ },
+ {
+  "index": 46,
+  "name": "aSEQ3_CHASE+15",
+  "file": "046_aSEQ3_CHASE-15.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 7
+ },
+ {
+  "index": 47,
+  "name": "aSEQ3_CHASE+16",
+  "file": "047_aSEQ3_CHASE-16.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 7
+ },
+ {
+  "index": 48,
+  "name": "aSEQ3_CHASE+17",
+  "file": "048_aSEQ3_CHASE-17.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 7
+ },
+ {
+  "index": 49,
+  "name": "aSEQ3_CHASE+18",
+  "file": "049_aSEQ3_CHASE-18.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 7
+ },
+ {
+  "index": 50,
+  "name": "aSEQ3_CHASE+19",
+  "file": "050_aSEQ3_CHASE-19.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 7
+ },
+ {
+  "index": 51,
+  "name": "aSEQ3_CHASE+20",
+  "file": "051_aSEQ3_CHASE-20.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 7
+ },
+ {
+  "index": 52,
+  "name": "aSEQ3_CHASE+21",
+  "file": "052_aSEQ3_CHASE-21.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 4
+ },
+ {
+  "index": 53,
+  "name": "aSEQ3_CHASE+22",
+  "file": "053_aSEQ3_CHASE-22.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 0
+ },
+ {
+  "index": 54,
+  "name": "aSEQ3_CHASE+23",
+  "file": "054_aSEQ3_CHASE-23.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 2
+ },
+ {
+  "index": 55,
+  "name": "aSEQ3_CHASE+24",
+  "file": "055_aSEQ3_CHASE-24.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 5
+ },
+ {
+  "index": 56,
+  "name": "aSEQ3_CHASE+25",
+  "file": "056_aSEQ3_CHASE-25.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 9
+ },
+ {
+  "index": 57,
+  "name": "aSEQ3_CHASE+26",
+  "file": "057_aSEQ3_CHASE-26.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 13
+ },
+ {
+  "index": 58,
+  "name": "aSEQ3_CHASE+27",
+  "file": "058_aSEQ3_CHASE-27.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 14
+ },
+ {
+  "index": 59,
+  "name": "aSEQ3_CHASE+28",
+  "file": "059_aSEQ3_CHASE-28.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 14
+ },
+ {
+  "index": 60,
+  "name": "aSEQ3_CHASE+29",
+  "file": "060_aSEQ3_CHASE-29.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 14
+ },
+ {
+  "index": 61,
+  "name": "aSEQ3_CHASE+30",
+  "file": "061_aSEQ3_CHASE-30.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 14
+ },
+ {
+  "index": 62,
+  "name": "aSEQ3_CHASE+31",
+  "file": "062_aSEQ3_CHASE-31.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 14
+ },
+ {
+  "index": 63,
+  "name": "aSEQ3_CHASE+32",
+  "file": "063_aSEQ3_CHASE-32.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 21
+ },
+ {
+  "index": 64,
+  "name": "aSEQ3_CHASE+33",
+  "file": "064_aSEQ3_CHASE-33.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 21
+ },
+ {
+  "index": 65,
+  "name": "aSEQ3_CHASE+34",
+  "file": "065_aSEQ3_CHASE-34.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 24
+ },
+ {
+  "index": 66,
+  "name": "aSEQ3_CHASE+35",
+  "file": "066_aSEQ3_CHASE-35.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 24
+ },
+ {
+  "index": 67,
+  "name": "aSEQ3_CHASE+36",
+  "file": "067_aSEQ3_CHASE-36.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 23
+ },
+ {
+  "index": 68,
+  "name": "aSEQ3_CHASE+37",
+  "file": "068_aSEQ3_CHASE-37.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 24
+ },
+ {
+  "index": 69,
+  "name": "aSEQ3_CHASE+38",
+  "file": "069_aSEQ3_CHASE-38.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 24
+ },
+ {
+  "index": 70,
+  "name": "aSEQ3_CHASE+39",
+  "file": "070_aSEQ3_CHASE-39.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 21
+ },
+ {
+  "index": 71,
+  "name": "aSEQ3_CHASE+40",
+  "file": "071_aSEQ3_CHASE-40.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 16
+ },
+ {
+  "index": 72,
+  "name": "aSEQ3_CHASE+41",
+  "file": "072_aSEQ3_CHASE-41.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 13
+ },
+ {
+  "index": 73,
+  "name": "aSEQ3_CHASE+42",
+  "file": "073_aSEQ3_CHASE-42.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 12
+ },
+ {
+  "index": 74,
+  "name": "aSEQ3_CHASE+43",
+  "file": "074_aSEQ3_CHASE-43.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 7
+ },
+ {
+  "index": 75,
+  "name": "aSEQ3_CHASE+44",
+  "file": "075_aSEQ3_CHASE-44.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 2
+ },
+ {
+  "index": 76,
+  "name": "gSEQ3_NEON1",
+  "file": "076_gSEQ3_NEON1.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 600,
+  "colours": 20
+ },
+ {
+  "index": 77,
+  "name": "gSEQ3_NEON2",
+  "file": "077_gSEQ3_NEON2.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 600,
+  "colours": 23
+ },
+ {
+  "index": 78,
+  "name": "aSEQ4_CHASE",
+  "file": "078_aSEQ4_CHASE.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 9
+ },
+ {
+  "index": 79,
+  "name": "aSEQ4_CHASE+1",
+  "file": "079_aSEQ4_CHASE-1.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 9
+ },
+ {
+  "index": 80,
+  "name": "aSEQ4_CHASE+2",
+  "file": "080_aSEQ4_CHASE-2.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 10
+ },
+ {
+  "index": 81,
+  "name": "aSEQ4_CHASE+3",
+  "file": "081_aSEQ4_CHASE-3.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 10
+ },
+ {
+  "index": 82,
+  "name": "aSEQ4_CHASE+4",
+  "file": "082_aSEQ4_CHASE-4.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 7
+ },
+ {
+  "index": 83,
+  "name": "aSEQ4_CHASE+5",
+  "file": "083_aSEQ4_CHASE-5.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 10
+ },
+ {
+  "index": 84,
+  "name": "aSEQ4_CHASE+6",
+  "file": "084_aSEQ4_CHASE-6.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 10
+ },
+ {
+  "index": 85,
+  "name": "aSEQ4_CHASE+7",
+  "file": "085_aSEQ4_CHASE-7.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 10
+ },
+ {
+  "index": 86,
+  "name": "aSEQ4_CHASE+8",
+  "file": "086_aSEQ4_CHASE-8.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 9
+ },
+ {
+  "index": 87,
+  "name": "aSEQ4_CHASE+9",
+  "file": "087_aSEQ4_CHASE-9.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 9
+ },
+ {
+  "index": 88,
+  "name": "aSEQ4_CHASE+10",
+  "file": "088_aSEQ4_CHASE-10.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 10
+ },
+ {
+  "index": 89,
+  "name": "aSEQ4_CHASE+11",
+  "file": "089_aSEQ4_CHASE-11.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 10
+ },
+ {
+  "index": 90,
+  "name": "aSEQ4_CHASE+12",
+  "file": "090_aSEQ4_CHASE-12.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 15
+ },
+ {
+  "index": 91,
+  "name": "aSEQ4_CHASE+13",
+  "file": "091_aSEQ4_CHASE-13.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 17
+ },
+ {
+  "index": 92,
+  "name": "aSEQ4_CHASE+14",
+  "file": "092_aSEQ4_CHASE-14.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 22
+ },
+ {
+  "index": 93,
+  "name": "aSEQ4_CHASE+15",
+  "file": "093_aSEQ4_CHASE-15.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 22
+ },
+ {
+  "index": 94,
+  "name": "aSEQ4_CHASE+16",
+  "file": "094_aSEQ4_CHASE-16.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 22
+ },
+ {
+  "index": 95,
+  "name": "aSEQ4_CHASE+17",
+  "file": "095_aSEQ4_CHASE-17.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 22
+ },
+ {
+  "index": 96,
+  "name": "aSEQ4_CHASE+18",
+  "file": "096_aSEQ4_CHASE-18.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 22
+ },
+ {
+  "index": 97,
+  "name": "aSEQ4_CHASE+19",
+  "file": "097_aSEQ4_CHASE-19.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 22
+ },
+ {
+  "index": 98,
+  "name": "aSEQ4_CHASE+20",
+  "file": "098_aSEQ4_CHASE-20.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 21
+ },
+ {
+  "index": 99,
+  "name": "aSEQ4_CHASE+21",
+  "file": "099_aSEQ4_CHASE-21.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 20
+ },
+ {
+  "index": 100,
+  "name": "aSEQ4_CHASE+22",
+  "file": "100_aSEQ4_CHASE-22.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 22
+ },
+ {
+  "index": 101,
+  "name": "aSEQ4_CHASE+23",
+  "file": "101_aSEQ4_CHASE-23.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 19
+ },
+ {
+  "index": 102,
+  "name": "aSEQ4_CHASE+24",
+  "file": "102_aSEQ4_CHASE-24.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 14
+ },
+ {
+  "index": 103,
+  "name": "aSEQ4_CHASE+25",
+  "file": "103_aSEQ4_CHASE-25.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 14
+ },
+ {
+  "index": 104,
+  "name": "aSEQ4_CHASE+26",
+  "file": "104_aSEQ4_CHASE-26.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 14
+ },
+ {
+  "index": 105,
+  "name": "aSEQ4_CHASE+27",
+  "file": "105_aSEQ4_CHASE-27.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 14
+ },
+ {
+  "index": 106,
+  "name": "gSEQ4_LAYER1",
+  "file": "106_gSEQ4_LAYER1.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 28
+ },
+ {
+  "index": 107,
+  "name": "gSEQ4_LAYER2",
+  "file": "107_gSEQ4_LAYER2.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 4
+ },
+ {
+  "index": 108,
+  "name": "aSEQ5_MKID",
+  "file": "108_aSEQ5_MKID.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 28
+ },
+ {
+  "index": 109,
+  "name": "aSEQ5_MKID+1",
+  "file": "109_aSEQ5_MKID-1.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 28
+ },
+ {
+  "index": 110,
+  "name": "aSEQ5_MKID+2",
+  "file": "110_aSEQ5_MKID-2.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 28
+ },
+ {
+  "index": 111,
+  "name": "aSEQ5_MKID+3",
+  "file": "111_aSEQ5_MKID-3.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 28
+ },
+ {
+  "index": 112,
+  "name": "aSEQ5_MKID+4",
+  "file": "112_aSEQ5_MKID-4.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 28
+ },
+ {
+  "index": 113,
+  "name": "aSEQ5_MKID+5",
+  "file": "113_aSEQ5_MKID-5.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 28
+ },
+ {
+  "index": 114,
+  "name": "gSEQ5_BACK",
+  "file": "114_gSEQ5_BACK.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 29
+ },
+ {
+  "index": 115,
+  "name": "gSEQ6_BACK",
+  "file": "115_gSEQ6_BACK.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 28
+ },
+ {
+  "index": 116,
+  "name": "aSEQ6_LEGS",
+  "file": "116_aSEQ6_LEGS.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 13
+ },
+ {
+  "index": 117,
+  "name": "aSEQ6_LEGS+1",
+  "file": "117_aSEQ6_LEGS-1.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 13
+ },
+ {
+  "index": 118,
+  "name": "aSEQ6_LEGS+2",
+  "file": "118_aSEQ6_LEGS-2.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 13
+ },
+ {
+  "index": 119,
+  "name": "aSEQ6_LEGS+3",
+  "file": "119_aSEQ6_LEGS-3.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 13
+ },
+ {
+  "index": 120,
+  "name": "aSEQ6_LEGS+4",
+  "file": "120_aSEQ6_LEGS-4.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 13
+ },
+ {
+  "index": 121,
+  "name": "aSEQ6_LEGS+5",
+  "file": "121_aSEQ6_LEGS-5.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 13
+ },
+ {
+  "index": 122,
+  "name": "aSEQ6_LEGS+6",
+  "file": "122_aSEQ6_LEGS-6.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 13
+ },
+ {
+  "index": 123,
+  "name": "aSEQ6_LEGS+7",
+  "file": "123_aSEQ6_LEGS-7.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 10
+ },
+ {
+  "index": 124,
+  "name": "aSEQ6_LEGS+8",
+  "file": "124_aSEQ6_LEGS-8.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 13
+ },
+ {
+  "index": 125,
+  "name": "aSEQ6_LEGS+9",
+  "file": "125_aSEQ6_LEGS-9.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 13
+ },
+ {
+  "index": 126,
+  "name": "aSEQ6_LEGS+10",
+  "file": "126_aSEQ6_LEGS-10.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 13
+ },
+ {
+  "index": 127,
+  "name": "aSEQ6_LEGS+11",
+  "file": "127_aSEQ6_LEGS-11.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 13
+ },
+ {
+  "index": 128,
+  "name": "aSEQ6_LEGS+12",
+  "file": "128_aSEQ6_LEGS-12.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 13
+ },
+ {
+  "index": 129,
+  "name": "aSEQ6_LEGS+13",
+  "file": "129_aSEQ6_LEGS-13.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 13
+ },
+ {
+  "index": 130,
+  "name": "aSEQ6_LEGS+14",
+  "file": "130_aSEQ6_LEGS-14.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 13
+ },
+ {
+  "index": 131,
+  "name": "aSEQ6_LEGS+15",
+  "file": "131_aSEQ6_LEGS-15.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 13
+ },
+ {
+  "index": 132,
+  "name": "gSEQ7_BACK",
+  "file": "132_gSEQ7_BACK.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 820,
+  "colours": 14
+ },
+ {
+  "index": 133,
+  "name": "aSEQ7_BODY",
+  "file": "133_aSEQ7_BODY.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 10
+ },
+ {
+  "index": 134,
+  "name": "aSEQ7_BODY+1",
+  "file": "134_aSEQ7_BODY-1.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 10
+ },
+ {
+  "index": 135,
+  "name": "aSEQ7_BODY+2",
+  "file": "135_aSEQ7_BODY-2.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 10
+ },
+ {
+  "index": 136,
+  "name": "aSEQ7_BODY+3",
+  "file": "136_aSEQ7_BODY-3.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 10
+ },
+ {
+  "index": 137,
+  "name": "aSEQ7_BODY+4",
+  "file": "137_aSEQ7_BODY-4.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 10
+ },
+ {
+  "index": 138,
+  "name": "aSEQ7_BODY+5",
+  "file": "138_aSEQ7_BODY-5.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 10
+ },
+ {
+  "index": 139,
+  "name": "aSEQ7_HEAD",
+  "file": "139_aSEQ7_HEAD.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 140,
+  "name": "aSEQ7_HEAD+1",
+  "file": "140_aSEQ7_HEAD-1.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 141,
+  "name": "aSEQ7_HEAD+2",
+  "file": "141_aSEQ7_HEAD-2.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 142,
+  "name": "aSEQ7_HEAD+3",
+  "file": "142_aSEQ7_HEAD-3.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 143,
+  "name": "aSEQ7_HEAD+4",
+  "file": "143_aSEQ7_HEAD-4.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 144,
+  "name": "aSEQ7_HEAD+5",
+  "file": "144_aSEQ7_HEAD-5.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 145,
+  "name": "aSEQ7_HEAD+6",
+  "file": "145_aSEQ7_HEAD-6.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 146,
+  "name": "aSEQ7_HEAD+7",
+  "file": "146_aSEQ7_HEAD-7.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 147,
+  "name": "gSEQ7_NINJA",
+  "file": "147_gSEQ7_NINJA.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 800,
+  "colours": 11
+ },
+ {
+  "index": 148,
+  "name": "aSEQ8",
+  "file": "148_aSEQ8.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 22
+ },
+ {
+  "index": 149,
+  "name": "aSEQ8+1",
+  "file": "149_aSEQ8-1.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 22
+ },
+ {
+  "index": 150,
+  "name": "aSEQ8+2",
+  "file": "150_aSEQ8-2.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 22
+ },
+ {
+  "index": 151,
+  "name": "aSEQ8+3",
+  "file": "151_aSEQ8-3.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 22
+ },
+ {
+  "index": 152,
+  "name": "gSEQ8_BACK",
+  "file": "152_gSEQ8_BACK.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 32
+ },
+ {
+  "index": 153,
+  "name": "gSEQ9_FOG",
+  "file": "153_gSEQ9_FOG.png",
+  "type": "PBM",
+  "width": 700,
+  "height": 256,
+  "colours": 3
+ },
+ {
+  "index": 154,
+  "name": "gSEQ9_LAYER1",
+  "file": "154_gSEQ9_LAYER1.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 9
+ },
+ {
+  "index": 155,
+  "name": "gSEQ9_LAYER2",
+  "file": "155_gSEQ9_LAYER2.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 28
+ },
+ {
+  "index": 156,
+  "name": "aSEQ9_NINJA",
+  "file": "156_aSEQ9_NINJA.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 157,
+  "name": "aSEQ9_NINJA+1",
+  "file": "157_aSEQ9_NINJA-1.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 158,
+  "name": "aSEQ9_NINJA+2",
+  "file": "158_aSEQ9_NINJA-2.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 159,
+  "name": "aSEQ9_NINJA+3",
+  "file": "159_aSEQ9_NINJA-3.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 160,
+  "name": "aSEQ9_NINJA+4",
+  "file": "160_aSEQ9_NINJA-4.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 161,
+  "name": "aSEQ9_NINJA+5",
+  "file": "161_aSEQ9_NINJA-5.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 162,
+  "name": "aSEQ9_NINJA+6",
+  "file": "162_aSEQ9_NINJA-6.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 163,
+  "name": "aSEQ9_NINJA+7",
+  "file": "163_aSEQ9_NINJA-7.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 164,
+  "name": "aSEQ9_NINJA+8",
+  "file": "164_aSEQ9_NINJA-8.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 165,
+  "name": "aSEQ9_NINJA+9",
+  "file": "165_aSEQ9_NINJA-9.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 166,
+  "name": "aSEQ9_NINJA+10",
+  "file": "166_aSEQ9_NINJA-10.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 167,
+  "name": "aSEQ9_NINJA+11",
+  "file": "167_aSEQ9_NINJA-11.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 3
+ },
+ {
+  "index": 168,
+  "name": "aSEQ9_NINJA+12",
+  "file": "168_aSEQ9_NINJA-12.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 3
+ },
+ {
+  "index": 169,
+  "name": "aSEQ9_NINJA+13",
+  "file": "169_aSEQ9_NINJA-13.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 1
+ },
+ {
+  "index": 170,
+  "name": "aSEQ9_NINJA+14",
+  "file": "170_aSEQ9_NINJA-14.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 0
+ },
+ {
+  "index": 171,
+  "name": "aSEQ9_NINJA+15",
+  "file": "171_aSEQ9_NINJA-15.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 0
+ },
+ {
+  "index": 172,
+  "name": "aSEQ9_NINJA+16",
+  "file": "172_aSEQ9_NINJA-16.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 0
+ },
+ {
+  "index": 173,
+  "name": "aSEQ9_NINJA+17",
+  "file": "173_aSEQ9_NINJA-17.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 0
+ },
+ {
+  "index": 174,
+  "name": "gSEQ11_MBLURR",
+  "file": "174_gSEQ11_MBLURR.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 7
+ },
+ {
+  "index": 175,
+  "name": "gSEQ11_CLOUDS",
+  "file": "175_gSEQ11_CLOUDS.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 320,
+  "colours": 29
+ },
+ {
+  "index": 176,
+  "name": "aSEQ11_NINJA",
+  "file": "176_aSEQ11_NINJA.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 177,
+  "name": "aSEQ11_NINJA+1",
+  "file": "177_aSEQ11_NINJA-1.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 178,
+  "name": "aSEQ11_NINJA+2",
+  "file": "178_aSEQ11_NINJA-2.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 179,
+  "name": "aSEQ11_NINJA+3",
+  "file": "179_aSEQ11_NINJA-3.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 180,
+  "name": "aSEQ11_NINJA+4",
+  "file": "180_aSEQ11_NINJA-4.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 181,
+  "name": "aSEQ11_NINJA+5",
+  "file": "181_aSEQ11_NINJA-5.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 182,
+  "name": "aSEQ11_NINJA+6",
+  "file": "182_aSEQ11_NINJA-6.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 183,
+  "name": "aSEQ11_NINJA+7",
+  "file": "183_aSEQ11_NINJA-7.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 184,
+  "name": "aSEQ11_NINJA+8",
+  "file": "184_aSEQ11_NINJA-8.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 185,
+  "name": "aSEQ11_NINJA+9",
+  "file": "185_aSEQ11_NINJA-9.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 186,
+  "name": "aSEQ11_NINJA+10",
+  "file": "186_aSEQ11_NINJA-10.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 187,
+  "name": "aSEQ11_NINJA+11",
+  "file": "187_aSEQ11_NINJA-11.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 188,
+  "name": "aSEQ11_NINJA+12",
+  "file": "188_aSEQ11_NINJA-12.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 189,
+  "name": "aSEQ11_NINJA+13",
+  "file": "189_aSEQ11_NINJA-13.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 190,
+  "name": "aSEQ11_NINJA+14",
+  "file": "190_aSEQ11_NINJA-14.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 191,
+  "name": "aSEQ11_NINJA+15",
+  "file": "191_aSEQ11_NINJA-15.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 192,
+  "name": "aSEQ11_NINJA+16",
+  "file": "192_aSEQ11_NINJA-16.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 193,
+  "name": "aSEQ11_NINJA+17",
+  "file": "193_aSEQ11_NINJA-17.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 194,
+  "name": "aSEQ11_NINJA+18",
+  "file": "194_aSEQ11_NINJA-18.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 195,
+  "name": "aSEQ11_NINJA+19",
+  "file": "195_aSEQ11_NINJA-19.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 196,
+  "name": "aSEQ11_NINJA+20",
+  "file": "196_aSEQ11_NINJA-20.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 197,
+  "name": "aSEQ11_NINJA+21",
+  "file": "197_aSEQ11_NINJA-21.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 198,
+  "name": "aSEQ11_NINJA+22",
+  "file": "198_aSEQ11_NINJA-22.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 199,
+  "name": "aSEQ11_NINJA+23",
+  "file": "199_aSEQ11_NINJA-23.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 200,
+  "name": "aSEQ11_NINJA+24",
+  "file": "200_aSEQ11_NINJA-24.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 12
+ },
+ {
+  "index": 201,
+  "name": "aSEQ11_NINJA+25",
+  "file": "201_aSEQ11_NINJA-25.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 202,
+  "name": "aSEQ11_NINJA+26",
+  "file": "202_aSEQ11_NINJA-26.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 203,
+  "name": "aSEQ11_NINJA+27",
+  "file": "203_aSEQ11_NINJA-27.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 204,
+  "name": "aSEQ11_NINJA+28",
+  "file": "204_aSEQ11_NINJA-28.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 12
+ },
+ {
+  "index": 205,
+  "name": "aSEQ11_NINJA+29",
+  "file": "205_aSEQ11_NINJA-29.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 12
+ },
+ {
+  "index": 206,
+  "name": "gSEQ11_MEND",
+  "file": "206_gSEQ11_MEND.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 7
+ },
+ {
+  "index": 207,
+  "name": "aSEQ12_NINJA",
+  "file": "207_aSEQ12_NINJA.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 0
+ },
+ {
+  "index": 208,
+  "name": "aSEQ12_NINJA+1",
+  "file": "208_aSEQ12_NINJA-1.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 1
+ },
+ {
+  "index": 209,
+  "name": "aSEQ12_NINJA+2",
+  "file": "209_aSEQ12_NINJA-2.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 1
+ },
+ {
+  "index": 210,
+  "name": "aSEQ12_NINJA+3",
+  "file": "210_aSEQ12_NINJA-3.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 1
+ },
+ {
+  "index": 211,
+  "name": "aSEQ12_NINJA+4",
+  "file": "211_aSEQ12_NINJA-4.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 1
+ },
+ {
+  "index": 212,
+  "name": "aSEQ12_NINJA+5",
+  "file": "212_aSEQ12_NINJA-5.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 1
+ },
+ {
+  "index": 213,
+  "name": "aSEQ12_NINJA+6",
+  "file": "213_aSEQ12_NINJA-6.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 1
+ },
+ {
+  "index": 214,
+  "name": "aSEQ12_NINJA+7",
+  "file": "214_aSEQ12_NINJA-7.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 9
+ },
+ {
+  "index": 215,
+  "name": "aSEQ12_NINJA+8",
+  "file": "215_aSEQ12_NINJA-8.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 216,
+  "name": "aSEQ12_NINJA+9",
+  "file": "216_aSEQ12_NINJA-9.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 217,
+  "name": "aSEQ12_NINJA+10",
+  "file": "217_aSEQ12_NINJA-10.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 9
+ },
+ {
+  "index": 218,
+  "name": "aSEQ12_NINJA+11",
+  "file": "218_aSEQ12_NINJA-11.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 9
+ },
+ {
+  "index": 219,
+  "name": "aSEQ12_NINJA+12",
+  "file": "219_aSEQ12_NINJA-12.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 9
+ },
+ {
+  "index": 220,
+  "name": "aSEQ12_NINJA+13",
+  "file": "220_aSEQ12_NINJA-13.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 9
+ },
+ {
+  "index": 221,
+  "name": "aSEQ12_NINJA+14",
+  "file": "221_aSEQ12_NINJA-14.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 9
+ },
+ {
+  "index": 222,
+  "name": "aSEQ12_NINJA+15",
+  "file": "222_aSEQ12_NINJA-15.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 9
+ },
+ {
+  "index": 223,
+  "name": "aSEQ12_NINJA+16",
+  "file": "223_aSEQ12_NINJA-16.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 7
+ },
+ {
+  "index": 224,
+  "name": "aSEQ12_NINJA+17",
+  "file": "224_aSEQ12_NINJA-17.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 7
+ },
+ {
+  "index": 225,
+  "name": "aSEQ12_NINJA+18",
+  "file": "225_aSEQ12_NINJA-18.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 7
+ },
+ {
+  "index": 226,
+  "name": "aSEQ12_NINJA+19",
+  "file": "226_aSEQ12_NINJA-19.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 7
+ },
+ {
+  "index": 227,
+  "name": "aSEQ12_NINJA+20",
+  "file": "227_aSEQ12_NINJA-20.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 7
+ },
+ {
+  "index": 228,
+  "name": "aSEQ12_NINJA+21",
+  "file": "228_aSEQ12_NINJA-21.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 7
+ },
+ {
+  "index": 229,
+  "name": "aSEQ12_NINJA+22",
+  "file": "229_aSEQ12_NINJA-22.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 7
+ },
+ {
+  "index": 230,
+  "name": "aSEQ12_NINJA+23",
+  "file": "230_aSEQ12_NINJA-23.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 7
+ },
+ {
+  "index": 231,
+  "name": "aSEQ12_NINJA+24",
+  "file": "231_aSEQ12_NINJA-24.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 7
+ },
+ {
+  "index": 232,
+  "name": "aSEQ12_NINJA+25",
+  "file": "232_aSEQ12_NINJA-25.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 7
+ },
+ {
+  "index": 233,
+  "name": "aSEQ12_NINJA+26",
+  "file": "233_aSEQ12_NINJA-26.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 9
+ },
+ {
+  "index": 234,
+  "name": "aSEQ12_NINJA+27",
+  "file": "234_aSEQ12_NINJA-27.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 9
+ },
+ {
+  "index": 235,
+  "name": "aSEQ12_NINJA+28",
+  "file": "235_aSEQ12_NINJA-28.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 9
+ },
+ {
+  "index": 236,
+  "name": "aSEQ12_NINJA+29",
+  "file": "236_aSEQ12_NINJA-29.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 9
+ },
+ {
+  "index": 237,
+  "name": "aSEQ12_NINJA+30",
+  "file": "237_aSEQ12_NINJA-30.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 9
+ },
+ {
+  "index": 238,
+  "name": "aSEQ12_NINJA+31",
+  "file": "238_aSEQ12_NINJA-31.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 9
+ },
+ {
+  "index": 239,
+  "name": "aSEQ12_NINJA+32",
+  "file": "239_aSEQ12_NINJA-32.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 9
+ },
+ {
+  "index": 240,
+  "name": "aSEQ12_NINJA+33",
+  "file": "240_aSEQ12_NINJA-33.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 9
+ },
+ {
+  "index": 241,
+  "name": "aSEQ12_NINJA+34",
+  "file": "241_aSEQ12_NINJA-34.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 9
+ },
+ {
+  "index": 242,
+  "name": "gSEQ13_BACK",
+  "file": "242_gSEQ13_BACK.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 14
+ },
+ {
+  "index": 243,
+  "name": "aSEQ13",
+  "file": "243_aSEQ13.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 14
+ },
+ {
+  "index": 244,
+  "name": "aSEQ13+1",
+  "file": "244_aSEQ13-1.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 14
+ },
+ {
+  "index": 245,
+  "name": "aSEQ13+2",
+  "file": "245_aSEQ13-2.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 14
+ },
+ {
+  "index": 246,
+  "name": "aSEQ13+3",
+  "file": "246_aSEQ13-3.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 14
+ },
+ {
+  "index": 247,
+  "name": "aSEQ14",
+  "file": "247_aSEQ14.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 15
+ },
+ {
+  "index": 248,
+  "name": "aSEQ14+1",
+  "file": "248_aSEQ14-1.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 16
+ },
+ {
+  "index": 249,
+  "name": "aSEQ14+2",
+  "file": "249_aSEQ14-2.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 16
+ },
+ {
+  "index": 250,
+  "name": "aSEQ14+3",
+  "file": "250_aSEQ14-3.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 16
+ },
+ {
+  "index": 251,
+  "name": "aSEQ14+4",
+  "file": "251_aSEQ14-4.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 16
+ },
+ {
+  "index": 252,
+  "name": "aSEQ14+5",
+  "file": "252_aSEQ14-5.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 16
+ },
+ {
+  "index": 253,
+  "name": "aSEQ15",
+  "file": "253_aSEQ15.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 15
+ },
+ {
+  "index": 254,
+  "name": "aSEQ15+1",
+  "file": "254_aSEQ15-1.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 15
+ },
+ {
+  "index": 255,
+  "name": "aSEQ16",
+  "file": "255_aSEQ16.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 15
+ },
+ {
+  "index": 256,
+  "name": "aSEQ16+1",
+  "file": "256_aSEQ16-1.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 16
+ },
+ {
+  "index": 257,
+  "name": "aSEQ16+2",
+  "file": "257_aSEQ16-2.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 16
+ },
+ {
+  "index": 258,
+  "name": "aSEQ16+3",
+  "file": "258_aSEQ16-3.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 16
+ },
+ {
+  "index": 259,
+  "name": "aSEQ16+4",
+  "file": "259_aSEQ16-4.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 15
+ },
+ {
+  "index": 260,
+  "name": "aSEQ16+5",
+  "file": "260_aSEQ16-5.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 15
+ },
+ {
+  "index": 261,
+  "name": "aSEQ17",
+  "file": "261_aSEQ17.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 15
+ },
+ {
+  "index": 262,
+  "name": "aSEQ17+1",
+  "file": "262_aSEQ17-1.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 15
+ },
+ {
+  "index": 263,
+  "name": "gSEQ18_ATTACK",
+  "file": "263_gSEQ18_ATTACK.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 320,
+  "colours": 15
+ },
+ {
+  "index": 264,
+  "name": "aSEQ19",
+  "file": "264_aSEQ19.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 1
+ },
+ {
+  "index": 265,
+  "name": "aSEQ19+1",
+  "file": "265_aSEQ19-1.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 2
+ },
+ {
+  "index": 266,
+  "name": "aSEQ19+2",
+  "file": "266_aSEQ19-2.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 2
+ },
+ {
+  "index": 267,
+  "name": "aSEQ19+3",
+  "file": "267_aSEQ19-3.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 1
+ },
+ {
+  "index": 268,
+  "name": "aSEQ19+4",
+  "file": "268_aSEQ19-4.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 1
+ },
+ {
+  "index": 269,
+  "name": "aSEQ19+5",
+  "file": "269_aSEQ19-5.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 1
+ },
+ {
+  "index": 270,
+  "name": "aSEQ19+6",
+  "file": "270_aSEQ19-6.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 2
+ },
+ {
+  "index": 271,
+  "name": "aSEQ19+7",
+  "file": "271_aSEQ19-7.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 2
+ },
+ {
+  "index": 272,
+  "name": "aSEQ19+8",
+  "file": "272_aSEQ19-8.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 1
+ },
+ {
+  "index": 273,
+  "name": "aSEQ19+9",
+  "file": "273_aSEQ19-9.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 1
+ },
+ {
+  "index": 274,
+  "name": "aSEQ19+10",
+  "file": "274_aSEQ19-10.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 1
+ },
+ {
+  "index": 275,
+  "name": "aSEQ19+11",
+  "file": "275_aSEQ19-11.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 2
+ },
+ {
+  "index": 276,
+  "name": "aSEQ19+12",
+  "file": "276_aSEQ19-12.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 2
+ },
+ {
+  "index": 277,
+  "name": "aSEQ19+13",
+  "file": "277_aSEQ19-13.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 1
+ },
+ {
+  "index": 278,
+  "name": "aSEQ19+14",
+  "file": "278_aSEQ19-14.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 1
+ },
+ {
+  "index": 279,
+  "name": "aSEQ19+15",
+  "file": "279_aSEQ19-15.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 1
+ },
+ {
+  "index": 280,
+  "name": "aSEQ19+16",
+  "file": "280_aSEQ19-16.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 0
+ },
+ {
+  "index": 281,
+  "name": "gSEQ20_STAND",
+  "file": "281_gSEQ20_STAND.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 24
+ },
+ {
+  "index": 282,
+  "name": "gSEQ21_HEAD",
+  "file": "282_gSEQ21_HEAD.png",
+  "type": "PBM",
+  "width": 500,
+  "height": 256,
+  "colours": 12
+ },
+ {
+  "index": 283,
+  "name": "aSEQ21_LAUGH",
+  "file": "283_aSEQ21_LAUGH.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 13
+ },
+ {
+  "index": 284,
+  "name": "aSEQ21_LAUGH+1",
+  "file": "284_aSEQ21_LAUGH-1.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 13
+ },
+ {
+  "index": 285,
+  "name": "aSEQ21_CUT",
+  "file": "285_aSEQ21_CUT.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 14
+ },
+ {
+  "index": 286,
+  "name": "aSEQ21_CUT+1",
+  "file": "286_aSEQ21_CUT-1.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 14
+ },
+ {
+  "index": 287,
+  "name": "aSEQ21_CUT+2",
+  "file": "287_aSEQ21_CUT-2.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 14
+ },
+ {
+  "index": 288,
+  "name": "aSEQ21_CUT+3",
+  "file": "288_aSEQ21_CUT-3.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 15
+ },
+ {
+  "index": 289,
+  "name": "aSEQ21_CUT+4",
+  "file": "289_aSEQ21_CUT-4.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 15
+ },
+ {
+  "index": 290,
+  "name": "aSEQ21_CUT+5",
+  "file": "290_aSEQ21_CUT-5.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 15
+ },
+ {
+  "index": 291,
+  "name": "aSEQ21_CUT+6",
+  "file": "291_aSEQ21_CUT-6.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 15
+ },
+ {
+  "index": 292,
+  "name": "aSEQ21_CUT+7",
+  "file": "292_aSEQ21_CUT-7.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 15
+ },
+ {
+  "index": 293,
+  "name": "aSEQ21_CUT+8",
+  "file": "293_aSEQ21_CUT-8.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 15
+ },
+ {
+  "index": 294,
+  "name": "aSEQ21_CUT+9",
+  "file": "294_aSEQ21_CUT-9.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 16
+ },
+ {
+  "index": 295,
+  "name": "aSEQ21_CUT+10",
+  "file": "295_aSEQ21_CUT-10.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 16
+ },
+ {
+  "index": 296,
+  "name": "aSEQ21_GUSH",
+  "file": "296_aSEQ21_GUSH.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 17
+ },
+ {
+  "index": 297,
+  "name": "aSEQ21_GUSH+1",
+  "file": "297_aSEQ21_GUSH-1.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 15
+ },
+ {
+  "index": 298,
+  "name": "aSEQ21_GUSH+2",
+  "file": "298_aSEQ21_GUSH-2.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 15
+ },
+ {
+  "index": 299,
+  "name": "aSEQ21_GUSH+3",
+  "file": "299_aSEQ21_GUSH-3.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 15
+ },
+ {
+  "index": 300,
+  "name": "gSEQ22_BACK",
+  "file": "300_gSEQ22_BACK.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 15
+ },
+ {
+  "index": 301,
+  "name": "gSEQ22_LAYER1",
+  "file": "301_gSEQ22_LAYER1.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 52
+ },
+ {
+  "index": 302,
+  "name": "gSEQ22_FOG",
+  "file": "302_gSEQ22_FOG.png",
+  "type": "PBM",
+  "width": 700,
+  "height": 256,
+  "colours": 3
+ },
+ {
+  "index": 303,
+  "name": "aSEQ22_NINJA",
+  "file": "303_aSEQ22_NINJA.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 12
+ },
+ {
+  "index": 304,
+  "name": "aSEQ22_NINJA+1",
+  "file": "304_aSEQ22_NINJA-1.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 12
+ },
+ {
+  "index": 305,
+  "name": "aSEQ22_NINJA+2",
+  "file": "305_aSEQ22_NINJA-2.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 12
+ },
+ {
+  "index": 306,
+  "name": "aSEQ22_NINJA+3",
+  "file": "306_aSEQ22_NINJA-3.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 12
+ },
+ {
+  "index": 307,
+  "name": "aSEQ22_NINJA+4",
+  "file": "307_aSEQ22_NINJA-4.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 12
+ },
+ {
+  "index": 308,
+  "name": "aSEQ22_NINJA+5",
+  "file": "308_aSEQ22_NINJA-5.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 12
+ },
+ {
+  "index": 309,
+  "name": "aSEQ22_NINJA+6",
+  "file": "309_aSEQ22_NINJA-6.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 310,
+  "name": "aSEQ22_NINJA+7",
+  "file": "310_aSEQ22_NINJA-7.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 311,
+  "name": "aSEQ22_NINJA+8",
+  "file": "311_aSEQ22_NINJA-8.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 12
+ },
+ {
+  "index": 312,
+  "name": "aSEQ22_NINJA+9",
+  "file": "312_aSEQ22_NINJA-9.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 12
+ },
+ {
+  "index": 313,
+  "name": "aSEQ22_NINJA+10",
+  "file": "313_aSEQ22_NINJA-10.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 314,
+  "name": "aSEQ22_NINJA+11",
+  "file": "314_aSEQ22_NINJA-11.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 315,
+  "name": "aSEQ22_NINJA+12",
+  "file": "315_aSEQ22_NINJA-12.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 12
+ },
+ {
+  "index": 316,
+  "name": "aSEQ22_NINJA+13",
+  "file": "316_aSEQ22_NINJA-13.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 12
+ },
+ {
+  "index": 317,
+  "name": "aSEQ22_NINJA+14",
+  "file": "317_aSEQ22_NINJA-14.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 11
+ },
+ {
+  "index": 318,
+  "name": "aSEQ22_NINJA+15",
+  "file": "318_aSEQ22_NINJA-15.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 10
+ },
+ {
+  "index": 319,
+  "name": "aSEQ22_NINJA+16",
+  "file": "319_aSEQ22_NINJA-16.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 10
+ },
+ {
+  "index": 320,
+  "name": "aSEQ22_NINJA+17",
+  "file": "320_aSEQ22_NINJA-17.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 10
+ },
+ {
+  "index": 321,
+  "name": "aSEQ22_NINJA+18",
+  "file": "321_aSEQ22_NINJA-18.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 10
+ },
+ {
+  "index": 322,
+  "name": "aSEQ22_NINJA+19",
+  "file": "322_aSEQ22_NINJA-19.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 10
+ },
+ {
+  "index": 323,
+  "name": "aSEQ22_NINJA+20",
+  "file": "323_aSEQ22_NINJA-20.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 10
+ },
+ {
+  "index": 324,
+  "name": "aSEQ22_NINJA+21",
+  "file": "324_aSEQ22_NINJA-21.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 10
+ },
+ {
+  "index": 325,
+  "name": "aSEQ22_NINJA+22",
+  "file": "325_aSEQ22_NINJA-22.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 10
+ },
+ {
+  "index": 326,
+  "name": "aSEQ22_NINJA+23",
+  "file": "326_aSEQ22_NINJA-23.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 9
+ },
+ {
+  "index": 327,
+  "name": "aSEQ22_NINJA+24",
+  "file": "327_aSEQ22_NINJA-24.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 9
+ },
+ {
+  "index": 328,
+  "name": "aSEQ22_NINJA+25",
+  "file": "328_aSEQ22_NINJA-25.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 8
+ },
+ {
+  "index": 329,
+  "name": "aSEQ22_NINJA+26",
+  "file": "329_aSEQ22_NINJA-26.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 5
+ },
+ {
+  "index": 330,
+  "name": "aSEQ22_NINJA+27",
+  "file": "330_aSEQ22_NINJA-27.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 0
+ },
+ {
+  "index": 331,
+  "name": "aSEQ22_NINJA+28",
+  "file": "331_aSEQ22_NINJA-28.png",
+  "type": "ILBM",
+  "width": 320,
+  "height": 256,
+  "colours": 0
+ },
+ {
+  "index": 332,
+  "name": "aSEQ22_NINJA+29",
+  "file": "332_aSEQ22_NINJA-29.png",
+  "type": "ILBM",
+  "width": 320,
+  "height": 256,
+  "colours": 0
+ },
+ {
+  "index": 333,
+  "name": "aSEQ22_NINJA+30",
+  "file": "333_aSEQ22_NINJA-30.png",
+  "type": "ILBM",
+  "width": 320,
+  "height": 256,
+  "colours": 0
+ },
+ {
+  "index": 334,
+  "name": "aSEQ22_NINJA+31",
+  "file": "334_aSEQ22_NINJA-31.png",
+  "type": "ILBM",
+  "width": 320,
+  "height": 256,
+  "colours": 0
+ },
+ {
+  "index": 335,
+  "name": "aANGRY",
+  "file": "335_aANGRY.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 13
+ },
+ {
+  "index": 336,
+  "name": "aANGRY+1",
+  "file": "336_aANGRY-1.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 13
+ },
+ {
+  "index": 337,
+  "name": "aANGRY+2",
+  "file": "337_aANGRY-2.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 13
+ },
+ {
+  "index": 338,
+  "name": "aANGRY+3",
+  "file": "338_aANGRY-3.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 13
+ },
+ {
+  "index": 339,
+  "name": "aANGRY+4",
+  "file": "339_aANGRY-4.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 13
+ },
+ {
+  "index": 340,
+  "name": "aANGRY+5",
+  "file": "340_aANGRY-5.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 13
+ },
+ {
+  "index": 341,
+  "name": "aANGRY+6",
+  "file": "341_aANGRY-6.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 13
+ },
+ {
+  "index": 342,
+  "name": "aANGRY+7",
+  "file": "342_aANGRY-7.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 13
+ },
+ {
+  "index": 343,
+  "name": "aANGRY+8",
+  "file": "343_aANGRY-8.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 13
+ },
+ {
+  "index": 344,
+  "name": "gANGRY",
+  "file": "344_gANGRY.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 5
+ },
+ {
+  "index": 345,
+  "name": "g2035",
+  "file": "345_g2035.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 1
+ },
+ {
+  "index": 346,
+  "name": "gCREDITSLOGO",
+  "file": "346_gCREDITSLOGO.png",
+  "type": "ILBM",
+  "width": 640,
+  "height": 512,
+  "colours": 2
+ },
+ {
+  "index": 347,
+  "name": "gCREDITS1",
+  "file": "347_gCREDITS1.png",
+  "type": "ILBM",
+  "width": 640,
+  "height": 512,
+  "colours": 1
+ },
+ {
+  "index": 348,
+  "name": "gCREDITS2",
+  "file": "348_gCREDITS2.png",
+  "type": "ILBM",
+  "width": 640,
+  "height": 512,
+  "colours": 1
+ },
+ {
+  "index": 349,
+  "name": "gCREDITS3",
+  "file": "349_gCREDITS3.png",
+  "type": "ILBM",
+  "width": 640,
+  "height": 512,
+  "colours": 1
+ },
+ {
+  "index": 350,
+  "name": "gCREDITS4",
+  "file": "350_gCREDITS4.png",
+  "type": "ILBM",
+  "width": 640,
+  "height": 512,
+  "colours": 1
+ },
+ {
+  "index": 351,
+  "name": "gCREDITS5",
+  "file": "351_gCREDITS5.png",
+  "type": "ILBM",
+  "width": 640,
+  "height": 512,
+  "colours": 1
+ },
+ {
+  "index": 352,
+  "name": "gCREDITS6",
+  "file": "352_gCREDITS6.png",
+  "type": "ILBM",
+  "width": 640,
+  "height": 512,
+  "colours": 1
+ },
+ {
+  "index": 353,
+  "name": "gCREDITS7",
+  "file": "353_gCREDITS7.png",
+  "type": "ILBM",
+  "width": 640,
+  "height": 512,
+  "colours": 1
+ },
+ {
+  "index": 354,
+  "name": "gCREDITS8",
+  "file": "354_gCREDITS8.png",
+  "type": "ILBM",
+  "width": 640,
+  "height": 512,
+  "colours": 1
+ },
+ {
+  "index": 355,
+  "name": "gMELONSCOOP",
+  "file": "355_gMELONSCOOP.png",
+  "type": "PBM",
+  "width": 320,
+  "height": 256,
+  "colours": 4
+ }
+]

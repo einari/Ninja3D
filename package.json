@@ -1,0 +1,24 @@
+{
+  "name": "ninja-3d",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Ninja 2 (SCOOP & Melon, 1996) remade in real-time 3D: TypeScript, Vite, Babylon.js, models built by Blender scripts",
+  "type": "module",
+  "packageManager": "yarn@4.19.0",
+  "workspaces": [
+    "apps/*",
+    "tools/*"
+  ],
+  "scripts": {
+    "dev": "yarn workspace @ninja3d/web dev",
+    "build": "yarn workspace @ninja3d/web build",
+    "typecheck": "yarn workspace @ninja3d/web typecheck",
+    "test": "yarn workspace @ninja3d/web test",
+    "raw": "node tools/raw/dump.ts",
+    "models": "tools/build-models.sh"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  }
+}

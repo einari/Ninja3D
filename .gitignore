@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.vite/
+*.log
+.DS_Store
+/tmp/
+.yarn/*
+!.yarn/releases
+!.yarn/patches
+.pnp.*
+__pycache__/
+*.pyc
+*.blend1
