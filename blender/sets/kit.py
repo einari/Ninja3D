@@ -12,6 +12,12 @@ from core3d.rig import V
 
 
 def materials(E):
+    """Cel-shaded since the second version: the painted, flat materials of sets/toonkit.py."""
+    from sets import toonkit
+    return toonkit.toon_kit(E)
+
+
+def materials_photo(E):
     E.mat('stucco', tile=5.0, **U.stucco('s_stucco_blue', tile=5.0, base='#6a7494', light='#8a96b8', stain='#2a2c44', seed=17, bare=0.12,
                                          under=('#585a78', '#44465e')))
     E.mat('stucco_dark', tile=5.0, **U.stucco('s_stucco_dark', tile=5.0, base='#454a66', light='#5c6484', stain='#1a1a2c', seed=19, bare=0.35,

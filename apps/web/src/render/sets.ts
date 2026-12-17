@@ -36,16 +36,18 @@ export class Sets {
     const root = new TransformNode(`set:${id}`, this.scene);
     container.addAllToScene();
     for (const n of container.rootNodes) n.parent = root;
-    toonMeshes(container.meshes, this.scene, (n) => ({ unlit: n.startsWith('unlit_'), glow: /^cloud/.test(n) ? 1.0 : 0 }));
+    toonMeshes(container.meshes, this.scene, (n) => ({ unlit: n.startsWith('unlit_'), glow: /^cloud/.test(n) ? 1.0 : /^fog/.test(n) ? 0.75 : /^ruin_far/.test(n) ? 0.5 : 0 }));
     // light falling through the clouds: added to what is behind it, fading towards the ground
     for (const m of root.getChildMeshes(false)) {
       const mat = m.material;
       if (mat && /shaft/.test(mat.name)) {
-        mat.alpha = 0.22;
+        mat.alpha = /lamp/.test(mat.name) ? 0.22 : 0.22;
         mat.alphaMode = Constants.ALPHA_ADD;
         m.isPickable = false;
       }
     }
+    // fog banks and the farthest ruins are painted pale already: the scene's fog would darken them twice
+    for (const m of root.getChildMeshes(false)) if (m.material && /^(fog|ruin_far|sky)/.test(m.material.name)) m.material.fogEnabled = false;
     const meshes = root.getChildMeshes(false);
     for (const mesh of meshes) {
       mesh.receiveShadows = true;

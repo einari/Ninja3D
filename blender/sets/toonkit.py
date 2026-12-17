@@ -232,3 +232,69 @@ def sky_uv(me, origin=(0.0, 0.0, 0.0), az0=0.0, az1=360.0, el0=0.0, el1=40.0):
             az = math.degrees(math.atan2(co.y - oy, co.x - ox)) % 360
             el = math.degrees(math.atan2(co.z - oz, math.hypot(co.x - ox, co.y - oy)))
             uv[li].uv = ((az - az0) / (az1 - az0), (el - el0) / (el1 - el0))
+
+
+def blocks(name, tones, mortar, size=512, rows=6, cols=3, seed=1, line=3, mottle_amt=0.25, edge=None):
+    """Big dressed stones as painted: each a flat tone (from `tones`), a soft mottle, dark mortar lines,
+    a lighter top edge (moonlight from above) - as the alley walls of 1996 are drawn."""
+    rnd = np.random.default_rng(seed)
+    T = np.array([rgb(t) for t in tones])
+    out = np.zeros((size, size, 3))
+    bh = size // rows
+    n = noise(size, size, 6, seed + 3)
+    for r in range(rows):
+        off = rnd.integers(0, size // cols) if r % 2 else 0
+        bw = size // cols
+        for c in range(-1, cols + 1):
+            x0 = c * bw + off
+            col = T[rnd.integers(0, len(T))]
+            xs = np.arange(max(0, x0), min(size, x0 + bw))
+            if len(xs) == 0:
+                continue
+            out[r * bh:(r + 1) * bh, xs] = col
+            if edge:
+                out[r * bh + line:r * bh + line + 2, xs] = rgb(edge)
+    out *= (1 + (n[..., None] - 0.5) * mottle_amt)
+    m = rgb(mortar)
+    for r in range(rows + 1):
+        out[max(0, r * bh - line // 2):r * bh + (line + 1) // 2] = m
+    for r in range(rows):
+        off = np.random.default_rng(seed + r).integers(0, size // cols) if r % 2 else 0
+    # vertical joints (recomputed with the same offsets)
+    rnd = np.random.default_rng(seed)
+    for r in range(rows):
+        off = rnd.integers(0, size // cols) if r % 2 else 0
+        for c in range(-1, cols + 1):
+            rnd.integers(0, len(T))
+            x = c * (size // cols) + off
+            if 0 <= x < size:
+                out[r * bh:(r + 1) * bh, max(0, x - line // 2):x + (line + 1) // 2] = m
+    return image(name, np.clip(out, 0, 1))
+
+
+def toon_kit(E):
+    """The kit's materials (sets/kit.py names) as painted, flat, in the palette of the alley of 1996."""
+    def tex(name, img, tile):
+        E.mat(name, color='#ffffff', image=img, tile=tile, roughness=1.0)
+        n = next(n for n in E.mats[name][0].node_tree.nodes if n.type == 'TEX_IMAGE')
+        n.interpolation = 'Linear'
+    tex('stucco', mottle('t_stucco', '#5a6488', dark='#3e4668', light='#727ca0', scale=3, seed=17, amount=0.45, streaks=0.35, posterize=4), 5.0)
+    tex('stucco_dark', mottle('t_stucco_dark', '#3c4262', dark='#262a44', light='#4e5678', scale=3, seed=19, amount=0.45, streaks=0.4, posterize=4), 5.0)
+    tex('masonry', blocks('t_masonry', ('#565e80', '#4c5474', '#606a8c'), '#22243a', seed=3, edge='#6e78a0'), 3.0)
+    tex('dressed', blocks('t_dressed', ('#6a7498', '#5e6890'), '#2a2c44', rows=3, cols=2, seed=5, edge='#848eb4'), 1.5)
+    tex('flags', blocks('t_flags', ('#5a6080', '#525878', '#62688a'), '#2e3048', rows=4, cols=4, seed=7), 3.0)
+    tex('concrete', mottle('t_concrete', '#4c5270', dark='#383c58', light='#5c6282', scale=4, seed=9, amount=0.4, posterize=4), 4.0)
+    tex('fence', blocks('t_fence', ('#8a3a2a', '#7a3424', '#94442e'), '#2a0c08', rows=1, cols=10, seed=29, line=4), 1.6)
+    tex('board', mottle('t_board', '#6a4a30', dark='#4a3020', light='#7a5a3a', scale=4, seed=32), 1.2)
+    tex('door', mottle('t_door', '#c0a040', dark='#8a6a20', light='#e0c060', scale=3, seed=33, amount=0.4, posterize=3), 1.2)
+    tex('barrel', mottle('t_barrel', '#8a8a3a', dark='#5a5a20', light='#aaa850', scale=3, seed=36, amount=0.4, posterize=3), 1.4)
+    tex('steel', mottle('t_steel', '#3a4258', dark='#262c3c', light='#4a5470', scale=3, seed=38, amount=0.4), 1.4)
+    tex('crate', blocks('t_crate', ('#8a6a40', '#7a5c38'), '#3a2a14', rows=4, cols=1, seed=41, line=4), 1.0)
+    E.mat('rubber', color='#1a1c26', roughness=1.0)
+    E.mat('pipe', color='#5a6684', roughness=1.0)
+    E.mat('iron', color='#15141c', roughness=1.0)
+    E.mat('void', color='#04040a', roughness=1.0)
+    E.mat('cable', color='#08080c', roughness=1.0)
+    E.mat('cardboard', color='#8a6a44', roughness=1.0)
+    E.mat('lamp_glow', color='#ffe6a0', unlit=True)
+    E.mat('window_lit', color='#ffcc80', unlit=True)

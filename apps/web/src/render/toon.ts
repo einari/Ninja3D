@@ -120,7 +120,7 @@ export function toonify(src: Material, scene: Scene, o: ToonOptions = {}): Stand
   } else {
     if (o.glow) {
       m.emissiveTexture = m.diffuseTexture;
-      m.emissiveColor = new Color3(1, 1, 1).scale(o.glow);
+      m.emissiveColor = m.diffuseTexture ? new Color3(1, 1, 1).scale(o.glow) : m.diffuseColor.scale(o.glow);
       m.metadata = { noGlow: true };
     }
     if (o.shine) m.specularColor = new Color3(1, 1, 1).scale(o.shine);

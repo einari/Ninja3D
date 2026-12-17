@@ -4,12 +4,12 @@ import { Vector3 } from '@babylonjs/core';
 import {
   aSEQ12_NINJA, aSEQ21_CUT, aSEQ9_NINJA, aSEQ22_NINJA,
 } from '../demo/files.ts';
-import { animShare, clamp, drawOf, mix, pictureOf, runShare, smooth } from './progress.ts';
+import { animShare, clamp, mix, pictureOf, runShare, smooth } from './progress.ts';
 import type { Ctx, Shot } from './shot.ts';
 
 const V = (x: number, y: number, z: number): Vector3 => new Vector3(x, y, z);
-const NIGHT = { sky: '#05061a', fog: 0.018, key: [0.35, -0.75, -0.55] as [number, number, number], keyColor: '#7a8cff', keyPower: 1.6,
-  rimColor: '#9ab0ff', rimPower: 2.2, ambient: '#2a3468', ground: '#08060e', ambientPower: 0.55 };
+const NIGHT = { sky: '#05061a', fog: 0.012, fogColor: '#2a3262', key: [0.35, -0.75, -0.55] as [number, number, number], keyColor: '#9aa8ff', keyPower: 1.5,
+  rimColor: '#9ab0ff', rimPower: 2.0, ambient: '#4a5490', ground: '#10101c', ambientPower: 0.95, exposure: 1.1, grain: 0 };
 
 /** The alley at night, its door lamp on. */
 function alley(c: Ctx, extra: Partial<Parameters<Ctx['stage']['look']>[0]> = {}): void {
@@ -18,9 +18,8 @@ function alley(c: Ctx, extra: Partial<Parameters<Ctx['stage']['look']>[0]> = {})
   const lamp = c.sets.mark('alley', 'door_lamp', [0, 3.08, -7.35]);
   c.stage.lamp.position.copyFrom(lamp);
   c.stage.lamp.diffuse.set(1, 0.78, 0.3);
-  c.stage.lamp.intensity = 40;
-  c.stage.lamp.range = 14;
-  c.fx.backdrop(154, 70, 1.6, -6, 46, { brighten: 0.35, yaw: Math.PI });   // the ruined city of gSEQ9_LAYER1 beyond the open end
+  c.stage.lamp.intensity = 12;
+  c.stage.lamp.range = 4.5;
 }
 
 /** One of the cameras of the paintings, by its name in the set. */
@@ -142,12 +141,12 @@ const turn: Shot = {
 
 /** The ninja seen from the door, with the open end and the city behind him: aSEQ9 (jump), aSEQ12 (landing), aSEQ22 (into the fog). */
 function endView(c: Ctx, fogAlpha: number): void {
-  alley(c, { fog: 0.02 + fogAlpha * 0.03, sky: '#0a0e2a' });
-  camera(c, 'end', 0.9);
-  // the fog of gSEQ9_FOG / gSEQ22_FOG drifting across the open end
-  const f = drawOf(c.frame, 153) ?? drawOf(c.frame, 302);
-  c.fx.backdrop(f?.pic ?? 153, 30, 1.2, 0.0, 9, { brighten: 0.2 + fogAlpha * 0.2, yaw: Math.PI }).rotation.y = Math.PI + (f ? f.x / 700 - 0.3 : 0) * 0.6;
+  alley(c, { fog: 0.008 + fogAlpha * 0.012, fogColor: '#4a5490', sky: '#0a0e2a' });
+  camera(c, 'end', 0.72);
 }
+
+/** Where people stand at the open end of the alley, 3 m in front of the camera of the paintings */
+const AT_END = 25.0;
 
 const jump: Shot = {
   scenes: ['jump'],
@@ -155,8 +154,8 @@ const jump: Shot = {
     endView(c, 0.3);
     const crouching = c.m.aWrap === 4;
     const pic = pictureOf(c.frame, aSEQ9_NINJA, 18);
-    const at = V(0, 0, 1.5);
-    camera(c, 'end', 0.9, V(0, -0.4, 2.4));
+    const at = V(0.3, 0, AT_END);
+    camera(c, 'end', 0.72, V(0, -0.4, 0));
     if (crouching) {
       c.ninja.show().place(at.x, 0, at.z, Math.PI).pose('crouch', animShare(c.m, c.frac), c.dt);
     } else {
@@ -173,11 +172,11 @@ const landing: Shot = {
     endView(c, 0.3);
     const pic = Math.max(0, pictureOf(c.frame, aSEQ12_NINJA, 35));
     const s = clamp((pic + c.frac * 0.5) / 34);
-    c.ninja.show().place(0, 0, 1.6, Math.PI).pose('land', s, c.dt);
+    c.ninja.show().place(0.3, 0, AT_END + 0.2, Math.PI).pose('land', s, c.dt);
     // the 14-step shake table of 1996 moves the picture by up to 10 rows: here it moves the camera
     const d = c.frame.draws.find((x) => x.op === 'layer' && x.pic >= aSEQ12_NINJA && x.pic < aSEQ12_NINJA + 35);
     const rows = d ? d.y - 20 : 0;
-    camera(c, 'end', 0.9, V(0, -0.3 + rows * 0.012, 2.6));
+    camera(c, 'end', 0.72, V(0, -0.3 + rows * 0.012, 0));
   },
 };
 
@@ -285,14 +284,14 @@ const fog: Shot = {
   scenes: ['fog'],
   update(c) {
     endView(c, 0.8);
-    camera(c, 'end', 0.9, V(0, 0.2, 1.0));
+    camera(c, 'end', 0.95, V(0, 0.5, 1.2));
     const pic = Math.max(0, pictureOf(c.frame, aSEQ22_NINJA, 27));
     const s = clamp((pic + c.frac) / 27);
     const walk = c.ticks / 57.1;
-    const p = V(-0.2, 0, mix(0.5, 16, clamp(walk / 14)));
+    const p = V(0.1, 0, mix(AT_END - 1.2, AT_END + 14, clamp(walk / 14)));
     c.ninja.show().place(p.x, 0, p.z, 0).pose('walk', walk / 1.3, c.dt);
-    c.mutant.show().place(1.9, 0, 1.0, 0.9).pose('dead', 0, c.dt);
-    c.kid.show().place(-1.6, 0, 0.0, -0.8).pose('lie', walk / 2, c.dt);
+    c.mutant.show().place(1.3, 0, AT_END - 2.6, 0.9).pose('dead', 0, c.dt);
+    c.kid.show().place(-1.2, 0, AT_END - 2.2, -0.8).pose('lie', walk / 2, c.dt);
     void s;
   },
 };

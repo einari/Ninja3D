@@ -106,6 +106,13 @@ def build(E):
     E.box_mm((-WIDTH - 14, 3.4, 0), (-WIDTH - 12, BACK + 4, 12), 'stucco_dark')
     car(E, (-WIDTH - 6.0, 5.6, 0), rnd)
 
+    # --- the open end, framed by two pillars on heavy plinths (gSEQ9_LAYER1); a sewer arch at the right one's foot
+    for sx, x0, x1 in ((-1, -WIDTH - 0.5, -1.3), (1, 1.9, WIDTH + 0.5)):
+        E.box_mm((x0, END - 0.8, 0), (x1, END + 1.4, 12), 'masonry')
+        E.box_mm((x0 - 0.15 * sx, END - 0.95, 0), (x1 + 0.15 * (1 if sx < 0 else 0), END + 1.6, 1.6), 'dressed')
+        E.box_mm((x0, END - 0.9, 1.6), (x1, END + 1.5, 1.9), 'dressed')
+    K.sewer_arch(E, 2.9, END + 1.6, 0.8, 0.5)
+
     # --- junk along the walls
     for (x, y, s) in ((-4.3, -10, 0.55), (4.2, -17, 0.7), (-4.4, -20, 0.5)):
         K.crate(E, (x, y, 0), s, rnd.uniform(-20, 20))
@@ -114,8 +121,11 @@ def build(E):
         x, y = rnd.uniform(-4.5, 4.5), rnd.uniform(END, BACK - 1)
         E.box((x, y, 0.01), (rnd.uniform(0.05, 0.25), rnd.uniform(0.05, 0.2), 0.02), rnd.choice(['cardboard', 'board', 'steel']), rot=(0, 0, rnd.uniform(0, 180)))
 
-    # --- the city at the open end (gSEQ9_LAYER2 is painted there)
-    K.cityscape(E, -60, 60, END - 14, sign=-1)
+    # --- the ruined city at the open end, in fog (gSEQ9_LAYER1/2): towers in silhouette, paler with distance,
+    # a great bank of fog rolling over them; all modelled
+    beyond(E, rnd)
+    # --- the cone of yellow light under the door lamp (painted as a solid cone of light in 1996)
+    cone(E, (0.0, BACK - 0.55, 3.0), 2.2, 3.0)
 
     # --- where people stand, where the cameras of the paintings are
     E.marker('at_door', (0.3, BACK - 2.0, 0))
@@ -127,12 +137,52 @@ def build(E):
         'caught': ((1.0, BACK - 5.4, 1.5), (2.2, BACK, 1.9), 52),
         'legs': ((0.7, -6.0, 0.35), (0.2, BACK, 2.0), 58),
         'above': ((-3.8, -3.0, 9.5), (0.3, BACK - 1.5, 0.0), 50),
-        'end': ((0.0, BACK - 3.0, 1.7), (0.0, END, 3.5), 52),
+        'end': ((0.3, END + 6.5, 1.4), (0.3, END - 40, 7.5), 41),
         'fence': ((2.4, BACK - 4.6, 1.5), (3.0, BACK, 1.3), 50),
     }
     for name, (pos, look, fov) in shots.items():
         E.marker(f'cam_{name}', pos, fov)
         E.marker(f'look_{name}', look)
+
+
+def beyond(E, rnd):
+    from sets import toonkit as T
+    T.flat(E, 'ruin_near', '#3a4470')
+    T.flat(E, 'ruin_mid', '#4c5684')
+    T.flat(E, 'ruin_far', '#5e6894')
+    T.flat(E, 'fog_bank', '#7c80b8')
+    T.flat(E, 'fog_lit', '#a4a8d8')
+    T.sky_dome(E, 'sky', [(0.0, '#3a4478'), (0.15, '#262e5c'), (0.5, '#10163a'), (1.0, '#080a22')], radius=2500)
+    E.quad([(-200, END, 0), (200, END, 0), (200, END - 400, 0), (-200, END - 400, 0)], 'flags', uv='box')
+    for k in range(70):
+        d = rnd.uniform(30, 170)
+        y = END - d
+        x = rnd.uniform(-1.0, 1.0) * (8 + d * 0.7)
+        h = rnd.uniform(8, 26) * (1 + d / 120)
+        w, dp = rnd.uniform(3, 9), rnd.uniform(3, 9)
+        mat = 'ruin_near' if d < 60 else ('ruin_mid' if d < 110 else 'ruin_far')
+        E.box((x, y, h / 2), (w, dp, h), mat, rot=(0, rnd.uniform(-4, 4), rnd.uniform(-12, 12)))
+        if rnd.random() < 0.4:
+            E.box((x + rnd.uniform(-1, 1), y, h + 1.5), (w * 0.5, dp * 0.5, 3), mat, rot=(rnd.uniform(-10, 10), rnd.uniform(-10, 10), 0))
+        if rnd.random() < 0.25:
+            E.cyl((x, y, h), (x + rnd.uniform(-2, 2), y, h + rnd.uniform(5, 16)), rnd.uniform(0.3, 0.8), mat, segs=6)
+    # the fog: a rolling bank behind the near ruins, a lit crest
+    balls = []
+    for k in range(120):
+        x = rnd.uniform(-40, 40)
+        d = rnd.uniform(24, 50)
+        balls.append((x, END - d, rnd.uniform(0, 7) * (1 - abs(x) / 80), rnd.uniform(3, 6), (1.5, 1.0, 1.0)))
+    T.metaballs(E, 'fog', balls, 'fog_bank', resolution=1.4, decimate=0.35)
+    balls = [(rnd.uniform(-25, 20), END - rnd.uniform(30, 45), rnd.uniform(7, 10), rnd.uniform(2.5, 4.5), (1.5, 1.0, 0.9)) for k in range(30)]
+    T.metaballs(E, 'fog_top', balls, 'fog_lit', resolution=1.2, decimate=0.35)
+
+
+def cone(E, top, radius, h):
+    """A cone of light: open at the bottom, glowing, added to what is behind it (see render/sets.ts: 'shaft')."""
+    from sets import toonkit as T
+    T.flat(E, 'shaft_lamp', '#ffd040', unlit=True, double=True)
+    x, y, z = top
+    E.cyl((x, y, z), (x, y + 0.2, z - h), 0.12, 'shaft_lamp', r2=radius, segs=24, cap=False, solid=False)
 
 
 def car(E, c, rnd):
