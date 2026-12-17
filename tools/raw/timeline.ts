@@ -8,7 +8,7 @@ import type { Frame } from '../../apps/web/src/demo/machine.ts';
 
 const root = new URL('../../', import.meta.url);
 const pictures: { index: number; name: string }[] = JSON.parse(readFileSync(new URL('raw/pictures/index.json', root), 'utf8'));
-const runner = createRunner(new Uint8Array(readFileSync(new URL('original/NINJA2.000', root))));
+const runner = createRunner(new Uint8Array(readFileSync(new URL('assets/original/NINJA2.000', root))));
 const m = runner.m;
 
 interface Use { op: string; group: string; pics: number[]; x: [number, number]; y: [number, number] }

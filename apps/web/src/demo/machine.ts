@@ -63,6 +63,8 @@ export interface Frame {
   banks: BankState[];
   /** Name of the scene routine that showed it. */
   scene: string;
+  /** Ticks since the scene showed its first frame. */
+  since: number;
 }
 
 export interface Machine {
@@ -113,6 +115,8 @@ export interface Machine {
   shown: Frame;
   /** Scene routine now running; set by the scene itself. */
   scene: string;
+  /** gTick when the running scene showed its first frame. */
+  sceneTick: number;
   /** Called with every frame that is shown. */
   onShow: ((frame: Frame) => void) | null;
   /** Credits: the planar 640x480 mode, with the picture pages shown and the text fade. */
@@ -152,8 +156,9 @@ export function createMachine(pGraphics: Uint8Array): Machine {
 
     drawing: [],
     banks,
-    shown: { time: 0, tick: 0, draws: [], banks: banks.map((b) => ({ ...b })), scene: 'boot' },
+    shown: { time: 0, tick: 0, draws: [], banks: banks.map((b) => ({ ...b })), scene: 'boot', since: 0 },
     scene: 'boot',
+    sceneTick: 0,
     onShow: null,
     credits: null,
   };
@@ -237,7 +242,10 @@ export function* retrace(m: Machine): Steps {
 
 /** Freeze the display list: what is drawn now is what the 3D side shows. */
 export function present(m: Machine): void {
-  m.shown = { time: m.time, tick: m.gTick, draws: m.drawing, banks: m.banks.map((b) => ({ ...b })), scene: m.scene };
+  if (m.scene !== m.shown.scene) {
+    m.sceneTick = m.gTick;
+  }
+  m.shown = { time: m.time, tick: m.gTick, draws: m.drawing, banks: m.banks.map((b) => ({ ...b })), scene: m.scene, since: m.gTick - m.sceneTick };
   m.drawing = [];
   m.onShow?.(m.shown);
 }

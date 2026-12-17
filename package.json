@@ -15,7 +15,8 @@
     "typecheck": "yarn workspace @ninja3d/web typecheck",
     "test": "yarn workspace @ninja3d/web test",
     "raw": "node tools/raw/dump.ts",
-    "models": "tools/build-models.sh"
+    "models": "tools/build-models.sh",
+    "shot": "yarn workspace @ninja3d/shot start"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

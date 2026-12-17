@@ -1,0 +1,193 @@
+// Boot: load the graphics file of 1996, the music and the 3D assets, then run the demo of 1996 unseen and
+// draw each moment of it in 3D.
+import { createRunner } from './demo/demo.ts';
+import { TICK_MS } from './demo/machine.ts';
+import { Director } from './director.ts';
+import { Actor, Cast } from './render/actors.ts';
+import { Effects } from './render/effects.ts';
+import { Sets } from './render/sets.ts';
+import { Stage } from './render/stage.ts';
+import { Screen2D } from './screen2d.ts';
+import { asset } from './shared/asset.ts';
+import { SHOTS, SET_IDS } from './shots/index.ts';
+
+const SEEK_STEP_MS = 5000;
+const params = new URLSearchParams(location.hash.slice(1).replace(/&/g, '&'));
+/** `#t=42`: start 42 s after the first note. `#freeze`: stop there (for pictures). `#hud`: show the clock. */
+const START_S = params.has('t') ? Number(params.get('t')) : null;
+const FREEZE = params.has('freeze');
+const LOW = params.has('low');
+
+const overlay = document.getElementById('start')!;
+const status = document.getElementById('status')!;
+const hud = document.getElementById('hud')!;
+const canvas = document.getElementById('view') as HTMLCanvasElement;
+const screen = new Screen2D(document.getElementById('screen') as HTMLCanvasElement);
+const audio = new Audio();
+
+async function fetchBytes(url: string): Promise<ArrayBuffer> {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/** Demo time (ms) at which the music starts: the silent logos come first. Found by running the demo there. */
+function musicStartOf(graphics: Uint8Array): number {
+  const r = createRunner(graphics);
+  while (r.m.musicStartMs === null) r.advanceTo(r.m.time + 1000);
+  return r.m.musicStartMs;
+}
+
+/**
+ * Demo time in ms. The opening logos are silent and run on the wall clock. Once the demo reaches
+ * PlayModule() the music is the clock. When the music ends it restarts as a soundtrack only.
+ */
+const clock = {
+  wallDemoMs: 0,
+  wallAt: 0,
+  followsMusic: false,
+  musicStartMs: 0,
+  frozen: FREEZE,
+  now(): number {
+    if (this.frozen) return this.wallDemoMs;
+    if (this.followsMusic) return this.musicStartMs + audio.currentTime * 1000;
+    return this.wallDemoMs + (performance.now() - this.wallAt);
+  },
+  restartAt(demoMs: number): void {
+    this.wallDemoMs = demoMs;
+    this.wallAt = performance.now();
+    this.followsMusic = false;
+  },
+};
+
+const stage = new Stage(canvas, LOW);
+const cast = new Cast(stage.scene);
+const sets = new Sets(stage.scene);
+let graphics: Uint8Array;
+let runner: ReturnType<typeof createRunner>;
+let director: Director;
+let isMusicStarted = false;
+let musicStartDemoMs = 0;
+let last = performance.now();
+
+function startMusic(timeMs: number, musicStartMs: number): void {
+  isMusicStarted = true;
+  if (clock.frozen) return;
+  const offset = (timeMs - musicStartMs) / 1000;
+  const length = Number.isFinite(audio.duration) ? audio.duration : Infinity;
+  const isFirstPass = offset < length;
+  audio.currentTime = isFirstPass ? offset : offset % length;
+  audio.play().then(() => {
+    if (isFirstPass) {
+      clock.musicStartMs = musicStartMs;
+      clock.followsMusic = true;
+    }
+  }, (e: Error) => {
+    hud.hidden = false;
+    hud.textContent = `music: ${e.message}`;
+  });
+}
+
+audio.addEventListener('ended', () => {
+  clock.restartAt(clock.musicStartMs + audio.duration * 1000);
+  audio.currentTime = 0;
+  audio.play().catch(() => undefined);
+});
+
+/** Scenes are deterministic, so seeking is replaying the demo from zero without showing it. */
+function seek(timeMs: number): void {
+  const target = Math.max(0, timeMs);
+  audio.pause();
+  isMusicStarted = false;
+  runner = createRunner(graphics);
+  runner.advanceTo(target);
+  clock.restartAt(target);
+}
+
+function frame(): void {
+  const now = performance.now();
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  const time = clock.now();
+  runner.advanceTo(time);
+  const m = runner.m;
+  if (!isMusicStarted && m.musicStartMs !== null && time >= m.musicStartMs) startMusic(time, m.musicStartMs);
+  const frac = Math.max(0, Math.min(1, (time - m.time) / TICK_MS));
+  try {
+    director.update(m, frac, dt);
+  } catch (e) {
+    console.error(e);
+  }
+  if (document.body.classList.contains('compare')) screen.present(m);
+  if (!hud.hidden && !hud.textContent?.startsWith('music:')) {
+    hud.textContent = `${((time - musicStartDemoMs) / 1000).toFixed(2)} s  ${m.shown.scene}`;
+  }
+}
+
+async function boot(): Promise<void> {
+  const music = fetchBytes(asset('original/music.ogg')).then((b) => {
+    audio.src = URL.createObjectURL(new Blob([b], { type: 'audio/ogg' }));
+  });
+  graphics = new Uint8Array(await fetchBytes(asset('original/NINJA2.000')));
+  musicStartDemoMs = musicStartOf(graphics);
+  const [ninja, kid, mutant] = await Promise.all(['ninja', 'kid', 'mutant'].map((id) => cast.load(id)));
+  await Promise.all(SET_IDS.map((id) => sets.load(id).catch((e: Error) => console.warn(`set ${id}: ${e.message}`))));
+  await music;
+  const actors = { ninja: new Actor(ninja), kid: new Actor(kid), mutant: new Actor(mutant) };
+  for (const a of Object.values(actors)) stage.castShadows(a.meshes);
+  for (const s of SET_IDS) {
+    const set = sets.get(s);
+    if (set) stage.castShadows(set.meshes.filter((m) => !/noshadow/.test(m.name)));
+  }
+  const fx = new Effects(stage.scene, graphics);
+  director = new Director(SHOTS(graphics), { stage, sets, fx, ...actors });
+  addEventListener('resize', () => stage.engine.resize());
+}
+
+function start(): void {
+  overlay.remove();
+  hud.hidden = !params.has('hud');
+  seek(START_S === null ? 0 : musicStartDemoMs + START_S * 1000);
+  last = performance.now();
+  stage.engine.runRenderLoop(frame);
+  (window as unknown as { ninja3d: object }).ninja3d = { ready: true, seek: (s: number) => seek(musicStartDemoMs + s * 1000), clock, stage };
+}
+
+addEventListener('keydown', (event) => {
+  if (event.key === 'f' || event.key === 'F') {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void document.documentElement.requestFullscreen();
+  }
+  if (event.key === 'c' || event.key === 'C') {
+    document.body.classList.toggle('compare');
+    stage.engine.resize();
+  }
+  if (!runner) return;
+  if (event.key === 'ArrowRight') seek(clock.now() + SEEK_STEP_MS);
+  if (event.key === 'ArrowLeft') seek(clock.now() - SEEK_STEP_MS);
+  if (event.key === ' ') {
+    const now = clock.now();
+    clock.frozen = !clock.frozen;
+    if (clock.frozen) {
+      clock.wallDemoMs = now;
+      audio.pause();
+    } else seek(now);
+  }
+});
+
+try {
+  await boot();
+  if (params.has('compare')) document.body.classList.add('compare');
+  if (params.has('autostart') || FREEZE) {
+    start();
+  } else {
+    status.textContent = 'click to start';
+    overlay.addEventListener('click', start, { once: true });
+    overlay.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') start();
+    }, { once: true });
+  }
+} catch (error) {
+  status.textContent = `failed to load — ${(error as Error).message}`;
+  console.error(error);
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@ninja3d/shot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Headless Chrome harness: open the demo at a moment, take screenshots, collect console output",
+  "scripts": {
+    "start": "node shot.ts"
+  },
+  "dependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}

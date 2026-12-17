@@ -1,0 +1,283 @@
+// The alley: seven paintings of 1996 are one place seen from different cameras (blender/sets/alley.py).
+// Babylon coordinates: the door is at z = -8, the open end at z = +26; actors with yaw 0 face +z.
+import { Vector3 } from '@babylonjs/core';
+import {
+  aSEQ12_NINJA, aSEQ21_CUT, aSEQ9_NINJA, aSEQ22_NINJA,
+} from '../demo/files.ts';
+import { animShare, clamp, drawOf, mix, pictureOf, runShare, smooth } from './progress.ts';
+import type { Ctx, Shot } from './shot.ts';
+
+const V = (x: number, y: number, z: number): Vector3 => new Vector3(x, y, z);
+const NIGHT = { sky: '#05061a', fog: 0.018, key: [0.35, -0.75, -0.55] as [number, number, number], keyColor: '#7a8cff', keyPower: 1.6,
+  rimColor: '#9ab0ff', rimPower: 2.2, ambient: '#2a3468', ground: '#08060e', ambientPower: 0.55 };
+
+/** The alley at night, its door lamp on. */
+function alley(c: Ctx, extra: Partial<Parameters<Ctx['stage']['look']>[0]> = {}): void {
+  c.sets.use('alley');
+  c.stage.look({ ...NIGHT, ...extra });
+  const lamp = c.sets.mark('alley', 'door_lamp', [0, 3.08, -7.35]);
+  c.stage.lamp.position.copyFrom(lamp);
+  c.stage.lamp.diffuse.set(1, 0.78, 0.3);
+  c.stage.lamp.intensity = 40;
+  c.stage.lamp.range = 14;
+  c.fx.backdrop(155, 70, 1.6, -4, 46, { brighten: 1.6, yaw: Math.PI });   // the far city of gSEQ9_LAYER2 beyond the open end
+}
+
+/** One of the cameras of the paintings, by its name in the set. */
+function camera(c: Ctx, name: string, fov: number, offset = V(0, 0, 0)): void {
+  const pos = c.sets.mark('alley', `cam_${name}`).addInPlace(offset);
+  const look = c.sets.mark('alley', `look_${name}`).addInPlace(offset);
+  c.stage.shoot(pos, look, fov);
+}
+
+/** Where a walker is between two points, `s` 0..1 */
+function along(a: Vector3, b: Vector3, s: number): Vector3 {
+  return Vector3.Lerp(a, b, clamp(s));
+}
+
+const yawTo = (from: Vector3, to: Vector3): number => Math.atan2(to.x - from.x, to.z - from.z);
+
+/** aSEQ4_CHASE (28 pictures, 6 ticks each): the kid runs for the door, the mutant behind him. */
+const chase: Shot = {
+  scenes: ['chase'],
+  update(c) {
+    alley(c);
+    camera(c, 'chase', 0.78);
+    const s = runShare(c.m, c.frac);
+    const start = V(-9.5, 0, -4.2);
+    const corner = V(-3.0, 0, -5.0);
+    const door = V(0.9, 0, -6.6);
+    const kidAt = (u: number): Vector3 => (u < 0.6 ? along(start, corner, u / 0.6) : along(corner, door, (u - 0.6) / 0.4));
+    const k = kidAt(s * 1.12);
+    c.kid.show().place(k.x, 0, k.z, yawTo(k, kidAt(Math.min(1, s * 1.12 + 0.05)) ) || 1.2).pose('run', s * 2.94 / 0.42, c.dt);
+    const u = (s - 0.32) * 1.35;
+    if (u > 0) {
+      const p = kidAt(u);
+      c.mutant.show().place(p.x, 0, p.z, yawTo(p, kidAt(Math.min(1, u + 0.05))) || 1.2, 1.0).pose('run', s * 2.94 / 0.62, c.dt);
+    }
+  },
+};
+
+/** aSEQ5_MKID (6 pictures in a loop): the mutant holds the kid up by the door. */
+const caught: Shot = {
+  scenes: ['caught'],
+  update(c) {
+    alley(c, { keyPower: 1.2 });
+    camera(c, 'caught', 0.9, V(-0.6, 0, 0.6));
+    const s = animShare(c.m, c.frac);
+    c.mutant.show().place(0.9, 0, -4.9, Math.PI * 0.8).pose('hold', s, c.dt);
+    c.kid.show().pose('held', s, c.dt);
+    hang(c);
+  },
+};
+
+/** The kid hangs from the mutant's right fist. */
+function hang(c: Ctx): void {
+  const hand = c.mutant.bone('hand.R');
+  if (!hand) return;
+  hand.computeWorldMatrix(true);
+  const p = hand.getAbsolutePosition();
+  c.kid.place(p.x - 0.1, p.y - 1.25, p.z + 0.05, c.mutant.root.rotationQuaternion!.toEulerAngles().y + Math.PI * 0.6);
+}
+
+/** aSEQ6_LEGS (16 pictures, 8 ticks): the ninja's legs step into the picture; far off the mutant with the kid. */
+const legs: Shot = {
+  scenes: ['legs', 'stand'],
+  update(c) {
+    const standing = c.frame.scene === 'stand';
+    alley(c, standing ? { keyPower: 2.0 } : {});
+    camera(c, 'legs', 1.0);
+    const s = standing ? 1 : runShare(c.m, c.frac);
+    const walking = smooth(0, 0.75, s);
+    const p = V(mix(1.1, 0.75, walking), 0, mix(4.4, 3.3, walking));
+    if (standing) {
+      c.ninja.show().place(-0.6, 0, -1.5, Math.PI).pose('raise', c.ticks / 57.1 / 2, c.dt);
+      c.mutant.show().place(0.7, 0, -5.0, 0).pose('stance', 0, c.dt);
+    } else {
+      c.ninja.show().place(p.x, 0, p.z, Math.PI);
+      if (s < 0.8) c.ninja.pose('walk', s * 2.24 / 1.3, c.dt);
+      else c.ninja.pose('stand', (s - 0.8) * 2, c.dt);
+      c.mutant.show().place(0.7, 0, -5.0, 0.3).pose('hold', s * 4, c.dt);
+      c.kid.show().pose('held', s * 4, c.dt);
+      hang(c);
+    }
+  },
+};
+
+/** aANGRY: the mutant's head, close; he hears something and turns. */
+const surprise: Shot = {
+  scenes: ['surprise'],
+  update(c) {
+    alley(c, { fog: 0.0, keyPower: 2.4 });
+    const s = runShare(c.m, c.frac);
+    c.mutant.show().place(0.7, 0, -5.0, 0.3).pose('surprise', s, c.dt);
+    c.kid.show().pose('held', s * 3, c.dt);
+    hang(c);
+    const head = c.mutant.bone('head');
+    head?.computeWorldMatrix(true);
+    const h = head?.getAbsolutePosition() ?? V(0.7, 2, -5);
+    c.stage.shoot(V(h.x - 0.9, h.y + 0.05, h.z + 1.1), V(h.x, h.y + 0.05, h.z), 0.55);
+  },
+};
+
+/** aSEQ8 (4 pictures, 3 times): from above; the ninja stands in the alley, the mutant turns round. */
+const turn: Shot = {
+  scenes: ['turn'],
+  update(c) {
+    alley(c);
+    camera(c, 'above', 0.85);
+    const s = runShare(c.m, c.frac);
+    c.ninja.show().place(-2.6, 0, 0.5, Math.PI * 0.85).pose('stand', s, c.dt);
+    c.mutant.show().place(0.7, 0, -5.0, 0.3).pose('turn', s, c.dt);
+    c.kid.show().pose('held', s * 3, c.dt);
+    hang(c);
+  },
+};
+
+/** The ninja seen from the door, with the open end and the city behind him: aSEQ9 (jump), aSEQ12 (landing), aSEQ22 (into the fog). */
+function endView(c: Ctx, fogAlpha: number): void {
+  alley(c, { fog: 0.02 + fogAlpha * 0.03, sky: '#0a0e2a' });
+  camera(c, 'end', 0.9);
+}
+
+const jump: Shot = {
+  scenes: ['jump'],
+  update(c) {
+    endView(c, 0.3);
+    const crouching = c.m.aWrap === 4;
+    const pic = pictureOf(c.frame, aSEQ9_NINJA, 18);
+    const at = V(0, 0, 5);
+    if (crouching) {
+      c.ninja.show().place(at.x, 0, at.z, Math.PI).pose('crouch', animShare(c.m, c.frac), c.dt);
+    } else {
+      c.ninja.show().place(at.x, 0, at.z, Math.PI).pose('leap', runShare(c.m, c.frac), c.dt);
+    }
+    void pic;
+  },
+};
+
+/** aSEQ12_NINJA (35 pictures): he drops in head first, lies flat, gets up and beckons. The street shakes. */
+const landing: Shot = {
+  scenes: ['landing'],
+  update(c) {
+    endView(c, 0.3);
+    const pic = Math.max(0, pictureOf(c.frame, aSEQ12_NINJA, 35));
+    const s = clamp((pic + c.frac * 0.5) / 34);
+    c.ninja.show().place(0, 0, 4, Math.PI).pose('land', s, c.dt);
+    // the 14-step shake table of 1996 moves the picture by up to 10 rows: here it moves the camera
+    const d = c.frame.draws.find((x) => x.op === 'layer' && x.pic >= aSEQ12_NINJA && x.pic < aSEQ12_NINJA + 35);
+    const rows = d ? d.y - 20 : 0;
+    camera(c, 'end', 0.9, V(0, rows * 0.012, 0));
+  },
+};
+
+/** aSEQ13 then the close-ups (aSEQ14..17), the draw (gSEQ18) and the slash (aSEQ19). */
+const fight: Shot = {
+  scenes: ['faceoff', 'mutant-up', 'ninja-up', 'mutant-close', 'ninja-close', 'attack', 'slash'],
+  update(c) {
+    const scene = c.frame.scene;
+    const s = scene === 'attack' ? clamp(c.ticks / 61) : runShare(c.m, c.frac);
+    const ninjaAt = V(-0.2, 0, 1.2);
+    const mutantAt = V(0.6, 0, -4.2);
+    c.mutant.show().place(mutantAt.x, 0, mutantAt.z, 0.05);
+    c.ninja.show().place(ninjaAt.x, 0, ninjaAt.z, Math.PI + 0.1);
+    const blue = { sky: '#0b1a6a', fog: 0.008, keyColor: '#5a7aff', keyPower: 2.4, rimColor: '#c0d0ff', rimPower: 4, ambient: '#2a3aa0', exposure: 1.1 };
+    switch (scene) {
+      case 'faceoff': {
+        alley(c);
+        c.mutant.pose('stance', s * 2, c.dt);
+        c.ninja.pose('guard', s * 2, c.dt);
+        c.stage.shoot(V(-0.9, 1.0, 0.6), V(0.6, 1.9, -4.2), 0.75);
+        break;
+      }
+      case 'mutant-up':
+      case 'mutant-close': {
+        alley(c, blue);
+        c.mutant.pose(scene === 'mutant-up' ? 'rise' : 'roar', s, c.dt);
+        c.ninja.show(false);
+        const h = scene === 'mutant-up' ? V(0.6, 1.5, -4.2) : V(0.6, 2.0, -4.0);
+        c.stage.shoot(V(h.x - 0.3, h.y - 0.6, h.z + (scene === 'mutant-up' ? 4.2 : 2.2)), h, scene === 'mutant-up' ? 0.85 : 0.6);
+        break;
+      }
+      case 'ninja-up':
+      case 'ninja-close':
+      case 'attack': {
+        alley(c, blue);
+        c.mutant.show(false);
+        c.ninja.pose(scene === 'attack' ? 'draw' : 'guard', scene === 'attack' ? s : s * 2, c.dt);
+        const close = scene !== 'ninja-up';
+        const t = V(ninjaAt.x, close ? 1.75 : 1.3, ninjaAt.z);
+        c.stage.shoot(V(t.x + 0.3, t.y - (close ? 0.2 : 0.7), t.z - (close ? 1.9 : 3.6)), t, close ? 0.62 : 0.85);
+        break;
+      }
+      case 'slash': {
+        alley(c, { ...blue, sky: '#000010', keyPower: 1.0, ambientPower: 0.2, exposure: 0.9 });
+        c.mutant.show(false);
+        c.ninja.pose('slash', s, c.dt);
+        c.stage.shoot(V(ninjaAt.x + 0.5, 1.4, ninjaAt.z - 3.4), V(ninjaAt.x, 1.2, ninjaAt.z), 0.8);
+        // the white arc of aSEQ19: drawn across the picture as the blade comes down
+        const sl = c.fx.slash;
+        sl.position.set(ninjaAt.x, 1.25, ninjaAt.z - 0.7);
+        sl.rotation.set(0, Math.PI, -0.6);
+        sl.scaling.setAll(1.3);
+        c.fx.slashAt(smooth(0.25, 0.5, s), smooth(0.55, 0.95, s));
+        break;
+      }
+    }
+  },
+};
+
+/** aSEQ21_LAUGH (by the fence), aSEQ21_CUT: he laughs; the cut goes through him; he falls. */
+const laugh: Shot = {
+  scenes: ['laugh', 'cut'],
+  update(c) {
+    alley(c, { keyPower: 1.9 });
+    const cutting = c.frame.scene === 'cut';
+    const at = V(2.6, 0, -5.6);
+    c.mutant.show().place(at.x, 0, at.z, 0.1);
+    if (!cutting) {
+      c.mutant.pose('laugh', animShare(c.m, c.frac), c.dt);
+      c.stage.shoot(V(at.x - 0.6, 1.3, at.z + 4.4), V(at.x, 1.8, at.z), 0.75);
+      return;
+    }
+    const pic = Math.max(0, pictureOf(c.frame, aSEQ21_CUT, 11));
+    const s = clamp((pic + c.frac) / 11);
+    c.mutant.pose('cut', s, c.dt);
+    c.stage.shoot(V(at.x - 0.6, 1.3, at.z + 4.4), V(at.x, 1.6 - s * 0.6, at.z), 0.75);
+    const chest = c.mutant.bone('chest');
+    chest?.computeWorldMatrix(true);
+    c.fx.bloodFrom(chest?.getAbsolutePosition() ?? at, s > 0.08 && s < 0.6 ? 900 : 0);
+  },
+};
+
+/** gSEQ21_HEAD: the head, screaming, drifting across a dark blue ground. */
+const head: Shot = {
+  scenes: ['head'],
+  update(c) {
+    alley(c, { sky: '#00001a', fog: 0.05, keyPower: 2.6, keyColor: '#9ab0ff', exposure: 1.1 });
+    const at = V(0.6, 0, -4.2);
+    c.mutant.show().place(at.x, 0, at.z, 0.2).pose('roar', 0.6 + 0.4 * ((c.ticks / 40) % 1), c.dt);
+    const d = drawOf(c.frame, 282, 1);
+    const drift = d ? (d.x % 500) / 140 : 0;
+    const h = V(at.x, 2.0, at.z);
+    c.stage.shoot(V(h.x - 0.5 + drift * 0.4, h.y + 0.2 - drift * 0.3, h.z + 1.6), h, 0.55, 0.15);
+  },
+};
+
+/** aSEQ22_NINJA (27 pictures) on gSEQ22_BACK: he walks away into the fog, past what is left. */
+const fog: Shot = {
+  scenes: ['fog'],
+  update(c) {
+    endView(c, 0.8);
+    const pic = Math.max(0, pictureOf(c.frame, aSEQ22_NINJA, 27));
+    const s = clamp((pic + c.frac) / 27);
+    const walk = c.ticks / 57.1;
+    const p = V(-0.2, 0, mix(0.5, 16, clamp(walk / 14)));
+    c.ninja.show().place(p.x, 0, p.z, 0).pose('walk', walk / 1.3, c.dt);
+    c.mutant.show().place(1.6, 0, -2.5, 0.6).pose('dead', 0, c.dt);
+    c.kid.show().place(-1.8, 0, -3.5, -0.8).pose('lie', walk / 2, c.dt);
+    void s;
+  },
+};
+
+export const ALLEY_SHOTS: Shot[] = [chase, caught, legs, surprise, turn, jump, landing, fight, laugh, head, fog];

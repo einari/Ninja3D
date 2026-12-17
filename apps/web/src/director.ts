@@ -1,0 +1,41 @@
+import type { Machine } from './demo/machine.ts';
+import type { Ctx, Shot } from './shots/shot.ts';
+
+/**
+ * Turns the running demo of 1996 into 3D pictures: finds the shot for the scene the demo shows, gives it
+ * the display list and the counters, and dims or whitens the picture as the palette of 1996 is faded.
+ */
+export class Director {
+  private readonly byScene = new Map<string, Shot>();
+  private currentScene = '';
+
+  constructor(shots: Shot[], readonly base: Omit<Ctx, 'frame' | 'frac' | 'dt' | 'ticks' | 'm'>) {
+    for (const shot of shots) for (const s of shot.scenes) this.byScene.set(s, shot);
+  }
+
+  /** Draw the 3D picture of the moment the machine is at; `frac` is how far into the next tick. */
+  update(m: Machine, frac: number, dt: number): void {
+    const frame = m.shown;
+    const shot = this.byScene.get(frame.scene);
+    const c: Ctx = { ...this.base, m, frame, frac, dt, ticks: Math.max(0, m.gTick - m.sceneTick) + frac };
+    if (frame.scene !== this.currentScene) {
+      this.currentScene = frame.scene;
+      c.sets.use(null);
+      for (const a of [c.ninja, c.kid, c.mutant]) a.show(false).cut();
+      c.fx.reset();
+      shot?.enter?.(c);
+    }
+    const stage = c.stage;
+    // The palette fade of 1996 dims the 3D picture: -64 is black, 0 normal, above 0 towards white.
+    const fade = frame.banks[shot?.fadeBank ?? 0]?.fade ?? 0;
+    stage.brightness = fade < 0 ? (64 + fade) / 64 : 1;
+    stage.flash = fade > 0 ? fade / 63 : 0;
+    if (shot) {
+      shot.update(c);
+    } else {
+      stage.brightness = 0;
+    }
+    c.fx.update(c);
+    stage.present();
+  }
+}

@@ -11,7 +11,7 @@ import { encodePng } from './png.ts';
 const root = new URL('../../', import.meta.url);
 const out = new URL('raw/pictures/', root);
 mkdirSync(out, { recursive: true });
-const g = new Uint8Array(readFileSync(new URL('original/NINJA2.000', root)));
+const g = new Uint8Array(readFileSync(new URL('assets/original/NINJA2.000', root)));
 
 /** The symbol a picture belongs to: the nearest a.../g... constant at or below its index. */
 const named = Object.entries(symbols)

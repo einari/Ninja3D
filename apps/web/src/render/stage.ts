@@ -1,0 +1,193 @@
+import {
+  Color3,
+  Color4,
+  DefaultRenderingPipeline,
+  DirectionalLight,
+  Engine,
+  GlowLayer,
+  HemisphericLight,
+  ImageProcessingConfiguration,
+  PointLight,
+  Scene,
+  ShadowGenerator,
+  UniversalCamera,
+  Vector3,
+  type AbstractMesh,
+} from '@babylonjs/core';
+
+/** How a shot wants the picture to look. Every value has a default; a shot sets what differs. */
+export interface Look {
+  /** Background and fog colour */
+  sky: string;
+  fog: number;
+  /** Key light: direction it shines in, colour, strength */
+  key: [number, number, number];
+  keyColor: string;
+  keyPower: number;
+  /** Rim light from behind the characters */
+  rimColor: string;
+  rimPower: number;
+  /** Ambient from above / below */
+  ambient: string;
+  ground: string;
+  ambientPower: number;
+  bloom: number;
+  exposure: number;
+  contrast: number;
+  vignette: number;
+  grain: number;
+}
+
+const DEFAULT: Look = {
+  sky: '#02030c', fog: 0.012, key: [0.4, -0.8, -0.45], keyColor: '#8aa0ff', keyPower: 2.2,
+  rimColor: '#ff3a50', rimPower: 3.0, ambient: '#3a4a8a', ground: '#0a0612', ambientPower: 0.6,
+  bloom: 0.45, exposure: 1.0, contrast: 1.25, vignette: 2.0, grain: 5,
+};
+
+/**
+ * The 3D side: engine, scene, one camera that the shots move, the lights every shot shares, and the
+ * picture effects. A shot changes the look with `look()`, never by making lights of its own; that keeps
+ * the number of lights a material sees under Babylon's limit.
+ */
+export class Stage {
+  readonly engine: Engine;
+  readonly scene: Scene;
+  readonly camera: UniversalCamera;
+  readonly key: DirectionalLight;
+  readonly rim: DirectionalLight;
+  readonly ambient: HemisphericLight;
+  /** A light a shot may put anywhere (a lamp, the kiosk, lightning) */
+  readonly lamp: PointLight;
+  readonly shadows: ShadowGenerator;
+  readonly glow: GlowLayer;
+  readonly pipeline: DefaultRenderingPipeline;
+  /** The look now in force */
+  current: Look = { ...DEFAULT };
+  /** Black (0) to normal (1), from the palette fades of 1996 */
+  brightness = 1;
+  /** 0 to 1: the picture goes white */
+  flash = 0;
+  private readonly cover: HTMLDivElement;
+
+  constructor(canvas: HTMLCanvasElement, readonly low = false) {
+    this.engine = new Engine(canvas, true, { stencil: true, preserveDrawingBuffer: true }, true);
+    const scene = (this.scene = new Scene(this.engine));
+    // Blender's z-up right-handed metres, exported y-up: a point (x, y, z) in Blender is (x, z, -y) here
+    scene.useRightHandedSystem = true;
+    scene.clearColor = new Color4(0, 0, 0, 1);
+    scene.fogMode = Scene.FOGMODE_EXP2;
+    scene.ambientColor = new Color3(0.1, 0.1, 0.12);
+
+    this.camera = new UniversalCamera('camera', new Vector3(0, 1.6, 6), scene);
+    this.camera.minZ = 0.05;
+    this.camera.maxZ = 2000;
+    this.camera.fov = 0.8;
+    this.camera.inputs.clear();
+    this.camera.setTarget(new Vector3(0, 1.2, 0));
+
+    this.key = new DirectionalLight('key', new Vector3(...DEFAULT.key), scene);
+    this.key.position = new Vector3(-20, 40, 30);
+    this.key.shadowMinZ = 1;
+    this.key.shadowMaxZ = 120;
+    this.rim = new DirectionalLight('rim', new Vector3(0, -0.3, 1), scene);
+    this.ambient = new HemisphericLight('ambient', new Vector3(0, 1, 0), scene);
+    this.lamp = new PointLight('lamp', new Vector3(0, 3, 0), scene);
+    this.lamp.intensity = 0;
+    this.lamp.range = 30;
+
+    this.shadows = new ShadowGenerator(low ? 1024 : 2048, this.key);
+    this.shadows.usePercentageCloserFiltering = true;
+    this.shadows.filteringQuality = ShadowGenerator.QUALITY_MEDIUM;
+    this.shadows.bias = 0.002;
+    this.shadows.normalBias = 0.02;
+
+    this.glow = new GlowLayer('glow', scene, { blurKernelSize: 48 });
+    this.glow.intensity = 0.8;
+
+    const pipe = (this.pipeline = new DefaultRenderingPipeline('look', true, scene, [this.camera]));
+    pipe.samples = low ? 1 : 4;
+    pipe.fxaaEnabled = true;
+    pipe.bloomEnabled = !low;
+    pipe.bloomKernel = 64;
+    pipe.bloomScale = 0.5;
+    pipe.imageProcessingEnabled = true;
+    const ip = pipe.imageProcessing;
+    ip.toneMappingEnabled = true;
+    ip.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
+    ip.vignetteEnabled = true;
+    ip.vignetteColor = new Color4(0, 0, 0, 0);
+    ip.vignetteStretch = 0.5;
+    pipe.grainEnabled = !low;
+    pipe.grain.animated = true;
+
+    // Fades and flashes of the palette, as a cover over the picture
+    this.cover = document.createElement('div');
+    Object.assign(this.cover.style, { position: 'fixed', pointerEvents: 'none', inset: '0', zIndex: '1' });
+    canvas.insertAdjacentElement('afterend', this.cover);
+    this.look({});
+  }
+
+  /** Set the look of a shot: everything not given goes back to the default. */
+  look(l: Partial<Look>): void {
+    const o = (this.current = { ...DEFAULT, ...l });
+    const sky = Color3.FromHexString(o.sky);
+    this.scene.clearColor = new Color4(sky.r, sky.g, sky.b, 1);
+    this.scene.fogColor = sky;
+    this.scene.fogDensity = o.fog;
+    this.key.direction = new Vector3(...o.key).normalize();
+    this.key.position = this.key.direction.scale(-60);
+    this.key.diffuse = Color3.FromHexString(o.keyColor);
+    this.key.intensity = o.keyPower;
+    this.rim.diffuse = Color3.FromHexString(o.rimColor);
+    this.rim.intensity = o.rimPower;
+    this.ambient.diffuse = Color3.FromHexString(o.ambient);
+    this.ambient.groundColor = Color3.FromHexString(o.ground);
+    this.ambient.intensity = o.ambientPower;
+    this.pipeline.bloomWeight = o.bloom;
+    this.pipeline.bloomThreshold = 0.7;
+    const ip = this.pipeline.imageProcessing;
+    ip.exposure = o.exposure;
+    ip.contrast = o.contrast;
+    ip.vignetteWeight = o.vignette;
+    this.pipeline.grain.intensity = o.grain;
+  }
+
+  /** The rim light shines from behind the subject, towards the camera. */
+  aimRim(subject: Vector3): void {
+    const d = this.camera.position.subtract(subject);
+    d.y = -Math.abs(d.length()) * 0.25;
+    this.rim.direction = d.normalize().scale(-1).multiplyInPlace(new Vector3(1, -1, 1));
+  }
+
+  /** Point the camera from `pos` at `target`, with a vertical field of view in radians. */
+  shoot(pos: Vector3, target: Vector3, fov = 0.8, roll = 0): void {
+    this.camera.position.copyFrom(pos);
+    this.camera.setTarget(target);
+    this.camera.fov = fov;
+    this.camera.rotation.z = roll;
+  }
+
+  castShadows(meshes: AbstractMesh[]): void {
+    for (const m of meshes) this.shadows.addShadowCaster(m, false);
+  }
+
+  /** Called once a frame after the shot has done its work. */
+  present(): void {
+    const b = Math.max(0, Math.min(1, this.brightness));
+    const f = Math.max(0, Math.min(1, this.flash));
+    if (f > 0.001) {
+      this.cover.style.background = `rgba(255,255,255,${f})`;
+    } else {
+      this.cover.style.background = `rgba(0,0,0,${1 - b})`;
+    }
+    this.scene.render();
+  }
+
+  get width(): number {
+    return this.engine.getRenderWidth();
+  }
+
+  get height(): number {
+    return this.engine.getRenderHeight();
+  }
+}

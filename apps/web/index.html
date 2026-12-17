@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ninja 3D — Ninja 2 by SCOOP &amp; Melon, in 3D</title>
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <canvas id="screen" width="320" height="256" hidden></canvas>
+  <div id="start" role="button" tabindex="0">
+    <div class="title">NINJA <span>3D</span></div>
+    <div id="status" aria-live="polite">loading</div>
+    <div id="hint">F fullscreen · ← → seek 5 s · C the 1996 picture beside it</div>
+  </div>
+  <div id="hud" hidden></div>
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>
