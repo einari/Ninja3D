@@ -1,6 +1,6 @@
 {
  "id": "tower",
- "title": "The tower",
+ "title": "The city at his back",
  "paintings": [
   "gSEQ7_BACK",
   "gSEQ7_NINJA"
@@ -8,42 +8,20 @@
  "marks": {
   "at_ninja": [
    0.0,
-   60.1,
-   -0.5
+   1.32,
+   -0.1
   ],
-  "cam_low": [
-   0.2,
-   60.4,
+  "cam_tower": [
+   0.25,
+   2.2,
    2.6
   ],
-  "look_low": [
+  "look_tower": [
    0.0,
-   60.5,
-   -0.5
-  ],
-  "cam_high": [
-   0.2,
-   61.7,
-   2.6
-  ],
-  "look_high": [
-   0.0,
-   61.7,
-   -0.5
+   2.2,
+   -0.1
   ]
  },
- "lamps": [
-  {
-   "name": "lamp_antenna",
-   "pos": [
-    -5.5,
-    69.1,
-    -8.0
-   ],
-   "color": "#ff2020",
-   "power": 6.0,
-   "range": 5.0
-  }
- ],
- "triangles": 5424
+ "lamps": [],
+ "triangles": 12206
 }

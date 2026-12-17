@@ -1,7 +1,7 @@
 // The city (gSEQ3), the chase up the street (aSEQ3_CHASE), the ninja on the tower (gSEQ7), the leap into
 // the clouds (gSEQ11).
 import { StandardMaterial, Texture, Vector3 } from '@babylonjs/core';
-import { aSEQ11_NINJA, gSEQ7_BACK } from '../demo/files.ts';
+import { aSEQ11_NINJA } from '../demo/files.ts';
 import { clamp, drawOf, mix, pictureOf, smooth } from './progress.ts';
 import type { Ctx, Shot } from './shot.ts';
 
@@ -85,16 +85,15 @@ const tower: Shot = {
   scenes: ['tower'],
   update(c) {
     c.sets.use('tower');
-    c.stage.look({ sky: '#0c1030', fog: 0.006, key: [-0.3, -0.5, -0.8], keyColor: '#8a9aff', keyPower: 1.6, rimColor: '#c0c8ff', rimPower: 3.2,
-      ambient: '#2a3060', ambientPower: 0.6, bloom: 0.55 });
+    c.stage.look({ sky: '#141232', fog: 0.008, fogColor: '#4a4880', key: [-0.3, -0.5, -0.8], keyColor: '#9a9aff', keyPower: 1.4, rimColor: '#c0c8ff', rimPower: 2.8,
+      ambient: '#3a3870', ambientPower: 0.8, bloom: 0.4, grain: 0 });
     const row = drawOf(c.frame, 147)?.y ?? 532;
     // rows of the 800-row picture: the centre of the screen is row + 128; he is 2.09 m from sole to crown
     const centre = (row + 128) / 800;
     const at = c.sets.mark('tower', 'at_ninja');
     const h = at.y + 2.09 * (1 - centre);
     c.ninja.show().place(at.x, at.y, at.z, 0).pose('cross', c.ticks / 57.1 / 2.4, c.dt);
-    c.stage.shoot(V(at.x + 0.25, h - 0.15, at.z + 2.6), V(at.x, h + 0.05, at.z), 0.6);
-    c.fx.backdrop(gSEQ7_BACK, 300, 1.3, at.y - 120 + (532 - row) * 0.04, 260, { brighten: 0.8 });
+    c.stage.shoot(V(at.x + 0.2, h - 0.12, at.z + 2.3), V(at.x, h + 0.02, at.z), 0.34);
   },
 };
 

@@ -1,57 +1,87 @@
-"""The tower - the ninja on a rooftop high over the city, arms crossed.
+"""The ninja watching over the city, arms crossed (gSEQ7_NINJA in front of gSEQ7_BACK). All of it modelled.
 
-From gSEQ7_NINJA (he stands, seen from the front and a little below, 800 rows from crown to sole) and
-gSEQ7_BACK (the city behind him, ruined blocks, factories, a haze). The camera of 1996 scrolls up him
-from his shins to his head while the city behind scrolls slower: here it cranes up in front of him.
-
-Built: the roof he stands on (a parapet, a water tank, vents, an antenna), and the city far below.
+The painting behind him, looked at closely: he stands on a low wall at the edge of a square; behind him a
+car park with a few cars, then rows of tenements, their windows in grids, some lit; behind them ruined
+blocks, gantries and chimneys, paler and paler in the haze, under a violet night sky. The camera of 1996
+scrolls up him from his feet to his head while the city scrolls slower: here it cranes up in front of him.
 """
+import math
 import random
 
-from core3d import surface as U
-from core3d.rig import V
-from sets import kit as K
+from sets import toonkit as T
 
-TITLE = 'The tower'
+TITLE = 'The city at his back'
 PAINTINGS = ['gSEQ7_BACK', 'gSEQ7_NINJA']
-HIGH = 60.0          # the roof's height over the street
+HIGH = 1.2           # the low wall he stands on
 
 
 def build(E):
-    K.materials(E)
-    E.mat('roof', tile=4.0, **U.felt('s_roof', tile=4.0, base='#2a2c3c', seed=37, tar='#0c0c14'))
-    E.mat('block', tile=5.0, **U.stucco('s_block_t', tile=5.0, base='#1c2244', light='#2a3258', stain='#080a18', seed=37, bare=0.05))
+    T.flat(E, 'wall_top', '#3a3458')
+    T.painted(E, 'wall', '#2c2848', dark='#1c1832', light='#3c3660', tile=3, scale=4, seed=3, amount=0.6)
+    T.painted(E, 'square', '#34345c', dark='#24244a', light='#44446e', tile=10, scale=5, seed=4, amount=0.6, posterize=3)
+    T.painted(E, 'tenement', '#3a3868', dark='#2a2850', light='#4a4880', tile=8, scale=3, seed=6, amount=0.5, streaks=0.4)
+    T.flat(E, 'tenement_mid', '#46447a')
+    T.flat(E, 'tenement_far', '#5a5890')
+    T.flat(E, 'haze', '#6e6ca4')
+    T.flat(E, 'win_dark', '#1a1834')
+    T.flat(E, 'win_lit', '#d8c890', unlit=True)
+    T.flat(E, 'car', '#4a4a72')
+    T.flat(E, 'car_glass', '#1c1c38')
+    T.flat(E, 'tyre', '#121226')
     rnd = random.Random(9)
-    z = HIGH
-    # the roof and the building under it
-    E.box_mm((-8, -6, 0), (8, 10, z), 'stucco_dark')
-    E.box_mm((-8, -6, z), (8, 10, z + 0.1), 'roof')
-    for (a, b) in (((-8, -6), (8, -5.6)), ((-8, 9.6), (8, 10)), ((-8, -6), (-7.6, 10)), ((7.6, -6), (8, 10))):
-        E.box_mm((a[0], a[1], z), (b[0], b[1], z + 0.9), 'dressed')                           # parapet
-    # the water tank on legs, vents, an antenna
-    for dx, dy in ((-0.9, -0.9), (0.9, -0.9), (-0.9, 0.9), (0.9, 0.9)):
-        E.cyl((4 + dx, 6 + dy, z), (4 + dx, 6 + dy, z + 3), 0.08, 'iron', segs=6)
-    E.cyl((4, 6, z + 3), (4, 6, z + 5.4), 1.4, 'board', segs=20)
-    E.cyl((4, 6, z + 5.4), (4, 6, z + 6.2), 1.5, 'iron', r2=0.2, segs=20)
-    for (x, y) in ((-4, 3), (-2, 7), (1, 8.5)):
-        E.box((x, y, z + 0.5), (0.8, 0.8, 1.0), 'steel')
-        E.cyl((x, y, z + 1.0), (x, y, z + 1.4), 0.3, 'iron', segs=10)
-    E.cyl((-5.5, 8, z), (-5.5, 8, z + 9), 0.06, 'iron', segs=6)
-    for k in range(4):
-        E.cyl((-5.5, 8, z + 4 + k * 1.3), (-4.6, 8, z + 3.6 + k * 1.3), 0.02, 'iron', segs=4)
-    E.light((-5.5, 8, z + 9.1), color='#ff2020', intensity=6.0, range_=5.0, name='lamp_antenna')
-    E.box_mm((-5.62, 7.88, z + 9), (-5.38, 8.12, z + 9.2), 'lamp_glow')
-    # the city below and around: blocks reaching up to a third of the way
-    K.cityscape(E, -260, 260, 200, rows=((0, 40, 30, 70), (50, 120, 40, 90), (130, 220, 60, 120)), seed=6)
-    for k in range(260):
-        x, y = rnd.uniform(-160, 160), rnd.uniform(-40, 220)
-        if -12 < x < 12 and -10 < y < 14:
-            continue
-        w, d, h = rnd.uniform(8, 20), rnd.uniform(8, 20), rnd.uniform(10, HIGH * 0.95) * (0.6 + 0.4 * min(1.0, y / 100 + 0.4))
-        E.box_mm((x, y, 0), (x + w, y + d, h), rnd.choice(['block', 'stucco_dark', 'city0', 'city1']), solid=False)
-    # marks: where he stands (facing the camera, -y), where the crane goes
-    E.marker('at_ninja', (0, 0.5, z + 0.1))
-    E.marker('cam_low', (0.2, -2.6, z + 0.4), 40)
-    E.marker('look_low', (0, 0.5, z + 0.5))
-    E.marker('cam_high', (0.2, -2.6, z + 1.7), 40)
-    E.marker('look_high', (0, 0.5, z + 1.7))
+    T.sky_dome(E, 'sky', [(0.0, '#5a5890'), (0.12, '#46447a'), (0.35, '#2a2856'), (1.0, '#141232')], radius=2500)
+
+    # the wall he stands on, the square behind it
+    E.box_mm((-6, -0.4, 0), (6, 0.6, HIGH), 'wall')
+    E.box_mm((-6.05, -0.45, HIGH), (6.05, 0.65, HIGH + 0.12), 'wall_top')
+    E.quad([(-200, -2, 0), (200, -2, 0), (200, 400, 0), (-200, 400, 0)], 'square', uv='box')
+    # the car park: rows of cars, as in the painting
+    for k in range(14):
+        x = -24 + k * 3.6 + rnd.uniform(-0.4, 0.4)
+        y = 24 + (k % 3) * 6 + rnd.uniform(-0.5, 0.5)
+        car(E, (x, y, 0), rnd.uniform(-10, 10))
+    # rows of tenements: windows in grids, a few lit
+    for row, (y0, mat, n, hmin, hmax) in enumerate(((60, 'tenement', 9, 12, 22), (100, 'tenement_mid', 11, 16, 30), (150, 'tenement_far', 14, 20, 45))):
+        x = -60.0
+        for k in range(n):
+            w = rnd.uniform(8, 14)
+            h = rnd.uniform(hmin, hmax)
+            d = rnd.uniform(8, 12)
+            y = y0 + rnd.uniform(-3, 3)
+            E.box((x + w / 2, y + d / 2, h / 2), (w, d, h), mat)
+            # a broken top on some
+            if rnd.random() < 0.35:
+                E.box((x + w * rnd.uniform(0.3, 0.7), y + d / 2, h + 1.5), (w * 0.4, d * 0.6, 3), mat, rot=(rnd.uniform(-6, 6), rnd.uniform(-8, 8), 0))
+            if row < 2:
+                cols, rows = max(2, int(w / 2.0)), max(2, int(h / 3.0))
+                for i in range(cols):
+                    for j in range(rows):
+                        u = x + (i + 0.5) * w / cols
+                        v = 2 + j * (h - 3) / rows
+                        lit = rnd.random() < 0.06
+                        E.box((u, y - 0.02, v + 0.6), (w / cols * 0.5, 0.06, 1.1), 'win_lit' if lit else 'win_dark')
+            if rnd.random() < 0.3:
+                E.cyl((x + w * 0.8, y + d / 2, h), (x + w * 0.8, y + d / 2, h + rnd.uniform(4, 12)), 0.4, mat, segs=8)
+            x += w + rnd.uniform(0.5, 4)
+    # the haze: far gantries and towers, pale
+    for k in range(30):
+        a = rnd.uniform(-60, 60)
+        y = rnd.uniform(140, 260)
+        h = rnd.uniform(25, 70)
+        E.box((a * y / 100, y, h / 2), (rnd.uniform(6, 16), 8, h), 'haze')
+    for k in range(6):
+        E.box((rnd.uniform(-80, 80), rnd.uniform(140, 200), rnd.uniform(20, 45)), (rnd.uniform(30, 60), 2, 2), 'haze')
+
+    E.marker('at_ninja', (0.0, 0.1, HIGH + 0.12))
+    E.marker('cam_tower', (0.25, -2.6, HIGH + 1.0), 40)
+    E.marker('look_tower', (0.0, 0.1, HIGH + 1.0))
+
+
+def car(E, c, yaw):
+    x, y, z = c
+    E.box((x, y, z + 0.55), (1.8, 4.2, 0.6), 'car', rot=(0, 0, yaw))
+    E.box((x, y + 0.2, z + 1.1), (1.6, 2.2, 0.55), 'car', rot=(0, 0, yaw))
+    E.box((x, y + 0.2, z + 1.1), (1.65, 2.0, 0.42), 'car_glass', rot=(0, 0, yaw))
+    for dx in (-0.8, 0.8):
+        for dy in (-1.3, 1.3):
+            E.cyl((x + dx - 0.1, y + dy, z + 0.33), (x + dx + 0.1, y + dy, z + 0.33), 0.33, 'tyre', segs=10)
