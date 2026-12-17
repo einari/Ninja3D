@@ -216,7 +216,11 @@ const fight: Shot = {
         alley(c, blue);
         c.mutant.pose(scene === 'mutant-up' ? 'rise' : 'roar', s, c.dt);
         c.ninja.show(false);
-        faceCam(c, scene === 'mutant-up' ? 2.4 : 1.4, 0.0, scene === 'mutant-up' ? 0.7 : 0.55, -0.25);
+        // aSEQ15: head and chest, head on, snarling; aSEQ17: closer, roaring
+        c.stage.look({ ...NIGHT, sky: '#0a0820', keyColor: '#e8e4ff', keyPower: 1.8, key: [-0.4, -0.5, -0.8], ambient: '#5a5890', ambientPower: 1.0,
+          rimColor: '#a0a8ff', rimPower: 2.5, grain: 0 });
+        if (scene === 'mutant-up') faceCam(c, 2.0, 0.0, 0.72, -0.35);
+        else faceCam(c, 1.3, 0.0, 0.55, -0.2);
         break;
       }
       case 'ninja-up':
@@ -328,13 +332,36 @@ const laugh: Shot = {
 const head: Shot = {
   scenes: ['head'],
   update(c) {
-    alley(c, { sky: '#00001a', fog: 0.05, keyPower: 2.6, keyColor: '#9ab0ff', exposure: 1.1 });
-    const at = V(0.6, 0, -4.2);
-    c.mutant.show().place(at.x, 0, at.z, 0.2).pose('roar', 0.6 + 0.4 * ((c.ticks / 40) % 1), c.dt);
-    // the head of 1996 drifts up and to the right across the picture: the camera drifts the other way
+    // gSEQ21_HEAD: his head alone, cut off at the neck, mouth open in a scream, drifting through the dark
+    // blue, blood running from the neck. Here: the mutant sliced at the neck, only the head shown, tumbling.
+    c.sets.use('sky');
+    c.stage.look({ sky: '#00001a', fog: 0, key: [0.6, -0.4, -0.7], keyColor: '#e0e4ff', keyPower: 2.2, rimColor: '#8090ff', rimPower: 2.5,
+      ambient: '#3a3a80', ambientPower: 0.9, grain: 0 });
+    const at = V(-200, 0, 0);
     const drift = clamp(c.ticks / (80 * 3));
-    const h = faceCam(c, 1.6, -0.3 + drift * 0.6, 0.6, 0.55 - drift * 0.3);
-    c.fx.bloodFrom(h.add(V(0, -0.25, 0)), 400);
+    c.mutant.show().place(at.x, at.y, at.z, 0.2).pose('roar', 0.9, c.dt);
+    const head = c.mutant.bone('head');
+    const neck = c.mutant.bone('neck');
+    head?.computeWorldMatrix(true);
+    neck?.computeWorldMatrix(true);
+    const h = head?.getAbsolutePosition().clone() ?? at.add(V(0, 2, 0));
+    const n = neck?.getAbsolutePosition().clone() ?? h.add(V(0, -0.15, 0));
+    const cutAt = Vector3.Lerp(n, h, 0.35);
+    // the neck, and a box round the head so the shoulders and the vest's collar stay behind
+    const up = h.subtract(n).normalize();
+    const across = Vector3.Cross(up, V(0, 0, 1)).normalize();
+    const fwd = Vector3.Cross(across, up).normalize();
+    const mid = h.add(up.scale(0.12));
+    c.mutant.slice(Plane.FromPositionAndNormal(cutAt, up), 1, [
+      Plane.FromPositionAndNormal(mid.add(across.scale(-0.2)), across), Plane.FromPositionAndNormal(mid.add(across.scale(0.2)), across.scale(-1)),
+      Plane.FromPositionAndNormal(mid.add(fwd.scale(-0.22)), fwd), Plane.FromPositionAndNormal(mid.add(fwd.scale(0.22)), fwd.scale(-1)),
+    ]);
+    // it drifts up and to the right across the picture, as in 1996: the camera drifts the other way
+    // the clip planes were made before the drift moved him: aim at where the head was
+    c.mutant.root.position.subtractInPlace(V(drift * 0.4, drift * 0.3, 0));
+    c.mutant.root.rotationQuaternion = Quaternion.RotationYawPitchRoll(0.2, 0, 0);
+    c.stage.shoot(mid.add(V(0.95 - drift * 0.3, -0.05 - drift * 0.2, 0.35)), mid.add(V(0.12, 0, 0)), 0.7);
+    c.fx.bloodFrom(cutAt, 300, 0.06);
   },
 };
 

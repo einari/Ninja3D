@@ -173,20 +173,28 @@ export class Actor {
    * Show only the part of the body on one side of a plane (world space): `keep` +1 the side the normal
    * points to, -1 the other; null for all of it. For the mutant cut in two (shots/alley.ts).
    */
-  slice(plane: Plane | null, keep = 1): this {
+  slice(plane: Plane | null, keep = 1, more: Plane[] = []): this {
     this.clipPlane = plane ? (keep > 0 ? new Plane(-plane.normal.x, -plane.normal.y, -plane.normal.z, -plane.d) : plane) : null;
+    // more planes, each keeping what is on its normal's side
+    this.morePlanes = more.map((p) => new Plane(-p.normal.x, -p.normal.y, -p.normal.z, -p.d));
     if (!this.clipHooked) {
       this.clipHooked = true;
       const scene = this.root.getScene();
       for (const m of this.meshes) {
         if (!(m instanceof Mesh)) continue;
-        m.onBeforeRenderObservable.add(() => { scene.clipPlane = this.clipPlane; });
-        m.onAfterRenderObservable.add(() => { scene.clipPlane = null; });
+        m.onBeforeRenderObservable.add(() => {
+          scene.clipPlane = this.clipPlane;
+          [scene.clipPlane2, scene.clipPlane3, scene.clipPlane4, scene.clipPlane5] = [0, 1, 2, 3].map((i) => (this.clipPlane ? this.morePlanes[i] ?? null : null));
+        });
+        m.onAfterRenderObservable.add(() => {
+          scene.clipPlane = scene.clipPlane2 = scene.clipPlane3 = scene.clipPlane4 = scene.clipPlane5 = null;
+        });
       }
     }
     return this;
   }
   private clipPlane: Plane | null = null;
+  private morePlanes: Plane[] = [];
   private clipHooked = false;
 
   cut(): this {

@@ -27,7 +27,7 @@ DESCRIPTION = 'Two and a half metres of muscle under a helmet. Laughs a lot, unt
 FPS = 60
 EXPORT = dict(export_image_format='WEBP', export_image_quality=86, export_optimize_animation_size=True,
               export_optimize_animation_keep_anim_armature=True)
-C = dict(bare=True, skin='#b0a844', dark='#5a5418', hi='#d8d070', red='#8a7a30', lip='#3a2a10', brow='#202008', hair='#202008',
+C = dict(bare=True, skin='#c8bc4c', dark='#6a6420', hi='#e4dc80', red='#8a7a30', lip='#3a2a10', brow='#202008', hair='#202008',
          vest='#2e2654', vest_d='#120c26', vest_hi='#4c4080', blue='#1c58a8', blue_d='#061a40', blue_hi='#4a90e0',
          yellow='#f0e000', yellow_d='#a08a00', glove='#76849a', glove_d='#262c38', glove_hi='#b0bccc',
          pants='#1a2440', pants_d='#060a14', pants_hi='#3a4a70', boot='#6a3a14', boot_d='#200e04', boot_hi='#a0662a')

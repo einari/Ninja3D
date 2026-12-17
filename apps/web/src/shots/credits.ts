@@ -26,7 +26,7 @@ const credits: Shot = {
     for (let p = 1; p <= 8; p++) l.node(`page${p}`)?.setEnabled(p === cr.page + 1);
     // SetCol(4, n, n, n): the text colour fades, the logo stays
     l.fade(/credit_text/, Math.max(0, Math.min(1, cr.text)));
-    c.stage.shoot(new Vector3(0, 0.16, 7.47), new Vector3(0, 0.16, 0), 0.62);
+    c.stage.shoot(new Vector3(0, 0.0, 7.47), new Vector3(0, 0.0, 0), 0.62);
     c.stage.lamp.position.set(mix(-5, 5, (Math.sin(t * 0.3) + 1) / 2), 3.5, 3);
     c.stage.lamp.diffuse.set(0.8, 0.85, 1);
     c.stage.lamp.intensity = 20;
