@@ -1,0 +1,117 @@
+{
+  "id": "mutant",
+  "name": "Mutant",
+  "title": "The mutant",
+  "description": "Two and a half metres of muscle under a helmet. Laughs a lot, until he stops.",
+  "file": "characters/mutant.glb",
+  "height": 2.144,
+  "triangles": 33307,
+  "animations": [
+    {
+      "name": "stance",
+      "title": "Stands",
+      "source": "mutant/aSEQ13",
+      "duration": 1.6,
+      "loop": true,
+      "events": []
+    },
+    {
+      "name": "run",
+      "title": "Chases",
+      "source": "mutant/aSEQ4_CHASE",
+      "duration": 0.62,
+      "loop": true,
+      "events": [
+        {
+          "time": 0.0,
+          "name": "step"
+        },
+        {
+          "time": 0.5,
+          "name": "step"
+        }
+      ]
+    },
+    {
+      "name": "hold",
+      "title": "Holds the kid up",
+      "source": "mutant/aSEQ5_MKID",
+      "duration": 0.6,
+      "loop": true,
+      "events": []
+    },
+    {
+      "name": "surprise",
+      "title": "Hears something",
+      "source": "mutant/aANGRY",
+      "duration": 1.2,
+      "loop": false,
+      "events": [],
+      "blend": 0.1
+    },
+    {
+      "name": "turn",
+      "title": "Turns round",
+      "source": "mutant/aSEQ8",
+      "duration": 1.0,
+      "loop": false,
+      "events": []
+    },
+    {
+      "name": "rise",
+      "title": "Rises",
+      "source": "mutant/aSEQ14",
+      "duration": 1.2,
+      "loop": false,
+      "events": [],
+      "blend": 0.1
+    },
+    {
+      "name": "roar",
+      "title": "Roars",
+      "source": "mutant/aSEQ16",
+      "duration": 1.0,
+      "loop": false,
+      "events": [
+        {
+          "time": 0.3,
+          "name": "roar"
+        }
+      ]
+    },
+    {
+      "name": "laugh",
+      "title": "Laughs",
+      "source": "mutant/aSEQ21_LAUGH",
+      "duration": 0.7,
+      "loop": true,
+      "events": []
+    },
+    {
+      "name": "cut",
+      "title": "Cut down",
+      "source": "mutant/aSEQ21_CUT",
+      "duration": 2.6,
+      "loop": false,
+      "events": [
+        {
+          "time": 0.1,
+          "name": "cut"
+        },
+        {
+          "time": 0.78,
+          "name": "fall"
+        }
+      ],
+      "blend": 0.03
+    },
+    {
+      "name": "dead",
+      "title": "Lies dead",
+      "source": "mutant/gSEQ22_BACK",
+      "duration": 2.0,
+      "loop": true,
+      "events": []
+    }
+  ]
+}

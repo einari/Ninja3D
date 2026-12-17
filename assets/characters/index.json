@@ -34,6 +34,26 @@
         "lie",
         "afraid"
       ]
+    },
+    {
+      "id": "mutant",
+      "name": "Mutant",
+      "title": "The mutant",
+      "description": "Two and a half metres of muscle under a helmet. Laughs a lot, until he stops.",
+      "file": "characters/mutant.glb",
+      "height": 2.144,
+      "animations": [
+        "stance",
+        "run",
+        "hold",
+        "surprise",
+        "turn",
+        "rise",
+        "roar",
+        "laugh",
+        "cut",
+        "dead"
+      ]
     }
   ]
 }
