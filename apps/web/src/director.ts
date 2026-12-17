@@ -23,11 +23,14 @@ export class Director {
       c.sets.use(null);
       for (const a of [c.ninja, c.kid, c.mutant]) a.show(false).cut();
       c.fx.reset();
+      for (const l of Object.values(c.logos)) l.show(false);
+      c.stage.lamp.intensity = 0;
       shot?.enter?.(c);
     }
     const stage = c.stage;
     // The palette fade of 1996 dims the 3D picture: -64 is black, 0 normal, above 0 towards white.
-    const fade = frame.banks[shot?.fadeBank ?? 0]?.fade ?? 0;
+    // live, not from the frame: the fades of 1996 change the palette between two shows
+    const fade = m.banks[shot?.fadeBank ?? 0]?.fade ?? 0;
     stage.brightness = fade < 0 ? (64 + fade) / 64 : 1;
     stage.flash = fade > 0 ? fade / 63 : 0;
     if (shot) {

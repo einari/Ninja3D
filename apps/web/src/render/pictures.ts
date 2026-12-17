@@ -1,5 +1,6 @@
 import { RawTexture, Scene, Texture } from '@babylonjs/core';
-import { chunkSearch, DepackILBM, ILBM_GetXSize, ILBM_GetYSize } from '../demo/ilbm.ts';
+import { decodePicture } from '../demo/decode.ts';
+import { ILBM_GetXSize, ILBM_GetYSize } from '../demo/ilbm.ts';
 import { file_offsets } from '../demo/files.ts';
 
 /**
@@ -7,12 +8,7 @@ import { file_offsets } from '../demo/files.ts';
  * palette; colour 0 is transparent. Skies, far cities and fog come from the paintings of 1996 this way.
  */
 export function pictureTexture(scene: Scene, g: Uint8Array, index: number, opts: { brighten?: number; wrap?: boolean } = {}): Texture {
-  const p = file_offsets[index];
-  const w = ILBM_GetXSize(g, p);
-  const h = ILBM_GetYSize(g, p);
-  const pixels = new Uint8Array(w * h + h);
-  DepackILBM(g, p, pixels, 0);
-  const cmap = chunkSearch(g, p, 'CMAP');
+  const { width: w, height: h, pixels, cmap } = decodePicture(g, file_offsets[index]);
   const k = opts.brighten ?? 1;
   const rgba = new Uint8Array(w * h * 4);
   for (let i = 0; i < w * h; i++) {

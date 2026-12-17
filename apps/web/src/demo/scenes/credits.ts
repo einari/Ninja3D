@@ -1,7 +1,7 @@
 // Credits: the only part outside 320x256. The original switches to VGA mode 12h (640x480, 16 colours,
 // planar) and writes bitplanes straight to video memory: the logo on planes 1 and 2, the text on plane 4.
 // It loops until a key is pressed, so this generator never returns.
-import { ResetPalette, SetCol, type Machine, type Steps } from '../machine.ts';
+import { present, ResetPalette, SetCol, type Machine, type Steps } from '../machine.ts';
 import { DepackILBM } from '../ilbm.ts';
 import { file_offsets, gCREDITSLOGO, gCREDITS1 } from '../files.ts';
 
@@ -50,7 +50,10 @@ export function* Credits(m: Machine): Steps {
   const plane1 = new Uint8Array(PLANE_BYTES);
   const plane2 = new Uint8Array(PLANE_BYTES);
   const plane4 = new Uint8Array(PLANE_BYTES);
-  const show = () => showPlanes(m, plane1, plane2, plane4);
+  const show = () => {
+    showPlanes(m, plane1, plane2, plane4);
+    present(m);
+  };
 
   enterMode12h(m);
   m.scene = 'Credits';

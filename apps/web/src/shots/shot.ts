@@ -3,6 +3,7 @@ import type { Actor } from '../render/actors.ts';
 import type { Sets } from '../render/sets.ts';
 import type { Stage } from '../render/stage.ts';
 import type { Effects } from '../render/effects.ts';
+import type { Logo, LogoId } from '../render/logos.ts';
 
 /** Everything a shot may read and move. */
 export interface Ctx {
@@ -12,6 +13,7 @@ export interface Ctx {
   mutant: Actor;
   sets: Sets;
   fx: Effects;
+  logos: Record<LogoId, Logo>;
   /** The demo of 1996, running unseen */
   m: Machine;
   /** The frame it shows now: its display list and palette */

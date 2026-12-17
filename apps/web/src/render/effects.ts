@@ -164,7 +164,7 @@ export class Effects {
       vd.uvs = uv;
       vd.indices = idx;
       vd.applyToMesh(mesh);
-      const tex = pictureTexture(this.scene, this.g, index, { brighten: opts.brighten ?? 1 });
+      const tex = pictureTexture(this.scene, this.g, index);
       const m = flat(this.scene, `backdrop${index}`, tex);
       m.useAlphaFromDiffuseTexture = true;
       mesh.material = m;
@@ -172,7 +172,8 @@ export class Effects {
       mesh.isPickable = false;
       this.backdrops.set(index, mesh);
     }
-    mesh.position.y = y;
+    (mesh.material as StandardMaterial).emissiveColor.setAll(opts.brighten ?? 1);
+    mesh.position.set(0, y, 0);
     mesh.scaling.set(1, height, 1);
     mesh.rotation.y = opts.yaw ?? 0;
     mesh.setEnabled(true);

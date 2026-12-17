@@ -26,7 +26,7 @@ def build(E):
     K.materials(E)
     E.mat('rock', tile=1.6, **U.rock('s_rock_night', base='#3a2a3a', dark='#0c0610', light='#6a3a44', seed=23))
     E.mat('rock_red', tile=1.6, **U.rock('s_rock_red', base='#4a1a22', dark='#12060a', light='#8a3036', seed=27))
-    E.mat('ground', tile=6.0, **U.mud('s_plain', base='#1a1c34', dark='#06060e', light='#2c3458', seed=43))
+    E.mat('ground', color='#161a32', roughness=1.0)
     E.mat('bone', color='#b8a890', roughness=0.6)
     E.mat('wood_dark', tile=1.2, **U.wood('s_post', tile=1.2, base='#2a1c18', dark='#0a0606', seed=51, n=3))
     rnd = random.Random(3)

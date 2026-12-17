@@ -5,6 +5,7 @@ import { TICK_MS } from './demo/machine.ts';
 import { Director } from './director.ts';
 import { Actor, Cast } from './render/actors.ts';
 import { Effects } from './render/effects.ts';
+import { loadLogos } from './render/logos.ts';
 import { Sets } from './render/sets.ts';
 import { Stage } from './render/stage.ts';
 import { Screen2D } from './screen2d.ts';
@@ -140,7 +141,8 @@ async function boot(): Promise<void> {
     if (set) stage.castShadows(set.meshes.filter((m) => !/noshadow/.test(m.name)));
   }
   const fx = new Effects(stage.scene, graphics);
-  director = new Director(SHOTS(graphics), { stage, sets, fx, ...actors });
+  const logos = await loadLogos(stage.scene);
+  director = new Director(SHOTS(graphics), { stage, sets, fx, logos, ...actors });
   addEventListener('resize', () => stage.engine.resize());
 }
 
