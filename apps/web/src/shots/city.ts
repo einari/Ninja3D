@@ -1,7 +1,7 @@
 // The city (gSEQ3), the chase up the street (aSEQ3_CHASE), the ninja on the tower (gSEQ7), the leap into
 // the clouds (gSEQ11).
-import { Vector3 } from '@babylonjs/core';
-import { aSEQ11_NINJA, gSEQ11_CLOUDS, gSEQ7_BACK } from '../demo/files.ts';
+import { StandardMaterial, Texture, Vector3 } from '@babylonjs/core';
+import { aSEQ11_NINJA, gSEQ7_BACK } from '../demo/files.ts';
 import { clamp, drawOf, mix, pictureOf, smooth } from './progress.ts';
 import type { Ctx, Shot } from './shot.ts';
 
@@ -105,23 +105,29 @@ const tower: Shot = {
 const air: Shot = {
   scenes: ['air'],
   update(c) {
-    c.sets.use(null);
-    c.stage.look({ sky: '#0a1a50', fog: 0.004, key: [0.1, -1, 0.2], keyColor: '#c0d0ff', keyPower: 3.0, rimColor: '#ffffff', rimPower: 2.0,
-      ambient: '#3a5ab0', ground: '#0a1030', ambientPower: 0.9, bloom: 0.9, exposure: 1.1 });
+    c.sets.use('sky');
+    c.stage.look({ sky: '#0a1448', fog: 0.0, key: [0.0, -1, 0.15], keyColor: '#c0d0ff', keyPower: 2.2, rimColor: '#e0e8ff', rimPower: 3.0,
+      ambient: '#3a5ab0', ground: '#0a1030', ambientPower: 0.9, bloom: 0.5, exposure: 1.1, grain: 0 });
     const pic = Math.max(0, pictureOf(c.frame, aSEQ11_NINJA, 30));
     const t = c.ticks / 57.1;
-    const lines = drawOf(c.frame, 174);
+    // 1996: while gSEQ11_MBLURR scrolls (its rows count down) he shoots up through the streaks; then he is
+    // out above the cloud sea, slows, turns and begins to fall
+    const blur = drawOf(c.frame, 174);
     const turning = clamp((pic - 23) / 6);
-    // he rises along y; the camera rises with him, a little below, looking up past him at the clouds
-    const y = 40 + t * mix(14, 4, smooth(4, 9, t));
-    c.ninja.show().place(0, y, 0, 0.2 + turning * 2.4).pose('fall', t / 1.6, c.dt);
-    c.ninja.root.rotation.x = 0;
-    c.stage.shoot(V(0.5, y - 0.2, 3.3), V(0, y + 1.1, 0), 0.8);
-    c.fx.speedLines(!!lines, V(0, y, 0), t, 30 * (1 - turning));
-    // the clouds of 1996 on a wide band all round, from below his feet to far over his head
-    c.fx.backdrop(gSEQ11_CLOUDS, 50, Math.PI * 1.6, 0, 1, { brighten: 1.1 });
-    const clouds = c.fx.backdrop(gSEQ11_CLOUDS, 50, Math.PI * 1.6, y - 30 - (drawOf(c.frame, gSEQ11_CLOUDS)?.y ?? 64) * 0.2, 140, { brighten: 1.1 });
-    void clouds;
+    const out = smooth(5.0, 6.5, t);
+    const y = mix(-100 + t * 14, 8 + 4 * Math.sin(Math.min(1, Math.max(0, t - 5.5) / 4) * Math.PI * 0.5), out);
+    c.ninja.show().place(0, y, 0, Math.PI + turning * Math.PI * 0.7).pose('fall', t / 1.6, c.dt);
+    // from in front and a little below, he rising towards the top of the picture
+    const chest = c.ninja.bone('chest');
+    chest?.computeWorldMatrix(true);
+    const at = chest?.getAbsolutePosition().clone() ?? V(0, y + 1.4, 0);
+    // while rising: from below; out above the clouds: from a little above, the cloud sea below him
+    c.stage.shoot(at.add(V(0.4, mix(-1.8, 1.4, out), 4.8)), at.add(V(0, mix(0.4, -0.6, out), 0)), 0.8);
+    // the streaks rush down past him
+    const st = c.stage.scene.getMaterialByName('streaks') as StandardMaterial | null;
+    const tex = st?.emissiveTexture as Texture | null;
+    if (tex) tex.vOffset = (blur ? blur.y : 0) / 256;
+    c.fx.speedLines(!!blur, V(0, y, 0), t, 30 * (1 - turning));
   },
 };
 

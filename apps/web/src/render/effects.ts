@@ -70,10 +70,10 @@ export class Effects {
     ps.color1 = new Color4(0.75, 0.02, 0.04, 1);
     ps.color2 = new Color4(0.4, 0.0, 0.02, 1);
     ps.colorDead = new Color4(0.2, 0, 0, 0);
-    ps.minSize = 0.03;
-    ps.maxSize = 0.11;
-    ps.minLifeTime = 0.5;
-    ps.maxLifeTime = 1.3;
+    ps.minSize = 0.015;
+    ps.maxSize = 0.05;
+    ps.minLifeTime = 0.25;
+    ps.maxLifeTime = 0.6;
     ps.emitRate = 0;
     ps.gravity = new Vector3(0, -9.8, 0);
     ps.direction1 = new Vector3(-1.5, 2.5, 1.2);
@@ -195,13 +195,35 @@ export class Effects {
   }
 
   /** Blood from a point, `rate` drops a second. */
-  bloodFrom(at: Vector3, rate: number): void {
+  bloodFrom(at: Vector3, rate: number, spread = 0.05): void {
     this.bleed.position.copyFrom(at);
+    this.blood.minEmitBox.setAll(-spread);
+    this.blood.maxEmitBox.setAll(spread);
     this.blood.emitRate = rate;
     this.bloodOn = rate > 0;
   }
 
+  /**
+   * The red line of the cut (aSEQ21_CUT): drawn along `path` (world points), revealed from its start to
+   * `share` of its length, `width` metres thick.
+   */
+  cutLine(path: Vector3[], share: number, width = 0.012): void {
+    const n = path.length;
+    const k = Math.max(1, share * (n - 1));
+    const pts = path.map((p, i) => (i <= k ? p : Vector3.Lerp(path[Math.floor(k)]!, path[Math.min(n - 1, Math.ceil(k))]!, k % 1)));
+    if (!this.line) {
+      this.line = MeshBuilder.CreateTube('cut', { path: pts, radius: width, tessellation: 6, updatable: true }, this.scene);
+      const m = new StandardMaterial('cut', this.scene);
+      m.disableLighting = true;
+      m.emissiveColor = new Color3(0.85, 0.02, 0.06);
+      this.line.material = m;
+    } else MeshBuilder.CreateTube('cut', { path: pts, radius: width, instance: this.line }, this.scene);
+    this.line.setEnabled(share > 0);
+  }
+  private line?: Mesh;
+
   reset(): void {
+    this.line?.setEnabled(false);
     for (const b of this.backdrops.values()) b.setEnabled(false);
     for (const l of this.lines) l.setEnabled(false);
     this.slash.setEnabled(false);

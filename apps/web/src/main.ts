@@ -134,7 +134,7 @@ async function boot(): Promise<void> {
   const [ninja, kid, mutant] = await Promise.all(['ninja', 'kid', 'mutant'].map((id) => cast.load(id)));
   await Promise.all(SET_IDS.map((id) => sets.load(id).catch((e: Error) => console.warn(`set ${id}: ${e.message}`))));
   await music;
-  const actors = { ninja: new Actor(ninja), kid: new Actor(kid), mutant: new Actor(mutant) };
+  const actors = { ninja: new Actor(ninja), kid: new Actor(kid), mutant: new Actor(mutant), mutantTop: new Actor(mutant, 'mutant-top') };
   for (const a of Object.values(actors)) stage.castShadows(a.meshes);
   for (const s of SET_IDS) {
     const set = sets.get(s);

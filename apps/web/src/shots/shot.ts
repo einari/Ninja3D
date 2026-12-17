@@ -11,6 +11,8 @@ export interface Ctx {
   ninja: Actor;
   kid: Actor;
   mutant: Actor;
+  /** The mutant's upper half, when he is cut in two (a second instance, clipped) */
+  mutantTop: Actor;
   sets: Sets;
   fx: Effects;
   logos: Record<LogoId, Logo>;

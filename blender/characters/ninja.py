@@ -343,16 +343,19 @@ def anims(s):
                  ikL=(0.16, -0.1, 0, 0, 16), ikR=(0.16, 0.18, 0, 14, 20)),
                H(L=(0.36, -0.5, -0.5), R=(0.4, -0.3, -0.6)), G.CLAW)
     DEEP = M(CROUCH, P(loc=(0, 0.06, -0.5), hips=(42, 0, 0)), H(L=(0.4, -0.2, -0.7), R=(0.42, -0.1, -0.72)))
-    add('crouch', 'aSEQ9_NINJA', 0.7, spline((0, CROUCH), (0.5, DEEP), (1.0, CROUCH), loop=True), loop=True, title='Crouches to jump', wind=windy(0.6))
-    PUSH = M(P(loc=(0, -0.05, 0.12), hips=(-8, 0, 0), spine=(-10, 0, 0), chest=(-10, 0, 0), head=(-20, 0, 0),
-               ikL=(0.06, 0.08, 0.06, 40, 10), ikR=(0.06, 0.16, 0.14, 50, 10)),
-             H(L=(0.2, -0.3, 0.9), R=(0.24, -0.2, 0.92)), G.OPEN)
-    UPW = M(P(loc=(0, -0.2, 1.6), hips=(-14, 0, 0), spine=(-6, 0, 0), chest=(-4, 0, 0), head=(-16, 0, 0),
-              ikL=(0.08, 0.2, 0.3, 50, 10), ikR=(0.06, -0.1, 0.5, 30, 10)),
-            H(L=(0.4, -0.1, 0.85), R=(0.42, 0.0, 0.85)), G.OPEN)
-    GONE = M(UPW, P(loc=(0, -0.4, 4.2)))
-    add('leap', 'aSEQ9_NINJA', 0.98, spline((0, DEEP), (0.2, M(DEEP, P(loc=(0, 0.06, -0.56)))), (0.34, PUSH), (0.55, UPW), (1.0, GONE)),
-        title='Leaps', events=[(0.32, 'jump')], wind=(0, 0, -6), floor=False, blend=0.05)
+    # 1996: four pictures twice (he stands, ready, the wind in his tails), then fourteen: down into a deep
+    # crouch (4-9), up like a shot, straight as a spear, arms at his sides (10), gone out of the top (11-17)
+    READY = M(STAND, P(loc=(0, 0.0, -0.06), hips=(8, 0, 0), chest=(4, 0, 0), head=(-6, 0, 0), ikL=(0.0, -0.04, 0, 0, 6), ikR=(0.0, 0.08, 0, 0, 8)))
+    add('crouch', 'aSEQ9_NINJA', 0.7, spline((0, READY), (0.5, M(READY, P(loc=(0, 0.0, -0.08)))), (1.0, READY), loop=True), loop=True,
+        title='Ready to jump', wind=windy(0.6))
+    LOW = M(DEEP, H(L=(0.3, 0.2, -0.75), R=(0.32, 0.25, -0.72)), G.FIST)
+    SHOT = M(P(loc=(0, 0.0, 1.1), hips=(-4, 0, 0), spine=(-2, 0, 0), chest=(-2, 0, 0), head=(-6, 0, 0),
+               ikL=(0.0, 0.02, 0.0, 50, 0), ikR=(0.0, 0.0, 0.02, 50, 0)),
+             H(L=(0.12, 0.08, -0.95), R=(0.14, 0.1, -0.94)), G.FIST)
+    GONE = M(SHOT, P(loc=(0, 0.0, 7.0)))
+    add('leap', 'aSEQ9_NINJA', 0.98, spline((0, READY), (0.14, LOW), (0.38, M(LOW, P(loc=(0, 0.06, -0.56)))), (0.45, M(SHOT, P(loc=(0, 0, 0.3)))),
+                                            (0.53, M(SHOT, P(loc=(0, 0, 2.6)))), (0.6, GONE, 'stop'), (1.0, GONE)),
+        title='Leaps', events=[(0.44, 'jump')], wind=(0, 0, -6), floor=False, blend=0.05)
 
     # --- falling through the clouds, arms spread (aSEQ11_NINJA, 30 pictures)
     SPREAD = M(P(loc=(0, 0, 0), hips=(-10, 0, 0), spine=(-8, 0, 0), chest=(-10, 0, 0), head=(-20, 0, 0),

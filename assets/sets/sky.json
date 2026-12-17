@@ -1,0 +1,22 @@
+{
+ "id": "sky",
+ "title": "The sky",
+ "paintings": [
+  "gSEQ11_MBLURR",
+  "gSEQ11_CLOUDS"
+ ],
+ "marks": {
+  "at_rise": [
+   0.0,
+   -60.0,
+   -0.0
+  ],
+  "at_top": [
+   0.0,
+   10.0,
+   -0.0
+  ]
+ },
+ "lamps": [],
+ "triangles": 31538
+}

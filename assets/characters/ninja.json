@@ -42,7 +42,7 @@
     },
     {
       "name": "crouch",
-      "title": "Crouches to jump",
+      "title": "Ready to jump",
       "source": "ninja/aSEQ9_NINJA",
       "duration": 0.7,
       "loop": true,
@@ -59,7 +59,7 @@
       "loop": false,
       "events": [
         {
-          "time": 0.32,
+          "time": 0.44,
           "name": "jump"
         }
       ],

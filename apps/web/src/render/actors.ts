@@ -1,4 +1,6 @@
 import {
+  Mesh,
+  Plane,
   AnimationGroup,
   AssetContainer,
   LoadAssetContainerAsync,
@@ -167,6 +169,26 @@ export class Actor {
   }
 
   /** Jump straight into a clip, without a blend from the last one. */
+  /**
+   * Show only the part of the body on one side of a plane (world space): `keep` +1 the side the normal
+   * points to, -1 the other; null for all of it. For the mutant cut in two (shots/alley.ts).
+   */
+  slice(plane: Plane | null, keep = 1): this {
+    this.clipPlane = plane ? (keep > 0 ? new Plane(-plane.normal.x, -plane.normal.y, -plane.normal.z, -plane.d) : plane) : null;
+    if (!this.clipHooked) {
+      this.clipHooked = true;
+      const scene = this.root.getScene();
+      for (const m of this.meshes) {
+        if (!(m instanceof Mesh)) continue;
+        m.onBeforeRenderObservable.add(() => { scene.clipPlane = this.clipPlane; });
+        m.onAfterRenderObservable.add(() => { scene.clipPlane = null; });
+      }
+    }
+    return this;
+  }
+  private clipPlane: Plane | null = null;
+  private clipHooked = false;
+
   cut(): this {
     this.prev?.g.stop();
     this.prev = undefined;

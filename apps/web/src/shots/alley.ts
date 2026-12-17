@@ -1,6 +1,6 @@
 // The alley: seven paintings of 1996 are one place seen from different cameras (blender/sets/alley.py).
 // Babylon coordinates: the door is at z = -8, the open end at z = +26; actors with yaw 0 face +z.
-import { Vector3 } from '@babylonjs/core';
+import { Plane, Vector3 } from '@babylonjs/core';
 import {
   aSEQ12_NINJA, aSEQ21_CUT, aSEQ9_NINJA, aSEQ22_NINJA,
 } from '../demo/files.ts';
@@ -154,8 +154,8 @@ const jump: Shot = {
     endView(c, 0.3);
     const crouching = c.m.aWrap === 4;
     const pic = pictureOf(c.frame, aSEQ9_NINJA, 18);
-    const at = V(0.3, 0, AT_END);
-    camera(c, 'end', 0.72, V(0, -0.4, 0));
+    const at = V(0.3, 0, AT_END + 3.5);
+    camera(c, 'end', 0.72, V(0, -0.2, 0));
     if (crouching) {
       c.ninja.show().place(at.x, 0, at.z, Math.PI).pose('crouch', animShare(c.m, c.frac), c.dt);
     } else {
@@ -257,11 +257,45 @@ const laugh: Shot = {
     }
     const pic = Math.max(0, pictureOf(c.frame, aSEQ21_CUT, 11));
     const s = clamp((pic + c.frac) / 11);
+    // 1996, eleven pictures: he stands; a thin red line is drawn across him, from his left arm over the
+    // chest to his right arm (pictures 1-8); blood bursts out along it (9-10) and his arms drop with
+    // the gauntlets. Here: the same line, along a plane through his upper arms and chest; at the burst
+    // the part above the plane (head, shoulders, arms) slides off forward and down.
     c.mutant.pose('cut', s, c.dt);
-    c.stage.shoot(V(at.x - 0.8, 1.4, at.z + 3.2), V(at.x, 1.6 - s * 0.6, at.z), 0.75);
+    c.stage.shoot(V(at.x - 0.55, 1.35, at.z + 2.5), V(at.x - 0.05, 1.72, at.z), 0.9);
     const chest = c.mutant.bone('chest');
     chest?.computeWorldMatrix(true);
-    c.fx.bloodFrom(chest?.getAbsolutePosition() ?? at, s > 0.08 && s < 0.6 ? 900 : 0);
+    const centre = chest?.getAbsolutePosition().clone() ?? at.add(V(0, 1.6, 0));
+    centre.y -= 0.05;
+    // the plane: tilted, higher at his left (screen right from the front), facing up
+    const yaw = 0.1;
+    const across = V(Math.cos(yaw), 0, -Math.sin(yaw));             // his right to left
+    const fwd = V(Math.sin(yaw), 0, Math.cos(yaw));                 // where he faces
+    const normal = V(0, 1, 0).add(across.scale(-0.28)).normalize();
+    const plane = Plane.FromPositionAndNormal(centre, normal);
+    // the line: the front half of an ellipse round his upper arms and chest, in the plane
+    const up = Vector3.Cross(across, normal).normalize();               // in the plane, towards the front
+    const path: Vector3[] = [];
+    for (let i = 0; i <= 32; i++) {
+      const a = Math.PI * (i / 32);
+      path.push(centre.add(across.scale(0.78 * Math.cos(a))).add(up.scale(-0.42 * Math.sin(a))).add(fwd.scale(0.06)));
+    }
+    if (up.dot(fwd) < 0) for (const p of path) p.addInPlace(fwd.scale(0));
+    const drawn = smooth(0.08, 0.75, s);
+    c.fx.cutLine(path.reverse(), drawn, 0.014);
+    const off = smooth(0.8, 1.0, s);
+    if (off > 0) {
+      // the two halves
+      c.mutant.slice(plane, -1);
+      const top = c.mutantTop.show().place(at.x, 0, at.z, 0.1).pose('cut', s, c.dt).slice(plane, 1);
+      top.root.position.addInPlace(fwd.scale(0.35 * off)).addInPlace(V(0, -0.5 * off * off, 0));
+      top.root.addRotation(0.5 * off * off, 0, 0);
+      c.fx.bloodFrom(centre.add(fwd.scale(0.1)), 700, 0.4);
+    } else {
+      c.mutant.slice(null);
+      c.mutantTop.show(false);
+      c.fx.bloodFrom(centre.add(fwd.scale(0.1)), drawn > 0.7 ? 160 : 0, 0.35);
+    }
   },
 };
 
