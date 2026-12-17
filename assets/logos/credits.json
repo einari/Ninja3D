@@ -1,0 +1,17 @@
+{
+ "id": "credits",
+ "nodes": [
+  "logo",
+  "page1",
+  "page2",
+  "page3",
+  "page4",
+  "page5",
+  "page6",
+  "page7",
+  "page8"
+ ],
+ "width": 6.4,
+ "note": "logo centred on the card logo; pages centred on the 640x512 page, 1 cm per pixel",
+ "triangles": 169345
+}

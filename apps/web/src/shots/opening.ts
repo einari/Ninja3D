@@ -10,7 +10,7 @@ const titles: Shot = {
   scenes: ['melon', '2035'],
   update(c) {
     const id = c.frame.scene === 'melon' ? 'melonscoop' : 'year2035';
-    const logo = c.logos[id].show().glow(0.08);
+    const logo = c.logos[id].show().glow(0.05);
     // a fade of 130 retraces up, a hold, 130 down: the turn follows the scene's own tick count
     const length = c.frame.scene === 'melon' ? 260 * 2 / 2 + 140 + 260 : 260 + 70 + 260;
     const s = clamp(c.ticks / length);
@@ -18,7 +18,7 @@ const titles: Shot = {
     logo.root.rotation.set(mix(0.12, -0.04, s), mix(-0.5, 0.35, s), 0);
     c.stage.look({ sky: '#000000', fog: 0, key: [-0.4, -0.3, -1], keyColor: '#ffffff', keyPower: 3.2, rimColor: '#6a8aff', rimPower: 2,
       ambient: '#20283c', ambientPower: 0.5, bloom: 0.6, vignette: 3 });
-    c.stage.shoot(V(0, 0, 5.2), V(0, 0, 0), 0.75);
+    c.stage.shoot(V(0, 0, 4.4), V(0, 0, 0), 0.75);
     // a light sweeps across the letters
     c.stage.lamp.position.set(mix(-5, 5, s), 1.2, 2.2);
     c.stage.lamp.diffuse.set(1, 0.9, 0.8);
@@ -84,7 +84,7 @@ const logo: Shot = {
   update(c) {
     const z = c.frame.draws.find((d) => d.op === 'zoom')?.zoom;
     const w = z?.w ?? 320;
-    const l = c.logos.ninja.show().glow(0.15);
+    const l = c.logos.ninja.show().glow(0.05);
     c.stage.look({ sky: '#000000', fog: 0, key: [0.3, -0.4, -1], keyColor: '#ffe0d0', keyPower: 3.5, rimColor: '#ff5040', rimPower: 3,
       ambient: '#301818', ambientPower: 0.4, bloom: 0.8, vignette: 2.5 });
     const fov = 0.7;
@@ -99,6 +99,8 @@ const logo: Shot = {
     c.stage.shoot(V(0, 0, 6), V(0, 0, -100), fov);
     // the shine of aSEQ2_LOGO: a light passing over the letters at the end
     const shine = drawOf(c.frame, 19, 8);
+    // the 2 is painted on behind the letters, stroke by stroke (aSEQ2_LOGO)
+    l.only('two', shine ? shine.pic - 19 : -1);
     c.stage.lamp.position.set(shine ? mix(-6, 6, (shine.pic - 19) / 7) : -20, 1, l.root.position.z + 3);
     c.stage.lamp.diffuse.set(1, 1, 1);
     c.stage.lamp.intensity = shine ? 80 : 0;
