@@ -29,7 +29,7 @@ const credits: Shot = {
     c.stage.shoot(new Vector3(0, 0.0, 7.47), new Vector3(0, 0.0, 0), 0.62);
     c.stage.lamp.position.set(mix(-5, 5, (Math.sin(t * 0.3) + 1) / 2), 3.5, 3);
     c.stage.lamp.diffuse.set(0.8, 0.85, 1);
-    c.stage.lamp.intensity = 20;
+    c.stage.lamp.intensity = 6;
     c.stage.lamp.range = 14;
   },
 };

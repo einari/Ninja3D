@@ -17,12 +17,12 @@ const titles: Shot = {
     logo.root.position.set(0, 0, mix(-1.2, 0.4, s));
     logo.root.rotation.set(mix(0.12, -0.04, s), mix(-0.5, 0.35, s), 0);
     c.stage.look({ sky: '#000000', fog: 0, key: [-0.4, -0.3, -1], keyColor: '#ffffff', keyPower: 3.2, rimColor: '#6a8aff', rimPower: 2,
-      ambient: '#20283c', ambientPower: 0.5, bloom: 0.6, vignette: 3 });
+      ambient: '#20283c', ambientPower: 0.5, bloom: 0, vignette: 3 });
     c.stage.shoot(V(0, 0, 4.4), V(0, 0, 0), 0.75);
     // a light sweeps across the letters
     c.stage.lamp.position.set(mix(-5, 5, s), 1.2, 2.2);
     c.stage.lamp.diffuse.set(1, 0.9, 0.8);
-    c.stage.lamp.intensity = 25;
+    c.stage.lamp.intensity = 6;
     c.stage.lamp.range = 12;
   },
 };
@@ -86,7 +86,7 @@ const logo: Shot = {
     const w = z?.w ?? 320;
     const l = c.logos.ninja.show().glow(0.05);
     c.stage.look({ blur: 1.5, sky: '#000000', fog: 0, key: [0.3, -0.4, -1], keyColor: '#ffe0d0', keyPower: 3.5, rimColor: '#ff5040', rimPower: 3,
-      ambient: '#301818', ambientPower: 0.4, bloom: 0.8, vignette: 2.5 });
+      ambient: '#301818', ambientPower: 0.4, bloom: 0.08, vignette: 2.5 });
     const fov = 0.7;
     const aspect = c.stage.width / Math.max(1, c.stage.height);
     const half = Math.tan(fov / 2) * aspect;
@@ -99,8 +99,9 @@ const logo: Shot = {
     c.stage.shoot(V(0, 0, 6), V(0, 0, -100), fov);
     // the shine of aSEQ2_LOGO: a light passing over the letters at the end
     const shine = drawOf(c.frame, 19, 8);
-    // the 2 is painted on behind the letters, stroke by stroke (aSEQ2_LOGO)
-    l.only('two', shine ? shine.pic - 19 : -1);
+    // the 2 is painted on behind the letters in one brush stroke over seven pictures (aSEQ2_LOGO): in 3D
+    // the stroke grows between them, as far along as the picture (and the tick into the next) has it
+    l.reveal(shine ? Math.min(1, (shine.pic - 19 + (shine.pic < 26 ? c.frac : 0)) / 7) : 0);
     c.stage.lamp.position.set(shine ? mix(-6, 6, (shine.pic - 19) / 7) : -20, 1, l.root.position.z + 3);
     c.stage.lamp.diffuse.set(1, 1, 1);
     c.stage.lamp.intensity = shine ? 80 : 0;

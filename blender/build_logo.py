@@ -2,11 +2,17 @@
 
     blender --background --factory-startup --python blender/build_logo.py -- [ids...] [--preview]
 
-Everything that is text in 1996 is set again in a font that matches it (Arial Rounded for SCOOP and
-PRODUCTION, Trattatello for THE YEAR IS 2035 A.D., Times New Roman for the credits); the hand-drawn
-lettering (the two NINJA logos, the 2 behind the credits' one) is traced into Bezier outlines by
-tools/trace/trace.py (assets/vector/*.json). Each piece is fitted to the box it has in the picture of
-1996, so the layout is Melon's, then extruded and bevelled. No pixels anywhere: it is sharp at any size.
+Three kinds of lettering, each modelled as what it was in 1996:
+
+- pixel fonts typed in a paint program (the melon. logo, SCOOP, PRODUCTION 1995/96, the line under the
+  credits' logo) are pen strokes: tools/trace/strokes.py finds their centre lines and draws them again
+  with a pen of their width (assets/vector/melonscoop.json, credits_line.json);
+- drawn lettering (NINJA, the 2, THE YEAR IS 2035A.D.) is traced: tools/trace/trace.py follows the middle
+  of the drawn edge, fairs out the pixel stairs and keeps the corners (assets/vector/ninja.json, ...);
+- the credits' pages, typed in a serif, are set again in Times New Roman, fitted to the boxes of 1996.
+
+Everything is in the picture's pixels, so the layout is Melon's; then extruded and bevelled. No pixels
+anywhere: it is sharp at any size.
 
 Output: ``assets/logos/<id>.glb`` (facing -y in Blender, +z in Babylon, centred) and ``<id>.json`` with
 the names of its parts (the credits: one node per page, ``page1`` .. ``page8``).
@@ -88,8 +94,9 @@ def text(body, font, material, name, extrude=0.02, bevel=0.004, spacing=1.0, res
     return to_mesh(ob, material, name)
 
 
-def traced(vid, material, name, extrude=0.05, bevel=0.01):
-    """A traced outline from assets/vector, in the picture's pixels (y down) as Blender curves."""
+def traced(vid, material, name, extrude=0.05, bevel=0.01, bres=2):
+    """A traced outline from assets/vector, in the picture's pixels (y down) as Blender curves. The bevel is
+    taken off the outline first (`offset`), so the outer edge of the bevel is where the line was drawn."""
     with open(os.path.join(VEC, vid + '.json')) as f:
         v = json.load(f)
     cu = bpy.data.curves.new(name, 'CURVE')
@@ -97,11 +104,20 @@ def traced(vid, material, name, extrude=0.05, bevel=0.01):
     cu.fill_mode = 'BOTH'
     cu.extrude = extrude
     cu.bevel_depth = bevel
-    cu.bevel_resolution = 2
+    cu.bevel_resolution = bres
+    cu.offset = -bevel
     cu.resolution_u = 6
     P = lambda p: (p[0], -p[1], 0.0)   # noqa: E731
     for path in v['paths']:
         segs = path['segments']
+        if all('c' in g for g in segs):
+            # a faired polyline (trace.py `fair`): its points as they are
+            sp = cu.splines.new('POLY')
+            sp.points.add(len(segs) - 1)
+            for pt, g in zip(sp.points, segs):
+                pt.co = (*P(g['end']), 1.0)
+            sp.use_cyclic_u = True
+            continue
         sp = cu.splines.new('BEZIER')
         # points: start of each segment; corners are two straight pieces through the corner point
         pts = []   # (co, left handle, right handle)
@@ -148,6 +164,62 @@ def traced(vid, material, name, extrude=0.05, bevel=0.01):
     ob = bpy.data.objects.new(name, cu)
     bpy.context.scene.collection.objects.link(ob)
     return to_mesh(ob, material, name)
+
+
+def shapes(vid, group, material, name, extrude=0.5, bevel=0.0, bres=2, z=0.0, colour=None):
+    """Polygons with holes from tools/trace/strokes.py (picture pixels, y down), extruded `extrude` either
+    side of z, the bevel inside the outline. The material takes the group's colour of 1996 unless given."""
+    with open(os.path.join(VEC, vid + '.json')) as f:
+        g = json.load(f)['groups'][group]
+    if not isinstance(material, bpy.types.Material):
+        material = mat(material, colour or g['colour'], rough=0.35)
+    cu = bpy.data.curves.new(name, 'CURVE')
+    cu.dimensions = '2D'
+    cu.fill_mode = 'BOTH'
+    cu.extrude = extrude
+    cu.bevel_depth = bevel
+    cu.bevel_resolution = bres
+    cu.offset = -bevel
+    for p in g['polys']:
+        for ring in [p['ext']] + p['holes']:
+            sp = cu.splines.new('POLY')
+            sp.points.add(len(ring) - 1)
+            for pt, (x, y) in zip(sp.points, ring):
+                pt.co = (x, -y, 0.0, 1.0)
+            sp.use_cyclic_u = True
+    ob = bpy.data.objects.new(name, cu)
+    bpy.context.scene.collection.objects.link(ob)
+    out = to_mesh(ob, material, name)
+    if z:
+        for v in out.data.vertices:
+            v.co.z += z
+        out.data.update()
+    return out
+
+
+def reveal_uv(ob, order_png, up=4):
+    """How far along the brush stroke each vertex of the 2 is (0..1), as its only UV (u): the picture of
+    tools/trace/trace.py `two_order`. The 2 is painted on in 3D by showing what is below a limit."""
+    import numpy as np
+    img = bpy.data.images.load(order_png, check_existing=True)
+    w, h = img.size
+    a = np.array(img.pixels[:], dtype=np.float32).reshape(h, w, img.channels)[::-1, :, 0]   # row 0 at the top
+    ys, xs = np.nonzero(a > 0)
+    vals = a[ys, xs]
+    me = ob.data
+    uv = me.uv_layers.new(name='reveal')
+    from mathutils import kdtree
+    kd = kdtree.KDTree(len(xs))
+    for i, (x, y) in enumerate(zip(xs, ys)):
+        kd.insert((float(x), float(y), 0.0), i)
+    kd.balance()
+    per_vert = []
+    for v in me.vertices:
+        # (x, -y) in picture pixels: look up the nearest painted point
+        _, i, _ = kd.find((v.co.x * up, -v.co.y * up, 0.0))
+        per_vert.append(float(vals[i]))
+    for loop in me.loops:
+        uv.data[loop.index].uv = (per_vert[loop.vertex_index], 0.0)
 
 
 def plate(x0, y0, x1, y1, depth, material, name, r=0.15):
@@ -198,64 +270,60 @@ def scale_z(ob, k):
 
 
 # --- the logos ----------------------------------------------------------------------------------
-def melon_plate(prefix, box, light, dark, depth, z, invert=False):
-    """The melon. logo: 'mel' dark on a light plate, 'on' light on a dark one, a square dot."""
-    x0, y0, x1, y1 = box
-    mid = x0 + (x1 - x0) * 0.52
-    a, b = (dark, light) if not invert else (light, dark)
-    out = [plate(x0, y0, mid, y1, depth, mat(prefix + 'plate_a', a), prefix + 'plate_a', r=0.6),
-           plate(mid, y0, x1, y1, depth, mat(prefix + 'plate_b', b), prefix + 'plate_b', r=0.6)]
-    h = y1 - y0
-    out.append(fit(text('mel', 'round', mat(prefix + 'ink_a', b), prefix + 'mel', extrude=0.08, bevel=0.01),
-                   (x0 + h * 0.18, y0 + h * 0.18, mid - h * 0.1, y1 - h * 0.12), keep=0.4, z=depth * 0.5))
-    out.append(fit(text('on', 'round', mat(prefix + 'ink_b', a), prefix + 'on', extrude=0.08, bevel=0.01),
-                   (mid + h * 0.12, y0 + h * 0.18, x1 - h * 0.18, y1 - h * 0.12), keep=0.4, z=depth * 0.5))
+def melon_card(vid, z=0.0, depth=1.5):
+    """The melon. logo as a plate of two halves (light, dark), the five letters cut through it and set in
+    a little, in the other half's colour (tools/trace/strokes.py drew them as the pen strokes they are)."""
+    out = []
+    for g in ('plate_light', 'plate_dark'):
+        out.append(shapes(vid, g, vid + '_' + g, vid + '_' + g, extrude=depth, bevel=0.25, z=z))
+    for g in ('ink_on_light', 'ink_on_dark'):
+        out.append(shapes(vid, g, vid + '_' + g, vid + '_' + g, extrude=depth * 0.8, bevel=0.15, z=z - depth * 0.45))
     return out
 
 
 def build_melonscoop():
-    blue, beige, slate, brown = '#3a5a8c', '#d8c0b4', '#34486a', '#b07a4c'
-    parts = [fit(text('A', 'round', mat('blue', blue), 'A'), (102 + 47, 87, 102 + 55, 92.5))]
-    parts += melon_plate('', (122, 98, 176, 116), beige, slate, 3.0, 0, invert=True)
-    parts.append(plate(178, 112.5, 181.5, 116, 2.0, mat('dot', slate), 'dot', r=0.4))
-    parts.append(fit(text('&', 'round', mat('blue', blue), 'amp'), (145, 123, 152, 128.5)))
-    parts.append(fit(text('SCOOP', 'round', mat('scoop', brown, rough=0.35), 'SCOOP', extrude=0.12, bevel=0.012), (118, 132.5, 185, 145)))
-    parts.append(fit(text('PRODUCTION', 'round', mat('blue', blue), 'PRODUCTION', spacing=1.15), (102, 156, 170, 164)))
-    parts.append(fit(text('1995/96', 'round', mat('blue', blue), 'year'), (173, 156, 212, 164)))
+    v = 'melonscoop'
+    parts = melon_card(v)
+    parts.append(shapes(v, 'dot', 'melonscoop_dot', 'dot', extrude=1.2, bevel=0.25))
+    for g in ('A', 'amp', 'production'):
+        parts.append(shapes(v, g, 'card_blue', g, extrude=0.5, bevel=0.18))
+    parts.append(shapes(v, 'scoop', 'card_scoop', 'SCOOP', extrude=1.0, bevel=0.35, bres=3))
     return parts, (160, 125), 4.0 / 320
 
 
 def build_year2035():
-    parts = [fit(text('THE YEAR IS', 'year', mat('year', '#d07a5c', rough=0.4), 'THE_YEAR_IS', extrude=0.1, bevel=0.004), (52, 111, 160, 127), keep=0.6),
-             fit(text('2035A.D.', 'year', mat('year', '#d07a5c', rough=0.4), 'A_D', extrude=0.1, bevel=0.004), (171, 111, 266, 127), keep=0.6)]
+    """THE YEAR IS 2035A.D.: rough hand lettering, traced (tools/trace/trace.py), not a font."""
+    parts = [traced('year2035', mat('year', '#c3735b', rough=0.5), 'YEAR', extrude=0.9, bevel=0.3, bres=2)]
     return parts, (159, 119), 4.0 / 320
 
 
 def build_ninja():
-    n = traced('ninja', mat('ninja_red', '#c40808', metal=0.1, rough=0.3), 'NINJA', extrude=6.0, bevel=0.9)
-    parts = [n]
-    # the 2, painted on behind the letters in seven strokes: one mesh per stroke, the shot shows one
-    for k in range(1, 8):
-        t = traced(f'two{k}', mat('two_red', '#7a0000', rough=0.4), f'two{k}', extrude=3.0, bevel=0.5)
-        for v in t.data.vertices:
-            v.co.z -= 7.0
-        t.data.update()
-        parts.append(t)
-    return parts, (169, 121), 4.0 / 248
+    """The NINJA of the logo, a red lacquered block with a deep rounded bevel; behind it the 2, one brush
+    stroke with a rounded edge, its UV how far along the stroke a point is (painted on in the shot)."""
+    n = traced('ninja', mat('ninja_red', '#b00404', metal=0.0, rough=0.28), 'NINJA', extrude=4.5, bevel=1.4, bres=4)
+    two = traced('two', mat('two_red', '#8a0606', rough=0.4), 'two', extrude=1.6, bevel=0.9, bres=3)
+    reveal_uv(two, os.path.join(VEC, 'two_order.png'))
+    for v in two.data.vertices:
+        v.co.z -= 7.0
+    two.data.update()
+    return [n, two], (169, 121), 4.0 / 248
 
 
 def build_credits():
-    parts = [traced('credits_ninja', mat('white', '#f4f4f8', rough=0.3), 'NINJA', extrude=6.0, bevel=0.8)]
-    two = traced('two7', mat('two', '#6a5e80', rough=0.5), 'TWO', extrude=4.0, bevel=0.6)
+    """gCREDITSLOGO: the same NINJA in white over a grey 2, and the line of 1996 under it."""
+    n = traced('ninja', mat('white', '#f4f4f8', rough=0.3), 'NINJA', extrude=4.5, bevel=1.4, bres=4)
+    fit(n, (163, 49, 411, 132), keep=0.05, depth=1.0)
+    parts = [n]
+    two = traced('two', mat('two', '#4a3f5a', rough=0.5), 'TWO', extrude=2.0, bevel=0.9, bres=3)
     fit(two, (178, 14, 387, 192), keep=0.3, z=-9.0, depth=1.0)
     parts.append(two)
-    w = mat('white', '#f4f4f8', rough=0.3)
-    parts.append(fit(text('\u00a9', 'symbol', w, 'copy'), (108, 145, 128, 163), keep=0.1))
-    parts += melon_plate('c_', (142, 145, 218, 163), '#f4f4f8', '#101018', 2.0, 0)
-    parts.append(plate(228, 158, 233, 163, 2.0, w, 'dot', r=0.5))
-    parts.append(fit(text('&', 'round', w, 'amp'), (243, 151, 255, 163)))
-    parts.append(fit(text('SCOOP', 'round', w, 'SCOOP', extrude=0.1), (268, 145, 368, 163)))
-    parts.append(fit(text('1995/96', 'round', w, 'year'), (378, 147, 452, 163)))
+    v = 'credits_line'
+    parts.append(shapes(v, 'line', 'white', 'line', extrude=0.6, bevel=0.3, colour='#f4f4f8'))
+    parts.append(shapes(v, 'frame', 'white', 'frame', extrude=1.4, bevel=0.3, colour='#f4f4f8'))
+    for g in ('plate_dark', 'plate_light'):
+        parts.append(shapes(v, g, 'c_' + g, 'c_' + g, extrude=1.2, bevel=0.2))
+    for g in ('ink_on_dark', 'ink_on_light'):
+        parts.append(shapes(v, g, 'c_' + g, 'c_' + g, extrude=1.0, bevel=0.15, z=-0.6))
     return parts, (280, 104), 6.4 / 640
 
 

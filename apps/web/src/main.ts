@@ -170,7 +170,6 @@ async function boot(): Promise<void> {
   stage.ink?.add([fx.blade]);
   const logos = await loadLogos(stage.scene);
   // the flying logo has its motion blur from the geometry buffer too (render/ink.ts); its lettering is inked already
-  for (const l of Object.values(logos)) stage.ink?.add(l.meshes);
   if (params.has('cam')) stage.override = params.get('cam')!.split(',').map(Number);
   director = new Director(SHOTS(graphics), { stage, sets, fx, logos, ...actors });
   addEventListener('resize', () => stage.engine.resize());
