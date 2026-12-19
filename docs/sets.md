@@ -20,7 +20,7 @@ gratings, drainpipes, and `cityscape()`, rows of dark blocks with a few lit wind
 | Set | Paintings | Triangles | Built |
 |---|---|---|---|
 | `alley` | gSEQ4_LAYER1, gSEQ5_BACK, gSEQ6_BACK, gSEQ8_BACK, gSEQ9_LAYER1, gSEQ13_BACK, gSEQ22_BACK | 11,700 | the alley and its end wall, the door under the lamp, the fence, the street beyond the pillar |
-| `wasteland` | gSEQ1_LAYER1..3 | 620,000 | the storm clouds, the plain, the city, the rocks, the skull on a pole |
+| `wasteland` | gSEQ1_LAYER1..3 | 18,000 | the plain, the city, the rocks, the skull on a pole (the storm: `render/stormsky.ts`) |
 | `street` | gSEQ3_LAYER1..3 | 59,600 | the lamp, the tenement and its neon, the overpass, the ruined city |
 | `tower` | gSEQ7_BACK, gSEQ7_NINJA | 12,200 | his low wall, the car park, rows of tenements, the haze |
 | `sky` | gSEQ11_MBLURR, gSEQ11_CLOUDS, the fight's grounds | 32,500 | the tube of streaks, the cloud sea, the charged blue |
@@ -46,9 +46,11 @@ there and comparing the preview render with the painting.
 Since the second version nothing is a painting hung behind the world. What the paintings of 1996 have far
 away is modelled at its real size and distance, in flat paint ([the look](the-look.md)):
 
-- **The intro** (`wasteland.py`): the storm is 32 masses of metaball cloud 1.3 to 2.9 km away, curls along
-  their undersides, a dark ceiling over them, painted by direction so that the four moonlit breaks of
-  gSEQ1_LAYER1 are where the painting has them, with shafts of light under them. The plain runs flat to the
+- **The intro** (`wasteland.py`, `render/stormsky.ts`): the storm is weather, not a model: a deck of cloud
+  300 to 1,100 m up, ray marched through a volume of noise (billows and curls), lit by the moon above it
+  through the cloud. Where gSEQ1_LAYER1 has its four breaks the deck opens, and the moonlight falls through
+  into the rain under it in slanting shafts (the same march, towards the light, at every step). It drifts,
+  and the lightning lights it from inside. The plain runs flat to the
   horizon; the city is 95 towers on a rise 1.9 km away, spires and two needles, a few windows lit; roads run
   from it. The skull on its pole and the rocks are where the near layer has them.
 - **The street** (`street.py`): the lamp at the corner with its signs and floodlight, the tenement with

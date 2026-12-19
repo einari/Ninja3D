@@ -172,7 +172,11 @@ export function toonMeshes(meshes: AbstractMesh[], scene: Scene, pick: (name: st
  * after that is hidden there: the hole showed a ring of whatever was behind the head.
  */
 export function mouthsFirst(scene: Scene): void {
-  const rank = (s: { getMaterial(): Material | null }): number => (/_(eyes|mouth)(@|$)/.test(s.getMaterial()?.name ?? '') ? 0 : 1);
+  // (the storm sky first of all: it is drawn without depth, behind everything)
+  const rank = (s: { getMaterial(): Material | null }): number => {
+    const n = s.getMaterial()?.name ?? '';
+    return n === 'stormSky' ? -1 : /_(eyes|mouth)(@|$)/.test(n) ? 0 : 1;
+  };
   scene.setRenderingOrder(0, (a, b) => rank(a) - rank(b));
 }
 

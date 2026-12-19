@@ -44,6 +44,13 @@ const EYE = 0.98;
 const END_YAW = Math.atan2(1900, 330);
 
 /**
+ * The breaks in the clouds where the moonlight falls through, as gSEQ1_LAYER1 has them: Blender azimuths
+ * (from +x towards +y) 143, 104, 75 and 51 degrees, 2.1 km out (blender/sets/wasteland.py SHAFTS), on the
+ * Babylon ground plane (x, z = -y).
+ */
+const BREAKS: [number, number][] = [143, 104, 75, 51].map((a) => [Math.cos((a * Math.PI) / 180) * 2100, -Math.sin((a * Math.PI) / 180) * 2100]);
+
+/**
  * The intro (gSEQ1, aSEQ1_NINJA): three layers of 1996 scroll at three speeds, the ninja stands on the
  * nearest. In 3D all of it is modelled at real scale (blender/sets/wasteland.py): the camera pans with the
  * far layer's scroll (the city and the clouds are 2 km away, so a pan is all that moves them) and trucks so
@@ -72,6 +79,12 @@ const intro: Shot = {
     c.stage.shoot(pos, look, FOV);
     c.stage.aimRim(V(0, 1.2, 0));
     c.ninja.show().place(0, 0.02, 0, Math.atan2(330, -1900)).pose('stand', c.ticks / 57.1 / 3.6, c.dt);
+    // the storm: volumetric clouds, the moonlight through the four breaks of the painting
+    const storm = c.fx.storm.show();
+    storm.time = c.m.time / 1000;
+    storm.flash = lightning;
+    storm.haze.set(0.07, 0.09, 0.24);
+    storm.breaks = BREAKS;
   },
 };
 

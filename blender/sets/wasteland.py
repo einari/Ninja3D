@@ -38,13 +38,10 @@ def build(E):
     T.flat(E, 'tower_far', '#24346a')
     T.flat(E, 'win_y', '#e0d060', unlit=True)
     T.flat(E, 'win_g', '#70d070', unlit=True)
-    cloud_material(E)
-    T.flat(E, 'shaft', '#7c88c0', unlit=True, double=True)
     rnd = random.Random(3)
 
-    # --- the sky: a gradient dome, the clouds below it
-    T.sky_dome(E, 'sky', [(0.0, '#2e3c6c'), (0.06, '#26346a'), (0.16, '#141a4c'), (0.4, '#080a30'), (1.0, '#04051a')], radius=6000)
-    clouds(E, rnd)
+    # (the sky and the storm clouds are not modelled here: they are weather, ray marched in the web app,
+    # apps/web/src/render/stormsky.ts, the breaks of the painting at SHAFTS)
 
     # --- the plain, flat to the horizon, and the roads from the city
     E.quad([(-6000, -800, -0.8), (6000, -800, -0.8), (6000, 6000, -0.8), (-6000, 6000, -0.8)], 'plain', uv='box')
@@ -98,79 +95,6 @@ def build(E):
 # Azimuths (degrees, from +x towards +y) of the four moonlit breaks in the painted sky, where light falls
 # through the clouds in shafts; found from where gSEQ1_LAYER1 has them while the camera pans.
 SHAFTS = (143, 104, 75, 51)
-
-
-SKY_UV = ((0.0, 0.0, 1.0), 0.0, 360.0, 0.0, 60.0)
-
-
-def cloud_material(E):
-    """The clouds' paint, by direction from the camera: dark swirls; round each break in the clouds the
-    curls pale, brightest at the bottom, in a peak, as gSEQ1_LAYER1 has them."""
-    import numpy as np
-    W, H = 4096, 512
-    sw = T.warped(W, H, 14, 31, warp=2.6)
-    az = np.linspace(0, 360, W, endpoint=False)[None, :]
-    el = np.linspace(0, 60, H)[:, None]
-    glow = np.zeros((H, W))
-    for s in SHAFTS:
-        # a peak: wide at the bottom of the deck (el 3..6), narrowing upwards
-        half = np.clip(22 - (el - 3) * 1.3, 0, None)
-        glow = np.maximum(glow, np.clip(1 - np.abs(az - s) / np.maximum(half, 1e-3), 0, 1) * np.clip(1 - (el - 3) / 17, 0, 1) ** 0.6)
-    v = sw * 0.8 + glow * 0.85 * (0.6 + sw * 0.8) - el / 60 * 0.6
-    tones = [T.rgb(c) for c in ('#0a0c3c', '#141c56', '#22307a', '#3a4c92', '#7482b8', '#b4bcdc')]
-    k = np.clip(((v - 0.05) / 1.1 * len(tones)).astype(int), 0, len(tones) - 1)
-    T.image('t_cloud_preview', np.array(tones)[k]).save_render('/tmp/n3d/cloudtex.png')
-    col = np.array(tones)[k]
-    img = T.image('t_cloud', col)
-    E.mat('cloud', color='#ffffff', image=img, roughness=1.0)
-    tex = next(n for n in E.mats['cloud'][0].node_tree.nodes if n.type == 'TEX_IMAGE')
-    tex.interpolation = 'Linear'
-
-
-def clouds(E, rnd):
-    """The storm: a ceiling of cloud over everything, its underside rolling down in curls towards the
-    horizon; at four breaks moonlight falls through in shafts and lights the curls round them, as painted."""
-    for k in range(32):
-        a0 = 18 + k * 5.8
-        lit = min(abs(a0 - s) for s in SHAFTS) < 4.5
-        balls = []
-        for j in range(34):
-            a = math.radians(a0 + rnd.uniform(-4, 4))
-            d = rnd.uniform(1300, 2900)
-            r = rnd.uniform(110, 230)
-            # the underside rises with distance; curls hang below it; the deck is thick above
-            z = 140 + (d - 1300) * 0.12 + r * 0.4 + rnd.random() ** 2 * 420
-            balls.append((math.cos(a) * d, math.sin(a) * d, z, r, (1.3, 1.3, 0.8)))
-        T.sky_uv(T.metaballs(E, f'cloud{k}', balls, 'cloud', resolution=18, decimate=0.12).data, *SKY_UV)
-        # the frilled underside: small curls along the bottom of the deck, the moonlit ones pale
-        balls = []
-        for j in range(40):
-            a = math.radians(a0 + rnd.uniform(-3.2, 3.2))
-            d = rnd.uniform(1300, 2000)
-            r = rnd.uniform(35, 80)
-            z = 120 + (d - 1300) * 0.12 + rnd.uniform(0, 160)
-            balls.append((math.cos(a) * d, math.sin(a) * d, z, r, (1.6, 1.6, 0.9)))
-        T.sky_uv(T.metaballs(E, f'curls{k}', balls, 'cloud', resolution=12, decimate=0.2).data, *SKY_UV)
-    # the ceiling: nearer and higher, darker, covering the top of the picture down to the deck
-    for k in range(6):
-        balls = []
-        for j in range(70):
-            a = math.radians(rnd.uniform(8 + k * 33, 48 + k * 33))
-            d = rnd.uniform(450, 1500)
-            balls.append((math.cos(a) * d, math.sin(a) * d, 380 + d * 0.12 + rnd.uniform(0, 120), rnd.uniform(150, 260), (1.6, 1.6, 0.55)))
-        T.sky_uv(T.metaballs(E, f'ceiling{k}', balls, 'cloud', resolution=26, decimate=0.12).data, *SKY_UV)
-    # the shafts: flat wedges of light, from the break down to the plain, facing the camera
-    for s in SHAFTS:
-        for w0, dw in ((-60, 90), (50, 60)):
-            a = math.radians(s)
-            d = 2100
-            cx, cy = math.cos(a) * d, math.sin(a) * d
-            tx, ty = -math.sin(a), math.cos(a)
-            top = 330
-            u0, u1 = w0, w0 + dw
-            pts = [(cx + tx * u0 * 0.4, cy + ty * u0 * 0.4, top), (cx + tx * u1 * 0.4, cy + ty * u1 * 0.4, top),
-                   (cx + tx * (u1 * 2.2 + 120), cy + ty * (u1 * 2.2 + 120), 0), (cx + tx * (u0 * 2.2 + 120), cy + ty * (u0 * 2.2 + 120), 0)]
-            E.quad(pts, 'shaft', double=True)
 
 
 def city(E, rnd):

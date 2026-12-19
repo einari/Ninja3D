@@ -15,6 +15,7 @@ import {
 } from '@babylonjs/core';
 import type { Ctx } from '../shots/shot.ts';
 import { FogBank } from './fogbank.ts';
+import { StormSky } from './stormsky.ts';
 
 /** A flat, self-lit material for backdrops and effects. */
 export function flat(scene: Scene, name: string, tex?: Texture, color = '#ffffff', alpha = 1): StandardMaterial {
@@ -42,6 +43,11 @@ export class Effects {
   readonly slash: Mesh;
   /** The bank of fog at the alley's open end (render/fogbank.ts) */
   readonly fogBank: FogBank;
+  /** The storm clouds over the wasteland (render/stormsky.ts), made when first shown */
+  private stormSky?: StormSky;
+  get storm(): StormSky {
+    return (this.stormSky ??= new StormSky(this.scene));
+  }
   /** A sword blade alone, lit white (aSEQ19: the blade whipping past the camera in the dark) */
   readonly blade: Mesh;
   readonly blood: ParticleSystem;
@@ -429,6 +435,7 @@ export class Effects {
   }
 
   reset(): void {
+    this.stormSky?.show(false);
     this.shadowDisc?.setEnabled(false);
     this.line?.setEnabled(false);
     this.spatter?.setEnabled(false);
