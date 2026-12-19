@@ -27,12 +27,13 @@ DESCRIPTION = 'Out too late in 2035. Runs fast, but not fast enough.'
 FPS = 60
 EXPORT = dict(export_image_format='WEBP', export_image_quality=86, export_optimize_animation_size=True,
               export_optimize_animation_keep_anim_armature=True)
-C = dict(skin='#f8c4a0', dark='#c88060', hi='#ffe6d0', red='#f8a090', lip='#c06058', brow='#e0a020', hair='#ffe040',
+# lip: drawn faces have no lips, only the dark rim of the mouth
+C = dict(skin='#f8c4a0', dark='#c88060', hi='#ffe6d0', red='#f8a090', lip='#b0603c', brow='#e0a020', hair='#ffe040',
          shirt='#c02a52', shirt_d='#4a0a22', shirt_hi='#f06a8a', jeans='#2c4a80', jeans_d='#0c1a38', jeans_hi='#5a7ab8',
          shoe='#7a4a1a', shoe_d='#2a1406', shoe_hi='#b07a3a', sole='#3a2410', sole_d='#140a04')
 # A cartoon boy, as drawn: the head nearly as wide as his shoulders, big round eyes, a button nose
 HEAD_K = 1.78
-FACE = G.Face(jaw=0.8, chin=0.7, brow=0.3, cheek=0.0, jowl=0.4, nose=0.55, nose_w=1.05, lips=0.9, lid=0.004, scowl=-1.2, neck=0.62)
+FACE = G.Face(jaw=0.8, chin=0.7, brow=0.3, cheek=0.0, jowl=0.4, nose=0.55, nose_w=1.05, lips=0.3, lid=0.004, scowl=-1.2, neck=0.62, mouth_w=1.45)
 # the eyes are drawn on bulges of the face, big ovals, white with a blue iris (the eyeballs of the kit are too
 # small for a cartoon face)
 EYE_C = (0.031, -0.081, 0.008)
@@ -156,7 +157,7 @@ def build_mesh(s, ar, log=print):
     HF = G.head_sculpt(FACE, extra=bulges)
     head = G.Piece('head', HF, head_paint,
                    lambda Pv, Q, sk: G.head_weights(Q, FACE), 6800, out=H.out, inv=H.inv, sym=True, uv=2.0, reach=0.005,
-                   hide=lambda Pv, Q: (Q[:, 2] < -0.19) | ((np.abs(Q[:, 0]) < 0.03) & (Q[:, 1] > -0.079) & (Q[:, 1] < -0.008) & (np.abs(Q[:, 2] - G.MOUTH_Z) < 0.018)))
+                   hide=lambda Pv, Q: (Q[:, 2] < -0.19) | ((np.abs(Q[:, 0]) < 0.03 * FACE.mouth_w) & (Q[:, 1] > -0.079) & (Q[:, 1] < -0.008) & (np.abs(Q[:, 2] - G.MOUTH_Z) < 0.02)))
 
     # --- the scalp under the hair: a shell over the skull above the hairline, painted as hair
     Sc = Field((-0.11, -0.13, -0.12), (0.11, 0.15, 0.15), 0.0018, reach=0.02)
@@ -198,8 +199,11 @@ def build_mesh(s, ar, log=print):
         L.lock(bez(hp(*p0), hp(p0[0] * 1.08, p0[1] * 1.06, 0.0), hp(p1[0] * 1.1, p1[1] * 1.05, -0.03), hp(*p1), 5), 0.024, 0.008,
                V(math.sin(a), math.cos(a), 0.2), lambda t: {'head': 1.0}, profile=lambda t: max(0.0, 1 - t ** 2.5), seed=60 + i)
     hair = L.object('Kid_hair', hm)
-    em = G.material('kid_eyes', image=G.eye_texture('kid_eyes', '#3a5a7a', '#8ab0d0', '#f4f0ec', '#f0ece0', pupil=0.2, size=0.36), rough=0.15)
-    parts = [hair] + [o for o in G.eyes_and_mouth(NAME, H, FACE, em) if 'eye' not in o.name]
+    # the open mouth as drawn in aSEQ5_MKID: a big dark hole, nearly black-blue inside, a dark red tongue low in
+    # it, the upper teeth only a sliver under the lip
+    em = G.material('kid_eyes', image=G.eye_texture('kid_eyes', '#3a5a7a', '#8ab0d0', '#f4f0ec', '#f0ece0', pupil=0.2, size=0.36,
+                                                    mouth=('#04070e', '#141a2a'), tongue=('#3a0610', '#8a1a28')), rough=0.15)
+    parts = [hair] + [o for o in G.eyes_and_mouth(NAME, H, FACE, em, teeth='upper', tongue=True) if 'eye' not in o.name]
     proxy = G.proxy_field(s, T, H, 0.8, 0.8, 0.72, 0.7)
     return G.build(NAME, ar, [head, scalp, shirt, hands, jeans, shoes], proxy, parts, log=log)
 
@@ -221,7 +225,7 @@ def anims(s):
     # held up by the collar, kicking (aSEQ5_MKID, 6 pictures in a loop)
     HANG = M(P(loc=(0, 0, 0.0), hips=(-6, 0, 0), spine=(-4, 0, 0), chest=(-6, 0, 0), head=(-22, 0, 0),
                ikL=(0.04, -0.08, 0.08, 40, 0), ikR=(0.04, 0.06, 0.04, 30, 0)),
-             H(L=(0.85, -0.2, 0.25), R=(0.85, -0.1, 0.1)), G.OPEN, P(jaw=(24, 0, 0)))
+             H(L=(0.85, -0.2, 0.25), R=(0.85, -0.1, 0.1)), G.OPEN, P(jaw=(30, 0, 0)))
     KICK = M(HANG, P(head=(-14, 0, 8), ikL=(0.06, -0.2, 0.18, 10, 0), ikR=(0.04, 0.12, 0.02, 50, 0)), H(L=(0.9, -0.1, 0.4), R=(0.8, -0.3, 0.0)))
     add('held', 'aSEQ5_MKID', 0.6, spline((0, HANG), (0.5, KICK), (1.0, HANG), loop=True), loop=True, title='Held up, kicking',
         events=[(0.2, 'scream')], floor=False)

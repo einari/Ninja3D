@@ -377,6 +377,7 @@ class Face:
     nose_bend: float = 0.0    # hook
     lips: float = 1.0
     open: float = 0.0         # mouth open (metres)
+    mouth_w: float = 1.0      # width of the mouth (a cartoon scream is wide)
     lid: float = 0.0          # more open eyes (metres)
     scowl: float = 1.0
     neck: float = 1.0         # girth
@@ -411,17 +412,17 @@ def head_sculpt(f: Face, extra=None, voxel=0.0013, lo=(-0.11, -0.15, -0.2), hi=(
     F.add(Ell((0.0092 * w * n, tip + 0.011, -0.027 - 0.003 * (n - 1)), (0.0054 * n * w, 0.0092 * n, 0.0056 * n)), 0.006, sym=True)
     F.cut(Ell((0.0058 * w * n, tip + 0.005, -0.0335 - 0.005 * (n - 1)), (0.0032 * w, 0.0052, 0.004)), 0.002, sym=True)
     # mouth
-    mz, L, op = MOUTH_Z, f.lips, f.open
-    F.add(Ell((0, -0.0735, -0.06 - op * 0.4), (0.029, 0.0205, 0.023 + op * 0.5)), 0.014)
+    mz, L, op, mw = MOUTH_Z, f.lips, f.open, f.mouth_w
+    F.add(Ell((0, -0.0735, -0.06 - op * 0.4), (0.029 * mw, 0.0205, 0.023 + op * 0.5)), 0.014)
     up, dn = mz + op * 0.35, mz - op * 0.65
-    F.add(Path([(0.021, -0.0835, mz - 0.0005), (0.008, -0.0925 - 0.002 * (L - 1), up + 0.0055), (0, -0.0925 - 0.002 * (L - 1), up + 0.004)],
+    F.add(Path([(0.021 * mw, -0.0835, mz - 0.0005), (0.008 * mw, -0.0925 - 0.002 * (L - 1), up + 0.0055), (0, -0.0925 - 0.002 * (L - 1), up + 0.004)],
                [0.0016, 0.0037 * L, 0.0034 * L]), 0.0035, sym=True)
-    F.add(Path([(0.018, -0.084, dn - 0.005), (0.007, -0.0905 - 0.002 * (L - 1), dn - 0.0075), (0, -0.0908 - 0.002 * (L - 1), dn - 0.0075)],
+    F.add(Path([(0.018 * mw, -0.084, dn - 0.005), (0.007 * mw, -0.0905 - 0.002 * (L - 1), dn - 0.0075), (0, -0.0908 - 0.002 * (L - 1), dn - 0.0075)],
                [0.0018, 0.0042 * L, 0.0044 * L]), 0.0035, sym=True)
-    F.cut(Ell((0, -0.0945, dn - 0.0175 - 0.002 * (L - 1)), (0.013, 0.008, 0.0035)), 0.005)
-    F.cut(Path([(0.026, -0.0845, mz - 0.0075), (0.016, -0.0905, mz - 0.0012), (0, -0.1, mz)], [0.0012, 0.0014 + op * 0.2, 0.0016 + op * 0.45]), 0.0012, sym=True)
-    F.cut(Box((0, -0.08, (up + dn) / 2 - 0.0004), (0.0185, 0.018, 0.0014 + op * 0.5), 0.001), 0.001)
-    F.cut(Ell((0, -0.047, mz + 0.001 - op * 0.2), (0.023, 0.032, 0.011 + op * 0.5)), 0.003)
+    F.cut(Ell((0, -0.0945, dn - 0.0175 - 0.002 * (L - 1)), (0.013 * mw, 0.008, 0.0035)), 0.005)
+    F.cut(Path([(0.026 * mw, -0.0845, mz - 0.0075), (0.016 * mw, -0.0905, mz - 0.0012), (0, -0.1, mz)], [0.0012, 0.0014 + op * 0.2, 0.0016 + op * 0.45]), 0.0012, sym=True)
+    F.cut(Box((0, -0.08, (up + dn) / 2 - 0.0004), (0.0185 * mw, 0.018, 0.0014 + op * 0.5), 0.001), 0.001)
+    F.cut(Ell((0, -0.047, mz + 0.001 - op * 0.2), (0.023 * mw, 0.032, 0.011 + op * 0.5)), 0.003)
     F.cut(Path([(0.0165 * max(1, w * n), -0.0965, -0.0275), (0.0295, -0.086, -0.046), (0.033, -0.077, -0.062)], [0.0004, 0.0005, 0.0002]), 0.006, sym=True)
     # ears
     F.add(Ell((0.0775, 0.012, -0.004), (0.0075, 0.0185, 0.03), (-12, 0, 18)), 0.006, sym=True)
@@ -487,7 +488,7 @@ def head_weights(q, f: Face):
     ch = smoothstep(-0.17, -0.2, q[:, 2]) * 0.6
     mz = MOUTH_Z - 0.0003
     ln = np.interp(q[:, 1], [-0.1, -0.06, 0.005], [mz, mz, -0.028])
-    near = smoothstep(0.009, 0.034, np.abs(q[:, 0])) * 0.022 + 0.0007 + f.open * 0.2
+    near = smoothstep(0.009, 0.034, np.abs(q[:, 0]) / f.mouth_w) * 0.022 + 0.0007 + f.open * 0.2
     near = np.maximum(near, smoothstep(-0.055, -0.02, q[:, 1]) * 0.02)
     jw = smoothstep(near, -near, q[:, 2] - ln) * smoothstep(0.02, -0.01, q[:, 1]) * smoothstep(-0.16, -0.112, q[:, 2] - 0.35 * np.clip(q[:, 1] + 0.05, -0.1, 0.1))
     nk = nk * (1 - jw)
@@ -729,7 +730,8 @@ def face_paint(q, n, ao, cav, f: Face, c, beard=None, stubble=0.0, brow_w=1.0):
     shade(p, ao, cav, c['dark'], 0.75, 0.65)
     mz, op = MOUTH_Z, f.open
     up, dn = mz + op * 0.35, mz - op * 0.65
-    P3 = lambda pts, r: Path(pts, r).sd(*q.T)
+    qm = q * (1 / f.mouth_w, 1, 1)                     # the mouth drawn wider by mouth_w
+    P3 = lambda pts, r: Path(pts, r).sd(*qm.T)
     d = np.minimum(P3([(-0.02, -0.084, mz), (-0.008, -0.094, up + 0.004), (0, -0.095, up + 0.003), (0.008, -0.094, up + 0.004), (0.02, -0.084, mz)],
                       [0.001, 0.0035 * f.lips, 0.003 * f.lips, 0.0035 * f.lips, 0.001]),
                    P3([(-0.017, -0.085, dn - 0.004), (0, -0.094, dn - 0.0065), (0.017, -0.085, dn - 0.004)], [0.001, 0.0042 * f.lips, 0.001]))
@@ -737,10 +739,10 @@ def face_paint(q, n, ao, cav, f: Face, c, beard=None, stubble=0.0, brow_w=1.0):
     if beard is not None:
         p.lay(np.clip(beard(q, ax), 0, 1) * (0.85 + 0.15 * noise3(q * (1, 1, 0.25), 1500, 8)), c['hair'], 0.7)
         p.lay(0.6 * smoothstep(0.0012, -0.0005, d) * front, c['lip'], 0.4)
-    inside = (q[:, 1] > -0.0815) & (q[:, 1] < -0.015) & (np.abs(q[:, 2] - mz) < 0.02 + op) & (ax < 0.029) & (ao < 0.4)
+    inside = (q[:, 1] > -0.0815) & (q[:, 1] < -0.015) & (np.abs(q[:, 2] - mz) < 0.02 + op) & (ax < 0.024 * f.mouth_w) & (ao < 0.4)
     p.lay(inside.astype(float), '#3a0c12', 0.35)
     if op < 0.004:
-        mw = 0.0255
+        mw = 0.0255 * f.mouth_w
         p.lay(0.9 * line(q[:, 2] - mz + 0.0065 * smoothstep(0.008, mw, ax), 0.0011, 0.0007) * (ax < mw) * (q[:, 1] < -0.07), '#3a0c12')
     e = EYE
     lx, lz = ax - e[0], q[:, 2] - e[2]
@@ -820,8 +822,10 @@ def rigid(name, bm, mat, weights):
     return ob
 
 
-def eyes_and_mouth(name, space: HeadSpace, f: Face, mat, teeth=True):
-    """Eyeballs, teeth and the inside of the mouth (texture: ``eye_texture``)"""
+def eyes_and_mouth(name, space: HeadSpace, f: Face, mat, teeth=True, tongue=False):
+    """Eyeballs, teeth and the inside of the mouth (texture: ``eye_texture``). ``teeth``: True both rows,
+    'upper' only the upper one (drawn faces show the upper teeth at most); ``tongue``: a tongue on the jaw,
+    lying in the floor of the mouth, so an open mouth is modelled all the way in, not painted."""
     import bmesh
     obs = []
 
@@ -841,7 +845,7 @@ def eyes_and_mouth(name, space: HeadSpace, f: Face, mat, teeth=True):
         bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y > c.y + 0.006], context='VERTS')
         done(bm, f'eye{"L" if sg > 0 else "R"}', 'head')
     if teeth:
-        for upper in (True, False):
+        for upper in ((True,) if teeth == 'upper' else (True, False)):
             bm = bmesh.new()
             uv = bm.loops.layers.uv.new('UVMap')
             op = f.open
@@ -850,7 +854,7 @@ def eyes_and_mouth(name, space: HeadSpace, f: Face, mat, teeth=True):
             rows = []
             for i in range(11):
                 a = math.radians(-70 + 140 * i / 10)
-                x, y = math.sin(a) * 0.0185, -0.052 - math.cos(a) * 0.0212
+                x, y = math.sin(a) * 0.0185 * f.mouth_w, -0.052 - math.cos(a) * 0.0212
                 rows.append([bm.verts.new(V(x * q, -0.052 + (y + 0.052) * q, zz)) for q, zz in ((0.97, z0), (1, (z0 + z1) / 2), (0.97, z1), (0.8, z1))])
             for i in range(10):
                 for j in range(3):
@@ -859,24 +863,58 @@ def eyes_and_mouth(name, space: HeadSpace, f: Face, mat, teeth=True):
                         l[uv].uv = (0.52 + 0.46 * a / 10, 0.95 - 0.12 * b)
             bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
             done(bm, 'teeth' + ('U' if upper else 'L'), 'head' if upper else 'jaw')
-    c, rad = V(0, -0.05, MOUTH_Z - 0.002 - f.open * 0.2), V(0.027, 0.034, 0.02 + f.open * 0.5)
-    for upper in (True, False):
+    # the inside of the mouth: one cavity, its roof on the head and its floor on the jaw, stretching between
+    # them as the jaw drops (two bowls, one on each bone, open a gap into the head)
+    # its front half is a tube as wide as the hole in the face, so no gap shows between lips and cavity
+    c, rad = V(0, -0.05, MOUTH_Z - 0.002 - f.open * 0.2), V(0.03 * f.mouth_w, 0.034, 0.022 + f.open * 0.5)
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=16, radius=1.0)
+    for v in bm.verts:
+        x, y, z = v.co
+        if y < 0:
+            r = math.hypot(x, z)
+            x, z = (x / r, z / r) if r > 1e-4 else (x, z)
+        v.co = c + V(x * rad[0], y * rad[1], z * rad[2])
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y < c.y - 0.031], context='VERTS')
+    bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    uv = bm.loops.layers.uv.new('UVMap')
+    for fc in bm.faces:
+        for l in fc.loops:
+            l[uv].uv = (0.5 + 0.4 * (l.vert.co.x - c.x) / rad.x, 0.04 + 0.4 * max(0.0, min(1.0, (c.y + rad.y - l.vert.co.y) / (2 * rad.y))))
+    lo, hi = space.out(np.array([[0, 0, c.z - 0.01], [0, 0, c.z + 0.004]]))[:, 2]
+
+    def cavity_weights(P):
+        w = np.clip((P[:, 2] - lo) / max(1e-6, hi - lo), 0, 1)
+        return {'head': w, 'jaw': 1 - w}
+    for v in bm.verts:
+        v.co = Vector(space.out(np.array([v.co]))[0])
+    me = bpy.data.meshes.new(f'{name}_mouth')
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(mat)
+    ob = bpy.data.objects.new(f'{name}_mouth', me)
+    bpy.context.scene.collection.objects.link(ob)
+    K.shade(ob)
+    K.set_weights(ob, cavity_weights(K.verts_np(ob)))
+    obs.append(ob)
+    if tongue:
         bm = bmesh.new()
-        bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=1.0)
-        for v in bm.verts:
-            v.co = c + V(*(v.co[i] * rad[i] for i in range(3)))
-        out = [v for v in bm.verts if v.co.y < c.y - 0.026 or (v.co.z < c.z - 0.012 if upper else v.co.z > c.z + 0.004)]
-        bmesh.ops.delete(bm, geom=out, context='VERTS')
-        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+        tc = V(0, -0.05, MOUTH_Z - 0.0045 - f.open * 0.45)
+        bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=8, radius=1.0)
         uv = bm.loops.layers.uv.new('UVMap')
+        for v in bm.verts:
+            x, y, z = v.co
+            # flat, rounded at the tip, a groove down the middle
+            v.co = tc + V(x * 0.019 * f.mouth_w, y * 0.024, z * 0.0065 - 0.0025 * (1 - min(1.0, abs(x) * 3)) * (z > 0))
         for fc in bm.faces:
             for l in fc.loops:
-                l[uv].uv = (0.5 + 0.4 * (l.vert.co.x - c.x) / rad.x, 0.04 + 0.4 * max(0.0, min(1.0, (c.y + rad.y - l.vert.co.y) / (2 * rad.y))))
-        done(bm, 'mouth' + ('U' if upper else 'L'), 'head' if upper else 'jaw')
+                l[uv].uv = (0.935 + 0.05 * (l.vert.co.x - tc.x + 0.019) / 0.038, 0.06 + 0.38 * (l.vert.co.y - tc.y + 0.024) / 0.048)
+        done(bm, 'tongue', 'jaw')
     return obs
 
 
-def eye_texture(name, iris='#5a3420', iris_hi='#a8683a', white='#ece4dc', teeth='#e6dcc4', glow=False, pupil=0.17, size=0.33, mouth=('#120205', '#6e1820')):
+def eye_texture(name, iris='#5a3420', iris_hi='#a8683a', white='#ece4dc', teeth='#e6dcc4', glow=False, pupil=0.17, size=0.33, mouth=('#120205', '#6e1820'),
+                tongue=('#5a0a14', '#a02838')):
     u, v = np.meshgrid((np.arange(256) + 0.5) / 256, (np.arange(256) + 0.5) / 256)
     c = np.ones((256, 256, 3)) * rgb(white)[None, None]
     x, y = (u - 0.25) / 0.24, (v - 0.75) / 0.24
@@ -901,6 +939,9 @@ def eye_texture(name, iris='#5a3420', iris_hi='#a8683a', white='#ece4dc', teeth=
     m = v < 0.5
     t = smoothstep(0.1, 0.5, v)[..., None]
     c[m] = (rgb(mouth[0])[None, None] * (1 - t) + rgb(mouth[1])[None, None] * t)[m]
+    tg = (u > 0.92) & (v < 0.5)                               # the tongue: lit at the tip (front, low v), dark at the back
+    tt = smoothstep(0.1, 0.4, v)[..., None]
+    c[tg] = (rgb(tongue[1])[None, None] * (1 - tt) + rgb(tongue[0])[None, None] * tt)[tg]
     return K.np_image(name, c)
 
 

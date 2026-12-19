@@ -59,6 +59,8 @@ export class Cast {
         const container = await LoadAssetContainerAsync(asset(info.file), this.scene);
         for (const g of container.animationGroups) g.stop();
         toonMeshes(container.meshes, this.scene, (n) => ({ unlit: n.startsWith('unlit_'), shine: /sword|blade|helmet|gauntlet/i.test(n) ? 0.6 : 0 }));
+        // the inside of the mouth is seen from inside and at a slant past the lips: both its sides count
+        for (const m of container.meshes) if (m.material && /_eyes$/.test(m.material.name)) m.material.backFaceCulling = false;
         return { id, info, container, clips: new Map(info.animations.map((a) => [a.name, a])) };
       })();
       this.loading.set(id, p);

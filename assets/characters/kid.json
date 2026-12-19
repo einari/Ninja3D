@@ -5,7 +5,7 @@
   "description": "Out too late in 2035. Runs fast, but not fast enough.",
   "file": "characters/kid.glb",
   "height": 1.518,
-  "triangles": 25285,
+  "triangles": 25655,
   "animations": [
     {
       "name": "run",

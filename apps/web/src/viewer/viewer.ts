@@ -1,7 +1,7 @@
 // The cast, one at a time: turn them, play their clips, and see the pictures of 1996 each clip copies.
 import { ArcRotateCamera, Color4, DirectionalLight, Engine, HemisphericLight, MeshBuilder, PBRMaterial, Scene, ShadowGenerator, Vector3 } from '@babylonjs/core';
 import { Actor, Cast } from '../render/actors.ts';
-import { Toon } from '../render/toon.ts';
+import { mouthsFirst, Toon } from '../render/toon.ts';
 import { asset } from '../shared/asset.ts';
 
 const canvas = document.getElementById('view') as HTMLCanvasElement;
@@ -12,6 +12,7 @@ const source = document.getElementById('source') as HTMLImageElement;
 
 const engine = new Engine(canvas, true, { stencil: true }, true);
 const scene = new Scene(engine);
+mouthsFirst(scene);
 scene.useRightHandedSystem = true;
 scene.clearColor = new Color4(0.02, 0.025, 0.05, 1);
 const camera = new ArcRotateCamera('cam', Math.PI / 2 + 0.5, 1.35, 5, new Vector3(0, 1.1, 0), scene);
@@ -102,5 +103,5 @@ engine.runRenderLoop(() => {
   } else actor?.run(clip, t, dt);
   scene.render();
 });
-(window as unknown as { viewer: { ready: boolean } }).viewer = { get ready() { return fixed || (frozen === undefined && t > 1); } };
+(window as unknown as { viewer: object }).viewer = { scene, get ready() { return fixed || (frozen === undefined && t > 1); } };
 addEventListener('resize', () => engine.resize());

@@ -146,11 +146,24 @@ export function toonMeshes(meshes: AbstractMesh[], scene: Scene, pick: (name: st
   for (const src of made.keys()) src.dispose(false, false);
 }
 
+/**
+ * Draw the insides of mouths and the eyeballs (the `<id>_eyes` materials) before everything else. The ink
+ * hull of a face writes its depth into the hole of an open mouth after the face is drawn, and a mouth drawn
+ * after that is hidden there: the hole showed a ring of whatever was behind the head.
+ */
+export function mouthsFirst(scene: Scene): void {
+  const rank = (s: { getMaterial(): Material | null }): number => (/_eyes$/.test(s.getMaterial()?.name ?? '') ? 0 : 1);
+  scene.setRenderingOrder(0, (a, b) => rank(a) - rank(b));
+}
+
 /** Ink lines round a character: the inverted hull Babylon draws for `renderOutline`. */
 export function ink(meshes: AbstractMesh[], width = 0.012, color = '#0a0612'): void {
   const c = Color3.FromHexString(color);
   for (const m of meshes) {
     if (!m.getTotalVertices()) continue;
+    // the inside of a mouth and the eyeballs (all of the `<id>_eyes` material) sit in holes of the face: an
+    // outline round them is a ring drawn across the face
+    if (/_eyes$/.test(m.material?.name ?? '')) continue;
     m.renderOutline = true;
     m.outlineWidth = width;
     m.outlineColor = c;
