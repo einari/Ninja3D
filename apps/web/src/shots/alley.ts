@@ -9,7 +9,9 @@ import type { Ctx, Shot } from './shot.ts';
 
 const V = (x: number, y: number, z: number): Vector3 => new Vector3(x, y, z);
 const NIGHT = { sky: '#05061a', fog: 0.012, fogColor: '#2a3262', key: [0.35, -0.75, -0.55] as [number, number, number], keyColor: '#9aa8ff', keyPower: 1.5,
-  rimColor: '#9ab0ff', rimPower: 2.0, ambient: '#4a5490', ground: '#10101c', ambientPower: 0.95, exposure: 1.1, grain: 0 };
+  rimColor: '#9ab0ff', rimPower: 2.0, ambient: '#4a5490', ground: '#10101c', ambientPower: 0.95, exposure: 1.1, grain: 0,
+  // the people drawn lit against the dark paintings, as the sprites are (Look.fill)
+  fill: 0.9 };
 
 /** The alley at night, its door lamp on. */
 function alley(c: Ctx, extra: Partial<Parameters<Ctx['stage']['look']>[0]> = {}, ...only: string[]): void {
@@ -126,6 +128,8 @@ const legs: Shot = {
     if (standing) {
       c.ninja.show().place(-0.6, 0, -1.5, Math.PI).pose('raise', c.ticks / 57.1 / 2, c.dt);
       c.mutant.show().place(0.7, 0, -5.0, 0).pose('stance', 0, c.dt);
+      // gSEQ20_STAND: over the ninja's back, he big at the left, the sword up; the mutant at the right behind
+      c.stage.shoot(V(0.1, 1.05, 3.2), V(-0.05, 1.25, -3.5), 0.8);
     } else {
       c.ninja.show().place(p.x, 0, p.z, Math.PI);
       if (s < 0.8) c.ninja.pose('walk', s * 2.24 / 1.3, c.dt);

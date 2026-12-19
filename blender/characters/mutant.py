@@ -75,16 +75,14 @@ def build_mesh(s, ar, log=print):
     F = Field((-0.75, -0.85, T.base - 0.06), (0.75, 0.6, T.base + 1.3), 0.0045, reach=0.04)
     sl, x, y, z = F._box(F.lo, F.lo + F.n * F.v, 0)
     base = core.on(x, y, z)
-    for sg in (1, -1):
-        base = np.minimum(base, Ell((sg * 0.0 + np.array(on('upperarm.L', 0.05))[0] * sg, np.array(on('upperarm.L', 0.05))[1],
-                                     np.array(on('upperarm.L', 0.05))[2]), (0.22, 0.22, 0.21)).sd(x, y, z))
+    # (the round shoulders stay bare, big olive balls, as aSEQ13 draws them: the vest is cut off short of them)
     cx, cy, cz = T.inv(x, y, z)
     d = np.abs(base - 0.035) - 0.018
     front = (0.14 + 0.08 * smoothstep(1.15, 1.5, cz)) - np.abs(cx)                     # > 0 inside the opening
     d = smax(d, np.where(cy < 0.0, front * 0.6, -1.0), 0.01)
     d = smax(d, (1.03 - cz) * 0.6, 0.01)
     t, _, _ = G.axis_coords(sh, el, np.abs(x), y, z)
-    d = smax(d, (t - 0.42) * 0.5, 0.01)
+    d = smax(d, (t + 0.05) * 0.5, 0.01)
     F.d = d.astype(np.float32)
     nk = np.array(s.head('neck'))
     F.add(Cone(tuple(nk + (0, 0.14, -0.12)), tuple(nk + (0, 0.17, 0.1)), 0.16, 0.15), 0.06)                  # collar behind the neck
