@@ -177,8 +177,13 @@ const turn: Shot = {
 /** The ninja seen from the door, with the open end and the city behind him: aSEQ9 (jump), aSEQ12 (landing), aSEQ22 (into the fog). */
 function endView(c: Ctx, fogAlpha: number): void {
   alley(c, { fog: 0.008 + fogAlpha * 0.012, fogColor: '#4a5490', sky: '#0a0e2a' });
-  camera(c, 'end', 0.72);
+  camera(c, 'end', END_FOV);
+  // the bank of fog over the ruins, drifting (1996 scrolls gSEQ9_FOG 12 pixels a second)
+  c.fx.fogBank.show(V(0, 0, 74), c.m.time / 1000);
 }
+
+/** The camera of gSEQ9_LAYER1 (fitted with compare.ts OVERLAY=1 to the pillars and the landed ninja) */
+const END_FOV = 0.8;
 
 /** Where people stand at the open end of the alley, 3 m in front of the camera of the paintings */
 const AT_END = 25.0;
@@ -190,7 +195,7 @@ const jump: Shot = {
     const crouching = c.m.aWrap === 4;
     const pic = pictureOf(c.frame, aSEQ9_NINJA, 18);
     const at = V(0.3, 0, AT_END + 3.5);
-    camera(c, 'end', 0.72, V(0, -0.2, 0));
+    camera(c, 'end', END_FOV, V(0, -0.2, 0));
     if (crouching) {
       c.ninja.show().place(at.x, 0, at.z, Math.PI).pose('crouch', animShare(c.m, c.frac), c.dt);
     } else {
@@ -211,7 +216,7 @@ const landing: Shot = {
     // the 14-step shake table of 1996 moves the picture by up to 10 rows: here it moves the camera
     const d = c.frame.draws.find((x) => x.op === 'layer' && x.pic >= aSEQ12_NINJA && x.pic < aSEQ12_NINJA + 35);
     const rows = d ? d.y - 20 : 0;
-    camera(c, 'end', 0.72, V(0, -0.3 + rows * 0.012, 0));
+    camera(c, 'end', END_FOV, V(0, rows * 0.012, 0));
   },
 };
 
@@ -484,14 +489,28 @@ const fog: Shot = {
   scenes: ['fog'],
   update(c) {
     endView(c, 0.8);
-    camera(c, 'end', 0.95, V(0, 0.5, 1.2));
+    // gSEQ22: further back, the bodies in the foreground (the mutant big at the right, the kid at the left)
+    camera(c, 'end', 0.95, V(0, 0.2, -2.6));
     const pic = Math.max(0, pictureOf(c.frame, aSEQ22_NINJA, 27));
     const s = clamp((pic + c.frac) / 27);
     const walk = c.ticks / 57.1;
     const p = V(0.1, 0, mix(AT_END - 1.2, AT_END + 14, clamp(walk / 14)));
+    // he walks away from us into the fog (the camera looks along +z; +x is the left of the picture)
     c.ninja.show().place(p.x, 0, p.z, 0).pose('walk', walk / 1.3, c.dt);
-    c.mutant.show().place(1.3, 0, AT_END - 2.6, 0.9).pose('dead', 0, c.dt);
-    c.kid.show().place(-1.2, 0, AT_END - 2.2, -0.8).pose('lie', walk / 2, c.dt);
+    // the headless mutant big in the right foreground, the kid curled up at the left
+    c.mutant.show().place(-1.4, 0, AT_END - 2.4, -2.2).pose('dead', 0, c.dt);
+    const neck = c.mutant.bone('neck');
+    const head = c.mutant.bone('head');
+    neck?.computeWorldMatrix(true);
+    head?.computeWorldMatrix(true);
+    if (neck && head) {
+      const n = neck.getAbsolutePosition(), h = head.getAbsolutePosition();
+      const up = h.subtract(n).normalize();
+      const cut = Vector3.Lerp(n, h, 0.3);
+      c.mutant.slice(Plane.FromPositionAndNormal(cut, up), -1);
+      c.fx.stump(cut, up, 0.075);
+    }
+    c.kid.show().place(1.5, 0, AT_END - 1.6, 2.4).pose('lie', walk / 2, c.dt);
     void s;
   },
 };

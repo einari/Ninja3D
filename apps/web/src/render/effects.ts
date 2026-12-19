@@ -14,6 +14,7 @@ import {
   VertexData,
 } from '@babylonjs/core';
 import type { Ctx } from '../shots/shot.ts';
+import { FogBank } from './fogbank.ts';
 import { pictureTexture } from './pictures.ts';
 
 /** A flat, self-lit material for backdrops and effects. */
@@ -41,6 +42,8 @@ export class Effects {
   private readonly backdrops = new Map<number, Mesh>();
   private readonly lines: Mesh[] = [];
   readonly slash: Mesh;
+  /** The bank of fog at the alley's open end (render/fogbank.ts) */
+  readonly fogBank: FogBank;
   /** A sword blade alone, lit white (aSEQ19: the blade whipping past the camera in the dark) */
   readonly blade: Mesh;
   readonly blood: ParticleSystem;
@@ -64,6 +67,7 @@ export class Effects {
     }
     // the slash: a crescent ribbon, revealed along its length
     this.slash = this.crescent();
+    this.fogBank = new FogBank(scene);
     this.blade = this.makeBlade();
     // blood
     this.bleed = new TransformNode('bleed', scene);
@@ -436,6 +440,7 @@ export class Effects {
     this.slash.setEnabled(false);
     this.blade.setEnabled(false);
     this.smearMesh?.setEnabled(false);
+    this.fogBank.show(null);
     this.blood.emitRate = 0;
     this.bloodOn = false;
   }

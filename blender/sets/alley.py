@@ -120,11 +120,11 @@ def build(E):
     car(E, (-WIDTH - 6.0, 5.6, 0), rnd)
 
     # --- the open end, framed by two pillars on heavy plinths (gSEQ9_LAYER1); a sewer arch at the right one's foot
-    for sx, x0, x1 in ((-1, -WIDTH - 0.5, -1.3), (1, 1.9, WIDTH + 0.5)):
+    for sx, x0, x1 in ((-1, -WIDTH - 0.5, -1.8), (1, 2.4, WIDTH + 0.5)):
         E.box_mm((x0, END - 0.8, 0), (x1, END + 1.4, 12), 'masonry')
         E.box_mm((x0 - 0.15 * sx, END - 0.95, 0), (x1 + 0.15 * (1 if sx < 0 else 0), END + 1.6, 1.6), 'dressed')
         E.box_mm((x0, END - 0.9, 1.6), (x1, END + 1.5, 1.9), 'dressed')
-    K.sewer_arch(E, 2.9, END + 1.6, 0.8, 0.5)
+    K.sewer_arch(E, 3.4, END + 1.6, 0.8, 0.5)
 
     # --- the dark mass in the foreground on the right of the chase painting (gSEQ4_LAYER2): a low roof the
     # runners vanish behind. Only the chase's camera has it (render/sets.ts: `only_`); its edges are where the
@@ -160,7 +160,7 @@ def build(E):
         'caught': ((1.0, BACK - 5.4, 1.5), (2.2, BACK, 1.9), 52),
         'legs': ((0.7, -6.0, 0.35), (0.2, BACK, 2.0), 58),
         'above': ((0.8, BACK - 8.5, 7.0), (-0.6, BACK - 0.5, 0.2), 52),
-        'end': ((0.3, END + 6.5, 1.4), (0.3, END - 40, 7.5), 41),
+        'end': ((0.3, END + 5.0, 1.0), (0.3, END - 34, 2.6), 46),
         'fence': ((2.4, BACK - 4.6, 1.5), (3.0, BACK, 1.3), 50),
     }
     for name, (pos, look, fov) in shots.items():
@@ -173,8 +173,6 @@ def beyond(E, rnd):
     T.flat(E, 'ruin_near', '#3a4470')
     T.flat(E, 'ruin_mid', '#4c5684')
     T.flat(E, 'ruin_far', '#5e6894')
-    T.flat(E, 'fog_bank', '#5a5e98')
-    T.flat(E, 'fog_lit', '#7a80b8')
     T.sky_dome(E, 'sky', [(0.0, '#3a4478'), (0.15, '#262e5c'), (0.5, '#10163a'), (1.0, '#080a22')], radius=2500)
     E.quad([(-200, END, 0), (200, END, 0), (200, END - 400, 0), (-200, END - 400, 0)], 'flags', uv='box')
     for k in range(70):
@@ -189,15 +187,7 @@ def beyond(E, rnd):
             E.box((x + rnd.uniform(-1, 1), y, h + 1.5), (w * 0.5, dp * 0.5, 3), mat, rot=(rnd.uniform(-10, 10), rnd.uniform(-10, 10), 0))
         if rnd.random() < 0.25:
             E.cyl((x, y, h), (x + rnd.uniform(-2, 2), y, h + rnd.uniform(5, 16)), rnd.uniform(0.3, 0.8), mat, segs=6)
-    # the fog: a rolling bank behind the near ruins, a lit crest
-    balls = []
-    for k in range(120):
-        x = rnd.uniform(-40, 40)
-        d = rnd.uniform(24, 50)
-        balls.append((x, END - d, rnd.uniform(0, 7) * (1 - abs(x) / 80), rnd.uniform(3, 6), (1.5, 1.0, 1.0)))
-    T.metaballs(E, 'fog', balls, 'fog_bank', resolution=1.4, decimate=0.35)
-    balls = [(rnd.uniform(-25, 20), END - rnd.uniform(30, 45), rnd.uniform(7, 10), rnd.uniform(2.5, 4.5), (1.5, 1.0, 0.9)) for k in range(30)]
-    T.metaballs(E, 'fog_top', balls, 'fog_lit', resolution=1.2, decimate=0.35)
+    # the fog bank over the ruins is drawn by the app (render/fogbank.ts): layered soft cards that drift
 
 
 def cone(E, top, radius, h):

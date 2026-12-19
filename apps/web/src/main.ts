@@ -160,7 +160,7 @@ async function boot(): Promise<void> {
     if (set) {
       stage.castShadows(set.meshes.filter((m) => !/noshadow/.test(m.name)));
       // the solid parts are inked like the people; clouds, fog, skies, light and far ruins stay soft
-      stage.ink?.add(set.meshes.filter((m) => !/^(unlit_|cloud|fog|sky|shaft|ruin_far|streak|stars|moon)/.test(m.material?.name ?? '')));
+      stage.ink?.add(set.meshes.filter((m) => !/^(unlit_|cloud|fog|sky|shaft|ruin|streak|stars|moon|flags)/.test(m.material?.name ?? '')));
     }
   }
   const fx = new Effects(stage.scene, graphics);
