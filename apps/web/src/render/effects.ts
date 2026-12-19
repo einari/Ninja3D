@@ -15,7 +15,6 @@ import {
 } from '@babylonjs/core';
 import type { Ctx } from '../shots/shot.ts';
 import { FogBank } from './fogbank.ts';
-import { pictureTexture } from './pictures.ts';
 
 /** A flat, self-lit material for backdrops and effects. */
 export function flat(scene: Scene, name: string, tex?: Texture, color = '#ffffff', alpha = 1): StandardMaterial {
@@ -39,7 +38,6 @@ export function flat(scene: Scene, name: string, tex?: Texture, color = '#ffffff
  */
 export class Effects {
   readonly root: TransformNode;
-  private readonly backdrops = new Map<number, Mesh>();
   private readonly lines: Mesh[] = [];
   readonly slash: Mesh;
   /** The bank of fog at the alley's open end (render/fogbank.ts) */
@@ -233,47 +231,6 @@ export class Effects {
     this.slash.scaling.x = Math.max(0.001, reveal);
   }
 
-  /**
-   * A painting of 1996 on a big curved backdrop around the camera: `index` the picture, `radius` the
-   * distance, `arc` the angle it covers, `y`, `height` where it hangs.
-   */
-  backdrop(index: number, radius: number, arc: number, y: number, height: number, opts: { brighten?: number; yaw?: number } = {}): Mesh {
-    let mesh = this.backdrops.get(index);
-    if (!mesh) {
-      const seg = 48;
-      const pos: number[] = [];
-      const uv: number[] = [];
-      const idx: number[] = [];
-      for (let i = 0; i <= seg; i++) {
-        const a = -arc / 2 + (arc * i) / seg;
-        const x = Math.sin(a) * radius;
-        const z = -Math.cos(a) * radius;
-        pos.push(x, 0, z, x, 1, z);
-        uv.push(i / seg, 0, i / seg, 1);
-        if (i < seg) idx.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3);
-      }
-      mesh = new Mesh(`backdrop${index}`, this.scene);
-      const vd = new VertexData();
-      vd.positions = pos;
-      vd.uvs = uv;
-      vd.indices = idx;
-      vd.applyToMesh(mesh);
-      const tex = pictureTexture(this.scene, this.g, index);
-      const m = flat(this.scene, `backdrop${index}`, tex);
-      m.useAlphaFromDiffuseTexture = true;
-      mesh.material = m;
-      mesh.parent = this.root;
-      mesh.isPickable = false;
-      this.backdrops.set(index, mesh);
-    }
-    (mesh.material as StandardMaterial).emissiveColor.setAll(opts.brighten ?? 1);
-    mesh.position.set(0, y, 0);
-    mesh.scaling.set(1, height, 1);
-    mesh.rotation.y = opts.yaw ?? 0;
-    mesh.setEnabled(true);
-    return mesh;
-  }
-
   /** Speed lines rushing past the camera (aSEQ11: the fall through the clouds). `speed` in m/s, along -y. */
   speedLines(on: boolean, around: Vector3, time: number, speed = 40, spread = 6): void {
     this.lines.forEach((l, i) => {
@@ -435,7 +392,6 @@ export class Effects {
     this.line?.setEnabled(false);
     this.spatter?.setEnabled(false);
     this.stumpRoot?.setEnabled(false);
-    for (const b of this.backdrops.values()) b.setEnabled(false);
     for (const l of this.lines) l.setEnabled(false);
     this.slash.setEnabled(false);
     this.blade.setEnabled(false);
