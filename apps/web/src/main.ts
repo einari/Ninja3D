@@ -164,6 +164,8 @@ async function boot(): Promise<void> {
     }
   }
   const fx = new Effects(stage.scene, graphics);
+  // the blade of the slash is smeared by the motion blur, which takes its velocities from the ink's buffer
+  stage.ink?.add([fx.blade]);
   const logos = await loadLogos(stage.scene);
   // the flying logo has its motion blur from the geometry buffer too (render/ink.ts); its lettering is inked already
   for (const l of Object.values(logos)) stage.ink?.add(l.meshes);

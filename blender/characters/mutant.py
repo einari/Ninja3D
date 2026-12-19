@@ -203,7 +203,10 @@ def anims(s):
 
     LEGS = P(loc=(0, 0.04, -0.12), hips=(10, 0, 0), spine=(6, 0, 0), chest=(4, 0, 0), head=(-20, 0, 0),
              ikL=(0.14, -0.2, 0, 0, 16), ikR=(0.14, 0.22, 0, 0, 24))
-    STANCE = M(LEGS, H(L=(0.3, -0.3, -0.85), R=(0.32, -0.25, -0.86)), P(elbowL=(1, 0.3, 0), elbowR=(1, 0.3, 0)), G.FIST)
+    # aSEQ13: squared up to the ninja, legs wide and bent, the fists out to the sides at belly height, half open
+    WIDE = P(loc=(0, 0.04, -0.2), hips=(10, 0, 0), spine=(6, 0, 0), chest=(4, 0, 0), head=(-20, 0, 0),
+             ikL=(0.3, -0.12, 0, 0, 24), ikR=(0.3, 0.05, 0, 0, 30))
+    STANCE = M(WIDE, H(L=(0.62, -0.42, -0.45), R=(0.64, -0.4, -0.42)), P(elbowL=(1, 0.2, -0.4), elbowR=(1, 0.2, -0.4)), G.CLAW)
     add('stance', 'aSEQ13', 1.6, layer(lambda t: STANCE, lambda t: P(loc=(0, 0, -0.015 * (1 - math.cos(TAU * t))), chest=(2 * math.sin(TAU * t), 0, 0))),
         loop=True, title='Stands')
 

@@ -149,12 +149,13 @@ const surprise: Shot = {
 };
 
 /** A camera in front of the mutant's face, `d` metres off, `side` radians round from straight on. */
-function faceCam(c: Ctx, d: number, side: number, fov: number, up = 0.1): Vector3 {
+function faceCam(c: Ctx, d: number, side: number, fov: number, up = 0.1, aim = 0): Vector3 {
   const head = c.mutant.bone('head');
   head?.computeWorldMatrix(true);
   const h = head?.getAbsolutePosition().clone() ?? V(0.7, 2, -5);
   const yaw = c.mutant.root.rotationQuaternion!.toEulerAngles().y + side;
-  c.stage.shoot(V(h.x + Math.sin(yaw) * d, h.y + up, h.z + Math.cos(yaw) * d), h, fov);
+  // `aim`: look that far below the head (the head high in the picture)
+  c.stage.shoot(V(h.x + Math.sin(yaw) * d, h.y + up, h.z + Math.cos(yaw) * d), h.add(V(0, aim, 0)), fov);
   return h;
 }
 
@@ -226,10 +227,11 @@ const fight: Shot = {
     const blue = { sky: '#0b1a6a', fog: 0.008, keyColor: '#5a7aff', keyPower: 2.4, rimColor: '#c0d0ff', rimPower: 4, ambient: '#2a3aa0', exposure: 1.1 };
     switch (scene) {
       case 'faceoff': {
-        alley(c);
+        // aSEQ13: close and low in front of him, squared up, the fists out to the sides filling the picture
+        alley(c, { fill: 0.8 });
         c.mutant.pose('stance', s * 2, c.dt);
-        c.ninja.pose('guard', s * 2, c.dt);
-        c.stage.shoot(V(-0.9, 1.0, 0.6), V(0.6, 1.9, -4.2), 0.75);
+        c.ninja.show(false);
+        c.stage.shoot(V(mutantAt.x - 0.1, 1.1, mutantAt.z + 2.4), V(mutantAt.x, 1.25, mutantAt.z), 1.0);
         break;
       }
       case 'mutant-up':
@@ -240,8 +242,9 @@ const fight: Shot = {
         // aSEQ15: head and chest, head on, snarling; aSEQ17: closer, roaring
         c.stage.look({ ...NIGHT, sky: '#0a0820', keyColor: '#e8e4ff', keyPower: 1.8, key: [-0.4, -0.5, -0.8], ambient: '#5a5890', ambientPower: 1.0,
           rimColor: '#a0a8ff', rimPower: 2.5, grain: 0 });
-        if (scene === 'mutant-up') faceCam(c, 2.0, 0.0, 0.72, -0.35);
-        else faceCam(c, 1.3, 0.0, 0.55, -0.2);
+        // aSEQ15: head and chest, the head high in the picture; aSEQ17: the face, filling it
+        if (scene === 'mutant-up') faceCam(c, 1.1, 0.0, 0.85, -0.05, -0.24);
+        else faceCam(c, 0.62, 0.0, 0.7, 0.04, 0.04);
         break;
       }
       case 'ninja-up':
@@ -253,9 +256,11 @@ const fight: Shot = {
         const at = c.sets.mark('sky', 'at_aura');
         const step = s * (scene === 'ninja-up' ? 1.2 : 0.6);
         c.ninja.place(at.x, at.y, at.z + step, 0).pose('walk', c.ticks / 57.1 / 1.6, c.dt);
+        // aSEQ14: from below, chest and head, the shoulders filling the width, the hilt over his shoulder;
+        // aSEQ16: closer, the face and the fists coming at us
         const close = scene !== 'ninja-up';
-        const t = V(at.x, at.y + (close ? 1.75 : 1.5), at.z + step);
-        c.stage.shoot(V(t.x - 0.25, t.y - (close ? 0.25 : 0.35), t.z + (close ? 1.9 : 2.1)), t, close ? 0.62 : 0.72);
+        const t = V(at.x, at.y + (close ? 1.78 : 1.55), at.z + step);
+        c.stage.shoot(V(t.x - 0.08, t.y - (close ? 0.45 : 0.6), t.z + (close ? 0.8 : 1.45)), t, close ? 0.9 : 0.95);
         break;
       }
       case 'attack': {
@@ -265,27 +270,60 @@ const fight: Shot = {
         c.mutant.show(false);
         const at = c.sets.mark('sky', 'at_rise');
         c.ninja.place(at.x, at.y, at.z, 0).pose('draw', s, c.dt);
-        c.stage.shoot(V(at.x + 0.4, at.y + 1.3, at.z + 2.6), V(at.x, at.y + 1.55, at.z), 0.75);
+        // gSEQ18_ATTACK: from above and in front, close; he leans in, the hand reaching at us, the sword across
+        c.stage.shoot(V(at.x - 0.1, at.y + 2.5, at.z + 1.25), V(at.x + 0.05, at.y + 1.25, at.z), 1.0);
         const st = c.stage.scene.getMaterialByName('streaks') as StandardMaterial | null;
         const tex = st?.emissiveTexture as Texture | null;
         const blur = c.frame.draws.find((d) => d.pic === 174);
         if (tex) tex.vOffset = (blur ? blur.y : 0) / 256;
         break;
       }
-      case 'flash':
       case 'slash': {
-        // 1996 shows only the white arc on black: the alley goes dark, the ninja is a rim of light
-        alley(c, { ...blue, sky: '#000004', fog: 0.06, keyPower: 0.25, ambientPower: 0.05, rimPower: 5, exposure: 0.7 });
-        c.stage.lamp.intensity = 0;
+        // aSEQ19 (17 pictures): black, and only the blade whipping past the camera, three times, each a white
+        // smear with a blue rim: across the top, close past the lower right, back across the top right. Here
+        // the blade alone in the dark, swung on arcs past the camera; the motion blur makes the smears.
+        c.sets.use(null);
+        c.stage.look({ sky: '#000000', fog: 0, keyPower: 0, rimPower: 0, ambientPower: 0, grain: 0, blur: 2.5, exposure: 1, ink: 0 });
         c.mutant.show(false);
-        c.ninja.pose('slash', s, c.dt);
-        c.stage.shoot(V(ninjaAt.x + 0.5, 1.4, ninjaAt.z - 3.4), V(ninjaAt.x, 1.2, ninjaAt.z), 0.8);
-        // the white arc of aSEQ19: drawn across the picture as the blade comes down
-        const sl = c.fx.slash;
-        sl.position.set(ninjaAt.x, 1.25, ninjaAt.z - 0.7);
-        sl.rotation.set(0, Math.PI, -0.6);
-        sl.scaling.setAll(1.3);
-        c.fx.slashAt(smooth(0.25, 0.5, s), smooth(0.55, 0.95, s));
+        c.ninja.show(false);
+        const eye = V(0, 60, 0);
+        c.stage.shoot(eye, eye.add(V(0, 0, -1)), 0.9);
+        // three white smears in 1996 (at 0.17, 0.5 and 0.84 of the scene): one across the upper middle out to
+        // the right, a wide one across the bottom rising to the right, one curving down the right half; blue
+        // glints of the blade between them. Pivots (the hands) are off the picture, 2 m in front of the camera.
+        const swings: { from: number; to: number; at: Vector3; a0: number; a1: number; tilt: number; r: number }[] = [
+          { from: 0.02, to: 0.1, at: V(-2.0, -0.9, -2.2), a0: -0.9, a1: -0.55, tilt: 0.2, r: 1.0 },          // a glint, low left
+          { from: 0.1, to: 0.25, at: V(-2.6, 0.94, -2), a0: -0.05, a1: -0.5, tilt: 0.1, r: 4.1 },             // across the top
+          { from: 0.3, to: 0.4, at: V(-0.4, 1.6, -2.4), a0: -0.25, a1: 0.0, tilt: 0.2, r: 1.0 },              // a glint at the top
+          { from: 0.42, to: 0.58, at: V(2.6, 0.2, -2), a0: Math.PI - 0.05, a1: Math.PI + 0.45, tilt: -0.1, r: 4.2 }, // the wide one, low
+          { from: 0.62, to: 0.72, at: V(0.2, 1.2, -2.4), a0: 0.1, a1: -0.1, tilt: 0.2, r: 1.0 },              // a glint
+          { from: 0.75, to: 0.92, at: V(2.0, 1.4, -2), a0: Math.PI + 0.45, a1: Math.PI + 1.15, tilt: 0.15, r: 2.7 }, // down the right half
+        ];
+        const bl = c.fx.blade;
+        const sw = swings.find((w) => s >= w.from && s < w.to);
+        bl.setEnabled(!!sw);
+        if (sw) {
+          const u = (s - sw.from) / (sw.to - sw.from);
+          const ease = (x: number): number => x * x * (3 - 2 * x);
+          const a = mix(sw.a0, sw.a1, ease(u));
+          // the smear: where the blade was a twentieth of a second ago
+          const back = mix(sw.a0, sw.a1, ease(Math.max(0, u - 0.18)));
+          for (const m of [bl, c.fx.smear(true, back, a, sw.r)]) {
+            m.position.copyFrom(eye.add(sw.at));
+            m.rotation.set(sw.tilt, 0, m === bl ? a : 0);
+            if (m === bl) m.scaling.set(sw.r, 1.4, 1);
+          }
+        } else c.fx.smear(false);
+        break;
+      }
+      case 'flash': {
+        // 1996 fades the first colour banks to white here, but nothing on the screen uses them: it is black
+        c.sets.use(null);
+        c.stage.look({ sky: '#000000', fog: 0, grain: 0 });
+        c.mutant.show(false);
+        c.ninja.show(false);
+        c.stage.brightness = 0;
+        c.stage.flash = 0;
         break;
       }
     }

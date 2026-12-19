@@ -41,6 +41,8 @@ export class Effects {
   private readonly backdrops = new Map<number, Mesh>();
   private readonly lines: Mesh[] = [];
   readonly slash: Mesh;
+  /** A sword blade alone, lit white (aSEQ19: the blade whipping past the camera in the dark) */
+  readonly blade: Mesh;
   readonly blood: ParticleSystem;
   /** The blood's emitter */
   readonly bleed: TransformNode;
@@ -62,6 +64,7 @@ export class Effects {
     }
     // the slash: a crescent ribbon, revealed along its length
     this.slash = this.crescent();
+    this.blade = this.makeBlade();
     // blood
     this.bleed = new TransformNode('bleed', scene);
     const ps = (this.blood = new ParticleSystem('blood', 3000, scene));
@@ -134,6 +137,88 @@ export class Effects {
     mesh.setEnabled(false);
     return mesh;
   }
+
+  /**
+   * A katana blade along +x from the origin (the hilt end), 1 unit long, its edge towards +y, slightly
+   * curved; white, the back a cold blue as the edges of the smears of aSEQ19.
+   */
+  private makeBlade(): Mesh {
+    const n = 24;
+    const pos: number[] = [];
+    const col: number[] = [];
+    const idx: number[] = [];
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      const x = t;
+      const bend = 0.04 * t * t;
+      const w = 0.03 * (1 - 0.55 * t ** 3) * (t > 0.94 ? (1 - t) / 0.06 : 1);
+      // back, edge
+      pos.push(x, bend - w * 0.4, 0, x, bend + w * 0.6, 0);
+      col.push(0.35, 0.5, 1.0, 1, 1, 1, 1, 1);
+      if (i < n) idx.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3);
+    }
+    const mesh = new Mesh('blade', this.scene);
+    const vd = new VertexData();
+    vd.positions = pos;
+    vd.colors = col;
+    vd.indices = idx;
+    vd.applyToMesh(mesh);
+    const m = flat(this.scene, 'blade', undefined, '#ffffff');
+    m.backFaceCulling = false;
+    m.emissiveColor = new Color3(1.3, 1.35, 1.5);
+    mesh.material = m;
+    mesh.useVertexColors = true;
+    mesh.setEnabled(false);
+    return mesh;
+  }
+
+  /**
+   * The smear a fast blade leaves (aSEQ19, drawn as MotionBlurr trails in 1996): the fan the blade swept
+   * between angles `from` and `to` (radians about z, the blade along +x, `length` long), its inner `inner`
+   * share left out.
+   * The newest edge is white, the oldest a cold blue fading out. Placed like the blade (same parent space).
+   */
+  smear(on: boolean, from = 0, to = 0, length = 1, inner = 0.3): Mesh {
+    if (!this.smearMesh) {
+      const m = new Mesh('smear', this.scene);
+      const mat = flat(this.scene, 'smear', undefined, '#ffffff');
+      mat.backFaceCulling = false;
+      mat.emissiveColor = new Color3(1.3, 1.35, 1.5);
+      mat.alpha = 0.999;
+      m.material = mat;
+      m.hasVertexAlpha = true;
+      m.useVertexColors = true;
+      this.smearMesh = m;
+    }
+    const m = this.smearMesh;
+    m.setEnabled(on);
+    if (!on) return m;
+    const n = 24;
+    const pos: number[] = [];
+    const col: number[] = [];
+    const idx: number[] = [];
+    for (let i = 0; i <= n; i++) {
+      const u = i / n;                       // 0 oldest .. 1 newest
+      const a = from + (to - from) * u;
+      const c = Math.cos(a), s = Math.sin(a);
+      // the tip runs ahead: the smear is widest out at the tip, as the blade's speed is
+      const r0 = inner + (1 - inner) * (1 - u) * 0.6;
+      const bend = 0.04;
+      const L = length;
+      pos.push(L * (c * r0 - s * bend * r0 * r0), L * (s * r0 + c * bend * r0 * r0), 0, L * (c - s * bend), L * (s + c * bend), 0);
+      // white, flat as drawn; only the oldest end goes blue and thins out
+      const k = Math.min(1, u / 0.35);
+      col.push(0.25 + 0.75 * k, 0.4 + 0.6 * k, 1, Math.min(1, u / 0.15), 0.25 + 0.75 * k, 0.4 + 0.6 * k, 1, Math.min(1, u / 0.15));
+      if (i < n) idx.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3);
+    }
+    const vd = new VertexData();
+    vd.positions = pos;
+    vd.colors = col;
+    vd.indices = idx;
+    vd.applyToMesh(m, true);
+    return m;
+  }
+  private smearMesh?: Mesh;
 
   /** Show the slash arc up to `reveal` (0..1) of its length. */
   slashAt(reveal: number, fadeOut: number): void {
@@ -349,6 +434,8 @@ export class Effects {
     for (const b of this.backdrops.values()) b.setEnabled(false);
     for (const l of this.lines) l.setEnabled(false);
     this.slash.setEnabled(false);
+    this.blade.setEnabled(false);
+    this.smearMesh?.setEnabled(false);
     this.blood.emitRate = 0;
     this.bloodOn = false;
   }

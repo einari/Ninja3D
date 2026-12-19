@@ -49,6 +49,8 @@ export interface Look {
    * paintings, whatever the light of the place. 0 off; its colour is the key's.
    */
   fill?: number;
+  /** Strength of the ink lines (render/ink.ts), 1 by default */
+  ink?: number;
 }
 
 const DEFAULT: Look = {
@@ -189,6 +191,7 @@ export class Stage {
     this.pipeline.bloomWeight = o.bloom;
     this.motion.motionStrength = o.blur ?? 0;
     this.fill.intensity = o.fill ?? 0;
+    if (this.ink) this.ink.strength = o.ink ?? 1;
     this.fill.diffuse = Color3.FromHexString(o.keyColor).add(new Color3(0.25, 0.25, 0.25));
     this.pipeline.bloomThreshold = 0.7;
     const ip = this.pipeline.imageProcessing;
