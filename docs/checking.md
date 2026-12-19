@@ -77,3 +77,15 @@ Prints the median and 95th percentile of 240 frames and the triangles drawn. The
 measured on an M-series Mac at 1280x720: 16.6 ms median, 18 ms p95 (vsync-bound), about 380,000
 triangles in the picture. The storm clouds are decimated hard (they are 1.3 to 2.9 km away) and nothing in
 the sky casts shadows: before that the intro drew 1.4 million triangles a frame and its set was 14 MB.
+
+## Clip by clip (CORE 3D's check)
+
+```sh
+S=2 node tools/compare/clips.ts /tmp/clips.png land caught legs      # names from tools/compare/clips.json
+```
+
+For each animation of 1996 in `tools/compare/clips.json` (its scene, first picture, count, and the pictures
+to show), the running demo is searched for the moment each picture is first on screen and where. Top row:
+the 1996 monitor at those moments, cropped to the box every picture of the sprite covers; bottom row: the 3D
+picture at the same moments, the same crop. Pose, body, timing and place read off column by column, as CORE
+3D compares its clips to the sprite sheets of DiMaga.

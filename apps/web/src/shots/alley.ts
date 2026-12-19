@@ -350,6 +350,19 @@ const fight: Shot = {
 };
 
 /** aSEQ21_LAUGH (by the fence), aSEQ21_CUT: he laughs; the cut goes through him; he falls. */
+/**
+ * The camera of aSEQ21_LAUGH and aSEQ21_CUT: low and close, round at his left side (three quarters from
+ * the side): his left shoulder and arm a mountain filling the right, the vest over it, the belly in profile
+ * in the middle, the head thrown back small at the top, left of the middle.
+ */
+function cutCam(c: Ctx, at: Vector3): void {
+  const yaw = 0.1;
+  const left = V(Math.cos(yaw), 0, -Math.sin(yaw));
+  const fwd = V(Math.sin(yaw), 0, Math.cos(yaw));
+  const eye = at.add(left.scale(1.6)).add(fwd.scale(1.3)).add(V(0, 0.85, 0));
+  c.stage.shoot(eye, at.add(left.scale(0.2)).add(fwd.scale(0.15)).add(V(0, 1.6, 0)), 0.95);
+}
+
 const laugh: Shot = {
   scenes: ['laugh', 'cut'],
   update(c) {
@@ -359,7 +372,9 @@ const laugh: Shot = {
     c.mutant.show().place(at.x, 0, at.z, 0.1);
     if (!cutting) {
       c.mutant.pose('laugh', animShare(c.m, c.frac), c.dt);
-      faceCam(c, 2.6, -0.35, 0.75, -0.4);
+      // aSEQ21_LAUGH is drawn from where the cut is: low and close at his left, the head thrown back at the
+      // top left, the huge shoulder and arm filling the right
+      cutCam(c, at);
       return;
     }
     const pic = Math.max(0, pictureOf(c.frame, aSEQ21_CUT, 11));
@@ -372,7 +387,7 @@ const laugh: Shot = {
     c.mutant.pose('cut', s, c.dt);
     // the camera of aSEQ21_CUT: low, close, a little to his left; the big left shoulder fills the right
     // (fitted with compare.ts OVERLAY=1 to the shoulders, the head and the belt)
-    c.stage.shoot(V(at.x + 0.4, 1.05, at.z + 1.6), V(at.x + 0.25, 1.5, at.z + 0.5), 1.0);
+    cutCam(c, at);
     const chest = c.mutant.bone('chest');
     chest?.computeWorldMatrix(true);
     const centre = chest?.getAbsolutePosition().clone() ?? at.add(V(0, 1.4, 0));

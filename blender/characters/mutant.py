@@ -28,7 +28,7 @@ FPS = 60
 EXPORT = dict(export_image_format='WEBP', export_image_quality=86, export_optimize_animation_size=True,
               export_optimize_animation_keep_anim_armature=True)
 C = dict(bare=True, skin='#c8bc4c', dark='#6a6420', hi='#e4dc80', red='#8a7a30', lip='#3a2a10', brow='#202008', hair='#202008',
-         vest='#2e2654', vest_d='#120c26', vest_hi='#4c4080', blue='#1c58a8', blue_d='#061a40', blue_hi='#4a90e0',
+         vest='#3a2c68', vest_d='#160e30', vest_hi='#5a4c98', blue='#1c58a8', blue_d='#061a40', blue_hi='#4a90e0',
          yellow='#f0e000', yellow_d='#a08a00', glove='#76849a', glove_d='#262c38', glove_hi='#b0bccc',
          pants='#1a2440', pants_d='#060a14', pants_hi='#3a4a70', boot='#6a3a14', boot_d='#200e04', boot_hi='#a0662a')
 # the head is small on him: in aSEQ13 it is a ninth of the width of his shoulders
@@ -88,7 +88,7 @@ def build_mesh(s, ar, log=print):
     d = smax(d, np.where(cy < 0.0, front * 0.6, -1.0), 0.01)
     d = smax(d, (1.03 - cz) * 0.6, 0.01)
     t, _, _ = G.axis_coords(sh, el, np.abs(x), y, z)
-    d = smax(d, (t - 0.38) * 0.5, 0.01)
+    d = smax(d, (t - 0.1) * 0.5, 0.01)
     F.d = d.astype(np.float32)
     nk = np.array(s.head('neck'))
     F.add(Cone(tuple(nk + (0, 0.14, -0.12)), tuple(nk + (0, 0.16, 0.26)), 0.17, 0.2), 0.06)                   # the high padded collar, up behind the head
@@ -259,7 +259,7 @@ def anims(s):
     add('roar', 'aSEQ17', 1.0, layer(spline((0, M(TALL, P(jaw=(24, 0, 0)))), (0.12, ROAR), (1.0, ROAR)), shake(0.6, 9)), title='Roars', events=[(0.1, 'roar')])
     # laughing as in aSEQ21_LAUGH and aSEQ21_CUT: hunched, the small head low between the shoulders and tipped
     # back, the arms hanging heavy at his sides
-    LAUGH = M(LEGS, P(spine=(14, 0, 0), chest=(26, 0, 0), head=(-30, 0, 0), jaw=(26, 0, 0)), H(L=(0.4, -0.22, -0.88), R=(0.42, -0.2, -0.88)),
+    LAUGH = M(LEGS, P(spine=(14, 0, 0), chest=(22, 0, 0), head=(28, 0, 0), jaw=(30, 0, 0)), H(L=(0.4, -0.22, -0.88), R=(0.42, -0.2, -0.88)),
               P(elbowL=(1, 0.2, 0), elbowR=(1, 0.2, 0)), G.RELAX)
     add('laugh', 'aSEQ21_LAUGH', 0.7, layer(lambda t: LAUGH, lambda t: P(chest=(-4 * abs(math.sin(TAU * t * 2)), 0, 0), jaw=(8 * abs(math.sin(TAU * t * 2)), 0, 0),
                                                                     loc=(0, 0, 0.02 * abs(math.sin(TAU * t * 2))))), loop=True, title='Laughs')
