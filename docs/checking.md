@@ -18,7 +18,17 @@ is the 3D app in headless Chrome, opened at `#t=<s>&freeze` and screenshot after
 
 `compare.ts` also takes scene names: `compare.ts /tmp/x.png chase:8 cut:6` spreads 8 and 6 moments evenly
 through those scenes, for frame-by-frame checks. `OVERLAY=1` lays the 1996 frame over the 3D one at half
-strength, to line up cameras.
+strength, to line up cameras. More switches:
+
+- `BLUR=1`: the still is drawn in motion (`#moving`: alternately 1/60 s before the moment and at it), so the
+  motion blur shows as it does while playing. For the sprints (chase, city-chase), the air and the slash.
+- `HASH='cam=px,py,pz,tx,ty,tz,fov'`: hold the camera there whatever the shot says (fitting a camera by hand;
+  the shot's own numbers come after).
+- `W=640`: bigger pictures.
+
+`node tools/compare/frames.ts out.png chase:12` is the 1996 half alone, with each frame's display list
+(which pictures are drawn where) printed: the sprites' bounding boxes give the people's places, to put down
+from a fitted camera.
 
 Look for: is it the same scene; is the same person in the picture, the same size, at the same place; does
 he do the same thing; is the light from the same side; is it as dark. In the app the key C shows the same

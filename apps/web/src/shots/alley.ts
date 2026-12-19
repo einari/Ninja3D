@@ -61,7 +61,8 @@ const MUTANT_RUN: Key[] = [[11.5, -9.0, -5.5], [13, -7.2, -5.0], [15, -4.9, -4.6
 const chase: Shot = {
   scenes: ['chase'],
   update(c) {
-    alley(c, { blur: 1.0, fill: 1.2, exposure: 1.35 }, 'chase');
+    // a sprint: the motion blur smears the limbs as MotionBlurr's trails did (checked with compare.ts BLUR=1)
+    alley(c, { blur: 1.8, fill: 1.2, exposure: 1.35 }, 'chase');
     camera(c, 'chase', 1.152);
     const pic = Math.max(0, pictureOf(c.frame, aSEQ4_CHASE, 28));
     // a key is where a picture shows him, at the middle of its six ticks
