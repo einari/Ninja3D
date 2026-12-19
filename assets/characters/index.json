@@ -30,7 +30,8 @@
       "height": 1.518,
       "animations": [
         "run",
-        "held",
+        "cornered",
+        "cower",
         "lie",
         "afraid"
       ]
@@ -41,11 +42,12 @@
       "title": "The mutant",
       "description": "Two and a half metres of muscle under a helmet. Laughs a lot, until he stops.",
       "file": "characters/mutant.glb",
-      "height": 2.193,
+      "height": 2.309,
       "animations": [
         "stance",
         "run",
-        "hold",
+        "reach",
+        "loom",
         "surprise",
         "turn",
         "rise",
