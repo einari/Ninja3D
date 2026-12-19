@@ -8,6 +8,7 @@ import {
   type Material,
   type Scene,
   type UniformBuffer,
+  RegisterClass,
 } from '@babylonjs/core';
 
 /**
@@ -85,6 +86,9 @@ class ToonPlugin extends MaterialPluginBase {
   }
 }
 
+// materials with the plugin can be cloned (Material.clone copies plugins by class name)
+RegisterClass('BABYLON.ToonPlugin', ToonPlugin);
+
 export interface ToonOptions {
   /** Glows by itself, no light */
   unlit?: boolean;
@@ -130,6 +134,22 @@ export function toonify(src: Material, scene: Scene, o: ToonOptions = {}): Stand
   return m;
 }
 
+/** Give these meshes materials of their own (clones, cel shading and all), e.g. to clip one actor alone. */
+export function ownMaterials(meshes: AbstractMesh[], suffix: string): void {
+  const made = new Map<Material, Material>();
+  for (const mesh of meshes) {
+    const src = mesh.material;
+    if (!src) continue;
+    let c = made.get(src);
+    if (!c) {
+      c = src.clone(`${src.name}${suffix}`) ?? src;
+      if (c !== src && c instanceof StandardMaterial && src.pluginManager?.getPlugin('Toon') && !c.pluginManager?.getPlugin('Toon')) new ToonPlugin(c);
+      made.set(src, c);
+    }
+    mesh.material = c;
+  }
+}
+
 /** Swap every material of these meshes for its cel-shaded twin (shared by name). */
 export function toonMeshes(meshes: AbstractMesh[], scene: Scene, pick: (name: string) => ToonOptions = () => ({})): void {
   const made = new Map<Material, StandardMaterial>();
@@ -152,7 +172,7 @@ export function toonMeshes(meshes: AbstractMesh[], scene: Scene, pick: (name: st
  * after that is hidden there: the hole showed a ring of whatever was behind the head.
  */
 export function mouthsFirst(scene: Scene): void {
-  const rank = (s: { getMaterial(): Material | null }): number => (/_(eyes|mouth)$/.test(s.getMaterial()?.name ?? '') ? 0 : 1);
+  const rank = (s: { getMaterial(): Material | null }): number => (/_(eyes|mouth)(@|$)/.test(s.getMaterial()?.name ?? '') ? 0 : 1);
   scene.setRenderingOrder(0, (a, b) => rank(a) - rank(b));
 }
 
@@ -163,7 +183,7 @@ export function ink(meshes: AbstractMesh[], width = 0.012, color = '#0a0612'): v
     if (!m.getTotalVertices()) continue;
     // the inside of a mouth and the eyeballs (all of the `<id>_eyes` material) sit in holes of the face: an
     // outline round them is a ring drawn across the face
-    if (/_(eyes|mouth)$/.test(m.material?.name ?? '')) continue;
+    if (/_(eyes|mouth)(@|$)/.test(m.material?.name ?? '')) continue;
     m.renderOutline = true;
     m.outlineWidth = width;
     m.outlineColor = c;

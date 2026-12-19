@@ -1,6 +1,6 @@
 // The alley: seven paintings of 1996 are one place seen from different cameras (blender/sets/alley.py).
 // Babylon coordinates: the door is at z = -8, the open end at z = +26; actors with yaw 0 face +z.
-import { Plane, Quaternion, StandardMaterial, Texture, Vector3 } from '@babylonjs/core';
+import { Matrix, Plane, Quaternion, StandardMaterial, Texture, Vector3 } from '@babylonjs/core';
 import {
   aSEQ12_NINJA, aSEQ21_CUT, aSEQ4_CHASE, aSEQ9_NINJA, aSEQ22_NINJA,
 } from '../demo/files.ts';
@@ -306,83 +306,137 @@ const laugh: Shot = {
       return;
     }
     const pic = Math.max(0, pictureOf(c.frame, aSEQ21_CUT, 11));
-    const s = clamp((pic + c.frac) / 11);
-    // 1996, eleven pictures: he stands; a thin red line is drawn across him, from his left arm over the
-    // chest to his right arm (pictures 1-8); blood bursts out along it (9-10) and his arms drop with
-    // the gauntlets. Here: the same line, along a plane through his upper arms and chest; at the burst
-    // the part above the plane (head, shoulders, arms) slides off forward and down.
+    // 1996, eleven pictures, the last held: he stands hunched in his laugh; a thin red line is drawn across him
+    // (pictures 1-8, 1.4 s), from his right arm under the chest and up over his left shoulder; at picture 9
+    // blood bursts out all along it, his hands fly open, and it gushes until the cut to his head (gSEQ21_HEAD).
+    // He does not come apart here: that is the next picture's.
+    const p = pic + clamp((c.m.aSub + c.frac) / Math.max(1, c.m.aTicksPer));
+    const s = clamp(p / 11);
     c.mutant.pose('cut', s, c.dt);
-    c.stage.shoot(V(at.x - 0.55, 1.35, at.z + 2.5), V(at.x - 0.05, 1.72, at.z), 0.9);
+    // the camera of aSEQ21_CUT: low, close, a little to his left; the big left shoulder fills the right
+    // (fitted with compare.ts OVERLAY=1 to the shoulders, the head and the belt)
+    c.stage.shoot(V(at.x + 0.4, 1.05, at.z + 1.6), V(at.x + 0.25, 1.5, at.z + 0.5), 1.0);
     const chest = c.mutant.bone('chest');
     chest?.computeWorldMatrix(true);
-    const centre = chest?.getAbsolutePosition().clone() ?? at.add(V(0, 1.6, 0));
-    centre.y -= 0.05;
-    // the plane: tilted, higher at his left (screen right from the front), facing up
+    const centre = chest?.getAbsolutePosition().clone() ?? at.add(V(0, 1.4, 0));
+    centre.y -= 0.3;
+    // the line lies in a plane through his chest, tilted: higher at his left (screen right from the front)
     const yaw = 0.1;
     const across = V(Math.cos(yaw), 0, -Math.sin(yaw));             // his right to left
     const fwd = V(Math.sin(yaw), 0, Math.cos(yaw));                 // where he faces
-    const normal = V(0, 1, 0).add(across.scale(-0.28)).normalize();
-    const plane = Plane.FromPositionAndNormal(centre, normal);
-    // the line: the front half of an ellipse round his upper arms and chest, in the plane
-    const up = Vector3.Cross(across, normal).normalize();               // in the plane, towards the front
+    const normal = V(0, 1, 0).add(across.scale(-0.75)).add(fwd.scale(-0.3)).normalize();
+    // the line: the front half of an ellipse round his arms and chest, in the plane
+    const front = Vector3.Cross(across, normal).normalize();            // in the plane, towards his front
     const path: Vector3[] = [];
-    for (let i = 0; i <= 32; i++) {
-      const a = Math.PI * (i / 32);
-      path.push(centre.add(across.scale(0.78 * Math.cos(a))).add(up.scale(-0.42 * Math.sin(a))).add(fwd.scale(0.06)));
+    for (let i = 0; i <= 48; i++) {
+      const a = Math.PI * (i / 48);
+      path.push(centre.add(across.scale(0.95 * Math.cos(a))).add(front.scale(0.55 * Math.sin(a))));
     }
-    if (up.dot(fwd) < 0) for (const p of path) p.addInPlace(fwd.scale(0));
-    const drawn = smooth(0.08, 0.75, s);
-    c.fx.cutLine(path.reverse(), drawn, 0.014);
-    const off = smooth(0.8, 1.0, s);
-    if (off > 0) {
-      // the two halves
-      c.mutant.slice(plane, -1);
-      const top = c.mutantTop.show().place(at.x, 0, at.z, 0.1).pose('cut', s, c.dt).slice(plane, 1);
-      top.root.position.addInPlace(fwd.scale(0.35 * off)).addInPlace(V(0, -0.5 * off * off, 0));
-      top.root.addRotation(0.5 * off * off, 0, 0);
-      c.fx.bloodFrom(centre.add(fwd.scale(0.1)), 700, 0.4);
-    } else {
-      c.mutant.slice(null);
-      c.mutantTop.show(false);
-      c.fx.bloodFrom(centre.add(fwd.scale(0.1)), drawn > 0.7 ? 160 : 0, 0.35);
-    }
+    path.reverse();
+    // drawn over pictures 1-8, in steps as the pictures show it, smoothed between them; at the burst it opens
+    // into a wound with spatter round it
+    const drawn = smooth(1, 8.2, p);
+    const burst = smooth(8, 8.6, p);
+    c.fx.cutLine(path, drawn, mix(0.007, 0.016, burst), burst, normal, front);
+    // the burst: spurts out along the whole line, then a steady gush
+    c.fx.bloodAlong(path, burst > 0 ? mix(900, 160, smooth(8.6, 10.5, p)) : 0, 0.02, fwd);
   },
 };
 
-/** gSEQ21_HEAD: the head, screaming, drifting across a dark blue ground. */
+/**
+ * gSEQ21_HEAD over aSEQ21_GUSH (3.7 s). 1996: close over what is left of him, from above at his front: the
+ * collar of the vest round the cut through his neck, a red disc of flesh with the white ring of the spine,
+ * gushing; in front of it his head, in profile, facing left, thrown back, the mouth wide open in a scream,
+ * drifts slowly down and to the left out of the picture.
+ */
 const head: Shot = {
   scenes: ['head'],
   update(c) {
-    // gSEQ21_HEAD: his head alone, cut off at the neck, mouth open in a scream, drifting through the dark
-    // blue, blood running from the neck. Here: the mutant sliced at the neck, only the head shown, tumbling.
-    c.sets.use('sky');
-    c.stage.look({ sky: '#00001a', fog: 0, key: [0.6, -0.4, -0.7], keyColor: '#e0e4ff', keyPower: 2.2, rimColor: '#8090ff', rimPower: 2.5,
-      ambient: '#3a3a80', ambientPower: 0.9, grain: 0 });
-    const at = V(-200, 0, 0);
-    const drift = clamp(c.ticks / (80 * 3));
-    c.mutant.show().place(at.x, at.y, at.z, 0.2).pose('roar', 0.9, c.dt);
-    const head = c.mutant.bone('head');
-    const neck = c.mutant.bone('neck');
-    head?.computeWorldMatrix(true);
-    neck?.computeWorldMatrix(true);
-    const h = head?.getAbsolutePosition().clone() ?? at.add(V(0, 2, 0));
-    const n = neck?.getAbsolutePosition().clone() ?? h.add(V(0, -0.15, 0));
-    const cutAt = Vector3.Lerp(n, h, 0.35);
-    // the neck, and a box round the head so the shoulders and the vest's collar stay behind
+    // no place round them: a dark blue ground, as 1996 sets its backdrop colour by hand
+    c.sets.use(null);
+    c.stage.look({ sky: '#000020', fog: 0, key: [0.5, -0.7, -0.5], keyColor: '#d8dcff', keyPower: 2.0, rimColor: '#8090ff', rimPower: 2.5,
+      ambient: '#3a3a80', ambientPower: 0.9, grain: 0, fill: 0.6 });
+    const t = clamp(c.ticks / (80 * 60 / 57.1 * 0.95));
+    const at = V(2.6, 0, -5.6);
+    const yaw = 0.1;
+    // what is left: he stands as the cut left him
+    c.mutant.show().place(at.x, 0, at.z, yaw).pose('cut', 1, c.dt);
+    const headBone = c.mutant.bone('head');
+    const neckBone = c.mutant.bone('neck');
+    headBone?.computeWorldMatrix(true);
+    neckBone?.computeWorldMatrix(true);
+    const h = headBone?.getAbsolutePosition().clone() ?? at.add(V(0, 1.6, 0));
+    const n = neckBone?.getAbsolutePosition().clone() ?? h.add(V(0, -0.1, 0));
     const up = h.subtract(n).normalize();
-    const across = Vector3.Cross(up, V(0, 0, 1)).normalize();
-    const fwd = Vector3.Cross(across, up).normalize();
-    const mid = h.add(up.scale(0.12));
-    c.mutant.slice(Plane.FromPositionAndNormal(cutAt, up), 1, [
-      Plane.FromPositionAndNormal(mid.add(across.scale(-0.2)), across), Plane.FromPositionAndNormal(mid.add(across.scale(0.2)), across.scale(-1)),
-      Plane.FromPositionAndNormal(mid.add(fwd.scale(-0.22)), fwd), Plane.FromPositionAndNormal(mid.add(fwd.scale(0.22)), fwd.scale(-1)),
-    ]);
-    // it drifts up and to the right across the picture, as in 1996: the camera drifts the other way
-    // the clip planes were made before the drift moved him: aim at where the head was
-    c.mutant.root.position.subtractInPlace(V(drift * 0.4, drift * 0.3, 0));
-    c.mutant.root.rotationQuaternion = Quaternion.RotationYawPitchRoll(0.2, 0, 0);
-    c.stage.shoot(mid.add(V(0.95 - drift * 0.3, -0.05 - drift * 0.2, 0.35)), mid.add(V(0.12, 0, 0)), 0.7);
-    c.fx.bloodFrom(cutAt, 300, 0.06);
+    const cutAt = Vector3.Lerp(n, h, 0.2);
+    c.mutant.slice(Plane.FromPositionAndNormal(cutAt, up), -1);
+    c.fx.stump(cutAt.add(up.scale(-0.004)), up, 0.075);
+    c.fx.bloodFrom(cutAt.add(up.scale(0.01)), 220, 0.03);
+    // the camera: over his front and to his left, looking down at the cut
+    const fwd = V(Math.sin(yaw), 0, Math.cos(yaw));
+    const across = V(Math.cos(yaw), 0, -Math.sin(yaw));
+    // looking down the neck, so the cut is seen nearly face on, the collar of the vest round it
+    const eye = cutAt.add(up.scale(0.6)).add(fwd.scale(0.16)).add(across.scale(0.2));
+    // the cut sits right of the middle and low (gSEQ21_HEAD: x 205 of 320, y 170 of 256)
+    const right = across.scale(-1);
+    const look = cutAt.add(right.scale(-0.12)).add(fwd.scale(0.08));
+    c.stage.shoot(eye, look, 0.9);
+    // the head: cut at the same place, a box round it, then carried in front of the camera
+    const top = c.mutantTop.show().place(at.x, 0, at.z, yaw).pose('roar', 0.9, c.dt);
+    const th = top.bone('head');
+    const tn = top.bone('neck');
+    th?.computeWorldMatrix(true);
+    tn?.computeWorldMatrix(true);
+    const th0 = th?.getAbsolutePosition().clone() ?? h;
+    const tn0 = tn?.getAbsolutePosition().clone() ?? n;
+    const tup = th0.subtract(tn0).normalize();
+    const tcut = Vector3.Lerp(tn0, th0, 0.4);
+    const mid = th0.add(tup.scale(0.09));
+    const before = top.root.computeWorldMatrix(true).clone();
+    top.root.scaling.setAll(1);
+    const toLocal = before.clone().invert();
+    const camF = look.subtract(eye).normalize();
+    // (the scene is right-handed)
+    const camR = Vector3.Cross(camF, Vector3.Up()).normalize();
+    const camU = Vector3.Cross(camR, camF).normalize();
+    // he faces the left of the picture, thrown back, a little towards us; and turns slowly as he goes. The
+    // head's frame as posed (its face: his forward, square to the neck) is turned onto the wanted one.
+    const eyes = top.meshes.find((m) => /_eyes/.test(m.material?.name ?? ''));
+    const ep = eyes?.getPositionData(true) ?? null;
+    let toEyes = fwd;
+    if (eyes && ep) {
+      const sum = Vector3.Zero();
+      for (let i = 0; i < ep.length; i += 3) sum.addInPlaceFromFloats(ep[i]!, ep[i + 1]!, ep[i + 2]!);
+      toEyes = Vector3.TransformCoordinates(sum.scale(3 / ep.length), eyes.computeWorldMatrix(true)).subtract(th0);
+    }
+    const face0 = toEyes.subtract(tup.scale(Vector3.Dot(toEyes, tup))).normalize();
+    const side = Vector3.Cross(tup, face0).normalize();
+    const box = [
+      Plane.FromPositionAndNormal(mid.add(side.scale(-0.13)), side), Plane.FromPositionAndNormal(mid.add(side.scale(0.13)), side.scale(-1)),
+      Plane.FromPositionAndNormal(mid.add(face0.scale(-0.11)), face0), Plane.FromPositionAndNormal(mid.add(face0.scale(0.2)), face0.scale(-1)),
+    ];
+    const face = camR.scale(-0.6).add(camU.scale(0.45)).add(camF.scale(-0.8)).normalize();
+    const top1 = camU.add(camR.scale(0.7)).normalize();
+    const frame = (f: Vector3, u: Vector3): Matrix => {
+      const x = Vector3.Cross(u, f).normalize();
+      const y = Vector3.Cross(f, x).normalize();
+      return Matrix.FromValues(x.x, x.y, x.z, 0, y.x, y.y, y.z, 0, f.x, f.y, f.z, 0, 0, 0, 0, 1);
+    };
+    const turn = frame(face0, tup).transpose().multiply(frame(face, top1));
+    const spin = Matrix.RotationAxis(camF, 0.08 * t);
+    const rot = Quaternion.FromRotationMatrix(before.getRotationMatrix().multiply(turn).multiply(spin));
+    top.root.rotationQuaternion = rot;
+    top.root.position.setAll(0);
+    const turned = top.root.computeWorldMatrix(true);
+    const headNow = Vector3.TransformCoordinates(Vector3.TransformCoordinates(mid, toLocal), turned);
+    // where it is: near the camera, up and left, drifting down and left (the picture's 1/3 px a tick)
+    const want = eye.add(camF.scale(0.5)).add(camR.scale(-0.08 - 0.16 * t)).add(camU.scale(0.03 - 0.14 * t));
+    top.root.position.copyFrom(want.subtract(headNow));
+    const world = top.root.computeWorldMatrix(true);
+    const move = toLocal.multiply(world);
+    // the cut runs under the jaw: low at the front, up at the nape
+    const under = tup.add(face0.scale(0.9)).normalize();
+    top.slice(Plane.FromPositionAndNormal(tcut, under).transform(move), 1, box.map((p) => p.transform(move)));
   },
 };
 

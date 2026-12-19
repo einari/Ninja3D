@@ -4,6 +4,7 @@ import {
   Mesh,
   MeshBuilder,
   ParticleSystem,
+  Quaternion,
   RawTexture,
   Scene,
   StandardMaterial,
@@ -44,6 +45,7 @@ export class Effects {
   /** The blood's emitter */
   readonly bleed: TransformNode;
   private bloodOn = false;
+  private boxStart: ParticleSystem['startPositionFunction'] = null;
 
   constructor(readonly scene: Scene, readonly g: Uint8Array) {
     this.root = new TransformNode('effects', scene);
@@ -70,8 +72,8 @@ export class Effects {
     ps.color1 = new Color4(0.75, 0.02, 0.04, 1);
     ps.color2 = new Color4(0.4, 0.0, 0.02, 1);
     ps.colorDead = new Color4(0.2, 0, 0, 0);
-    ps.minSize = 0.015;
-    ps.maxSize = 0.05;
+    ps.minSize = 0.006;
+    ps.maxSize = 0.02;
     ps.minLifeTime = 0.25;
     ps.maxLifeTime = 0.6;
     ps.emitRate = 0;
@@ -81,6 +83,9 @@ export class Effects {
     ps.minEmitPower = 1;
     ps.maxEmitPower = 3;
     ps.blendMode = ParticleSystem.BLENDMODE_STANDARD;
+    // drops drawn as streaks along their flight, as the spurts of 1996 are drawn
+    ps.billboardMode = ParticleSystem.BILLBOARDMODE_STRETCHED;
+    this.boxStart = ps.startPositionFunction;
     ps.start();
   }
 
@@ -92,7 +97,7 @@ export class Effects {
         const d = Math.hypot(x - 15.5, y - 15.5) / 15.5;
         const k = (y * size + x) * 4;
         data[k] = data[k + 1] = data[k + 2] = 255;
-        data[k + 3] = Math.max(0, Math.min(255, (1 - d) * 400));
+        data[k + 3] = d < 0.8 ? 255 : Math.max(0, Math.min(255, (1 - d) * 1275));
       }
     }
     return RawTexture.CreateRGBATexture(data, size, size, this.scene, false, false, Texture.TRILINEAR_SAMPLINGMODE);
@@ -196,6 +201,11 @@ export class Effects {
 
   /** Blood from a point, `rate` drops a second. */
   bloodFrom(at: Vector3, rate: number, spread = 0.05): void {
+    this.blood.startPositionFunction = this.boxStart;
+    this.blood.direction1 = new Vector3(-1.5, 2.5, 1.2);
+    this.blood.direction2 = new Vector3(1.5, 4, 2.5);
+    this.blood.minEmitPower = 1;
+    this.blood.maxEmitPower = 3;
     this.bleed.position.copyFrom(at);
     this.blood.minEmitBox.setAll(-spread);
     this.blood.maxEmitBox.setAll(spread);
@@ -204,26 +214,138 @@ export class Effects {
   }
 
   /**
-   * The red line of the cut (aSEQ21_CUT): drawn along `path` (world points), revealed from its start to
-   * `share` of its length, `width` metres thick.
+   * Blood spurting from all along `path` (world points), `rate` drops a second, thrown out along `out`
+   * and up, `spread` metres round the line.
    */
-  cutLine(path: Vector3[], share: number, width = 0.012): void {
+  bloodAlong(path: Vector3[], rate: number, spread: number, out: Vector3): void {
+    this.along = path;
+    const ps = this.blood;
+    ps.emitRate = rate;
+    this.bloodOn = rate > 0;
+    ps.direction1 = out.scale(1.5).add(new Vector3(-1.2, 0.8, -1.2));
+    ps.direction2 = out.scale(4).add(new Vector3(1.2, 3.2, 1.2));
+    ps.minEmitPower = 0.4;
+    ps.maxEmitPower = 1.6;
+    ps.startPositionFunction = (_m, pos) => {
+      const p = this.along!;
+      const k = Math.random() * (p.length - 1);
+      const a = p[Math.floor(k)]!, b = p[Math.ceil(k)]!;
+      Vector3.LerpToRef(a, b, k % 1, pos);
+      pos.addInPlaceFromFloats((Math.random() - 0.5) * spread, (Math.random() - 0.5) * spread, (Math.random() - 0.5) * spread);
+    };
+  }
+  private along?: Vector3[];
+
+  /**
+   * The red line of the cut (aSEQ21_CUT): drawn along `path` (world points), revealed from its start to
+   * `share` of its length, `width` metres thick; `splash` 0..1 grows the spatter of the burst round it, spikes
+   * of blood thrown out across the line (`across`: the normal of the cut).
+   */
+  cutLine(path: Vector3[], share: number, width = 0.012, splash = 0, across = Vector3.Up(), out = Vector3.Zero()): void {
     const n = path.length;
     const k = Math.max(1, share * (n - 1));
     const pts = path.map((p, i) => (i <= k ? p : Vector3.Lerp(path[Math.floor(k)]!, path[Math.min(n - 1, Math.ceil(k))]!, k % 1)));
     if (!this.line) {
       this.line = MeshBuilder.CreateTube('cut', { path: pts, radius: width, tessellation: 6, updatable: true }, this.scene);
-      const m = new StandardMaterial('cut', this.scene);
-      m.disableLighting = true;
-      m.emissiveColor = new Color3(0.85, 0.02, 0.06);
-      this.line.material = m;
+      this.line.material = this.red();
     } else MeshBuilder.CreateTube('cut', { path: pts, radius: width, instance: this.line }, this.scene);
     this.line.setEnabled(share > 0);
+    // the spatter: thin spikes from the line, both ways across it, fixed per point (a seeded shuffle)
+    if (!this.spatter) {
+      this.spatter = new Mesh('spatter', this.scene);
+      this.spatter.material = this.red();
+    }
+    this.spatter.setEnabled(splash > 0);
+    if (splash <= 0) return;
+    const pos: number[] = [];
+    const idx: number[] = [];
+    let seed = 7;
+    const rnd = (): number => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let i = 1; i < n - 1; i++) {
+      const p = path[i]!;
+      const along = path[i + 1]!.subtract(path[i - 1]!).normalize();
+      for (let j = 0; j < 2; j++) {
+        const side = rnd() < 0.5 ? -1 : 1;
+        const len = (0.03 + 0.16 * rnd() ** 2.5) * splash;
+        const dir = across.scale(side).add(along.scale((rnd() - 0.5) * 1.2)).add(out.scale(0.5)).normalize();
+        const w = 0.006 + 0.006 * rnd();
+        const tip = p.add(dir.scale(len));
+        const b0 = p.add(along.scale(w)), b1 = p.subtract(along.scale(w));
+        const o = pos.length / 3;
+        pos.push(b0.x, b0.y, b0.z, b1.x, b1.y, b1.z, tip.x, tip.y, tip.z);
+        idx.push(o, o + 1, o + 2);
+      }
+    }
+    const vd = new VertexData();
+    vd.positions = pos;
+    vd.indices = idx;
+    vd.applyToMesh(this.spatter, true);
+  }
+  private spatter?: Mesh;
+
+  /**
+   * The cut through a neck, seen on what is left (gSEQ21_HEAD's backdrop, aSEQ21_GUSH): a red disc of flesh
+   * in rings, the white ring of the spine in it, at `at` facing `normal`, `radius` metres.
+   */
+  stump(at: Vector3 | null, normal = Vector3.Up(), radius = 0.1): void {
+    if (!this.stumpRoot) {
+      const root = (this.stumpRoot = new TransformNode('stump', this.scene));
+      const ring = (r0: number, r1: number, col: string, y: number, name: string): void => {
+        const pos: number[] = [];
+        const idx: number[] = [];
+        const n = 40;
+        for (let i = 0; i <= n; i++) {
+          const a = (i / n) * Math.PI * 2;
+          // a little ragged, as a cut through flesh is drawn
+          const w = 1 + 0.06 * Math.sin(a * 7) + 0.04 * Math.sin(a * 13 + 1);
+          pos.push(Math.cos(a) * r0 * w, y, Math.sin(a) * r0 * w, Math.cos(a) * r1 * w, y, Math.sin(a) * r1 * w);
+          if (i < n) idx.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3);
+        }
+        const m = new Mesh(name, this.scene);
+        const vd = new VertexData();
+        vd.positions = pos;
+        vd.indices = idx;
+        vd.applyToMesh(m);
+        const mat = flat(this.scene, name, undefined, col);
+        mat.backFaceCulling = false;
+        m.material = mat;
+        m.parent = root;
+      };
+      ring(0.0, 1.0, '#a00810', 0, 'stump_flesh');
+      ring(0.55, 0.75, '#d81a20', 0.002, 'stump_ring1');
+      ring(0.82, 0.9, '#700408', 0.002, 'stump_ring2');
+      ring(0.0, 0.18, '#4a0206', 0.004, 'stump_marrow');
+      const bone = MeshBuilder.CreateTorus('stump_bone', { diameter: 0.34, thickness: 0.1, tessellation: 24 }, this.scene);
+      bone.material = flat(this.scene, 'stump_bone', undefined, '#d8ccb0');
+      bone.position.y = 0.01;
+      bone.scaling.y = 0.4;
+      bone.parent = root;
+    }
+    const root = this.stumpRoot;
+    root.setEnabled(at !== null);
+    if (!at) return;
+    root.position.copyFrom(at);
+    root.scaling.setAll(radius);
+    root.rotationQuaternion = Quaternion.FromUnitVectorsToRef(Vector3.Up(), normal.normalizeToNew(), new Quaternion());
+  }
+  private stumpRoot?: TransformNode;
+
+  private red(): StandardMaterial {
+    let m = this.scene.getMaterialByName('cut') as StandardMaterial | null;
+    if (!m) {
+      m = new StandardMaterial('cut', this.scene);
+      m.disableLighting = true;
+      m.backFaceCulling = false;
+      m.emissiveColor = new Color3(0.85, 0.02, 0.06);
+    }
+    return m;
   }
   private line?: Mesh;
 
   reset(): void {
     this.line?.setEnabled(false);
+    this.spatter?.setEnabled(false);
+    this.stumpRoot?.setEnabled(false);
     for (const b of this.backdrops.values()) b.setEnabled(false);
     for (const l of this.lines) l.setEnabled(false);
     this.slash.setEnabled(false);

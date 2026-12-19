@@ -32,7 +32,7 @@ C = dict(bare=True, skin='#c8bc4c', dark='#6a6420', hi='#e4dc80', red='#8a7a30',
          yellow='#f0e000', yellow_d='#a08a00', glove='#76849a', glove_d='#262c38', glove_hi='#b0bccc',
          pants='#1a2440', pants_d='#060a14', pants_hi='#3a4a70', boot='#6a3a14', boot_d='#200e04', boot_hi='#a0662a')
 # the head is small on him: in aSEQ13 it is a ninth of the width of his shoulders
-HEAD_K = 1.02
+HEAD_K = 0.92
 # a skull of a face: a huge jaw and chin, a heavy brow over deep sockets, a flat nose, thin lips round a wide mouth
 FACE = G.Face(jaw=1.45, chin=1.4, brow=2.3, cheek=1.9, nose=0.3, nose_w=1.4, lips=0.2, scowl=2.2, neck=2.2, open=0.006, brows=False, mouth_w=1.5)
 STILLS = [('stance', 0.0, (-30, 4, 9.0, (0, -0.2, 1.3))), ('roar', 0.5, (-20, 2, 7.0, (0, -0.3, 1.6)))]
@@ -232,14 +232,18 @@ def anims(s):
     add('rise', 'aSEQ15', 1.2, spline((0, STANCE), (0.6, TALL), (1.0, TALL)), title='Rises', blend=0.1)
     ROAR = M(TALL, P(head=(8, 0, 0), chest=(-8, 0, 0), jaw=(30, 0, 0)), H(L=(0.85, -0.2, -0.2), R=(0.86, -0.2, -0.18)), G.CLAW)
     add('roar', 'aSEQ17', 1.0, layer(spline((0, TALL), (0.3, ROAR), (1.0, ROAR)), shake(0.6, 9)), title='Roars', events=[(0.3, 'roar')])
-    LAUGH = M(TALL, P(head=(-4, 0, 0), chest=(-10, 0, 0), jaw=(24, 0, 0)), H(L=(0.4, -0.5, -0.5), R=(0.42, -0.5, -0.5)))
+    # laughing as in aSEQ21_LAUGH and aSEQ21_CUT: hunched, the small head low between the shoulders and tipped
+    # back, the arms hanging heavy at his sides
+    LAUGH = M(LEGS, P(spine=(14, 0, 0), chest=(26, 0, 0), head=(-30, 0, 0), jaw=(26, 0, 0)), H(L=(0.4, -0.22, -0.88), R=(0.42, -0.2, -0.88)),
+              P(elbowL=(1, 0.2, 0), elbowR=(1, 0.2, 0)), G.RELAX)
     add('laugh', 'aSEQ21_LAUGH', 0.7, layer(lambda t: LAUGH, lambda t: P(chest=(-4 * abs(math.sin(TAU * t * 2)), 0, 0), jaw=(8 * abs(math.sin(TAU * t * 2)), 0, 0),
                                                                     loc=(0, 0, 0.02 * abs(math.sin(TAU * t * 2))))), loop=True, title='Laughs')
 
     # cut through (aSEQ21_CUT): the laugh stops, the cut goes through him, he sags; he never falls in 1996 (gSEQ22 shows him in pieces)
-    HIT = M(TALL, P(head=(-6, 0, 0), chest=(6, 0, 0), jaw=(30, 0, 0)), H(L=(0.2, -0.6, -0.3), R=(0.25, -0.55, -0.35)), G.OPEN)
+    # aSEQ21_CUT: he stands in the laugh while the line is drawn; at the burst the hands fly open, out to the sides
+    HIT = M(LAUGH, P(head=(-38, 0, 0), jaw=(34, 0, 0)), H(L=(0.6, -0.4, -0.65), R=(0.62, -0.38, -0.65)), G.OPEN)
     DOWN = M(lie_back(s, hands=((0.8, 0.2, 0.4), (0.7, 0.2, -0.2)), head=(20, 0, 30), knees=0.2, spread=0.2), G.OPEN)
-    add('cut', 'aSEQ21_CUT', 2.6, spline((0, LAUGH), (0.12, HIT), (0.6, M(HIT, P(loc=(0, 0.04, -0.1), hips=(14, 0, 0)))), (1.0, M(HIT, P(loc=(0, 0.08, -0.2), hips=(22, 0, 0), head=(24, 0, 0), jaw=(32, 0, 0))))),
+    add('cut', 'aSEQ21_CUT', 2.6, spline((0, LAUGH), (0.7, M(LAUGH, P(jaw=(20, 0, 0)))), (0.8, HIT), (1.0, M(HIT, P(loc=(0, 0.04, -0.06), hips=(14, 0, 0))))),
         title='Cut through', events=[(0.1, 'cut')], blend=0.03)
     add('dead', 'gSEQ22_BACK', 2.0, lambda t: DOWN, loop=True, title='Lies dead')
     return a

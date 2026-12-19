@@ -1,5 +1,5 @@
 import {
-  Mesh,
+  Material,
   Plane,
   AnimationGroup,
   AssetContainer,
@@ -13,7 +13,7 @@ import {
 } from '@babylonjs/core';
 import '@babylonjs/loaders/glTF';
 import { asset } from '../shared/asset.ts';
-import { toonMeshes } from './toon.ts';
+import { ownMaterials, toonMeshes } from './toon.ts';
 
 export interface ClipInfo {
   name: string;
@@ -60,7 +60,7 @@ export class Cast {
         for (const g of container.animationGroups) g.stop();
         toonMeshes(container.meshes, this.scene, (n) => ({ unlit: n.startsWith('unlit_'), shine: /sword|blade|helmet|gauntlet/i.test(n) ? 0.6 : 0 }));
         // the inside of the mouth is seen from inside and at a slant past the lips: both its sides count
-        for (const m of container.meshes) if (m.material && /_(eyes|mouth)$/.test(m.material.name)) m.material.backFaceCulling = false;
+        for (const m of container.meshes) if (m.material && /_(eyes|mouth)(@|$)/.test(m.material.name)) m.material.backFaceCulling = false;
         return { id, info, container, clips: new Map(info.animations.map((a) => [a.name, a])) };
       })();
       this.loading.set(id, p);
@@ -175,28 +175,25 @@ export class Actor {
    * points to, -1 the other; null for all of it. For the mutant cut in two (shots/alley.ts).
    */
   slice(plane: Plane | null, keep = 1, more: Plane[] = []): this {
-    this.clipPlane = plane ? (keep > 0 ? new Plane(-plane.normal.x, -plane.normal.y, -plane.normal.z, -plane.d) : plane) : null;
+    const main = plane ? (keep > 0 ? new Plane(-plane.normal.x, -plane.normal.y, -plane.normal.z, -plane.d) : plane) : null;
     // more planes, each keeping what is on its normal's side
-    this.morePlanes = more.map((p) => new Plane(-p.normal.x, -p.normal.y, -p.normal.z, -p.d));
-    if (!this.clipHooked) {
-      this.clipHooked = true;
-      const scene = this.root.getScene();
-      for (const m of this.meshes) {
-        if (!(m instanceof Mesh)) continue;
-        m.onBeforeRenderObservable.add(() => {
-          scene.clipPlane = this.clipPlane;
-          [scene.clipPlane2, scene.clipPlane3, scene.clipPlane4, scene.clipPlane5] = [0, 1, 2, 3].map((i) => (this.clipPlane ? this.morePlanes[i] ?? null : null));
-        });
-        m.onAfterRenderObservable.add(() => {
-          scene.clipPlane = scene.clipPlane2 = scene.clipPlane3 = scene.clipPlane4 = scene.clipPlane5 = null;
-        });
-      }
+    const all = main ? [main, ...more.map((p) => new Plane(-p.normal.x, -p.normal.y, -p.normal.z, -p.d))] : [];
+    if (!all.length && !this.ownMaterials) return this;
+    // on the actor's own materials, so that every pass (the picture, the ink's geometry buffer, shadows) clips
+    if (!this.ownMaterials) {
+      this.ownMaterials = true;
+      ownMaterials(this.meshes, `@${this.root.name}`);
     }
+    for (const mat of new Set(this.meshes.map((m) => m.material).filter((m) => m !== null))) {
+      [mat.clipPlane, mat.clipPlane2, mat.clipPlane3, mat.clipPlane4, mat.clipPlane5] = [0, 1, 2, 3, 4].map((i) => all[i] ?? null);
+      // which planes there are is compiled into the shaders
+      if (this.planes !== all.length) mat.markAsDirty(Material.MiscDirtyFlag);
+    }
+    this.planes = all.length;
     return this;
   }
-  private clipPlane: Plane | null = null;
-  private morePlanes: Plane[] = [];
-  private clipHooked = false;
+  private ownMaterials = false;
+  private planes = 0;
 
   cut(): this {
     this.prev?.g.stop();
