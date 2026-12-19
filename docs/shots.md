@@ -18,12 +18,11 @@ A shot is an object with the scene names it shows and an `update`:
 const caught: Shot = {
   scenes: ['caught'],
   update(c) {
-    alley(c, { keyPower: 1.2 });                           // the set and its night
-    camera(c, 'caught', 0.9, V(-0.6, 0, 0.6));             // the painting's camera mark
+    alley(c, { keyPower: 1.6 });                           // the set and its night
     const s = animShare(c.m, c.frac);                      // aSEQ5_MKID: 6 pictures in a loop
-    c.mutant.show().place(0.9, 0, -4.9, Math.PI * 0.8).pose('hold', s, c.dt);
-    c.kid.show().pose('held', s, c.dt);
-    hang(c);                                               // the kid under the mutant's fist
+    c.mutant.show().place(2.75, 0, -6.35, 0.6).pose('reach', s, c.dt);
+    c.kid.show().place(3.75, 0, -7.8, -0.3).pose('cornered', s, c.dt);   // his back to the fence
+    c.stage.shoot(V(2.6, 2.0, -5.1), V(3.5, 0.85, -7.8), 0.72);         // over the mutant's shoulder
   },
 };
 ```

@@ -33,11 +33,19 @@
       ]
     },
     {
-      "name": "hold",
-      "title": "Holds the kid up",
+      "name": "reach",
+      "title": "Reaches for the kid",
       "source": "mutant/aSEQ5_MKID",
       "duration": 0.6,
       "loop": true,
+      "events": []
+    },
+    {
+      "name": "loom",
+      "title": "Looms over the kid",
+      "source": "mutant/aSEQ6_LEGS",
+      "duration": 2.3,
+      "loop": false,
       "events": []
     },
     {

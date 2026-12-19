@@ -82,38 +82,35 @@ const chase: Shot = {
   },
 };
 
-/** aSEQ5_MKID (6 pictures in a loop): the mutant holds the kid up by the door. */
+/** Where the kid is cornered, his back to the fence (aSEQ5_MKID), and where he cowers after (aSEQ6, aSEQ8) */
+const KID_FENCE = V(3.85, 0, -7.85);
+const KID_DOWN = V(1.05, 0, -6.3);
+/** Where the mutant stands over him, in the cone of the door lamp (aSEQ6_LEGS, aSEQ8) */
+const MUT_DOOR = V(0.3, 0, -6.05);
+
+/**
+ * aSEQ5_MKID (6 pictures in a loop): from behind the mutant's right shoulder, the shoulder and his arm huge
+ * at the left, the gloved hand reaching in low; the kid cornered against the planks of the fence, up on his
+ * toes, arms spread, screaming up at him. Nobody holds anybody: the kid stands on his own feet.
+ */
 const caught: Shot = {
   scenes: ['caught'],
   update(c) {
     alley(c, { keyPower: 1.6, key: [-0.6, -0.6, -0.5], ambientPower: 1.2 });
     const s = animShare(c.m, c.frac);
-    // 1996 (aSEQ5_MKID): from behind the mutant's right shoulder, his fist huge in the left foreground, the
-    // kid held up at arm's length against the fence, kicking, screaming
-    c.mutant.show().place(1.2, 0, -5.6, Math.PI * 0.55).pose('hold', s, c.dt);
-    c.kid.show().pose('held', s, c.dt);
-    hang(c);
-    const kid = c.kid.bone('head');
-    kid?.computeWorldMatrix(true);
-    const k = kid?.getAbsolutePosition() ?? V(2, 1.8, -5);
-    const m = c.mutant.root.position;
-    const back = V(m.x - k.x, 0, m.z - k.z).normalize();
-    const side = V(-back.z, 0, back.x);
-    const from = k.add(back.scale(2.6)).add(side.scale(-1.9)).add(V(0, -0.2, 0));
-    c.stage.shoot(from, k.add(V(0, -0.45, 0)).add(side.scale(-0.75)), 0.95);
-    // he faces us, as in the pictures
-    c.kid.root.rotationQuaternion = Quaternion.RotationYawPitchRoll(Math.atan2(from.x - k.x, from.z - k.z), 0, 0);
+    const k = KID_FENCE;
+    // the camera first, looking down at the kid; the mutant beside it, facing the way it looks, so that
+    // only his right shoulder and arm are in the picture, at the left edge
+    const cam = V(k.x - 1.15, 1.65, k.z + 3.3);
+    const d = V(k.x - cam.x, 0, k.z - cam.z).normalize();
+    const yaw = Math.atan2(d.x, d.z);
+    const screenLeft = V(d.z, 0, -d.x);
+    const m = cam.add(d.scale(0.3)).add(screenLeft.scale(0.72));
+    c.mutant.show().place(m.x, 0, m.z, yaw + 0.15).pose('reach', s, c.dt);
+    c.kid.show().place(k.x, 0, k.z, Math.atan2(cam.x - k.x, cam.z - k.z) * 0.6).pose('cornered', s, c.dt);
+    c.stage.shoot(cam, V(k.x - 0.55, 0.6, k.z), 0.66);
   },
 };
-
-/** The kid hangs from the mutant's right fist. */
-function hang(c: Ctx): void {
-  const hand = c.mutant.bone('hand.R');
-  if (!hand) return;
-  hand.computeWorldMatrix(true);
-  const p = hand.getAbsolutePosition();
-  c.kid.place(p.x - 0.1, p.y - 1.5, p.z + 0.05, c.mutant.root.rotationQuaternion!.toEulerAngles().y + Math.PI * 0.6);
-}
 
 /** aSEQ6_LEGS (16 pictures, 8 ticks): the ninja's legs step into the picture; far off the mutant with the kid. */
 const legs: Shot = {
@@ -122,9 +119,12 @@ const legs: Shot = {
     const standing = c.frame.scene === 'stand';
     alley(c, standing ? { keyPower: 2.0 } : {});
     camera(c, 'legs', 1.0);
-    const s = standing ? 1 : runShare(c.m, c.frac);
+    // (after the 16 pictures the scene runs a fade of 20 steps through the same counters: he has arrived)
+    const s = standing || c.m.aWrap !== 16 ? 1 : runShare(c.m, c.frac);
     const walking = smooth(0, 0.75, s);
-    const p = V(mix(1.1, 0.75, walking), 0, mix(4.4, 3.3, walking));
+    // he walks past the camera on the floor and stops astride it, a metre on: his feet and legs huge, the
+    // mutant far off between them (aSEQ6_LEGS)
+    const p = V(mix(0.35, 0.68, walking), 0, mix(6.35, 5.1, walking));
     if (standing) {
       c.ninja.show().place(-0.6, 0, -1.5, Math.PI).pose('raise', c.ticks / 57.1 / 2, c.dt);
       c.mutant.show().place(0.7, 0, -5.0, 0).pose('stance', 0, c.dt);
@@ -132,11 +132,11 @@ const legs: Shot = {
       c.stage.shoot(V(0.1, 1.05, 3.2), V(-0.05, 1.25, -3.5), 0.8);
     } else {
       c.ninja.show().place(p.x, 0, p.z, Math.PI);
-      if (s < 0.8) c.ninja.pose('walk', s * 2.24 / 1.3, c.dt);
-      else c.ninja.pose('stand', (s - 0.8) * 2, c.dt);
-      c.mutant.show().place(0.7, 0, -5.0, 0.3).pose('hold', s * 4, c.dt);
-      c.kid.show().pose('held', s * 4, c.dt);
-      hang(c);
+      // two strides, then he stops in mid-stride, feet apart, as the last pictures have him
+      c.ninja.pose('walk', walking * 1.5, c.dt);
+      // far off in the lamplight the mutant bends over the kid, cowering at his feet
+      c.mutant.show().place(MUT_DOOR.x, 0, MUT_DOOR.z, 1.75).pose('loom', s, c.dt);
+      c.kid.show().place(KID_DOWN.x, 0, KID_DOWN.z, -0.9).pose('cower', s * 3, c.dt);
     }
   },
 };
@@ -148,7 +148,7 @@ const surprise: Shot = {
     alley(c, { fog: 0.0, keyPower: 2.4 });
     const s = runShare(c.m, c.frac);
     // the close-up of 1996 (aANGRY) shows only his head in profile, turning to us
-    c.mutant.show().place(0.7, 0, -5.0, 0.3).pose('surprise', s, c.dt);
+    c.mutant.show().place(MUT_DOOR.x, 0, MUT_DOOR.z, 1.75).pose('surprise', s, c.dt);
     faceCam(c, 1.5, 1.35, 0.5, 0.05);
   },
 };
@@ -172,9 +172,8 @@ const turn: Shot = {
     camera(c, 'above', 0.85);
     const s = runShare(c.m, c.frac);
     c.ninja.show().place(-2.6, 0, -5.4, Math.PI * 0.6).pose('cross', s, c.dt);
-    c.mutant.show().place(0.9, 0, -6.6, 0.3).pose('turn', s, c.dt);
-    c.kid.show().pose('held', s * 3, c.dt);
-    hang(c);
+    c.mutant.show().place(MUT_DOOR.x, 0, MUT_DOOR.z, 1.75).pose('turn', s, c.dt);
+    c.kid.show().place(KID_DOWN.x, 0, KID_DOWN.z, -0.9).pose('cower', s * 2, c.dt);
   },
 };
 

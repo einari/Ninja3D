@@ -222,13 +222,20 @@ def anims(s):
                  reach=reach(s), pump=1.1, arm_out=0.1, width=0.02, toe_off=55, heel=-14)
     add('run', 'aSEQ3_CHASE', 0.42, lambda t: M(sprint(t), G.FIST), loop=True, title='Runs', wind=(0, 6, 0))
 
-    # held up by the collar, kicking (aSEQ5_MKID, 6 pictures in a loop)
-    HANG = M(P(loc=(0, 0, 0.0), hips=(-6, 0, 0), spine=(-4, 0, 0), chest=(-6, 0, 0), head=(-22, 0, 0),
-               ikL=(0.04, -0.08, 0.08, 40, 0), ikR=(0.04, 0.06, 0.04, 30, 0)),
-             H(L=(0.85, -0.2, 0.25), R=(0.85, -0.1, 0.1)), G.OPEN, P(jaw=(30, 0, 0)))
-    KICK = M(HANG, P(head=(-14, 0, 8), ikL=(0.06, -0.2, 0.18, 10, 0), ikR=(0.04, 0.12, 0.02, 50, 0)), H(L=(0.9, -0.1, 0.4), R=(0.8, -0.3, 0.0)))
-    add('held', 'aSEQ5_MKID', 0.6, spline((0, HANG), (0.5, KICK), (1.0, HANG), loop=True), loop=True, title='Held up, kicking',
-        events=[(0.2, 'scream')], floor=False)
+    # cornered (aSEQ5_MKID, 6 pictures in a loop): his back flat to the fence, up on his toes, the arms spread
+    # out against the planks, the head tipped back to look up at the mutant, screaming; squirming
+    CORNER = M(P(loc=(0, 0.02, 0.03), hips=(-8, 0, 0), spine=(-6, 0, 0), chest=(-10, 0, 0), head=(-24, 0, 6),
+                 ikL=(0.1, 0.02, 0.05, 34, 8), ikR=(0.09, 0.0, 0.04, 30, 10)),
+               H(L=(0.86, 0.22, 0.2), R=(0.86, 0.2, 0.16)), G.OPEN, P(jaw=(30, 0, 0)))
+    SQUIRM = M(CORNER, P(head=(-18, 0, -8), hips=(-8, 0, 5), ikL=(0.12, -0.08, 0.12, 20, 8)), H(L=(0.88, 0.18, 0.32), R=(0.82, 0.26, 0.1)))
+    add('cornered', 'aSEQ5_MKID', 0.6, spline((0, CORNER), (0.5, SQUIRM), (1.0, CORNER), loop=True), loop=True, title='Cornered at the fence',
+        events=[(0.2, 'scream')])
+    # cowering on the ground at the mutant's feet (aSEQ6_LEGS, aSEQ8): down on his heels, the arms over his head
+    COWER = M(P(loc=(0, 0.05, -0.38), hips=(36, 0, 0), spine=(18, 0, 0), chest=(10, 0, 0), head=(-34, 0, 0),
+                ikL=(0.14, -0.02, 0, 0, 14), ikR=(0.12, 0.04, 0, 0, 16)),
+              H(L=(0.12, -0.3, 0.42), R=(0.1, -0.32, 0.36)), G.OPEN, P(jaw=(18, 0, 0)))
+    add('cower', 'aSEQ6_LEGS', 0.8, layer(lambda t: COWER, lambda t: P(chest=(0, 0, 3 * math.sin(TAU * t * 2)), head=(0, 0, -4 * math.sin(TAU * t * 2)))),
+        loop=True, title='Cowers')
 
     # lying where he fell (gSEQ22_BACK)
     LIE = M(lie_back(s, hands=((0.7, 0.18, 0.5), (0.6, 0.18, -0.3)), head=(10, 0, 30), knees=0.3, spread=0.12), G.RELAX)

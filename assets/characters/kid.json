@@ -16,8 +16,8 @@
       "events": []
     },
     {
-      "name": "held",
-      "title": "Held up, kicking",
+      "name": "cornered",
+      "title": "Cornered at the fence",
       "source": "kid/aSEQ5_MKID",
       "duration": 0.6,
       "loop": true,
@@ -27,6 +27,14 @@
           "name": "scream"
         }
       ]
+    },
+    {
+      "name": "cower",
+      "title": "Cowers",
+      "source": "kid/aSEQ6_LEGS",
+      "duration": 0.8,
+      "loop": true,
+      "events": []
     },
     {
       "name": "lie",

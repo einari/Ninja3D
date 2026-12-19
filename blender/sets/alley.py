@@ -75,13 +75,14 @@ def build(E):
     E.box_mm((2.0, BACK + 0.36, 0.5), (WIDTH, BACK + 0.42, 0.62), 'board')
     E.box_mm((2.0, BACK + 0.36, 1.9), (WIDTH, BACK + 0.42, 2.02), 'board')
     E.box_mm((2.0, BACK + 3, 0), (WIDTH + 1, BACK + 8, 8), 'stucco_dark', solid=False)     # a house in the dark behind it
-    K.barrel(E, (2.6, BACK - 0.5, 0))
-    K.barrel(E, (3.25, BACK - 0.35, 0))
-    K.barrel(E, (2.95, BACK - 0.95, 0), mat='steel')
-    K.tyre_stack(E, (4.3, BACK - 0.5, 0), 4, rnd)
-    K.tyre_stack(E, (4.4, BACK - 1.3, 0), 2, rnd)
-    K.crate(E, (3.6, BACK - 1.6, 0), 0.6, 14)
-    K.crate(E, (3.7, BACK - 1.6, 0.6), 0.45, -8)
+    K.barrel(E, (2.45, BACK - 0.45, 0))
+    K.barrel(E, (2.95, BACK - 0.3, 0))
+    K.barrel(E, (2.3, BACK - 1.05, 0), mat='steel')
+    # (the kid is cornered against the planks between the barrels and the tyres: aSEQ5_MKID)
+    K.tyre_stack(E, (4.6, BACK - 2.9, 0), 4, rnd)
+    K.tyre_stack(E, (4.55, BACK - 3.7, 0), 2, rnd)
+    K.crate(E, (4.45, BACK - 4.5, 0), 0.6, 14)
+    K.crate(E, (4.5, BACK - 4.5, 0.6), 0.45, -8)
     E.box((1.7, BACK - 0.5, 0.25), (0.7, 0.5, 0.5), 'cardboard', rot=(0, 0, 18))
 
     # --- the side walls

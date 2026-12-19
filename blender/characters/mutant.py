@@ -214,15 +214,22 @@ def anims(s):
                  reach=reach(s), pump=0.7, arm_out=0.18, width=0.06, toe_off=45, heel=-14)
     add('run', 'aSEQ4_CHASE', 0.62, lambda t: M(lumber(t), G.CLAW, P(jaw=(14, 0, 0))), loop=True, title='Chases', events=[(0.0, 'step'), (0.5, 'step')])
 
-    # holding the kid up in the right fist (aSEQ5_MKID)
-    HOLD = M(LEGS, P(chest=(-4, 0, 10), head=(-10, 0, 14)), H(L=(0.3, -0.25, -0.8), R=(0.0, -0.8, 0.3)), P(elbowR=(1, 0.2, -0.3)), G.FIST,
-             G.fingers('R', (60, 70, 40), (20, 30, 30)))
-    SHAKE = M(HOLD, H(R=(0.04, -0.78, 0.38)), P(chest=(-6, 0, 14)))
-    add('hold', 'aSEQ5_MKID', 0.6, spline((0, HOLD), (0.5, SHAKE), (1.0, HOLD), loop=True), loop=True, title='Holds the kid up')
-
-    # turns round, surprised (aANGRY: the head turns; aSEQ8: he swings round)
-    LOOK = M(HOLD, P(head=(-30, 0, 70), chest=(-6, 0, 30), hips=(10, 0, 14)))
-    add('surprise', 'aANGRY', 1.2, spline((0, HOLD), (0.3, M(HOLD, P(head=(-24, 0, 30)))), (0.5, LOOK), (1.0, LOOK)), title='Hears something', blend=0.1)
+    # reaching for the kid at the fence (aSEQ5_MKID): leaning in, the right arm out low, the gloved hand open
+    REACH = M(LEGS, P(hips=(14, 0, 6), spine=(8, 0, 0), chest=(14, 0, 10), head=(-18, 0, 8)),
+              H(R=(0.0, -0.9, -0.3), L=(0.3, -0.3, -0.72)), P(elbowR=(1, 0.3, -0.2)), G.CLAW)
+    GRAB = M(REACH, H(R=(-0.04, -0.96, -0.22)), P(chest=(16, 0, 12)))
+    add('reach', 'aSEQ5_MKID', 0.6, spline((0, REACH), (0.5, GRAB), (1.0, REACH), loop=True), loop=True, title='Reaches for the kid')
+    # bent over the kid in the lamplight (aSEQ6_LEGS, 16 pictures): down over him, the claws reaching; at the
+    # end he straightens up, hearing the ninja
+    BEND = M(LEGS, P(hips=(34, 0, 0), spine=(16, 0, 0), chest=(16, 0, 0), head=(-24, 0, 0)),
+             H(L=(0.16, -0.6, -0.72), R=(0.2, -0.55, -0.78)), P(elbowL=(1, 0.3, 0), elbowR=(1, 0.3, 0)), G.CLAW)
+    BEND2 = M(BEND, H(L=(0.12, -0.66, -0.66), R=(0.22, -0.5, -0.82)), P(chest=(18, 0, 4)))
+    UPRIGHT = M(LEGS, P(hips=(10, 0, 0), chest=(2, 0, 0), head=(-14, 0, -20)), H(L=(0.3, -0.3, -0.75), R=(0.32, -0.3, -0.75)), G.CLAW)
+    k = lambda n: n / 15  # noqa: E731
+    add('loom', 'aSEQ6_LEGS', 2.3, spline((0, BEND), (k(4), BEND2), (k(8), BEND), (k(11), BEND2), (k(13), BEND), (k(15), UPRIGHT)), title='Looms over the kid')
+    HOLD = BEND
+    LOOK = M(UPRIGHT, P(head=(-30, 0, 70), chest=(-6, 0, 30), hips=(10, 0, 14)))
+    add('surprise', 'aANGRY', 1.2, spline((0, UPRIGHT), (0.3, M(UPRIGHT, P(head=(-24, 0, 30)))), (0.5, LOOK), (1.0, LOOK)), title='Hears something', blend=0.1)
     add('turn', 'aSEQ8', 1.0, spline((0, LOOK), (0.6, M(LOOK, P(hips=(10, 0, 50), chest=(-6, 0, 40), head=(-30, 0, 20)))), (1.0, M(LOOK, P(hips=(10, 0, 70), chest=(-6, 0, 30), head=(-26, 0, 0))))),
         title='Turns round')
 
