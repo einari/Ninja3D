@@ -263,7 +263,7 @@ const fight: Shot = {
           rimColor: '#a0a8ff', rimPower: 2.5, grain: 0 });
         // aSEQ15: head and chest, the head high in the picture; aSEQ17: the face, filling it
         if (scene === 'mutant-up') faceCam(c, 1.1, 0.0, 0.85, -0.05, -0.24);
-        else faceCam(c, 0.62, 0.0, 0.7, 0.04, 0.04);
+        else faceCam(c, 0.7, 0.0, 0.62, 0.3, 0.02);
         break;
       }
       case 'ninja-up':
