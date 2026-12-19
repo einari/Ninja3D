@@ -153,13 +153,20 @@ async function boot(): Promise<void> {
   for (const a of Object.values(actors)) {
     stage.castShadows(a.meshes);
     stage.lightPeople(a.meshes);
+    stage.ink?.add(a.meshes);
   }
   for (const s of SET_IDS) {
     const set = sets.get(s);
-    if (set) stage.castShadows(set.meshes.filter((m) => !/noshadow/.test(m.name)));
+    if (set) {
+      stage.castShadows(set.meshes.filter((m) => !/noshadow/.test(m.name)));
+      // the solid parts are inked like the people; clouds, fog, skies, light and far ruins stay soft
+      stage.ink?.add(set.meshes.filter((m) => !/^(unlit_|cloud|fog|sky|shaft|ruin_far|streak|stars|moon)/.test(m.material?.name ?? '')));
+    }
   }
   const fx = new Effects(stage.scene, graphics);
   const logos = await loadLogos(stage.scene);
+  // the flying logo has its motion blur from the geometry buffer too (render/ink.ts); its lettering is inked already
+  for (const l of Object.values(logos)) stage.ink?.add(l.meshes);
   if (params.has('cam')) stage.override = params.get('cam')!.split(',').map(Number);
   director = new Director(SHOTS(graphics), { stage, sets, fx, logos, ...actors });
   addEventListener('resize', () => stage.engine.resize());

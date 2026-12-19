@@ -19,7 +19,7 @@ from core3d import sean_sculpt as SS
 from core3d.anim import Anim, layer, spline
 from core3d.moves import M, P, arms, lie_back, reach, run, shake
 from core3d.rig import humanoid
-from core3d.sculpt import Cone, Ell, Field, Fn, smax, smoothstep
+from core3d.sculpt import Cone, Ell, Field, Fn, Path, smax, smoothstep
 
 NAME = 'Mutant'
 TITLE = 'The mutant'
@@ -31,9 +31,10 @@ C = dict(bare=True, skin='#c8bc4c', dark='#6a6420', hi='#e4dc80', red='#8a7a30',
          vest='#2e2654', vest_d='#120c26', vest_hi='#4c4080', blue='#1c58a8', blue_d='#061a40', blue_hi='#4a90e0',
          yellow='#f0e000', yellow_d='#a08a00', glove='#76849a', glove_d='#262c38', glove_hi='#b0bccc',
          pants='#1a2440', pants_d='#060a14', pants_hi='#3a4a70', boot='#6a3a14', boot_d='#200e04', boot_hi='#a0662a')
-HEAD_K = 1.22
+# the head is small on him: in aSEQ13 it is a ninth of the width of his shoulders
+HEAD_K = 1.02
 # a skull of a face: a huge jaw and chin, a heavy brow over deep sockets, a flat nose, thin lips round a wide mouth
-FACE = G.Face(jaw=1.55, chin=1.5, brow=2.3, cheek=1.9, nose=0.35, nose_w=1.4, lips=0.35, scowl=2.2, neck=2.2, open=0.006, brows=False)
+FACE = G.Face(jaw=1.45, chin=1.4, brow=2.3, cheek=1.9, nose=0.3, nose_w=1.4, lips=0.2, scowl=2.2, neck=2.2, open=0.006, brows=False, mouth_w=1.5)
 STILLS = [('stance', 0.0, (-30, 4, 9.0, (0, -0.2, 1.3))), ('roar', 0.5, (-20, 2, 7.0, (0, -0.3, 1.6)))]
 CHAINS = []
 
@@ -49,7 +50,7 @@ def skeleton():
 
 def build_mesh(s, ar, log=print):
     T = G.Torso(s, 1.95, 1.6)
-    H = G.HeadSpace(s.at('head', 0.4), HEAD_K, 1.38, 1.08, -0.12)
+    H = G.HeadSpace(s.at('head', 0.4), HEAD_K, 1.18, 1.08, -0.12)
     core = G.torso_field(T, 0.005, 1.6, chest=1.08, lo=(-0.62, -0.75, T.base - 0.24), hi=(0.62, 0.5, T.base + 1.2))
     sh, el, wr = (np.array(s.head(b)) for b in ('upperarm.L', 'forearm.L', 'hand.L'))
     kn, an = np.array(s.head('shin.L')), np.array(s.head('foot.L'))
@@ -149,16 +150,19 @@ def build_mesh(s, ar, log=print):
 
     # --- the head: a skull face, the jaw that opens
     def helmet(F):
-        F.add(Ell((0, 0.03, 0.045), (0.088, 0.11, 0.095)), 0.02)                                 # the helmet over the skull
-        F.add(Ell((0, 0.05, -0.04), (0.08, 0.075, 0.07)), 0.03)                                  # down over the back of the neck
-        F.add(Cone((0.084, 0.012, -0.002), (0.104, 0.012, -0.002), 0.036, 0.034), 0.006, sym=True)   # discs over the ears
-        F.cut(Ell((0.108, 0.012, -0.002), (0.008, 0.022, 0.022)), 0.004, sym=True)
-        # the face of 1996 is drawn, not modelled: everything is made bigger so that it reads under flat light
-        F.add(Cone((0.008, -0.096, 0.012), (0.062, -0.078, 0.04), 0.014, 0.01), 0.01, sym=True)      # an angry brow, low in the middle
-        F.cut(Ell((0.034, -0.1, -0.006), (0.021, 0.02, 0.015), (0, 0, -12)), 0.006, sym=True)         # deep sockets under it
-        F.add(Ell((0.056, -0.074, -0.03), (0.022, 0.022, 0.017)), 0.012, sym=True)                   # cheekbones
-        F.add(Ell((0, -0.07, -0.112), (0.05, 0.035, 0.022)), 0.02)                                   # the chin, square
-        F.cut(Ell((0.009, -0.112, -0.03), (0.007, 0.01, 0.006)), 0.003, sym=True)                    # nostrils of a skull
+        # the helmet-hood: a tall skull, a raised crest from the brow over the crown (aSEQ17)
+        F.add(Ell((0, 0.03, 0.05), (0.08, 0.108, 0.102)), 0.02)
+        F.add(Ell((0, 0.05, -0.04), (0.078, 0.075, 0.07)), 0.03)                                 # down over the back of the neck
+        F.add(Path([(0, -0.072, 0.05), (0, -0.04, 0.128), (0, 0.04, 0.15), (0, 0.11, 0.08)], [0.02, 0.024, 0.024, 0.018]), 0.01)
+        F.add(Cone((0.08, 0.012, -0.002), (0.1, 0.012, -0.002), 0.034, 0.032), 0.006, sym=True)   # discs over the ears
+        F.cut(Ell((0.104, 0.012, -0.002), (0.008, 0.02, 0.02)), 0.004, sym=True)
+        # the face of a skull, drawn big so that it reads under flat light: a heavy brow low in the middle,
+        # deep sockets under it, high cheekbones, a nose of two holes, a square chin
+        F.add(Path([(0.064, -0.074, 0.026), (0.03, -0.1, 0.016), (0.0, -0.106, 0.006)], [0.009, 0.013, 0.012]), 0.008, sym=True)
+        F.cut(Ell((0.031, -0.104, -0.008), (0.021, 0.022, 0.016), (0, 0, -10)), 0.005, sym=True)
+        F.add(Ell((0.054, -0.08, -0.03), (0.022, 0.02, 0.014)), 0.01, sym=True)
+        F.add(Ell((0, -0.074, -0.114), (0.046, 0.032, 0.02)), 0.02)
+        F.cut(Ell((0.0075, -0.106, -0.032), (0.0065, 0.012, 0.008)), 0.003, sym=True)
     HF = G.head_sculpt(FACE, extra=helmet)
 
     def head_paint(Pw, n, ao, cav, Q):
@@ -174,12 +178,16 @@ def build_mesh(s, ar, log=print):
         p.lay(0.5 * G.line(np.abs(ax - 0.022) - 0.0, 0.003) * (Q[:, 2] > 0.04) * (Q[:, 1] < 0.0), C['yellow_d'])     # edge of the crest
         p.lay(0.6 * smoothstep(0.76, 0.6, cav) * (face > 0.5), C['yellow_d'])    # wrinkles drawn in the creases
         p.lay(0.9 * smoothstep(0.58, 0.42, cav) * (face > 0.5), '#3a2a00')      # and the deepest ones inked
-        p.lay(0.8 * smoothstep(0.012, 0.004, np.abs(Q[:, 2] - G.MOUTH_Z)) * smoothstep(0.045, 0.035, ax) * (Q[:, 1] < -0.06), '#3a0a04')  # the mouth line
         return p
     head = G.Piece('head', HF, head_paint, lambda Pv, Q, k: G.head_weights(Q, FACE), 6000, out=H.out, inv=H.inv, sym=True, uv=1.4, reach=0.006,
-                   hide=lambda Pv, Q: (Q[:, 2] < -0.19) | ((np.abs(Q[:, 0]) < 0.03) & (Q[:, 1] > -0.079) & (Q[:, 1] < -0.008) & (np.abs(Q[:, 2] - G.MOUTH_Z) < 0.018 + FACE.open)))
-    em = G.material('mutant_eyes', image=G.eye_texture('mutant_eyes', '#ff1010', '#ff9050', '#ff3010', '#f0ecd0', glow=True, pupil=0.12, mouth=('#4a0408', '#d02030')), rough=0.3, glow=4.0)
-    parts = G.eyes_and_mouth(NAME, H, FACE, em)
+                   hide=lambda Pv, Q: (Q[:, 2] < -0.19) | ((np.abs(Q[:, 0]) < 0.03) & (Q[:, 1] > -0.079) & (Q[:, 1] < -0.008) & (np.abs(Q[:, 2] - G.MOUTH_Z) < 0.018 + FACE.open)),
+                   # the lips part all along the mouth: every face touching the line between them goes
+                   cut=lambda Pv, Q: ((np.abs(Q[:, 0]) < 0.031 * FACE.mouth_w) & (Q[:, 1] < -0.008) & (np.abs(Q[:, 2] - G.MOUTH_Z) < 0.02), Q[:, 2] - G.MOUTH_Z - 0.001))
+    em = G.material('mutant_eyes', image=G.eye_texture('mutant_eyes', '#ff1010', '#ff9050', '#ff3010', '#f0ecd0', glow=True, pupil=0.12, mouth=('#3a0206', '#c01828'),
+                                                      tongue=('#5a0410', '#e03040')), rough=0.3, glow=4.0)
+    mm = G.material('mutant_mouth', image=G.eye_texture('mutant_mouth', '#ff1010', '#ff9050', '#ff3010', '#f0ecd0', glow=True, pupil=0.12, mouth=('#3a0206', '#c01828'),
+                                                        tongue=('#5a0410', '#e03040')), rough=0.4)
+    parts = G.eyes_and_mouth(NAME, H, FACE, em, tongue=True, mouth_mat=mm)
     proxy = G.proxy_field(s, T, H, 2.4, 2.1, 1.8, 1.6)
     return G.build(NAME, ar, [head, body, vest, hands, band, pants, boots], proxy, parts, log=log)
 

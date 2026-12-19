@@ -4,8 +4,8 @@
   "title": "The mutant",
   "description": "Two and a half metres of muscle under a helmet. Laughs a lot, until he stops.",
   "file": "characters/mutant.glb",
-  "height": 2.225,
-  "triangles": 33420,
+  "height": 2.208,
+  "triangles": 33927,
   "animations": [
     {
       "name": "stance",

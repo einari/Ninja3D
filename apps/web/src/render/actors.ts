@@ -13,7 +13,7 @@ import {
 } from '@babylonjs/core';
 import '@babylonjs/loaders/glTF';
 import { asset } from '../shared/asset.ts';
-import { ink, toonMeshes } from './toon.ts';
+import { toonMeshes } from './toon.ts';
 
 export interface ClipInfo {
   name: string;
@@ -60,7 +60,7 @@ export class Cast {
         for (const g of container.animationGroups) g.stop();
         toonMeshes(container.meshes, this.scene, (n) => ({ unlit: n.startsWith('unlit_'), shine: /sword|blade|helmet|gauntlet/i.test(n) ? 0.6 : 0 }));
         // the inside of the mouth is seen from inside and at a slant past the lips: both its sides count
-        for (const m of container.meshes) if (m.material && /_eyes$/.test(m.material.name)) m.material.backFaceCulling = false;
+        for (const m of container.meshes) if (m.material && /_(eyes|mouth)$/.test(m.material.name)) m.material.backFaceCulling = false;
         return { id, info, container, clips: new Map(info.animations.map((a) => [a.name, a])) };
       })();
       this.loading.set(id, p);
@@ -97,7 +97,6 @@ export class Actor {
       m.alwaysSelectAsActiveMesh = true;
       m.receiveShadows = true;
     }
-    ink(this.meshes, 0.011 * (ch.info.height / 2));
     for (const g of this.entries.animationGroups) {
       g.stop();
       this.groups.set(g.name.replace(/^.*:/, '').replace(/^Clone of /, ''), g);

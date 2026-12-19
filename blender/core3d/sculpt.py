@@ -339,12 +339,33 @@ def verts_np(ob):
     return P.reshape(-1, 3)
 
 
-def delete_verts(ob, mask):
-    """Delete faces whose vertices are all in ``mask`` (then loose vertices)."""
+def delete_across(ob, region, side, eps=0.002):
+    """Delete the faces in ``region`` (any vertex) that a line crosses: ``side`` the signed distance of each
+    vertex from it; a face goes if it has vertices on both sides or within ``eps`` of it."""
     bm = bmesh.new()
     bm.from_mesh(ob.data)
     bm.verts.ensure_lookup_table()
-    fs = [f for f in bm.faces if all(mask[v.index] for v in f.verts)]
+    fs = []
+    for f in bm.faces:
+        ix = [v.index for v in f.verts]
+        if not any(region[i] for i in ix):
+            continue
+        d = [side[i] for i in ix]
+        if min(d) < eps and max(d) > -eps:
+            fs.append(f)
+    bmesh.ops.delete(bm, geom=fs, context='FACES')
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+    bm.to_mesh(ob.data)
+    bm.free()
+
+
+def delete_verts(ob, mask, any_=False):
+    """Delete faces whose vertices are all in ``mask`` (``any_``: any of them), then loose vertices."""
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bm.verts.ensure_lookup_table()
+    test = any if any_ else all
+    fs = [f for f in bm.faces if test(mask[v.index] for v in f.verts)]
     bmesh.ops.delete(bm, geom=fs, context='FACES')
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
     bm.to_mesh(ob.data)

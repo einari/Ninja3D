@@ -800,6 +800,7 @@ class Piece:
     out: object = None                  # local -> world
     inv: object = None
     hide: object = None                 # fn(P, Q) -> bool mask of vertices never seen
+    cut: object = None                  # fn(P, Q) -> (region mask, signed distance): faces in the region the line crosses go (the lips part)
     uv: float = 1.0                     # share of the texture
     reach: float = 0.008
     quads: bool = False
@@ -822,17 +823,19 @@ def rigid(name, bm, mat, weights):
     return ob
 
 
-def eyes_and_mouth(name, space: HeadSpace, f: Face, mat, teeth=True, tongue=False):
+def eyes_and_mouth(name, space: HeadSpace, f: Face, mat, teeth=True, tongue=False, mouth_mat=None):
     """Eyeballs, teeth and the inside of the mouth (texture: ``eye_texture``). ``teeth``: True both rows,
     'upper' only the upper one (drawn faces show the upper teeth at most); ``tongue``: a tongue on the jaw,
-    lying in the floor of the mouth, so an open mouth is modelled all the way in, not painted."""
+    lying in the floor of the mouth, so an open mouth is modelled all the way in, not painted. ``mouth_mat``:
+    the material of the mouth if not the eyes' (glowing eyes, a mouth that does not glow)."""
     import bmesh
     obs = []
+    eye_mat, mat = mat, mouth_mat or mat
 
-    def done(bm, tag, bone):
+    def done(bm, tag, bone, m=None):
         for v in bm.verts:
             v.co = Vector(space.out(np.array([v.co]))[0])
-        obs.append(rigid(f'{name}_{tag}', bm, mat, bone))
+        obs.append(rigid(f'{name}_{tag}', bm, m or mat, bone))
     for sg in (1, -1):
         bm = bmesh.new()
         c = Vector((EYE[0] * sg, EYE[1], EYE[2]))
@@ -843,7 +846,7 @@ def eyes_and_mouth(name, space: HeadSpace, f: Face, mat, teeth=True, tongue=Fals
                 d = (l.vert.co - c) / EYE_R
                 l[uv].uv = (0.25 + d.x * 0.24, 0.75 + d.z * 0.24)
         bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y > c.y + 0.006], context='VERTS')
-        done(bm, f'eye{"L" if sg > 0 else "R"}', 'head')
+        done(bm, f'eye{"L" if sg > 0 else "R"}', 'head', eye_mat)
     if teeth:
         for upper in ((True,) if teeth == 'upper' else (True, False)):
             bm = bmesh.new()
@@ -1038,6 +1041,11 @@ def build(name, armature, pieces, proxy, parts, tex=1536, skin_bones=BODY_BONES,
             h = pc.hide(P, pc.inv(P) if pc.inv else P)
             if h.any():
                 K.delete_verts(lo, h)
+        if pc.cut is not None:
+            P = K.verts_np(lo)
+            region, side = pc.cut(P, pc.inv(P) if pc.inv else P)
+            if region.any():
+                K.delete_across(lo, region, side)
         if pc.mirror:
             mirrored(hi)
             mirrored(lo)

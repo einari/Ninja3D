@@ -16,6 +16,7 @@ import {
   Vector3,
   type AbstractMesh,
 } from '@babylonjs/core';
+import { Ink } from './ink.ts';
 import { mouthsFirst, Toon } from './toon.ts';
 
 /** How a shot wants the picture to look. Every value has a default; a shot sets what differs. */
@@ -76,6 +77,8 @@ export class Stage {
   readonly glow: GlowLayer;
   readonly motion: MotionBlurPostProcess;
   readonly pipeline: DefaultRenderingPipeline;
+  /** Ink lines drawn on the picture (render/ink.ts); null in the low mode */
+  readonly ink: Ink | null;
   /** `#cam=px,py,pz,tx,ty,tz,fov` in the URL: the camera held there, whatever the shot says (for fitting cameras) */
   override: number[] | null = null;
   /** The look now in force */
@@ -139,7 +142,8 @@ export class Stage {
     const pipe = (this.pipeline = new DefaultRenderingPipeline('look', true, scene, [this.camera]));
     // object-based motion blur: smears what moves between two frames, so a runner's limbs and a flying logo
     // trail as they do in 1996 (the screen there was averaged with the last one)
-    this.motion = new MotionBlurPostProcess('motion', scene, 1.0, this.camera);
+    this.ink = low ? null : new Ink(scene);
+    this.motion = new MotionBlurPostProcess('motion', scene, 1.0, this.camera, undefined, undefined, undefined, undefined, undefined, this.ink?.gbuffer ?? false);
     this.motion.isObjectBased = true;
     this.motion.motionBlurSamples = 16;
     this.motion.motionStrength = 0;
@@ -157,6 +161,7 @@ export class Stage {
     ip.vignetteStretch = 0.5;
     pipe.grainEnabled = !low;
     pipe.grain.animated = true;
+    this.ink?.attach(this.camera);
 
     // Fades and flashes of the palette, as a cover over the picture
     this.cover = document.createElement('div');
@@ -224,6 +229,7 @@ export class Stage {
 
   /** Called once a frame after the shot has done its work. */
   present(): void {
+    this.ink?.sync();
     if (this.fill.intensity > 0) {
       // from over the camera's left shoulder, a little above, as the sprites are lit
       const f = this.camera.getForwardRay(1).direction;
