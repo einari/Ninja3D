@@ -48,6 +48,25 @@ export class Effects {
   get storm(): StormSky {
     return (this.stormSky ??= new StormSky(this.scene));
   }
+  /** The cloud sea he rises out of (gSEQ11_CLOUDS): the same clouds, seen from above, a beam of moonlight on them */
+  private seaSky?: StormSky;
+  get cloudSea(): StormSky {
+    if (!this.seaSky) {
+      const s = (this.seaSky = new StormSky(this.scene));
+      s.base = -60;
+      s.top = 0;
+      s.scale = 0.06;
+      s.cover = 0.78;
+      s.far = 1500;
+      s.shaftDir.set(0.0, 1, 0.12).normalize();
+      s.moon.set(0.3, 0.36, 0.7);
+      s.shade.set(0.03, 0.05, 0.22);
+      s.haze.set(0.04, 0.06, 0.24);
+      s.cover = 0.7;
+      s.beam = [0, -70, 22];
+    }
+    return this.seaSky;
+  }
   /** A sword blade alone, lit white (aSEQ19: the blade whipping past the camera in the dark) */
   readonly blade: Mesh;
   readonly blood: ParticleSystem;
@@ -436,6 +455,7 @@ export class Effects {
 
   reset(): void {
     this.stormSky?.show(false);
+    this.seaSky?.show(false);
     this.shadowDisc?.setEnabled(false);
     this.line?.setEnabled(false);
     this.spatter?.setEnabled(false);

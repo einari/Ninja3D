@@ -38,6 +38,22 @@ export class StormSky {
   moonDir = new Vector3(0.1, 0.55, 0.85).normalize();
   /** The breaks in the deck, as points on the ground plane (x, z) the light falls round */
   breaks: [number, number][] = [];
+  /** Radius of a break (metres) */
+  breakRadius = 380;
+  /** The layer: its underside and top (metres), the size of its billows, how much of the sky it covers */
+  base = 300;
+  top = 1100;
+  scale = 1;
+  cover = 0.66;
+  /** Towards the light that falls through the breaks (the shafts) */
+  shaftDir = new Vector3(0.62, 0.76, 0.18).normalize();
+  /** How far the clouds and the haze reach (metres) */
+  far = 9000;
+  /**
+   * A beam of light from above onto the layer (the cloud sea of gSEQ11): x, z where it falls, its radius;
+   * 0 radius = none. Lights the haze above the clouds in a slanting column, and the tops under it.
+   */
+  beam = [0, 0, 0];
 
   constructor(readonly scene: Scene) {
     Effect.ShadersStore['stormSkyVertexShader'] = VERT;
@@ -48,7 +64,8 @@ export class StormSky {
     this.mesh.alwaysSelectAsActiveMesh = true;
     const m = (new ShaderMaterial('stormSky', scene, { vertex: 'stormSky', fragment: 'stormSky' }, {
       attributes: ['position'],
-      uniforms: ['world', 'viewProjection', 'eye', 'time', 'flash', 'moon', 'shade', 'haze', 'moonDir', 'breaks', 'nBreaks'],
+      uniforms: ['world', 'viewProjection', 'eye', 'time', 'flash', 'moon', 'shade', 'haze', 'moonDir', 'breaks', 'nBreaks',
+        'layer', 'shaftDir', 'beam', 'breakRadius'],
       samplers: ['noise'],
     }));
     m.disableDepthWrite = true;
@@ -69,6 +86,10 @@ export class StormSky {
       this.breaks.slice(0, 4).forEach(([x, z], i) => b.set([x, z], i * 2));
       e.setFloatArray2('breaks', b);
       e.setInt('nBreaks', Math.min(4, this.breaks.length));
+      e.setFloat4('layer', this.base, this.top, this.scale, this.cover);
+      e.setFloat4('shaftDir', this.shaftDir.x, this.shaftDir.y, this.shaftDir.z, this.far);
+      e.setFloat3('beam', this.beam[0]!, this.beam[1]!, this.beam[2]!);
+      e.setFloat('breakRadius', this.breakRadius);
     });
     this.mesh.material = m;
     this.mesh.setEnabled(false);
@@ -161,23 +182,22 @@ uniform vec3 haze;
 uniform vec3 moonDir;
 uniform vec2 breaks[4];
 uniform int nBreaks;
+uniform float breakRadius;
+// layer: base, top, scale, cover. shaftDir: towards the light through the breaks, and how far (w).
+// beam: x, z, radius of a beam from above (0: none)
+uniform vec4 layer;
+uniform vec4 shaftDir;
+uniform vec3 beam;
 uniform sampler3D noise;
-
-const float BASE = 300.0;
-const float TOP = 1100.0;
-const float FAR = 9000.0;
-/** The light that falls through the breaks: the moon high above the deck */
-// (from high on the left as we look out over the plain, so the shafts slant down to the right, as painted)
-const vec3 SHAFT = vec3(0.62, 0.76, 0.18);
 
 float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 
 /** How much of the sky is cloud at a place on the ground plane: everywhere, but at the breaks */
 float coverage(vec2 xz) {
-  float c = 0.66 + 0.4 * (texture(noise, vec3(xz / 7000.0, 0.3)).r - 0.5);
+  float c = layer.w + 0.4 * (texture(noise, vec3(xz / (7000.0 * layer.z), 0.3)).r - 0.5);
   for (int i = 0; i < 4; i++) {
     if (i >= nBreaks) break;
-    vec2 d = (xz - breaks[i]) / vec2(380.0, 380.0);
+    vec2 d = (xz - breaks[i]) / breakRadius;
     c -= 0.9 * exp(-dot(d, d));
   }
   return clamp(c, 0.0, 1.0);
@@ -185,68 +205,92 @@ float coverage(vec2 xz) {
 
 float remap(float v, float a, float b, float c, float d) { return c + (v - a) / (b - a) * (d - c); }
 
-/** Cloud density at p (metres); cheap: without the detail (for the light march) */
+/** Cloud density at p (metres); without the detail for the light march */
 float density(vec3 p, bool detail) {
-  vec3 wind = vec3(time * 6.0, 0.0, time * 2.0);
-  vec3 q = p + wind;
-  // the underside: lower and lumpier, rolling down in curls; the deck rises a little with distance
-  float lumps = texture(noise, q / vec3(1400.0, 600.0, 1400.0)).g;
-  float base = BASE - 180.0 * lumps;
-  float h = (p.y - base) / (TOP - base);
+  float S = layer.z;
+  vec3 q = p + vec3(time * 6.0, 0.0, time * 2.0) * S;
+  // the underside lumpy, rolling down in curls; the top billowing up
+  float lumps = texture(noise, q / (vec3(1400.0, 600.0, 1400.0) * S)).g;
+  float base = layer.x - 0.2 * (layer.y - layer.x) * lumps;
+  float h = (p.y - base) / (layer.y - base);
   if (h < 0.0 || h > 1.0) return 0.0;
   float grad = smoothstep(0.0, 0.12, h) * smoothstep(1.0, 0.55, h);
-  vec4 n = texture(noise, q / 1700.0);
+  vec4 n = texture(noise, q / (1700.0 * S));
   float shape = n.r * 0.55 + n.g * 0.45;
-  float cov = coverage(p.xz);
-  float d = remap(shape * grad, 1.0 - cov, 1.0, 0.0, 1.0);
+  float d = remap(shape * grad, 1.0 - coverage(p.xz), 1.0, 0.0, 1.0);
   if (detail && d > 0.0) {
-    float e = texture(noise, q / 640.0 + vec3(0.0, time * 0.004, 0.0)).g;
+    float e = texture(noise, q / (640.0 * S) + vec3(0.0, time * 0.004, 0.0)).g;
     d = remap(d, (1.0 - e) * 0.25, 1.0, 0.0, 1.0);
   }
-  return clamp(d, 0.0, 1.0) * 0.05;
+  return clamp(d, 0.0, 1.0) * 0.05 / S;
 }
 
-/** Light reaching p from the moon, through the cloud above (4 steps) */
+/** Light reaching p through the cloud above it, towards the light (5 steps) */
 float lightTo(vec3 p) {
   float od = 0.0;
-  float step = 70.0;
+  float step = 70.0 * layer.z;
   vec3 s = p;
   for (int i = 0; i < 5; i++) {
-    s += SHAFT * step;
+    s += shaftDir.xyz * step;
     od += density(s, false) * step;
     step *= 1.7;
   }
   return exp(-od * 0.9);
 }
 
+/** Inside the beam from above at q: the column, slanting along the light */
+float inBeam(vec3 q) {
+  if (beam.z <= 0.0) return 0.0;
+  float up = max(0.0, q.y - layer.y);
+  vec2 at = q.xz - shaftDir.xz / shaftDir.y * up;
+  // it narrows towards the sky it comes from, soft at its edges
+  float r = length(at - beam.xy) / (beam.z * (1.0 - 0.5 * clamp(up / 300.0, 0.0, 1.0)));
+  return smoothstep(1.0, 0.15, r) * (0.75 + 0.25 * texture(noise, vec3(at / 40.0, up / 200.0)).r);
+}
+
 void main() {
   vec3 dir = normalize(vWorld - eye);
-  // the sky behind the clouds: the haze at the horizon to the night above
+  float FAR = shaftDir.w;
   float el = dir.y;
   vec3 sky = mix(haze, vec3(0.012, 0.014, 0.09), smoothstep(-0.02, 0.35, el));
-  vec3 col = sky;
-  if (el < -0.002) { gl_FragColor = vec4(haze, 1.0); return; }
-  float jitter = hash12(gl_FragCoord.xy);
+  bool above = eye.y > layer.y;
+  if (!above && el < -0.002) { gl_FragColor = vec4(haze, 1.0); return; }
+  if (above) sky = mix(haze, vec3(0.02, 0.03, 0.13), smoothstep(-0.05, 0.5, el));
+  float jitter = 0.5 + 0.5 * (hash12(gl_FragCoord.xy) - 0.5);
 
-  // --- the haze under the deck: moonlight where the clouds let it through (the shafts)
-  float tBase = (BASE - 150.0 - eye.y) / max(el, 0.004);
-  float tH = min(tBase, 5200.0);
+  // where the ray is inside the layer
+  float tA, tB;
+  if (abs(el) < 1e-4) { tA = 0.0; tB = 0.0; }
+  else {
+    float a = (layer.x - layer.z * 220.0 - eye.y) / el, b = (layer.y - eye.y) / el;
+    tA = max(0.0, min(a, b));
+    tB = min(FAR, max(a, b));
+  }
+
+  // --- the haze between us and the layer: lit where the light gets to it
+  float tH = tB > tA ? tA : FAR * 0.6;
+  if (!above) tH = min(tH, 5200.0);
   vec3 shaft = vec3(0.0);
   float trans = 1.0;
   {
-    const int NS = 20;
+    const int NS = 32;
     float dt = tH / float(NS);
     for (int i = 0; i < NS; i++) {
       float t = (float(i) + jitter) * dt;
       vec3 q = eye + dir * t;
-      // rain and haze under the deck, in streaks
-      float hz = 0.0005 * exp(-q.y / 500.0) * (0.5 + texture(noise, vec3(q.xz / 900.0, q.y / 3000.0)).r);
-      // the light falling to q: up through the deck towards the moon (where it enters the deck, three looks)
-      float up = (BASE - 100.0 - q.y) / SHAFT.y;
-      vec3 e0 = q + SHAFT * max(up, 0.0);
-      float od = density(e0 + SHAFT * 120.0, false) * 300.0 + density(e0 + SHAFT * 420.0, false) * 400.0
-               + density(e0 + SHAFT * 820.0, false) * 400.0;
-      float lit = exp(-od * 1.5);
+      float lit, hz;
+      if (above) {
+        hz = 0.0012 / layer.z;
+        lit = inBeam(q) * smoothstep(layer.y + 400.0, layer.y, q.y);
+      } else {
+        // rain and haze under the deck, in streaks; the light that comes down through the deck
+        hz = 0.0005 * exp(-q.y / 500.0) * (0.5 + texture(noise, vec3(q.xz / 900.0, q.y / 3000.0)).r);
+        float up = (layer.x - 100.0 - q.y) / shaftDir.y;
+        vec3 e0 = q + shaftDir.xyz * max(up, 0.0);
+        float od = density(e0 + shaftDir.xyz * 120.0, false) * 300.0 + density(e0 + shaftDir.xyz * 420.0, false) * 400.0
+                 + density(e0 + shaftDir.xyz * 820.0, false) * 400.0;
+        lit = exp(-od * 1.5);
+      }
       shaft += trans * hz * dt * lit * moon * 0.9;
       trans *= exp(-hz * dt * 0.12);
     }
@@ -255,35 +299,30 @@ void main() {
   // --- the clouds
   vec3 cl = vec3(0.0);
   float ta = 1.0;
-  if (el > 0.0) {
-    float t0 = max(0.0, (BASE - 170.0 - eye.y) / el);
-    float t1 = min(FAR, (TOP - eye.y) / el);
-    if (t1 > t0) {
-      const int NC = 96;
-      float dt = (t1 - t0) / float(NC);
-      for (int i = 0; i < NC; i++) {
-        float t = t0 + (float(i) + jitter) * dt;
-        vec3 p = eye + dir * t;
-        float d = density(p, true);
-        if (d > 0.0) {
-          float L = lightTo(p);
-          // light scattered towards us: the moon through the cloud above, a powder darkening deep inside,
-          // the dark blue of the night in the shadows, lightning from within
-          float hfrac = clamp((p.y - BASE) / (TOP - BASE), 0.0, 1.0);
-          float powder = 1.0 - exp(-d * 2.0 * dt);
-          vec3 c = shade * (0.3 + 0.5 * hfrac) + moon * L * L * L * (0.15 + 0.85 * powder) * 1.8 + flash * vec3(0.7, 0.75, 1.0) * (1.0 - hfrac) * 1.5;
-          float a = 1.0 - exp(-d * dt);
-          cl += ta * a * c;
-          ta *= 1.0 - a;
-          if (ta < 0.02) break;
-        }
+  if (tB > tA) {
+    const int NC = 96;
+    float dt = (tB - tA) / float(NC);
+    for (int i = 0; i < NC; i++) {
+      float t = tA + (float(i) + jitter) * dt;
+      vec3 p = eye + dir * t;
+      float d = density(p, true);
+      if (d > 0.0) {
+        float L = lightTo(p);
+        float hfrac = clamp((p.y - layer.x) / (layer.y - layer.x), 0.0, 1.0);
+        float powder = 1.0 - exp(-d * 2.0 * dt);
+        float b = above ? 0.35 + 3.0 * inBeam(p) : 1.0;
+        vec3 c = shade * (0.3 + 0.5 * hfrac) + moon * L * L * L * (0.15 + 0.85 * powder) * 1.8 * b
+               + flash * vec3(0.7, 0.75, 1.0) * (1.0 - hfrac) * 1.5;
+        float a = 1.0 - exp(-d * dt);
+        cl += ta * a * c;
+        ta *= 1.0 - a;
+        if (ta < 0.02) break;
       }
-      // far off the deck fades into the haze
-      float fade = smoothstep(FAR * 0.55, FAR, t0);
-      cl = mix(cl, haze * 0.7 * (1.0 - ta), fade);
     }
+    float fade = smoothstep(FAR * 0.55, FAR, tA);
+    cl = mix(cl, haze * 0.7 * (1.0 - ta), fade);
   }
-  col = (col * ta + cl) * trans + shaft;
+  vec3 col = (sky * ta + cl) * trans + shaft;
   gl_FragColor = vec4(col, 1.0);
 }
 `;

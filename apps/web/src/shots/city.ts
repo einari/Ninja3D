@@ -123,12 +123,15 @@ const air: Shot = {
     const at = chest?.getAbsolutePosition().clone() ?? V(0, y + 1.4, 0);
     // close behind him, as aSEQ11 draws him: big, his back and the sword to us, a little left of the middle.
     // While rising: from a little below; out above the clouds: from a little above, the cloud sea below him
-    c.stage.shoot(at.add(V(0.5, mix(-0.9, 0.9, out), 2.9)), at.add(V(0.35, mix(0.1, -0.45, out), 0)), 0.85);
+    c.stage.shoot(at.add(V(0.5, mix(-0.9, 0.9, out), 2.9)), at.add(V(0.35, mix(0.1, 0.25, out), 0)), 0.85);
     // the streaks rush down past him
     const st = c.stage.scene.getMaterialByName('streaks') as StandardMaterial | null;
     const tex = st?.emissiveTexture as Texture | null;
     if (tex) tex.vOffset = (blur ? blur.y : 0) / 256;
     c.fx.speedLines(!!blur, V(0, y, 0), t, 30 * (1 - turning));
+    // the cloud sea: volumetric, he bursts out of its top; the beam of moonlight falls on it behind him
+    const sea = c.fx.cloudSea.show();
+    sea.time = c.m.time / 1000;
   },
 };
 

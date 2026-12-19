@@ -43,26 +43,7 @@ def streak_texture():
 def build(E):
     rnd = random.Random(11)
     T.sky_dome(E, 'sky', [(0.0, '#0e1c5a'), (0.3, '#0a1448'), (1.0, '#040a2a')], radius=3000, low=-1.4)
-    # the cloud sea: a field of billows, a peak where the beam falls
-    T.flat(E, 'cloud_sea', '#1c2866')
-    T.flat(E, 'cloud_lit', '#5a6aa8')
-    for k in range(12):
-        balls = []
-        cx0 = -120 + (k % 4) * 80
-        cy0 = -40 + (k // 4) * 80
-        for j in range(60):
-            x, y = cx0 + rnd.uniform(-45, 45), cy0 + rnd.uniform(-45, 45)
-            d = math.hypot(x, y - 60)
-            z = -26 - rnd.uniform(0, 8) + 30 * math.exp(-(d / 40) ** 2)
-            balls.append((x, y, z, rnd.uniform(6, 14), (1.3, 1.3, 0.8)))
-        T.metaballs(E, f'sea{k}', balls, 'cloud_sea', resolution=3.0, decimate=0.4)
-    # the peak in the beam, pale
-    balls = [(rnd.uniform(-25, 25), 60 + rnd.uniform(-20, 20), rnd.uniform(-14, 8), rnd.uniform(5, 10), (1.2, 1.2, 1.0)) for k in range(40)]
-    T.metaballs(E, 'peak', balls, 'cloud_lit', resolution=2.0, decimate=0.4)
-    # the beam: a wide wedge of light from high above the peak
-    T.flat(E, 'shaft', '#6a7ab0', unlit=True, double=True)
-    E.quad([(-6, 58, 400), (6, 58, 400), (40, 62, -10), (-40, 62, -10)], 'shaft', double=True)
-    E.quad([(-2, 56, 400), (3, 56, 400), (18, 58, -10), (-10, 58, -10)], 'shaft', double=True)
+    # (the cloud sea is weather, ray marched in the web app: render/stormsky.ts, Effects.cloudSea)
     # the streaks: a tube round his way up through the clouds, from far below to the cloud tops
     img = streak_texture()
     E.mat('streaks', color='#ffffff', image=img, unlit=True, double_sided=True)
