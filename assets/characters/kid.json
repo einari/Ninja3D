@@ -4,53 +4,53 @@
   "title": "The kid",
   "description": "Out too late in 2035. Runs fast, but not fast enough.",
   "file": "characters/kid.glb",
-  "height": 1.417,
-  "triangles": 25040,
+  "height": 1.32,
+  "triangles": 25478,
   "animations": [
     {
       "name": "run",
       "title": "Runs",
       "source": "kid/aSEQ3_CHASE",
-      "duration": 0.42,
       "loop": true,
-      "events": []
+      "events": [],
+      "duration": 0.417
     },
     {
       "name": "cornered",
       "title": "Cornered at the fence",
       "source": "kid/aSEQ5_MKID",
-      "duration": 0.6,
       "loop": true,
       "events": [
         {
           "time": 0.2,
           "name": "scream"
         }
-      ]
+      ],
+      "duration": 0.6
     },
     {
       "name": "cower",
       "title": "Cowers",
       "source": "kid/aSEQ6_LEGS",
-      "duration": 0.8,
       "loop": true,
-      "events": []
+      "events": [],
+      "duration": 0.8
     },
     {
       "name": "lie",
       "title": "Lies still",
       "source": "kid/gSEQ22_BACK",
-      "duration": 2.0,
       "loop": true,
-      "events": []
+      "events": [],
+      "duration": 2.0
     },
     {
       "name": "afraid",
       "title": "Afraid",
       "source": "kid/aSEQ3_CHASE",
-      "duration": 0.5,
       "loop": true,
-      "events": []
+      "events": [],
+      "duration": 0.5
     }
   ]
 }

@@ -21,7 +21,7 @@ CLOTH = ('kilt', 'rag', 'cape', 'hem', 'flap', 'paunch', 'medal', 'prop')
 
 
 def check(cid, every, step):
-    bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, 'out', f'{cid}.blend'))
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, 'characters', f'{cid}.blend'))
     mod = importlib.import_module(f'characters.{cid}')
     s = mod.skeleton()
     ar = bpy.data.objects[f'{mod.NAME}_rig']

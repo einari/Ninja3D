@@ -271,6 +271,10 @@ def flow(*ks, loop=False, tension=0.5):
         """Weights of the tangent at key i (per unit time) as {key: weight}."""
         if G[i] in ('stop', 'cut') or i in (0, n - 1) or G[min(i + 1, n - 1)] == 'cut':
             return {}
+        # a pose that is held (the same pose is the key before or after) is at rest at both ends of the hold:
+        # with speed left in it, it swung past the pose and came back, and a held stance looked like waving
+        if Q[i] is Q[i + 1] or Q[i] is Q[i - 1] or Q[i] == Q[i + 1] or Q[i] == Q[i - 1]:
+            return {}
         c = 2 * (1 - tension) / (T[i + 1] - T[i - 1])
         return {i + 1: c, i - 1: -c}
 
@@ -344,6 +348,7 @@ def bake(armature, solver: Solver, anim: Anim, fps=FPS, chains=(), body=None, co
     if chains:
         from .dynamics import simulate
         simulate(solver, frames, chains, 1.0 / fps, anim, body=contact)
+    scaled = {b for fr in frames for b in fr[3]}          # bones scaled anywhere in the clip are keyed all through it
     for f, (pose, quats, hips_loc, scales, _, _, bl) in enumerate(frames):
         for b, q in quats.items():
             if b in prev and prev[b].dot(q) < 0:
@@ -361,7 +366,7 @@ def bake(armature, solver: Solver, anim: Anim, fps=FPS, chains=(), body=None, co
             if b.startswith('prop'):
                 pbs[b].location = bl.get(b, Vector((0, 0, 0)))
                 pbs[b].keyframe_insert('location', frame=f, group=b)
-            if b in scales or b.startswith(('prop', 'aura')):
+            if b in scaled or b.startswith(('prop', 'aura')):
                 sc = scales.get(b, 1.0)
                 pbs[b].scale = (sc, sc, sc)
                 pbs[b].keyframe_insert('scale', frame=f, group=b)

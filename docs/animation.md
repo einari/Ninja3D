@@ -145,3 +145,23 @@ Hand targets are in the chest's frame: once the chest is turned, "forward" is no
 The mutant's collar is a crescent behind the head, open to the front: as a ring it hid the face whenever the
 head turned in it. His head is a fifth bigger (`HEAD_K` 1.12), as aSEQ15 measures it against the chest.
 aANGRY's camera stands a quarter round to the front of the head, so the stripe and the near eye show.
+
+### Fifth pass
+
+- **Held poses stay still.** The spline that joins key poses kept its speed through a key even when the next
+  key was the same pose, so a held stance swung past and came back: the ninja "waved" after landing, and other
+  clips drifted at rest. A key whose neighbour is the same pose is now at rest (`core3d/anim.py`, `flow`).
+- **`land` (aSEQ12_NINJA) read again at four times its size**: head first with the fists by his hips; the
+  trunk crumples over head and shoulders with one leg still up; flat, one bounce, still; up on hands and feet;
+  hunched on his feet facing us, big fists out at both sides; then his fighting stance, held: turned half to
+  the left and leaning back, the right arm out level with the palm open, the left hand over his head. He is
+  2.4 m up in the middle of picture 7 and 1.2 m in picture 8; he stands up a step nearer to us (drawn a sixth
+  bigger standing). Lit in his full colours.
+- **The sash flies with the scarf**: its end is three bones and as long as his forearm and hand, as light as
+  the scarf's ends, one broad ribbon, not stopped by the body (pushed against it, it came out on the wrong
+  side, into the wind). Still to do: in the intro, seen from behind, it hangs at the hip instead of streaming.
+- **Bones scaled in one pose are keyed through the whole clip** (a scale keyed only where it was set held its
+  first value from frame 0).
+- The kid's head is `HEAD_K` 1.7 (was 2.4), legs and trunk a little longer.
+- The mutant has no hood: a low padded roll behind the neck, the vest thicker, and no neck (the head sits on
+  the chest).

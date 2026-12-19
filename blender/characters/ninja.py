@@ -52,7 +52,9 @@ STILLS = [('stand', 0.0, (-30, 6, 7.0, (0, 0, 1.1))), ('raise', 0.6, (-40, 4, 7.
 # (the scarf's ends fly free: stopped at the body they lay pinned down his back whatever the wind)
 CHAINS = [Chain(['tail1.L', 'tail2.L', 'tail3.L'], (60, 34, 20), 5, 5.0, 1.6, 1.0, collide=False, skull=False),
           Chain(['tail1.R', 'tail2.R', 'tail3.R'], (80, 30, 14), 4, 7.0, 1.6, 0.7, collide=False, skull=False),
-          Chain(['sash1', 'sash2'], (70, 40), 7, 5.0, 1.6)]
+          # (the sash's ends fly the way the scarf's do, in every picture: as light on the wind as they are)
+          # (not stopped by the body: blown against it they were pushed out on the wrong side, into the wind)
+          Chain(['sash1', 'sash2', 'sash3'], (42, 26, 16), 5, 5.0, 1.6, 1.3, collide=False, skull=False)]
 TEX = 3072             # the close-ups fill the screen with his chest and face
 # (drawn long and broad: in gSEQ20_STAND the blade is as long as his trunk and legs to the knee, and five
 # pixels wide; at its true size it was a hair on the screen)
@@ -62,7 +64,7 @@ SWORD_GRIP = 0.27
 
 def skeleton():
     s = humanoid(hip_h=1.06, torso=0.70, neck=0.075, head=0.235, shoulder_w=0.345, shoulder_drop=0.06, upper_arm=0.36, forearm=0.34,
-                 hand=0.27, arm_down=52, foot=0.29, pelvis_w=0.11, stance=0.06, hunch=4, head_hunch=-2, ankle_h=0.085)
+                 hand=0.33, arm_down=52, foot=0.29, pelvis_w=0.11, stance=0.06, hunch=4, head_hunch=-2, ankle_h=0.085)
     G.add_fingers(s, 1.35)
     hc = s.at('head', 0.4)
     G.add_jaw(s, hc, HEAD_K)
@@ -70,7 +72,8 @@ def skeleton():
     k = hc + V(0.02, 0.15, -0.15)                # the scarf's knot, behind the neck
     add_chain(s, 'tail.L', 'head', [k, k + V(0.05, 0.14, -0.08), k + V(0.09, 0.3, -0.18), k + V(0.12, 0.46, -0.3)], mirror=True)
     h = s.head('hips') + V(0.1, -0.12, 0.02)      # the sash's knot, front left
-    add_chain(s, 'sash', 'hips', [h, h + V(0.04, -0.02, -0.18), h + V(0.07, -0.02, -0.4)])
+    # (the ends are as long as his forearm and hand: aSEQ12 draws them flying half a metre out past his hip)
+    add_chain(s, 'sash', 'hips', [h, h + V(0.04, -0.02, -0.2), h + V(0.07, -0.02, -0.42), h + V(0.09, -0.02, -0.64)])
     return s
 
 
@@ -235,13 +238,21 @@ def build_mesh(s, ar, log=print):
             if i < 2:
                 out[b[i + 1]] = f
             return out
-        L.lock(bez(p0, p1 + V(0, 0, 0.02), p2, p3, 14), 0.034, 0.003, V(sg * 0.3, 0.2, 1), w,
+        L.lock(bez(p0, p1 + V(0, 0, 0.02), p2, p3, 14), 0.065, 0.003, V(sg * 0.3, 0.2, 1), w,
                profile=lambda t: 0.6 + 0.5 * t if t < 0.85 else 1.02 * (1 - (t - 0.85) * 4.5), seed=sg + 3)
     ks = s.head('sash1')
-    L.lock(bez(ks, ks + V(0.01, -0.03, -0.12), s.head('sash2') + V(0, -0.02, 0), s.tail('sash2'), 10), 0.045, 0.003, V(0, -1, 0.1),
-           lambda t: {'sash1': 1 - t, 'sash2': t}, profile=lambda t: 0.7 + 0.4 * t if t < 0.9 else 1.1 * (1 - (t - 0.9) * 8), seed=7)
-    L.lock(bez(ks + V(0.02, 0, 0), ks + V(0.05, -0.04, -0.1), s.head('sash2') + V(0.06, -0.03, 0.04), s.tail('sash2') + V(0.07, 0, 0.12), 10),
-           0.04, 0.003, V(0, -1, 0.1), lambda t: {'sash1': 1 - t, 'sash2': t}, profile=lambda t: 0.7 + 0.4 * t if t < 0.9 else 1.1 * (1 - (t - 0.9) * 8), seed=8)
+
+    def ws(t):
+        u = t * 3
+        i = min(2, int(u))
+        f = u - i
+        out = {f'sash{i + 1}': 1 - f * (i < 2)}
+        if i < 2:
+            out[f'sash{i + 2}'] = f
+        return out
+    L.lock(bez(ks, s.head('sash2') + V(0, -0.02, 0), s.head('sash3') + V(0, -0.02, 0), s.tail('sash3'), 14), 0.11, 0.003, V(0, -1, 0.1),
+           ws, profile=lambda t: 0.7 + 0.5 * t if t < 0.88 else 1.14 * (1 - (t - 0.88) * 6), seed=7)
+    # (one end, not two lying through each other: it showed as a ribbon with teeth)
     tails = L.object('Ninja_tails', rm)
 
     # --- eyes: two red glints in the dark of the mask
@@ -444,39 +455,47 @@ def anims(s):
                                                                        **{'forearm.L': (-6 * math.sin(TAU * t), 0, 0)})),
         loop=True, title='Falls', wind=(0, 0, 34), floor=False)
 
-    # --- landing (aSEQ12_NINJA, 35 pictures): head first, flat on the ground, up into a crouch, stands and beckons
-    # aSEQ12, as drawn: he comes down head first, straight as a post, legs together, fists by his ears (7-9);
-    # flat on his face, elbows bent, hands up by his head (10-25); up on his hands, head down (26); standing,
-    # hunched, fists low in front (27); then leaning in, both hands up and open, the left high: come on (28-34)
-    # (the legs by FK: leg IK aims at the floor, and the floor is above him)
+    # --- landing (aSEQ12_NINJA, 35 pictures), read picture by picture at four times their size:
+    #   0-6    he is above the picture, only his shadow grows on the ground
+    #   7, 8   head first, straight as a post, the fists by his hips, one knee a little bent
+    #   9      his head and shoulders are on the ground, the trunk crumpled over them, one leg still straight
+    #          up, the other folding at the knee, the hands open beside him
+    #   10     flat on his face, seen from his head: a low mound, the hands either side of it with the fingers
+    #          up, the hilt standing up behind his neck; dust at both sides
+    #   11     the mound a little higher (he bounces), 12-24 still, 25 pressed flat again
+    #   26     on hands and feet, back up, head down towards us
+    #   27     on his feet facing us, hunched, shoulders up, the fists out at both sides at belly height
+    #   28-34  his fighting stance, and he HOLDS it (only scarf and sash move, both flying to the right of the
+    #          picture): turned half to the left, leaning back, the forward arm out level at head height with
+    #          the palm open at us and the fingers spread, the other hand clawed over his head; the legs long,
+    #          one out to the left, one under him
+    # (the legs of the dive by FK: leg IK aims at the floor, and the floor is above him)
     DIVE = M(P(root=(180, 0, 0), rootloc=(0, 0, 2.02), hips=(0, 0, 4), spine=(-2, 0, 0), chest=(-4, 0, 0), head=(14, 0, 0),
-               thighL=(-2, 2, 0), thighR=(-8, 2, 0), shinR=(16, 0, 0), footL=(30, 0, 0), footR=(36, 0, 0)),
-             H(L=(0.5, -0.1, -0.55), R=(0.5, -0.1, -0.55)), P(elbowL=(1, 0.3, 0.2), elbowR=(1, 0.3, 0.2)), G.FIST)
+               thighL=(-2, 2, 0), thighR=(-14, 2, 0), shinR=(30, 0, 0), footL=(30, 0, 0), footR=(36, 0, 0)),
+             H(L=(0.25, -0.12, -0.78), R=(0.25, -0.12, -0.78)), P(elbowL=(1, 0.5, 0.0), elbowR=(1, 0.5, 0.0)), G.FIST)
+    CRUMPLE = M(P(root=(180, 0, 0), rootloc=(0, 0.1, 1.25), hips=(34, 0, 6), spine=(30, 0, 0), chest=(34, 0, 0), head=(30, 0, 0),
+                  thighL=(-30, 4, 0), thighR=(-96, 10, 0), shinR=(110, 0, 0), footL=(30, 0, 0), footR=(20, 0, 0)),
+                H(L=(0.8, -0.2, -0.1), R=(0.8, -0.2, -0.1)), P(elbowL=(1, 0.3, 0.2), elbowR=(1, 0.3, 0.2)), G.OPEN)
     FLAT = M(lie_front(s, hands=((0.22, 0.14, -0.05), (0.22, 0.14, -0.05)), head=(-24, 0, 0), spread=0.1), G.OPEN)
-    TWITCH = M(FLAT, H(L=(0.24, 0.2, -0.02), R=(0.22, 0.1, -0.08)), P(head=(-30, 0, 6)))
+    BOUNCE = M(FLAT, P(loc=(0, 0, 0.05), chest=(-6, 0, 0)))
     UP1 = M(P(loc=(0, 0.1, -0.62), hips=(74, 0, 0), spine=(18, 0, 0), chest=(8, 0, 0), head=(-44, 0, 0),
               ikL=(0.2, 0.22, 0, 30, 16), ikR=(0.2, 0.3, 0, 40, 20)),
-            H(L=(0.45, -0.55, -0.62), R=(0.45, -0.55, -0.62)), G.OPEN)
-    # (he lands facing us and gets up turned to the left of the picture, side on, a little towards us: the
-    # turn is in the clip, at the root)
-    SIDE = P(root=(0, 0, -62))
-    HUNCH = M(TALL, SIDE, P(loc=(0, 0, -0.14), hips=(14, 0, 0), chest=(14, 0, 0), head=(-16, 0, 0), ikL=(0.14, -0.16, 0, 0, 12), ikR=(0.14, 0.2, 0, 0, 12)),
-              H(L=(-0.04, -0.5, -0.3), R=(-0.04, -0.5, -0.3)), P(elbowL=(1, 0.2, 0), elbowR=(1, 0.2, 0)), G.FIST)
-    # aSEQ12 28-34: feet wide apart, one before the other, the hips pushed forward and the back arched, the
-    # head down between the raised arms; both hands high in front of him, open, fingers spread: come on
-    CALL = M(TALL, P(root=(0, 0, -78)), P(loc=(0, 0.1, -0.12), hips=(-24, 0, 6), spine=(-6, 0, 0), chest=(12, 0, -8), head=(20, 0, 10),
-                     ikL=(0.06, -0.42, 0, 0, 10), ikR=(0.08, 0.3, 0, 0, 30)),
-             H(L=(0.2, -0.7, 0.5), R=(-0.06, -0.86, 0.26)), P(elbowL=(1, 0.1, -0.3), elbowR=(1, 0.3, -0.5)), G.OPEN)
-    BECKON = M(CALL, G.fingers('L', (40, 50, 30), (0, 10, 10)), G.fingers('R', (40, 50, 30), (0, 10, 10)))
-    # keyed on the pictures of 1996 (picture n at n/34): 0-6 he is above the picture (only his shadow grows),
-    # 7 head first at the top, 8 halfway, 9 his head and shoulders hit the ground, 10-25 flat on his face,
-    # twitching, 26 up on his hands, 27 standing, 28-34 beckoning. The fall itself is the shot's.
+            H(L=(0.45, -0.55, -0.62), R=(0.45, -0.55, -0.62)), G.FIST)
+    HUNCH = M(TALL, P(loc=(0, 0, -0.12), hips=(16, 0, 0), spine=(8, 0, 0), chest=(16, 0, 0), head=(-22, 0, 0), ikL=(0.08, -0.04, 0, 0, 12), ikR=(0.08, 0.06, 0, 0, 12)),
+              H(L=(0.5, -0.45, -0.45), R=(0.5, -0.45, -0.45)), P(elbowL=(1, 0.4, 0.3), elbowR=(1, 0.4, 0.3)), G.FIST,
+              P(scale={'hand.L': 1.4, 'hand.R': 1.4}))
+    # (fitted by numbers, roto.py --pose over picture 29: the forward arm is his right, out level to the left of
+    # the picture; the left hand is over his head; he leans back from the hips)
+    READY2 = M(TALL, P(root=(0, 0, -45)), P(loc=(0, 0.12, 0.0), hips=(-24, 0, 0), spine=(-10, 0, 0), chest=(-6, 0, -6), head=(30, 0, 14),
+                       ikL=(-0.15, -0.65, 0, 0, 14), ikR=(-0.09, 0.35, 0, 0, 40)),
+               H(L=(-0.5, -0.6, 0.5), R=(0.23, -0.85, -0.44)), P(elbowL=(1, 0.3, 0.4), elbowR=(1, 0.2, -0.3)), G.OPEN,
+               # (the hands are drawn half as big again as his head: thrust at us)
+               P(scale={'hand.L': 1.5, 'hand.R': 1.7}))
     k = lambda n: n / 34  # noqa: E731
-    add('land', 'aSEQ12_NINJA', 4.9, spline((0, DIVE), (k(7), DIVE), (k(9), M(DIVE, P(loc=(0, -0.1, 0.0)))), (k(9.4), FLAT, 'cut'),
-                                            (k(14), TWITCH), (k(18), FLAT), (k(21), TWITCH), (k(25), FLAT), (k(26), M(UP1, P(root=(0, 0, -30)))), (k(27), HUNCH),
-                                            (k(28.5), BECKON), (k(30), CALL), (k(31.5), BECKON), (k(33), CALL), (1.0, BECKON)),
+    add('land', 'aSEQ12_NINJA', 4.9, spline((0, DIVE), (k(8.4), DIVE), (k(9.2), CRUMPLE), (k(10), FLAT), (k(11), BOUNCE), (k(12.5), FLAT),
+                                            (k(24.6), FLAT), (k(26), UP1), (k(27), HUNCH), (k(28), READY2), (1.0, READY2)),
         title='Lands', events=[(k(9.4), 'impact')], blend=0.05, floor=False,
-        wind=lambda t: (0, 30, 6) if t > k(26.5) else (0, 0, 0))
+        wind=lambda t: (62 * (0.8 + 0.3 * math.sin(TAU * t * 9)), -8, 8 + 8 * math.sin(TAU * t * 13)) if t > k(26.5) else (0, 0, 0))
 
     # --- the fight: he comes on, fists ready (aSEQ14, aSEQ16)
     GUARD = M(P(loc=(0, 0.02, -0.12), hips=(8, 0, 12), spine=(6, 0, -4), chest=(6, 0, -8), head=(-10, 0, 0),

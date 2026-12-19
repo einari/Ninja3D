@@ -1,14 +1,23 @@
-"""Build the characters of Ninja 3D.
+"""The characters of Ninja 3D.  Their Blender files are the source.
 
-    blender --background --factory-startup --python blender/build.py -- [ids...] [--preview] [--anim-preview] [--no-export] [--reuse-mesh] [--showcase]
+    blender --background --factory-startup --python blender/build.py -- [ids...] [--generate | --anims] [--only=a,b] [--force] [--preview] [--anim-preview] [--no-export] [--showcase]
 
-For each character module in ``blender/characters`` this builds the rig, the
-skinned mesh and every animation, saves ``blender/out/<id>.blend`` and exports
-``assets/characters/<id>.glb`` plus ``<id>.json`` (clip metadata).  The viewer's
-``assets/characters/index.json`` is regenerated from all the ``<id>.json``.
-``--reuse-mesh`` keeps a sculpted character's mesh and only redoes its animations;
-``--showcase`` also writes ``<id>_showcase.blend`` (lit scene, every clip on the timeline) and ``<id>_sculpt.blend``.
+``blender/characters/<id>.blend`` holds a character: the rig, the skinned and painted mesh, and one action per
+clip (its title, source, events and so on in the action's custom property ``n3d``).  Sculpt, paint, pose and key
+in it by hand and save; then
+
+- no flag: **export** what is in the file to ``assets/characters/<id>.glb`` and ``<id>.json``.  Nothing is made
+  by script.
+- ``--anims`` (also ``--reuse-mesh``): write the clips of ``blender/characters/<id>.py`` into the file again, then
+  export.  A clip that was changed in Blender since the script wrote it is left alone (its keys no longer match
+  the mark the script left, ``n3d_hash``); ``--force`` overwrites those too, ``--only=a,b`` limits it to some.
+- ``--generate``: make the mesh again from the script as well.  Work done on the mesh by hand is lost; clips
+  changed by hand are carried over.
+
+The viewer's ``assets/characters/index.json`` is regenerated from all the ``<id>.json``.
+``--showcase`` also writes ``out/<id>_showcase.blend`` (lit scene, every clip on the timeline) and ``<id>_sculpt.blend``.
 """
+import hashlib
 import importlib
 import json
 import math
@@ -31,6 +40,7 @@ from core3d.shapes import Builder, make_material  # noqa: E402
 
 ALL = ['ninja', 'kid', 'mutant']
 OUT_BLEND = os.path.join(HERE, 'out')
+SRC = os.path.join(HERE, 'characters')            # the characters' own Blender files: the source
 OUT_ASSETS = os.path.join(ROOT, 'assets', 'characters')
 PREVIEW = os.environ.get('NINJA3D_PREVIEW', '/tmp/ninja3d_preview')
 
@@ -58,15 +68,11 @@ def build_parts(mod, s):
 def build_sculpted(cid, mod, s, reuse):
     """Characters with their own ``build_mesh`` (sculpt, retopology, bakes).  The sculpt goes
     to ``<id>_sculpt.blend``; ``reuse`` takes the finished mesh from the last ``<id>.blend``."""
-    path = os.path.join(OUT_BLEND, f'{cid}.blend')
+    path = os.path.join(SRC, f'{cid}.blend')
     if reuse and os.path.exists(path):
-        bpy.ops.wm.open_mainfile(filepath=path)
-        ar = bpy.data.objects[f'{mod.NAME}_rig']
+        ar, obs = open_source(cid, mod.NAME)
         s._blender_rest = {b.name: b.matrix_local.to_3x3() for b in ar.data.bones}
-        reset_pose(ar)
-        for act in list(bpy.data.actions):
-            bpy.data.actions.remove(act)
-        return ar, sorted((o for o in ar.children if o.type == 'MESH'), key=lambda o: o.name)
+        return ar, obs
     ar = build_armature(s, mod.NAME)
     obs, sculpt = mod.build_mesh(s, ar)
     for im in bpy.data.images:
@@ -90,13 +96,113 @@ def build_sculpted(cid, mod, s, reuse):
     return ar, obs
 
 
+# ---------------------------------------------------------------------------
+# The Blender file as the source: clips and what the game needs to know of them
+# ---------------------------------------------------------------------------
+
+def fcurves(act):
+    """All F-curves of an action (Blender 5: in the channel bags of its layers)."""
+    if hasattr(act, 'fcurves'):
+        return list(act.fcurves)
+    out = []
+    for layer in act.layers:
+        for strip in layer.strips:
+            for slot in act.slots:
+                bag = strip.channelbag(slot)
+                if bag:
+                    out.extend(bag.fcurves)
+    return out
+
+
+def action_hash(act):
+    """A mark of an action's keys: differs as soon as a key is moved, added or removed by hand."""
+    h = hashlib.md5()
+    for fc in sorted(fcurves(act), key=lambda f: (f.data_path, f.array_index)):
+        n = len(fc.keyframe_points)
+        co = [0.0] * (2 * n)
+        fc.keyframe_points.foreach_get('co', co)
+        h.update(f'{fc.data_path}[{fc.array_index}]{n}'.encode())
+        h.update(','.join(f'{v:.4f}' for v in co).encode())
+    return h.hexdigest()
+
+
+def by_hand(act):
+    """Was this clip changed (or made) in Blender, not by the script?"""
+    return act.get('n3d_hash') != action_hash(act)
+
+
+def meta_of(act, fps, order=999):
+    """What the game is told about a clip: from the action's ``n3d`` property, or from the action itself."""
+    m = json.loads(act['n3d']) if act.get('n3d') else {}
+    n = act.frame_range[1] - act.frame_range[0]
+    m.setdefault('name', act.name)
+    m.setdefault('title', act.name)
+    m.setdefault('source', '')
+    m.setdefault('loop', bool(act.use_cyclic))
+    m.setdefault('events', [])
+    m.setdefault('order', order)
+    m['duration'] = round(n / fps, 3)          # the keys decide how long it is
+    return m
+
+
+def stamp(act, a, order):
+    """Write a script clip's data on its action, and the mark of its keys."""
+    act['n3d'] = json.dumps({
+        'name': a.name, 'title': a.title or a.name, 'source': a.source, 'loop': a.loop, 'order': order,
+        'events': [{'time': round(t, 3), 'name': n} for t, n in a.events],
+        **({'blend': a.blend} if a.blend is not None else {}),
+        **({'props': a.props} if a.props else {}),
+    })
+    act['n3d_hash'] = action_hash(act)
+
+
+def open_source(cid, name):
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(SRC, f'{cid}.blend'))
+    ar = bpy.data.objects[f'{name}_rig']
+    reset_pose(ar)
+    return ar, sorted((o for o in ar.children if o.type == 'MESH'), key=lambda o: o.name)
+
+
+def carry_over(cid, names):
+    """Bring the named actions over from the character's file as it was before this build."""
+    path = os.path.join(SRC, f'{cid}.blend')
+    if not names or not os.path.exists(path):
+        return
+    with bpy.data.libraries.load(path) as (src, dst):
+        dst.actions = [n for n in src.actions if n in names]
+    for act in dst.actions:
+        act.use_fake_user = True
+
+
+def hand_made(cid):
+    """Names of the clips in the character's file that were changed in Blender."""
+    path = os.path.join(SRC, f'{cid}.blend')
+    if not os.path.exists(path):
+        return []
+    with bpy.data.libraries.load(path) as (src, dst):
+        dst.actions = list(src.actions)
+    names = [a.name for a in dst.actions if by_hand(a)]
+    for a in dst.actions:
+        bpy.data.actions.remove(a)
+    return names
+
+
 def build(cid, args):
     reset_scene()
     mod = importlib.import_module(f'characters.{cid}')
     importlib.reload(mod)
     s = mod.skeleton()
-    if hasattr(mod, 'build_mesh'):
+    script = args.get('generate') or args.get('reuse')          # is anything made by the script this time?
+    keep = []
+    if not script:
+        ar, obs = open_source(cid, mod.NAME)
+    elif hasattr(mod, 'build_mesh'):
+        if args.get('generate') and not args.get('force'):
+            keep = hand_made(cid)
+            reset_scene()
         ar, obs = build_sculpted(cid, mod, s, args.get('reuse'))
+        if keep:
+            carry_over(cid, keep)
     else:
         ar, obs = build_parts(mod, s)
     fps = getattr(mod, 'FPS', FPS)
@@ -109,21 +215,35 @@ def build(cid, args):
     print(f'[{cid}] mesh: {sum(len(o.data.vertices) for o in obs)} verts, {tris} tris, height {height:.2f} m, '
           f'{sum(len(o.data.materials) for o in obs)} materials')
 
-    solver = Solver(s)
-    anims = mod.anims(s) if not args.get('no_anims') else []
-    chains = getattr(mod, 'CHAINS', ())
-    body = Body(s, obs, skip=[b for c in chains for b in c.bones])
-    contact = Collider(s, obs, chains) if chains and anims else None
-    for a in anims:
-        bake(ar, solver, a, fps, chains, body, contact)
-    reset_pose(ar)
-    sc.frame_set(0)
-
-    os.makedirs(OUT_BLEND, exist_ok=True)
-    if hasattr(mod, 'build_mesh'):
-        showcase.tidy(ar, anims)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT_BLEND, f'{cid}.blend'), compress=hasattr(mod, 'build_mesh'))
-    reset_pose(ar)
+    anims = []
+    if script:
+        solver = Solver(s)
+        anims = mod.anims(s) if not args.get('no_anims') else []
+        chains = getattr(mod, 'CHAINS', ())
+        body = Body(s, obs, skip=[b for c in chains for b in c.bones])
+        contact = Collider(s, obs, chains) if chains and anims else None
+        only = args.get('only')
+        for i, a in enumerate(anims):
+            old = bpy.data.actions.get(a.name)
+            if old is not None:
+                if only and a.name not in only:
+                    continue
+                if not args.get('force') and by_hand(old):
+                    print(f'[{cid}] {a.name}: changed in Blender, kept (--force to write it from the script)')
+                    continue
+                bpy.data.actions.remove(old)
+            stamp(bake(ar, solver, a, fps, chains, body, contact), a, i)
+        reset_pose(ar)
+        sc.frame_set(0)
+        os.makedirs(SRC, exist_ok=True)
+        if hasattr(mod, 'build_mesh'):
+            showcase.tidy(ar, anims)
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(SRC, f'{cid}.blend'), compress=hasattr(mod, 'build_mesh'))
+        reset_pose(ar)
+    # the clips as the file has them now, in the script's order, then any made by hand
+    clips = sorted((meta_of(act, fps, 999) for act in bpy.data.actions if fcurves(act)), key=lambda m: (m['order'], m['name']))
+    hand = [m['name'] for m in clips if by_hand(bpy.data.actions[m['name']])]
+    print(f'[{cid}] {len(clips)} clips' + (f', by hand: {", ".join(hand)}' if hand else ''))
 
     if not args.get('no_export'):
         os.makedirs(OUT_ASSETS, exist_ok=True)
@@ -152,19 +272,7 @@ def build(cid, args):
             'file': f'characters/{cid}.glb',
             'height': round(height, 3),
             'triangles': tris,
-            'animations': [
-                {
-                    'name': a.name,
-                    'title': a.title or a.name,
-                    'source': a.source,
-                    'duration': round(a.duration, 3),
-                    'loop': a.loop,
-                    'events': [{'time': round(t, 3), 'name': n} for t, n in a.events],
-                    **({'blend': a.blend} if a.blend is not None else {}),
-                    **({'props': a.props} if a.props else {}),
-                }
-                for a in anims
-            ],
+            'animations': [{k: v for k, v in m.items() if k != 'order'} for m in clips],
         }
         with open(os.path.join(OUT_ASSETS, f'{cid}.json'), 'w') as f:
             json.dump(meta, f, indent=2)
@@ -275,7 +383,9 @@ def main():
         'anim_preview': '--anim-preview' in argv,
         'no_export': '--no-export' in argv,
         'no_anims': '--no-anims' in argv,
-        'reuse': '--reuse-mesh' in argv,
+        'reuse': '--reuse-mesh' in argv or '--anims' in argv,
+        'generate': '--generate' in argv,
+        'force': '--force' in argv,
         'showcase': '--showcase' in argv,
     }
     for a in argv:

@@ -7,9 +7,11 @@ shot at moments of the demo, laid over the frames of 1996 of those moments.
 One row per moment. Left: 1996. Middle: 1996 with the Blender render over it (yellow outline). Right (--web):
 the remake's frame. The clip, how far into it, the camera and where the character stands are read from the
 running page (localhost:5190) and remembered per moment (--fresh asks again, after a shot was changed). The
-pose comes from blender/characters/<id>.py as it is on disk: change a pose there and run this again, no rebuild
-needed (the mesh is the last build's). The Blender scene is left with the camera `RotoCam` looking through the
-shot's camera with the picture of 1996 behind it, for looking round or posing by hand.
+pose is the clip's as blender/characters/<id>.blend has it (the source). `--pose expr` tries another pose
+instead, written as the character's script writes them, and prints where the joints fall in the picture;
+`--key a,b [--ease frames]` writes that pose into the clip from share a to b (eased in and out) and saves the
+Blender file: export it with tools/build-models.sh characters <id>. The Blender scene is left with the camera
+`RotoCam` looking through the shot's camera with the picture of 1996 behind it, for posing and keying by hand.
 
 Needs the dev server (yarn dev) and Blender open with the "MCP for Blender" add-on (see live.py).
 """
@@ -22,7 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 TMP = '/tmp/n3d'
 a = sys.argv[1:]
 flags = {}
-for f in ('--clip', '--share', '--pose'):
+for f in ('--clip', '--share', '--pose', '--key', '--ease'):
     if f in a:
         i = a.index(f)
         flags[f] = a[i + 1]
@@ -61,7 +63,7 @@ for t in times:
         rows.append(key)
         print(t, st['scene'], who, '(not on stage)')
         continue
-    json.dump({'root': ROOT, 'char': who, 'clip': clip, 'share': share, 'expr': flags.get('--pose'), 'eye': st['eye'], 'at': st['at'], 'fov': st['fov'],
+    json.dump({'root': ROOT, 'char': who, 'clip': clip, 'share': share, 'expr': flags.get('--pose'), 'key': [float(x) for x in flags['--key'].split(',')] if '--key' in flags else None, 'ease': float(flags.get('--ease', 4)), 'eye': st['eye'], 'at': st['at'], 'fov': st['fov'],
                'size': [W, H], 'out': key + '-bl.png', 'picture': key + '-1996.png'}, open(f'{TMP}/roto.json', 'w'))
     r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools/blender/live.py'), '-f', os.path.join(ROOT, 'tools/blender/roto_bl.py')], capture_output=True, text=True)
     if r.returncode:

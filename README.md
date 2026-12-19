@@ -74,8 +74,12 @@ tools/preview/preview.sh ninja views         # workbench pictures of a character
 tools/preview/preview.sh ninja anims         # every clip, six moments each
 ```
 
-Every build also saves its `.blend` file in `blender/out/`, checked in as the raw Blender files: characters
-(sculpt, rig, clips), sets and logos, to open and look at what a script made.
+**The characters' Blender files are the source**: `blender/characters/ninja.blend`, `kid.blend`,
+`mutant.blend` hold the mesh, the rig and one action per clip. Sculpt, paint, pose and key in them, save, and
+`tools/build-models.sh characters <id>` exports what is in the file. The scripts beside them are generators,
+run only when asked: `--anims` writes the script's clips into the file again (a clip changed in Blender is
+left alone), `--generate` makes the mesh again too. See [docs/characters.md](docs/characters.md).
+Sets and logos still save their `.blend` in `blender/out/` to look at what a script made.
 
 ## Layout
 
@@ -89,7 +93,8 @@ assets/sheets/       one contact sheet per picture group of 1996 (used by the vi
 raw/pictures/        all 356 pictures of NINJA2.000 as PNG, named after the demo's symbols
 raw/timeline.json    every scene, its start and end against the music, and what it draws
 blender/             the Blender scripts: core3d/ (the kit, from CORE 3D), characters/, sets/, build*.py
-blender/out/         the .blend files the scripts made
+blender/characters/  the characters: <id>.blend (the source) and <id>.py (the generator it was first made by)
+blender/out/         the .blend files of sets and logos, as their scripts made them
 apps/web/src/demo/   the demo of 1996 in TypeScript, with the display list
 apps/web/src/render/ the 3D side: stage, actors, sets, logos, pictures as textures, effects
 apps/web/src/shots/  one shot per scene of 1996, the director that runs them

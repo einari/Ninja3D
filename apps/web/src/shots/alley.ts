@@ -234,7 +234,8 @@ const jump: Shot = {
 const landing: Shot = {
   scenes: ['landing'],
   update(c) {
-    endView(c, 0.3);
+    // (he is drawn in his full colours against the dim end of the alley: clear navy, red, the hands flesh)
+    endView(c, 0.3, { cast: [1.5, 1.5, 1.7], castAdd: [0.0, 0.04, 0.13] });
     const pic = Math.max(0, pictureOf(c.frame, aSEQ12_NINJA, 35));
     // the picture and how far into it (1996 holds picture 0, the empty alley, for 3.6 s, then plays at 5 ticks
     // a picture): the pose runs on smoothly between pictures
@@ -242,10 +243,13 @@ const landing: Shot = {
     const at = pic + into;
     // he falls from the roof he leapt off, far above, at a steady 18 m/s (1.8 m a picture): at 7 head first at
     // the top of the picture, at 8 halfway down, at 9 on the ground; before that only his shadow (pictures 1-6)
-    const h = Math.max(0, (9 - at) * 1.8);
+    // (measured in the pictures: his head is 2.4 m up in the middle of picture 7, 1.2 m in 8, down in 9)
+    const h = Math.max(0, (9.5 - at) * 1.2);
     // (fitted with tools/blender/roto.py to the feet and the height of the beckoning pictures, 28-34)
     // the dive and the sprawl are drawn a quarter of a metre to the left of where he stands up
-    const spot = V(0.14 + 0.22 * (1 - smooth(25.5, 27, at)), 0, AT_END + 0.83);
+    // (he is drawn a sixth bigger standing than his own length lying: he gets up a step nearer to us)
+    const up = smooth(25.5, 28, at);
+    const spot = V(0.14 + 0.22 * (1 - smooth(25.5, 27, at)) + 0.1 * up, 0, AT_END + 0.83 - 0.8 * up);
     // (picture n is drawn for the time [n, n+1): its pose is the one in the middle of it)
     c.ninja.show(at >= 6.5).place(spot.x, h, spot.z, Math.PI).pose('land', clamp((at - 0.5) / 34), c.dt);
     const falling = at >= 1 && at < 10;

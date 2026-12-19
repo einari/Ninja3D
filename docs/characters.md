@@ -10,7 +10,25 @@ tools/preview/preview.sh ninja views               # workbench pictures from fou
 
 Out come `assets/characters/<id>.glb` (mesh, skin, textures, clips) and `<id>.json` (height, triangles,
 and for every clip its title, length, loop, events and the picture group of 1996 it copies), plus
-`blender/out/<id>.blend` to open and look at.
+from `blender/characters/<id>.blend`.
+
+## The Blender file is the source
+
+`blender/characters/<id>.blend` holds the character: rig, skinned and painted mesh (textures packed), and one
+action per clip. What the game is told about a clip (title, source pictures, loop, events, the sword in the
+hand) is the action's custom property `n3d`; its length is the action's frame range.
+
+| command | what it does |
+| --- | --- |
+| `tools/build-models.sh characters ninja` | exports the file as it is to `assets/characters/ninja.glb` and `.json`. No script runs. |
+| `... ninja --anims [--only=land,fall]` | bakes the clips of `ninja.py` into the file again, then exports. A clip changed in Blender since the script wrote it is kept (its keys no longer match the mark `n3d_hash` the script left); the build says which. |
+| `... ninja --generate` | makes the mesh from the script again as well. Hand work on the mesh is lost; clips changed by hand are carried over. |
+| `--force` | lets the script overwrite clips changed by hand too. |
+
+Working in Blender: open the file, pick an action in the Action editor, pose and key, save, export. A new
+action made by hand becomes a clip of its own name. `tools/blender/roto.py` leaves the camera `RotoCam` looking
+through a shot's camera with the 1996 picture behind it, and `--pose ... --key a,b` writes a fitted pose into
+a clip (eased in and out) and saves the file.
 
 ![The cast from four sides](images/cast.jpg)
 

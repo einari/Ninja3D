@@ -33,7 +33,7 @@ C = dict(skin='#f8c4a0', dark='#c88060', hi='#ffe6d0', red='#f8a090', lip='#b060
          shoe='#7a4a1a', shoe_d='#2a1406', shoe_hi='#b07a3a', sole='#3a2410', sole_d='#140a04')
 # A cartoon boy, as drawn: the head nearly as wide as his shoulders, big round eyes, a button nose
 # (measured on aSEQ3_CHASE and aSEQ5_MKID: the head with its hair is 45 percent of his height, the legs short)
-HEAD_K = 2.4
+HEAD_K = 1.7             # (was 2.4: a head half his height; asked for a more normal boy)
 FACE = G.Face(jaw=0.8, chin=0.7, brow=0.3, cheek=0.0, jowl=0.4, nose=0.55, nose_w=1.05, lips=0.3, lid=0.004, scowl=-1.2, neck=0.62, mouth_w=1.45)
 # the eyes are drawn on bulges of the face, big ovals, white with a blue iris (the eyeballs of the kit are too
 # small for a cartoon face)
@@ -44,7 +44,7 @@ CHAINS = [Chain(['quiff1', 'quiff2'], 260, 10, 2.0, 0.7)]
 
 
 def skeleton():
-    s = humanoid(hip_h=0.43, torso=0.34, neck=0.05, head=0.3, shoulder_w=0.15, shoulder_drop=0.035, upper_arm=0.17, forearm=0.16,
+    s = humanoid(hip_h=0.47, torso=0.36, neck=0.05, head=0.23, shoulder_w=0.15, shoulder_drop=0.035, upper_arm=0.17, forearm=0.16,
                  hand=0.15, arm_down=55, foot=0.2, pelvis_w=0.07, stance=0.03, ankle_h=0.06)
     G.add_fingers(s, 0.78)
     hc = s.at('head', 0.4)

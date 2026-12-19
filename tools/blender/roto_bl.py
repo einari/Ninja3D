@@ -20,7 +20,7 @@ from core3d.rig import Solver                  # noqa: E402
 from core3d.ground import Body                 # noqa: E402
 
 cid = J['char']
-path = os.path.join(HERE, 'out', f'{cid}.blend')
+path = os.path.join(HERE, 'characters', f'{cid}.blend')
 seen = bpy.app.driver_namespace.setdefault('roto_built', {})
 if os.path.abspath(bpy.data.filepath) != path or seen.get(path) != os.path.getmtime(path):      # another character, or a new build
     bpy.ops.wm.open_mainfile(filepath=path)
@@ -31,44 +31,87 @@ obs = sorted((o for o in ar.children if o.type == 'MESH'), key=lambda o: o.name)
 s = mod.skeleton()
 s._blender_rest = {b.name: b.matrix_local.to_3x3() for b in ar.data.bones}
 solver = Solver(s)
-anim = next(a for a in mod.anims(s) if a.name == J['clip'])
-pose = anim.fn(J['share'])
-if J.get('expr'):
-    # a pose to try, written as the character's script would write it: M(P(...), H(L=..., R=...), G.FIST)
-    from core3d import figure as G, moves as MV          # noqa: E402
-    ns = {'P': MV.P, 'M': MV.M, 'G': G, 's': s, 'H': lambda L=None, R=None: MV.arms(s, L=L, R=R), 'BASE': pose}
-    pose = eval(J['expr'], ns)
-if anim.floor and J.get('plant', True):
-    chains = getattr(mod, 'CHAINS', ())
-    pose = Body(s, obs, skip=[b for c in chains for b in c.bones]).plant(solver, pose)
-quats, hips_loc, scales, _, _ = solver.solve(pose)
-if ar.animation_data:
-    ar.animation_data.action = None
+act = bpy.data.actions.get(J['clip'])
+if act is None:
+    raise SystemExit(f"no clip {J['clip']} in {path}")
+meta = json.loads(act['n3d']) if act.get('n3d') else {}
+sc = bpy.context.scene
 pbs = ar.pose.bones
 for pb in pbs:
     pb.rotation_mode = 'QUATERNION'
-    pb.rotation_quaternion = (1, 0, 0, 0)
-    pb.location = (0, 0, 0)
-    pb.scale = (1, 1, 1)
-for b, q in quats.items():
-    pbs[b].rotation_quaternion = q
-pbs['hips'].location = hips_loc
-pbs['root'].location = solver.R['root'].inverted() @ Vector(pose.get('rootloc', (0, 0, 0)))
-bl = getattr(solver, 'bone_locs', {})
-for b in solver.order:
-    if b.startswith('prop'):
-        pbs[b].location = bl.get(b, Vector((0, 0, 0)))
-    if b in scales:
-        pbs[b].scale = (scales[b],) * 3
+ar.animation_data_create()
+ar.animation_data.action = act
+if getattr(ar.animation_data, 'action_slot', True) is None and act.slots:
+    ar.animation_data.action_slot = act.slots[0]
+f0, f1 = act.frame_range
+frame = f0 + J['share'] * (f1 - f0)
+
+
+def show(fr):
+    sc.frame_set(int(fr), subframe=fr - int(fr))
+    bpy.context.view_layer.update()
+
+
+show(frame)                                    # the clip as the Blender file has it: that is the source
+if J.get('expr'):
+    # a pose to try, written as the character's script would write it: M(P(...), H(L=..., R=...), G.FIST).
+    # BASE is the script's own pose at this moment (not the file's, if that was changed by hand).
+    from core3d import figure as G, moves as MV          # noqa: E402
+    anim = next((a for a in mod.anims(s) if a.name == J['clip']), None)
+    base = anim.fn(J['share']) if anim else {}
+    ns = {'P': MV.P, 'M': MV.M, 'G': G, 's': s, 'H': lambda L=None, R=None: MV.arms(s, L=L, R=R), 'BASE': base}
+    pose = eval(J['expr'], ns)
+    chains = [b for c in getattr(mod, 'CHAINS', ()) for b in c.bones]
+    if (anim.floor if anim else True) and J.get('plant', True):
+        pose = Body(s, obs, skip=chains).plant(solver, pose)
+    quats, hips_loc, scales, _, _ = solver.solve(pose)
+    quats = {b: q for b, q in quats.items() if b not in chains}          # hair and cloth keep their own motion
+    if J.get('key'):
+        # write it into the clip: in full from share a to b, eased in and out over `ease` frames each side
+        a, b = (f0 + x * (f1 - f0) for x in J['key'])
+        ease = float(J.get('ease', 4))
+        old = {n: pbs[n].rotation_quaternion.copy() for n in quats}
+        old_loc = pbs['hips'].location.copy()
+        delta = {n: old[n].inverted() @ q for n, q in quats.items()}
+        dloc = Vector(hips_loc) - old_loc
+        from mathutils import Quaternion              # noqa: E402
+        ident = Quaternion()
+        for fr in range(max(int(f0), math.floor(a - ease)), min(int(f1), math.ceil(b + ease)) + 1):
+            w = 1.0 if a <= fr <= b else max(0.0, 1.0 - (a - fr if fr < a else fr - b) / max(ease, 1e-6))
+            w = w * w * (3 - 2 * w)
+            if w <= 0:
+                continue
+            show(fr)
+            for n, d in delta.items():
+                pbs[n].rotation_quaternion = pbs[n].rotation_quaternion @ ident.slerp(d, w)
+                pbs[n].keyframe_insert('rotation_quaternion', frame=fr, group=n)
+            pbs['hips'].location = pbs['hips'].location + dloc * w
+            pbs['hips'].keyframe_insert('location', frame=fr, group='hips')
+        bpy.ops.wm.save_mainfile()
+        seen[path] = os.path.getmtime(path)
+        show(frame)
+        print('keyed', J['clip'], 'frames', round(a, 1), 'to', round(b, 1))
+    else:
+        ar.animation_data.action = None
+        for pb in pbs:
+            pb.rotation_quaternion = (1, 0, 0, 0)
+            pb.location = (0, 0, 0)
+            pb.scale = (1, 1, 1)
+        for b, q in quats.items():
+            pbs[b].rotation_quaternion = q
+        pbs['hips'].location = hips_loc
+        pbs['root'].location = solver.R['root'].inverted() @ Vector(pose.get('rootloc', (0, 0, 0)))
+        for b in solver.order:
+            if b in scales:
+                pbs[b].scale = (scales[b],) * 3
 # the sword: on the back or in the hand, as the clip says
-mode = (anim.props or {}).get('sword', 'back')
+mode = (meta.get('props') or {}).get('sword', 'back')
 for o in obs:
     if o.name.endswith('_sword'):
         o.hide_render = mode == 'hand'
     if o.name.endswith(('_blade', '_sheath')):
         o.hide_render = mode != 'hand'
 
-sc = bpy.context.scene
 cam = bpy.data.objects.get('RotoCam')
 if cam is None:
     cam = bpy.data.objects.new('RotoCam', bpy.data.cameras.new('RotoCam'))

@@ -86,23 +86,23 @@ def build_mesh(s, ar, log=print):
     base = core.on(x, y, z)
     # (the trunk only: the shoulders are bare, two olive balls beside it, in every picture)
     cx, cy, cz = T.inv(x, y, z)
-    d = np.abs(base - 0.035) - 0.018
+    d = np.abs(base - 0.045) - 0.028              # padded: a thick quilted thing, not a shirt
     # (aSEQ13: the vest covers the trunk from the collar to the belt; it hangs open on a strip of chest and belly
     # a quarter of the trunk wide)
     # (cx is in the trunk's own measure, a third of a metre to the unit here: seen in Blender, 0.1 left the vest
     # two rags at the armpits)
     # (a V: a hand wide at the belt, the whole chest between the pecs at the top, as aSEQ15 shows it from below)
-    front = (0.05 + 0.1 * smoothstep(1.1, 1.5, cz)) - np.abs(cx)                       # > 0 inside the opening
+    front = (0.045 + 0.035 * smoothstep(1.1, 1.5, cz)) - np.abs(cx)                       # > 0 inside the opening
     d = smax(d, np.where(cy < 0.0, front * 0.6, -1.0), 0.01)
     d = smax(d, (0.88 - cz) * 0.6, 0.01)
     t, _, _ = G.axis_coords(sh, el, np.abs(x), y, z)
     d = smax(d, (t - 0.1) * 0.5, 0.01)
     F.d = d.astype(np.float32)
     nk = np.array(s.head('neck'))
-    F.add(Cone(tuple(nk + (0, 0.14, -0.12)), tuple(nk + (0, 0.17, 0.3)), 0.2, 0.25), 0.06)                   # the high padded collar, up behind the head
-    # (a crescent behind the head, open to the front and the sides: as a ring it hid the face as soon as he
-    # turned his head in it; the pictures show the head clear in front of a dark arch)
-    F.cut(Cone(tuple(nk + (0, -0.06, -0.15)), tuple(nk + (0, -0.1, 0.4)), 0.2, 0.25), 0.03)
+    # No hood and no high collar: in every picture the vest lies over the shoulders as a yoke and its collar is a
+    # low padded roll round the back of the neck, ending at the front in two short points beside the jaw.
+    ring = [(0.2 * math.sin(a), 0.03 + 0.17 * math.cos(a), 0.035 + 0.05 * abs(math.sin(a / 2)) ** 3) for a in np.linspace(-2.5, 2.5, 13)]
+    F.add(Path([tuple(nk + q) for q in ring], [0.03 + 0.022 * math.cos(a / 2) for a in np.linspace(-2.5, 2.5, 13)]), 0.03)
     F.d -= (0.006 * G.ridge(cz * 30 + 2 * np.sin(np.arctan2(cx, cy) * 3), 1.5)).astype(np.float32)
 
     def vest_weights(Pv, Q, skin):
@@ -117,7 +117,7 @@ def build_mesh(s, ar, log=print):
     def vest_paint(Pw, n, ao, cav, Q):
         p = G.cloth(Pw, n, ao, cav, C['vest'], C['vest_d'], C['vest_hi'], 0.6, 0.1, 5)
         cx, cy, cz = tv(Pw)
-        p.lay(0.6 * G.line(np.abs(cx) - 0.065 - 0.1 * smoothstep(1.1, 1.5, cz), 0.004) * (cy < 0), C['vest_hi'])         # padded edge
+        p.lay(0.6 * G.line(np.abs(cx) - 0.06 - 0.035 * smoothstep(1.1, 1.5, cz), 0.004) * (cy < 0), C['vest_hi'])         # padded edge
         p.lay(0.9 * smoothstep(0.03, 0.022, np.abs(cz - 1.27)) * (cy < 0.02), C['band'])                                  # the purple band across the chest
         p.lay(0.45 * G.line(cz - 1.2, 0.01) * (cy > 0), '#6a2a5a')                                                     # a stripe across the back
         return p
@@ -185,6 +185,9 @@ def build_mesh(s, ar, log=print):
         F.add(Ell((0.054, -0.08, -0.03), (0.022, 0.02, 0.014)), 0.01, sym=True)
         F.add(Ell((0, -0.074, -0.114), (0.046, 0.032, 0.02)), 0.02)
         F.cut(Ell((0.0075, -0.106, -0.032), (0.0065, 0.012, 0.008)), 0.003, sym=True)
+        # he has no neck to see: the head sits between the shoulders, the jaw on the chest. The column under the
+        # head is cut off just below the chin (it hung in front of the chest as a block when he raised his head)
+        F.cut(Ell((0, 0.0, -0.27), (0.3, 0.3, 0.125)), 0.012)
     HF = G.head_sculpt(FACE, extra=helmet)
 
     def head_paint(Pw, n, ao, cav, Q):

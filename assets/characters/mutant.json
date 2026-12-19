@@ -4,23 +4,22 @@
   "title": "The mutant",
   "description": "Two and a half metres of muscle under a helmet. Laughs a lot, until he stops.",
   "file": "characters/mutant.glb",
-  "height": 2.351,
-  "triangles": 35179,
+  "height": 2.128,
+  "triangles": 35375,
   "animations": [
     {
       "name": "stance",
       "title": "Squares up",
       "source": "mutant/aSEQ13",
-      "duration": 1.6,
       "loop": false,
       "events": [],
-      "blend": 0.05
+      "blend": 0.05,
+      "duration": 1.6
     },
     {
       "name": "run",
       "title": "Chases",
       "source": "mutant/aSEQ4_CHASE",
-      "duration": 0.62,
       "loop": true,
       "events": [
         {
@@ -31,84 +30,84 @@
           "time": 0.5,
           "name": "step"
         }
-      ]
+      ],
+      "duration": 0.617
     },
     {
       "name": "reach",
       "title": "Reaches for the kid",
       "source": "mutant/aSEQ5_MKID",
-      "duration": 0.6,
       "loop": true,
-      "events": []
+      "events": [],
+      "duration": 0.6
     },
     {
       "name": "loom",
       "title": "Looms over the kid",
       "source": "mutant/aSEQ6_LEGS",
-      "duration": 2.3,
       "loop": false,
-      "events": []
+      "events": [],
+      "duration": 2.3
     },
     {
       "name": "surprise",
       "title": "Hears something",
       "source": "mutant/aANGRY",
-      "duration": 1.2,
       "loop": false,
       "events": [],
-      "blend": 0.02
+      "blend": 0.02,
+      "duration": 1.2
     },
     {
       "name": "turn",
       "title": "Turns round",
       "source": "mutant/aSEQ8",
-      "duration": 1.0,
       "loop": false,
-      "events": []
+      "events": [],
+      "duration": 1.0
     },
     {
       "name": "beaten",
       "title": "Stands, cut",
       "source": "mutant/gSEQ20_STAND",
-      "duration": 2.0,
       "loop": true,
-      "events": []
+      "events": [],
+      "duration": 2.0
     },
     {
       "name": "rise",
       "title": "Rises",
       "source": "mutant/aSEQ15",
-      "duration": 1.2,
       "loop": false,
       "events": [],
-      "blend": 0.1
+      "blend": 0.1,
+      "duration": 1.2
     },
     {
       "name": "roar",
       "title": "Roars",
       "source": "mutant/aSEQ17",
-      "duration": 1.0,
       "loop": false,
       "events": [
         {
           "time": 0.1,
           "name": "roar"
         }
-      ]
+      ],
+      "duration": 1.0
     },
     {
       "name": "laugh",
       "title": "Laughs",
       "source": "mutant/aSEQ21_LAUGH",
-      "duration": 0.7,
       "loop": true,
-      "events": []
+      "events": [],
+      "duration": 0.7
     },
     {
       "name": "cut",
       "title": "Cut through",
       "source": "mutant/aSEQ21_CUT",
-      "duration": 2.6,
       "loop": false,
       "events": [
         {
@@ -116,15 +115,16 @@
           "name": "cut"
         }
       ],
-      "blend": 0.03
+      "blend": 0.03,
+      "duration": 2.6
     },
     {
       "name": "dead",
       "title": "Lies dead",
       "source": "mutant/gSEQ22_BACK",
-      "duration": 2.0,
       "loop": true,
-      "events": []
+      "events": [],
+      "duration": 2.0
     }
   ]
 }
