@@ -16,6 +16,7 @@ at 36 m and beyond). The composition at the bottom of the crane (the 1996 frame 
 The street runs along +y away from the camera; the kid comes up it from the car, the mutant after him.
 """
 import math
+import os
 import random
 
 import bmesh
@@ -24,6 +25,7 @@ import bpy
 from core3d import masonry as B
 from sets import toonkit as T
 
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TITLE = 'The street'
 PAINTINGS = ['gSEQ3_LAYER1', 'gSEQ3_LAYER2', 'gSEQ3_LAYER3']
 
@@ -53,7 +55,7 @@ def materials(E):
     T.flat(E, 'cloth', '#2a3058')
     T.flat(E, 'win_lit', '#e8c060', unlit=True)
     T.flat(E, 'win_cold', '#8ab0e0', unlit=True)
-    T.flat(E, 'unlit_neon', '#ff4a8a', unlit=True)
+    T.flat(E, 'unlit_neon', '#ff3cb4', unlit=True)
     T.flat(E, 'unlit_lamp', '#f0f4ff', unlit=True)
     T.flat(E, 'unlit_lamp_y', '#ffe0a0', unlit=True)
     T.flat(E, 'shaft', '#8aa0d0', unlit=True, double=True)
@@ -128,12 +130,14 @@ def tenement(E, rnd):
     E.box((dx, y0 - 0.12, 1.25), (0.05, 0.08, 2.5), 'door_d')
     E.box((dx, y0 - 0.25, 3.55), (1.3, 0.3, 0.38), 'sign_box')
     E.box((dx, y0 - 0.41, 3.55), (1.1, 0.03, 0.22), 'unlit_lamp_y')
-    # the neon: WILDHOUSE in a script, tubes, in a dark frame on the wall
-    E.box((10.0, y0 - 0.2, 5.15), (14.6, 0.25, 1.75), 'sign_box')
-    E.box((10.0, y0 - 0.33, 5.15), (14.3, 0.03, 1.5), 'dark')
-    E.box((10.0, y0 - 0.36, 5.15), (14.0, 0.02, 1.36), 'unlit_neon')
-    E.box((10.0, y0 - 0.37, 5.15), (13.9, 0.02, 1.3), 'dark')
-    neon(E, 'Wildhouse', (3.3, y0 - 0.42, 4.62), 2.0)
+    # the neon over the bar: Wildhorse in pink glass tubes, in a dark frame on the wall, the frame's left
+    # edge where the picture of 1996 has it, its length the word's
+    w = neon(E, (3.25, y0 - 0.42), 4.6, 1.05)
+    cx, wid = 2.7 + (w + 1.1) / 2, w + 1.1
+    E.box((cx, y0 - 0.2, 5.15), (wid + 0.6, 0.25, 1.75), 'sign_box')
+    E.box((cx, y0 - 0.33, 5.15), (wid + 0.3, 0.03, 1.5), 'dark')
+    E.box((cx, y0 - 0.36, 5.15), (wid, 0.02, 1.36), 'unlit_neon')
+    E.box((cx, y0 - 0.37, 5.15), (wid - 0.1, 0.02, 1.3), 'dark')
     # upper floors: dark, windows, a fire escape, up to the roof at 24 m
     E.box(((x0 + x1) / 2, (y0 + y1) / 2 + 0.3, 16.0), (x1 - x0, y1 - y0, 16.0), 'tenement')
     for fl in range(6):
@@ -203,28 +207,35 @@ def lamp_post(E, c):
     E.box((x - 0.9, y - 0.1, z + 11.75), (0.4, 0.22, 0.14), 'post')
 
 
-def neon(E, text, c, size):
-    """A neon sign: the letters' outlines as glowing tubes (a script font, beveled with no fill)."""
-    cu = bpy.data.curves.new('neon', 'FONT')
-    cu.body = text
-    cu.font = bpy.data.fonts.load('/System/Library/Fonts/Supplemental/SnellRoundhand.ttc', check_existing=True)
-    cu.size = size
-    cu.fill_mode = 'NONE'
-    cu.bevel_depth = 0.035
-    cu.bevel_resolution = 2
-    cu.resolution_u = 6
+def neon(E, left, base, height):
+    """The neon: glass tubes bent along the centre lines of the letters (tools/trace/neon.py: "Wildho" from
+    the lit picture of 1996, "rse" in the same hand), `height` metres from the top of the l to the baseline,
+    the first letter's left at `left`, the baseline at `base` (x, y, z)."""
+    import json
+    with open(os.path.join(ROOT, 'assets', 'vector', 'neon.json')) as f:
+        v = json.load(f)
+    x0, y0, x1, yb = v['box']
+    k = height / (yb - y0)
+    cu = bpy.data.curves.new('neon', 'CURVE')
+    cu.dimensions = '3D'
+    cu.bevel_depth = v['width'] / 2 * k
+    cu.bevel_resolution = 3
+    cu.use_fill_caps = True
+    for line in v['lines']:
+        sp = cu.splines.new('POLY')
+        sp.points.add(len(line) - 1)
+        for pt, (px, py) in zip(sp.points, line):
+            pt.co = (left[0] + (px - x0) * k, left[1], base - (py - yb) * k, 1.0)
     ob = bpy.data.objects.new('neon', cu)
     bpy.context.scene.collection.objects.link(ob)
-    ob.rotation_euler = (math.radians(90), 0, 0)
-    ob.location = c
     dg = bpy.context.evaluated_depsgraph_get()
     me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
-    me.transform(ob.matrix_world)
     bpy.data.objects.remove(ob)
     me.materials.append(E.mats['unlit_neon'][0])
     out = bpy.data.objects.new('neon', me)
     bpy.context.scene.collection.objects.link(out)
     E.extra.append(out)
+    return (x1 - x0) * k
 
 
 def overpass(E, rnd):
