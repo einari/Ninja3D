@@ -18,6 +18,11 @@ const params = new URLSearchParams(location.hash.slice(1).replace(/&/g, '&'));
 const START_S = params.has('t') ? Number(params.get('t')) : null;
 const FREEZE = params.has('freeze');
 const LOW = params.has('low');
+/**
+ * `#freeze&moving`: frozen, but drawn alternately one frame (1/60 s) before the moment and at it, so the
+ * motion blur has motion to smear: how a still shows the blur of a running shot (compare.ts BLUR=1).
+ */
+const MOVING = FREEZE && params.has('moving');
 
 const overlay = document.getElementById('start')!;
 const status = document.getElementById('status')!;
@@ -103,15 +108,25 @@ function seek(timeMs: number): void {
   runner = createRunner(graphics);
   runner.advanceTo(target);
   clock.restartAt(target);
+  if (MOVING) {
+    beforeAt = target - 1000 / 60;
+    before = createRunner(graphics);
+    before.advanceTo(beforeAt);
+  }
 }
+let before: ReturnType<typeof createRunner> | undefined;
+let beforeAt = 0;
+let odd = false;
 
 function frame(): void {
   const now = performance.now();
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
-  const time = clock.now();
-  runner.advanceTo(time);
-  const m = runner.m;
+  odd = !odd;
+  const r = MOVING && odd && before ? before : runner;
+  const time = r === runner ? clock.now() : beforeAt;
+  if (r === runner) runner.advanceTo(time);
+  const m = r.m;
   if (!isMusicStarted && m.musicStartMs !== null && time >= m.musicStartMs) startMusic(time, m.musicStartMs);
   const frac = Math.max(0, Math.min(1, (time - m.time) / TICK_MS));
   try {
@@ -135,13 +150,17 @@ async function boot(): Promise<void> {
   await Promise.all(SET_IDS.map((id) => sets.load(id).catch((e: Error) => console.warn(`set ${id}: ${e.message}`))));
   await music;
   const actors = { ninja: new Actor(ninja), kid: new Actor(kid), mutant: new Actor(mutant), mutantTop: new Actor(mutant, 'mutant-top') };
-  for (const a of Object.values(actors)) stage.castShadows(a.meshes);
+  for (const a of Object.values(actors)) {
+    stage.castShadows(a.meshes);
+    stage.lightPeople(a.meshes);
+  }
   for (const s of SET_IDS) {
     const set = sets.get(s);
     if (set) stage.castShadows(set.meshes.filter((m) => !/noshadow/.test(m.name)));
   }
   const fx = new Effects(stage.scene, graphics);
   const logos = await loadLogos(stage.scene);
+  if (params.has('cam')) stage.override = params.get('cam')!.split(',').map(Number);
   director = new Director(SHOTS(graphics), { stage, sets, fx, logos, ...actors });
   addEventListener('resize', () => stage.engine.resize());
 }

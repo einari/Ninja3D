@@ -59,15 +59,34 @@ export class Sets {
     return set;
   }
 
-  /** Switch to a set (or to none). */
-  use(id: string | null): LoadedSet | undefined {
+  /**
+   * Switch to a set (or to none). Pieces named `only_<shot>_…` in Blender stand only in the shots that ask
+   * for them, `not_<shot>_…` in all others: the paintings of 1996 are not one consistent place, and a painting may put a roof in front of
+   * its camera where another painting has the open alley.
+   */
+  use(id: string | null, ...only: string[]): LoadedSet | undefined {
     const next = id ? this.all.get(id) : undefined;
-    if (next === this.current) return next;
-    this.current?.root.setEnabled(false);
-    next?.root.setEnabled(true);
-    this.current = next;
+    const key = only.join(',');
+    if (next !== this.current) {
+      this.current?.root.setEnabled(false);
+      next?.root.setEnabled(true);
+      this.current = next;
+      this.only = null;
+    }
+    if (next && this.only !== key) {
+      this.only = key;
+      for (const m of next.meshes) {
+        const name = `${m.name} ${m.parent?.name ?? ''}`;
+        const yes = /(?:^|\W)only_([a-z]+)/.exec(name)?.[1];
+        const no = /(?:^|\W)not_([a-z]+)/.exec(name)?.[1];
+        if (yes) m.setEnabled(only.includes(yes));
+        if (no) m.setEnabled(!only.includes(no));
+      }
+    }
     return next;
   }
+
+  private only: string | null = null;
 
   get(id: string): LoadedSet | undefined {
     return this.all.get(id);

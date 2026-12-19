@@ -2,7 +2,7 @@
 // Babylon coordinates: the door is at z = -8, the open end at z = +26; actors with yaw 0 face +z.
 import { Plane, Quaternion, StandardMaterial, Texture, Vector3 } from '@babylonjs/core';
 import {
-  aSEQ12_NINJA, aSEQ21_CUT, aSEQ9_NINJA, aSEQ22_NINJA,
+  aSEQ12_NINJA, aSEQ21_CUT, aSEQ4_CHASE, aSEQ9_NINJA, aSEQ22_NINJA,
 } from '../demo/files.ts';
 import { animShare, clamp, mix, pictureOf, runShare, smooth } from './progress.ts';
 import type { Ctx, Shot } from './shot.ts';
@@ -12,8 +12,8 @@ const NIGHT = { sky: '#05061a', fog: 0.012, fogColor: '#2a3262', key: [0.35, -0.
   rimColor: '#9ab0ff', rimPower: 2.0, ambient: '#4a5490', ground: '#10101c', ambientPower: 0.95, exposure: 1.1, grain: 0 };
 
 /** The alley at night, its door lamp on. */
-function alley(c: Ctx, extra: Partial<Parameters<Ctx['stage']['look']>[0]> = {}): void {
-  c.sets.use('alley');
+function alley(c: Ctx, extra: Partial<Parameters<Ctx['stage']['look']>[0]> = {}, ...only: string[]): void {
+  c.sets.use('alley', ...only);
   c.stage.look({ ...NIGHT, ...extra });
   const lamp = c.sets.mark('alley', 'door_lamp', [0, 3.08, -7.35]);
   c.stage.lamp.position.copyFrom(lamp);
@@ -29,32 +29,53 @@ function camera(c: Ctx, name: string, fov: number, offset = V(0, 0, 0)): void {
   c.stage.shoot(pos, look, fov);
 }
 
-/** Where a walker is between two points, `s` 0..1 */
-function along(a: Vector3, b: Vector3, s: number): Vector3 {
-  return Vector3.Lerp(a, b, clamp(s));
+type Key = [number, number, number];
+
+/** A point on a path of [picture, x, z] keys (Babylon ground axes), with its heading; undefined outside it. */
+function path(keys: Key[], p: number): { x: number; z: number; yaw: number } | undefined {
+  if (p < keys[0]![0] || p > keys[keys.length - 1]![0]) return undefined;
+  const at = (q: number): [number, number] => {
+    let i = 0;
+    while (i < keys.length - 2 && q > keys[i + 1]![0]) i++;
+    const [p0, x0, z0] = keys[i]!;
+    const [p1, x1, z1] = keys[i + 1]!;
+    const u = clamp((q - p0) / (p1 - p0));
+    return [mix(x0, x1, u), mix(z0, z1, u)];
+  };
+  const [x, z] = at(p);
+  const [x1, z1] = at(Math.max(keys[0]![0], p - 0.3));
+  const [x2, z2] = at(Math.min(keys[keys.length - 1]![0], p + 0.3));
+  return { x, z, yaw: Math.atan2(x2 - x1, z2 - z1) };
 }
 
-const yawTo = (from: Vector3, to: Vector3): number => Math.atan2(to.x - from.x, to.z - from.z);
-
-/** aSEQ4_CHASE (28 pictures, 6 ticks each): the kid runs for the door, the mutant behind him. */
+/**
+ * aSEQ4_CHASE (28 pictures, 6 ticks each) over gSEQ4_LAYER1/2: from the side street on the left the kid
+ * sprints along the foot of the end wall towards the lit door, the mutant lunging in after him; both
+ * vanish behind the low roof in front on the right. The camera is fitted to the painting (the vents, the
+ * door, the drainpipe line up with OVERLAY=1); the paths are the sprites' feet, put down on the ground
+ * from that camera (picture, x, z).
+ */
+const KID_RUN: Key[] = [[-0.5, -8.9, -5.8], [0, -8.6, -5.7], [3, -6.0, -4.9], [7, -3.9, -4.45], [11, -2.35, -4.7], [15, -0.65, -5.2], [19, 0.8, -6.2], [21, 1.5, -6.7], [27, 3.6, -7.3]];
+// (the mutant's pictures reach forward with his arms: his feet are 0.4 m behind the middle of them)
+const MUTANT_RUN: Key[] = [[11.5, -9.0, -5.5], [13, -7.2, -5.0], [15, -4.9, -4.6], [17, -3.7, -4.55], [19, -2.1, -4.55], [21, -0.55, -4.6], [22, -0.05, -4.8], [24, 1.05, -5.6], [26, 1.6, -5.9], [27.5, 1.8, -6.0]];
 const chase: Shot = {
   scenes: ['chase'],
   update(c) {
-    alley(c, { blur: 1.2 });
-    camera(c, 'chase', 0.78);
-    const s = runShare(c.m, c.frac);
-    // as in aSEQ4_CHASE: in from the left, across in front of the door, behind the low roof on the right
-    const start = V(-3.6, 0, -0.2);
-    const corner = V(-0.8, 0, -3.2);
-    const door = V(2.8, 0, -5.8);
-    const kidAt = (u: number): Vector3 => (u < 0.6 ? along(start, corner, u / 0.6) : along(corner, door, (u - 0.6) / 0.4));
-    const k = kidAt(s * 1.12);
-    c.kid.show().place(k.x, 0, k.z, yawTo(k, kidAt(Math.min(1, s * 1.12 + 0.05)) ) || 1.2).pose('run', s * 2.94 / 0.42, c.dt);
-    const u = (s - 0.32) * 1.35;
-    if (u > 0) {
-      const p = kidAt(u);
-      c.mutant.show().place(p.x, 0, p.z, yawTo(p, kidAt(Math.min(1, u + 0.05))) || 1.2, 1.0).pose('run', s * 2.94 / 0.62, c.dt);
-    }
+    alley(c, { blur: 1.0, fill: 1.2, exposure: 1.35 }, 'chase');
+    camera(c, 'chase', 1.152);
+    const pic = Math.max(0, pictureOf(c.frame, aSEQ4_CHASE, 28));
+    // a key is where a picture shows him, at the middle of its six ticks
+    const p = pic - 0.5 + clamp((c.m.aSub + c.frac) / Math.max(1, c.m.aTicksPer));
+    const t = c.ticks / 57.1;
+    // drawn bigger than the place they run in, as in the pictures
+    // sprinting: a stride every 0.34 s for the kid, the mutant's longer ones a little slower
+    const k = path(KID_RUN, p);
+    if (k) c.kid.show().place(k.x, 0, k.z, k.yaw, 1.15).pose('run', t / 0.34, c.dt);
+    else c.kid.show(false);
+    const m = path(MUTANT_RUN, p);
+    // he slows by the door: the last pictures are him pulling up, reaching
+    if (m) c.mutant.show().place(m.x, 0, m.z, m.yaw, 1.2).pose('run', (t - 0.2) / mix(0.42, 0.7, smooth(24, 27, p)), c.dt);
+    else c.mutant.show(false);
   },
 };
 

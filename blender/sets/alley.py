@@ -74,7 +74,7 @@ def build(E):
         E.box((x, BACK + 0.3 + rnd.uniform(-0.03, 0.03), h / 2), (0.2, 0.05, h), 'fence', rot=(rnd.uniform(-3, 3), rnd.uniform(-4, 4), 0))
     E.box_mm((2.0, BACK + 0.36, 0.5), (WIDTH, BACK + 0.42, 0.62), 'board')
     E.box_mm((2.0, BACK + 0.36, 1.9), (WIDTH, BACK + 0.42, 2.02), 'board')
-    E.box_mm((2.0, BACK + 3, 0), (WIDTH + 1, BACK + 8, 8), 'void', solid=False)
+    E.box_mm((2.0, BACK + 3, 0), (WIDTH + 1, BACK + 8, 8), 'stucco_dark', solid=False)     # a house in the dark behind it
     K.barrel(E, (2.6, BACK - 0.5, 0))
     K.barrel(E, (3.25, BACK - 0.35, 0))
     K.barrel(E, (2.95, BACK - 0.95, 0), mat='steel')
@@ -98,10 +98,23 @@ def build(E):
     E.box_mm((-WIDTH - 1.0, END, 0), (-WIDTH, 2.2, 10), 'stucco')
     E.box_mm((-WIDTH - 1.2, END, 10), (-WIDTH, 2.2, 10.4), 'dressed')
     K.drainpipe(E, -WIDTH + 0.15, -8.0, 0, 10)
-    # the big corner pillar where the street opens on the left (gSEQ4_LAYER1)
-    E.box_mm((-WIDTH - 0.9, 2.2, 0), (-WIDTH + 0.5, 3.4, 10.5), 'dressed')
-    E.box_mm((-WIDTH - 1.0, 2.1, 0), (-WIDTH + 0.6, 3.5, 0.6), 'dressed')
-    K.drainpipe(E, -WIDTH + 0.65, 2.6, 0, 10.5)
+    # the big corner pillar where the street opens on the left (gSEQ8_BACK). The chase's camera does not have
+    # it (`not_chase`): the kid runs in from the side street in front of the building there.
+    E.mats['not_chase_pillar'] = E.mats['dressed']
+    E.box_mm((-WIDTH - 0.9, 2.2, 0), (-WIDTH + 0.5, 3.4, 10.5), 'not_chase_pillar')
+    E.box_mm((-WIDTH - 1.0, 2.1, 0), (-WIDTH + 0.6, 3.5, 0.6), 'not_chase_pillar')
+    E.cyl((-WIDTH + 0.65, 2.6, 0.25), (-WIDTH + 0.65, 2.6, 10.5), 0.07, 'not_chase_pillar', segs=10)
+    # gSEQ4_LAYER1: across the side street the building steps out of the end wall, its lit face with panels,
+    # its side in shadow back to the drainpipe on the end wall. Only the chase sees it.
+    E.mats['only_chase_front'] = E.mats['stucco']
+    E.mats['only_chase_dressed'] = E.mats['dressed']
+    E.box_mm((-16.0, 6.0, 0), (-5.45, BACK, 13.0), 'only_chase_front')
+    E.box_mm((-16.0, 5.85, 0), (-5.3, 6.1, 0.5), 'only_chase_dressed')
+    E.box_mm((-16.0, 5.8, 9.6), (-5.3, 6.1, 10.0), 'only_chase_dressed')
+    for x in (-12.0, -9.0, -6.6):
+        E.box_mm((x, 5.92, 2.2), (x + 1.4, 6.0, 4.0), 'only_chase_dressed')
+        E.box_mm((x, 5.92, 5.0), (x + 1.4, 6.0, 7.6), 'only_chase_dressed')
+    E.box_mm((-5.75, 5.85, 0), (-5.45, 6.0, 13.0), 'only_chase_dressed')
     # the street beyond the pillar, with a wrecked car (gSEQ8_BACK)
     E.box_mm((-WIDTH - 14, 3.4, 0), (-WIDTH - 12, BACK + 4, 12), 'stucco_dark')
     car(E, (-WIDTH - 6.0, 5.6, 0), rnd)
@@ -113,9 +126,15 @@ def build(E):
         E.box_mm((x0, END - 0.9, 1.6), (x1, END + 1.5, 1.9), 'dressed')
     K.sewer_arch(E, 2.9, END + 1.6, 0.8, 0.5)
 
-    # --- the dark mass in the foreground on the right of the chase painting (gSEQ4_LAYER1): a low roof
-    E.box_mm((1.4, -0.6, 0), (WIDTH, 3.2, 2.3), 'stucco_dark')
-    E.box_mm((1.3, -0.7, 2.3), (WIDTH, 3.3, 2.5), 'dressed')
+    # --- the dark mass in the foreground on the right of the chase painting (gSEQ4_LAYER2): a low roof the
+    # runners vanish behind. Only the chase's camera has it (render/sets.ts: `only_`); its edges are where the
+    # painting has them, seen from cam_chase (fitted with compare.ts OVERLAY=1).
+    from sets import toonkit as T
+    T.flat(E, 'only_chase_roof', '#0a0a3c')
+    T.flat(E, 'only_chase_ledge', '#1c1e5c')
+    roof = [(-0.23, 2.75), (2.3, 1.46), (5.6, -0.22), (5.6, 9.7)]
+    E.prism(roof, 0.0, 1.38, 'only_chase_roof')
+    E.prism([(-0.33, 2.70), (2.25, 1.36), (5.6, -0.34), (5.6, 9.8), (-0.33, 2.78)], 1.38, 1.5, 'only_chase_ledge')
 
     # --- junk along the walls
     for (x, y, s) in ((-4.3, -10, 0.55), (4.2, -17, 0.7), (-4.4, -20, 0.5)):
@@ -137,7 +156,7 @@ def build(E):
     E.marker('at_center', (0, -2.0, 0))
     E.marker('at_end', (0, END + 3, 0))
     shots = {
-        'chase': ((-3.0, -6.5, 4.6), (0.2, BACK, 0.4), 50),
+        'chase': ((-0.9, -2.0, 3.45), (-0.9, BACK, 2.03), 66),
         'caught': ((1.0, BACK - 5.4, 1.5), (2.2, BACK, 1.9), 52),
         'legs': ((0.7, -6.0, 0.35), (0.2, BACK, 2.0), 58),
         'above': ((0.8, BACK - 8.5, 7.0), (-0.6, BACK - 0.5, 0.2), 52),

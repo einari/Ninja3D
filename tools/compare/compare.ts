@@ -2,7 +2,8 @@
 // story, framing and timing. The left half is rendered headless from the demo of 1996 itself (no capture,
 // no browser); the right half is a screenshot of the 3D app frozen at that moment.
 //   node tools/compare/compare.ts [out.png] [seconds... | scene[:n]...]     (needs `yarn dev` running)
-// A scene name (from raw/timeline.json) stands for n moments spread evenly through it (default 6): frame by
+// BLUR=1: the still drawn in motion (`#moving`), so the motion blur shows; HASH='cam=…' adds URL options;
+// W=640 makes bigger pictures. A scene name (from raw/timeline.json) stands for n moments spread evenly through it (default 6): frame by
 // frame checks of one scene, e.g. `compare.ts /tmp/chase.png chase:8`.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -26,8 +27,8 @@ const expand = (a: string): number[] => {
 const MOMENTS = args.length ? args.flatMap(expand) : [-12, 3, 31, 45, 55, 58.5, 61, 66, 72, 78, 82.5, 86, 95, 101, 105, 111, 112.6, 113.7, 119.5, 122.5, 126, 133, 150];
 const URL_BASE = process.env.URL ?? 'http://localhost:5190/';
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const W = 400;
-const H = 300;
+const W = Number(process.env.W ?? 400);
+const H = (W * 3) / 4;
 
 const graphics = new Uint8Array(readFileSync(new URL('assets/original/NINJA2.000', root)));
 
@@ -77,7 +78,7 @@ const rows: Uint8Array[] = [];
 try {
   for (const s of MOMENTS) {
     const page = await browser.newPage();
-    await page.goto(`${URL_BASE}#t=${s}&freeze`, { waitUntil: 'load' });
+    await page.goto(`${URL_BASE}#t=${s}&freeze${process.env.BLUR ? '&moving' : ''}${process.env.HASH ? `&${process.env.HASH}` : ''}`, { waitUntil: 'load' });
     await page.waitForFunction('window.ninja3d && ninja3d.ready', { timeout: 60000, polling: 100 });
     await new Promise((r) => setTimeout(r, 2500));
     const shot = Buffer.from(await page.screenshot({ type: 'png' }));

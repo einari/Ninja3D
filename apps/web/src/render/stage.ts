@@ -16,7 +16,7 @@ import {
   Vector3,
   type AbstractMesh,
 } from '@babylonjs/core';
-import { Toon } from './toon.ts';
+import { mouthsFirst, Toon } from './toon.ts';
 
 /** How a shot wants the picture to look. Every value has a default; a shot sets what differs. */
 export interface Look {
@@ -43,6 +43,11 @@ export interface Look {
   grain: number;
   /** Motion blur of what moves fast (runners, the flying logo), as 1996's MotionBlurr trails: 0 off */
   blur?: number;
+  /**
+   * A light from the camera on the people only: the sprites of 1996 are drawn lit, bright against the dark
+   * paintings, whatever the light of the place. 0 off; its colour is the key's.
+   */
+  fill?: number;
 }
 
 const DEFAULT: Look = {
@@ -65,10 +70,14 @@ export class Stage {
   readonly ambient: HemisphericLight;
   /** A light a shot may put anywhere (a lamp, the kiosk, lightning) */
   readonly lamp: PointLight;
+  /** The light on the people only (`Look.fill`), from the camera's side */
+  readonly fill: DirectionalLight;
   readonly shadows: ShadowGenerator;
   readonly glow: GlowLayer;
   readonly motion: MotionBlurPostProcess;
   readonly pipeline: DefaultRenderingPipeline;
+  /** `#cam=px,py,pz,tx,ty,tz,fov` in the URL: the camera held there, whatever the shot says (for fitting cameras) */
+  override: number[] | null = null;
   /** The look now in force */
   current: Look = { ...DEFAULT };
   /** Black (0) to normal (1), from the palette fades of 1996 */
@@ -85,6 +94,7 @@ export class Stage {
     scene.clearColor = new Color4(0, 0, 0, 1);
     scene.fogMode = Scene.FOGMODE_EXP2;
     scene.ambientColor = new Color3(0.1, 0.1, 0.12);
+    mouthsFirst(scene);
 
     this.camera = new UniversalCamera('camera', new Vector3(0, 1.6, 6), scene);
     this.camera.minZ = 0.05;
@@ -102,6 +112,9 @@ export class Stage {
     this.lamp = new PointLight('lamp', new Vector3(0, 3, 0), scene);
     this.lamp.intensity = 0;
     this.lamp.range = 30;
+    this.fill = new DirectionalLight('fill', new Vector3(0, -0.3, -1), scene);
+    this.fill.intensity = 0;
+    this.fill.includedOnlyMeshes = [];
 
     this.shadows = new ShadowGenerator(low ? 1024 : 2048, this.key);
     this.shadows.usePercentageCloserFiltering = true;
@@ -170,6 +183,8 @@ export class Stage {
     this.ambient.intensity = o.ambientPower;
     this.pipeline.bloomWeight = o.bloom;
     this.motion.motionStrength = o.blur ?? 0;
+    this.fill.intensity = o.fill ?? 0;
+    this.fill.diffuse = Color3.FromHexString(o.keyColor).add(new Color3(0.25, 0.25, 0.25));
     this.pipeline.bloomThreshold = 0.7;
     const ip = this.pipeline.imageProcessing;
     ip.exposure = o.exposure;
@@ -190,10 +205,17 @@ export class Stage {
 
   /** Point the camera from `pos` at `target`, with a vertical field of view in radians. */
   shoot(pos: Vector3, target: Vector3, fov = 0.8, roll = 0): void {
+    const o = this.override;
+    if (o) [pos, target, fov] = [new Vector3(o[0], o[1], o[2]), new Vector3(o[3], o[4], o[5]), o[6] ?? fov];
     this.camera.position.copyFrom(pos);
     this.camera.setTarget(target);
     this.camera.fov = fov;
     this.camera.rotation.z = roll;
+  }
+
+  /** The people the fill light lights. */
+  lightPeople(meshes: AbstractMesh[]): void {
+    this.fill.includedOnlyMeshes.push(...meshes);
   }
 
   castShadows(meshes: AbstractMesh[]): void {
@@ -202,6 +224,12 @@ export class Stage {
 
   /** Called once a frame after the shot has done its work. */
   present(): void {
+    if (this.fill.intensity > 0) {
+      // from over the camera's left shoulder, a little above, as the sprites are lit
+      const f = this.camera.getForwardRay(1).direction;
+      const r = Vector3.Cross(f, Vector3.Up()).normalize();
+      this.fill.direction = f.add(r.scale(0.45)).add(new Vector3(0, -0.45, 0)).normalize();
+    }
     const b = Math.max(0, Math.min(1, this.brightness));
     const f = Math.max(0, Math.min(1, this.flash));
     if (f > 0.001) {
