@@ -32,10 +32,22 @@ export const Toon = {
   /** A specular highlight is a hard spot of this strength above this level */
   specEdge: 0.45,
   specLevel: 0.35,
+  /**
+   * The people are cels (`ToonOptions.cel`): the light of the place only says which tone a spot gets; the
+   * tones themselves are the character's own colours (lit: the albedo, then these shares of it), times the
+   * shot's `tint`. A sprite of 1996 has the same colours on every background.
+   */
+  // (1996 paints two tones and a rare highlight: the main tone is the colour itself, the shadow about 0.6 of it
+  // on the screen, 0.36 in linear light)
+  celDark: 0.36,
+  celMid: 0.9,
+  tint: new Color3(1, 1, 1),
+  /** Added to the people's colours after the tint (`Look.castAdd`) */
+  add: new Color3(0, 0, 0),
 };
 
 class ToonPlugin extends MaterialPluginBase {
-  constructor(material: StandardMaterial) {
+  constructor(material: StandardMaterial, readonly cel = false) {
     super(material, 'Toon', 300, undefined, true, true);
   }
 
@@ -52,8 +64,10 @@ class ToonPlugin extends MaterialPluginBase {
       ubo: [
         { name: 'toonA', size: 4, type: 'vec4' },
         { name: 'toonB', size: 4, type: 'vec4' },
+        { name: 'toonC', size: 4, type: 'vec4' },
+        { name: 'toonD', size: 4, type: 'vec4' },
       ],
-      fragment: 'uniform vec4 toonA; uniform vec4 toonB;',
+      fragment: 'uniform vec4 toonA; uniform vec4 toonB; uniform vec4 toonC; uniform vec4 toonD;',
     };
   }
 
@@ -61,6 +75,13 @@ class ToonPlugin extends MaterialPluginBase {
     const r = Math.max(1e-3, Toon.ref);
     ubo.updateFloat4('toonA', Toon.edge1 * r, Toon.edge2 * r, Toon.soft * r, Toon.dark * r);
     ubo.updateFloat4('toonB', Toon.mid * r, Toon.lit * r, Toon.specEdge, Toon.specLevel);
+    if (this.cel) {
+      // the same edges; the levels are shares of the albedo, and the light's colour is not used
+      ubo.updateFloat4('toonA', Toon.edge1 * r, Toon.edge2 * r, Toon.soft * r, Toon.celDark);
+      ubo.updateFloat4('toonB', Toon.celMid, 1, Toon.specEdge, Toon.specLevel);
+    }
+    ubo.updateFloat4('toonC', Toon.tint.r, Toon.tint.g, Toon.tint.b, this.cel ? 1 : 0);
+    ubo.updateFloat4('toonD', Toon.add.r, Toon.add.g, Toon.add.b, 0);
   }
 
   override getCustomCode(shaderType: string): Record<string, string> | null {
@@ -75,13 +96,14 @@ class ToonPlugin extends MaterialPluginBase {
           float q = toonA.w
             + (toonB.x - toonA.w) * smoothstep(toonA.x - w, toonA.x + w, tL)
             + (toonB.y - toonB.x) * smoothstep(toonA.y - w, toonA.y + w, tL);
-          diffuseBase = tC * q;
+          diffuseBase = toonC.w > 0.5 ? toonC.rgb * q : tC * q;
 #ifdef SPECULARTERM
           float sL = dot(specularBase, vec3(0.3333));
           specularBase = vec3(smoothstep(toonB.z - 0.03, toonB.z + 0.03, sL) * toonB.w);
 #endif
         }
         aggShadow=aggShadow/numLights;`,
+      CUSTOM_FRAGMENT_BEFORE_FOG: 'if (toonC.w > 0.5) color.rgb += toonD.rgb;',
     };
   }
 }
@@ -96,6 +118,8 @@ export interface ToonOptions {
   shine?: number;
   /** Shows its own colours this much even unlit (clouds, painted skies) */
   glow?: number;
+  /** A cel: its own colours whatever the light (the people) */
+  cel?: boolean;
 }
 
 /** A cel-shaded StandardMaterial with the colours and textures of a glTF material. */
@@ -129,7 +153,7 @@ export function toonify(src: Material, scene: Scene, o: ToonOptions = {}): Stand
     }
     if (o.shine) m.specularColor = new Color3(1, 1, 1).scale(o.shine);
     m.specularPower = 48;
-    new ToonPlugin(m);
+    new ToonPlugin(m, !!o.cel);
   }
   return m;
 }
@@ -143,7 +167,7 @@ export function ownMaterials(meshes: AbstractMesh[], suffix: string): void {
     let c = made.get(src);
     if (!c) {
       c = src.clone(`${src.name}${suffix}`) ?? src;
-      if (c !== src && c instanceof StandardMaterial && src.pluginManager?.getPlugin('Toon') && !c.pluginManager?.getPlugin('Toon')) new ToonPlugin(c);
+      if (c !== src && c instanceof StandardMaterial && src.pluginManager?.getPlugin('Toon') && !c.pluginManager?.getPlugin('Toon')) new ToonPlugin(c, (src.pluginManager.getPlugin('Toon') as ToonPlugin).cel);
       made.set(src, c);
     }
     mesh.material = c;

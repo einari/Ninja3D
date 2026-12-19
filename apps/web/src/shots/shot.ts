@@ -41,3 +41,9 @@ export interface Shot {
   /** Which colour bank's fade dims the picture (default 0, the backdrop's) */
   fadeBank?: number;
 }
+
+/**
+ * The ninja's colours where 1996 draws him purple-black instead of navy: against the storm (aSEQ1_NINJA,
+ * #1f0023 and #270f2b, the red #470000), on the tower and in the close-ups of the fight (aSEQ14, aSEQ16).
+ */
+export const PURPLE: { cast: [number, number, number]; castAdd: [number, number, number] } = { cast: [0.55, 1, 0.6], castAdd: [0.1, 0.045, 0.075] };

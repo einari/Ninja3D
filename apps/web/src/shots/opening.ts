@@ -1,7 +1,7 @@
 // The opening: the two silent title cards, the ninja on the wasteland, the NINJA logo flying away.
 import { Vector3 } from '@babylonjs/core';
 import { clamp, drawOf, mix, smooth } from './progress.ts';
-import type { Shot } from './shot.ts';
+import { PURPLE, type Shot } from './shot.ts';
 
 const V = (x: number, y: number, z: number): Vector3 => new Vector3(x, y, z);
 
@@ -10,19 +10,23 @@ const titles: Shot = {
   scenes: ['melon', '2035'],
   update(c) {
     const id = c.frame.scene === 'melon' ? 'melonscoop' : 'year2035';
-    const logo = c.logos[id].show().glow(0.05);
+    // the cards of 1996 are flat colour on black, every line of them readable: the lettering lights itself,
+    // the lamp only adds a sheen as it passes
+    const logo = c.logos[id].show().glow(0.75);
     // a fade of 130 retraces up, a hold, 130 down: the turn follows the scene's own tick count
     const length = c.frame.scene === 'melon' ? 260 * 2 / 2 + 140 + 260 : 260 + 70 + 260;
     const s = clamp(c.ticks / length);
-    logo.root.position.set(0, 0, mix(-1.2, 0.4, s));
-    logo.root.rotation.set(mix(0.12, -0.04, s), mix(-0.5, 0.35, s), 0);
-    c.stage.look({ sky: '#000000', fog: 0, key: [-0.4, -0.3, -1], keyColor: '#ffffff', keyPower: 3.2, rimColor: '#6a8aff', rimPower: 2,
-      ambient: '#20283c', ambientPower: 0.5, bloom: 0, vignette: 3 });
-    c.stage.shoot(V(0, 0, 4.4), V(0, 0, 0), 0.75);
+    logo.root.position.set(0, 0, mix(-0.5, 0.3, s));
+    // (a slow turn of a few degrees: at half a radian the small lines closed up and could not be read)
+    logo.root.rotation.set(mix(0.05, -0.02, s), mix(-0.16, 0.12, s), 0);
+    c.stage.look({ sky: '#000000', fog: 0, key: [-0.4, -0.3, -1], keyColor: '#ffffff', keyPower: 2.2, rimColor: '#6a8aff', rimPower: 1,
+      ambient: '#20283c', ambientPower: 0.5, bloom: 0, vignette: 0.6, contrast: 1.0, grain: 0 });
+    // as big on the screen as the card of 1996
+    c.stage.shoot(V(0, 0, 3.65), V(0, 0, 0), 0.75);
     // a light sweeps across the letters
     c.stage.lamp.position.set(mix(-5, 5, s), 1.2, 2.2);
     c.stage.lamp.diffuse.set(1, 0.9, 0.8);
-    c.stage.lamp.intensity = 6;
+    c.stage.lamp.intensity = 2.5;
     c.stage.lamp.range = 12;
   },
 };
@@ -66,9 +70,9 @@ const intro: Shot = {
     const near = drawOf(c.frame, 2)?.x ?? 0;
     const lightning = c.stage.flash;
     c.stage.flash = 0;
-    c.stage.look({ sky: '#04051a', fog: 0.00035, fogColor: '#1a2452', key: [0.35, -0.45, -1], keyColor: '#a4aadc', keyPower: 1.25 + lightning * 6,
-      rimColor: '#ff5a8a', rimPower: 1.4 + lightning * 3, ambient: '#3a4a90', ambientPower: 0.55 + lightning * 1.5,
-      exposure: 1.1, contrast: 1.15, bloom: 0.35, grain: 0, vignette: 1.5 });
+    c.stage.look({ sky: '#04051a', fog: 0.00012, fogColor: '#1a2452', key: [0.35, -0.45, -1], keyColor: '#a4aadc', keyPower: 0.85 + lightning * 6,
+      rimColor: '#ff5a8a', rimPower: 1.4 + lightning * 3, ambient: '#2c3878', ambientPower: 0.36 + lightning * 1.5,
+      exposure: 1.1, contrast: 1.15, bloom: 0.35, grain: 0, vignette: 1.5, near: 0.2, far: 30000, ...PURPLE });
     // Blender azimuth (from +x towards +y) of the camera's axis: pans right as the far layer scrolls
     const az = END_YAW + (358 - far) / F;
     const dir = (a: number): Vector3 => V(Math.cos(a), 0, -Math.sin(a));
@@ -78,13 +82,16 @@ const intro: Shot = {
     look.y += 100 * Math.tan(0.042);
     c.stage.shoot(pos, look, FOV);
     c.stage.aimRim(V(0, 1.2, 0));
-    c.ninja.show().place(0, 0.02, 0, Math.atan2(330, -1900)).pose('stand', c.ticks / 57.1 / 3.6, c.dt);
+    c.ninja.show().place(0, 0.02, 0, Math.atan2(330, -1900) + 0.3).pose('stand', c.ticks / 57.1 / 3.6, c.dt);
     // the storm: volumetric clouds, the moonlight through the four breaks of the painting
     const storm = c.fx.storm.show();
     storm.time = c.m.time / 1000;
     storm.flash = lightning;
-    storm.haze.set(0.07, 0.09, 0.24);
+    storm.haze.set(0.04, 0.055, 0.16);
     storm.breaks = BREAKS;
+    // a heavy, dark deck, as painted: little of the moon gets through it but at the breaks
+    storm.moon.set(0.62, 0.72, 1.15);
+    storm.cover = 0.74;
   },
 };
 

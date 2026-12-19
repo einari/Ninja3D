@@ -49,8 +49,20 @@ export interface Look {
    * paintings, whatever the light of the place. 0 off; its colour is the key's.
    */
   fill?: number;
+  /** Near and far planes (metres); 0.05 and 2000 unless a shot sees further (the wasteland: 0.2, 30000) */
+  near?: number;
+  far?: number;
   /** Strength of the ink lines (render/ink.ts), 1 by default */
   ink?: number;
+  /** Beyond this distance (metres) nothing is inked: 40 by default */
+  inkFar?: number;
+  /**
+   * The people's colours times this (they are cels with colours of their own, render/toon.ts): the purple-black
+   * the ninja is drawn in against the storm and the charged blue, where the alley's pictures have him navy.
+   */
+  cast?: [number, number, number];
+  /** and plus this: with `cast`, navy becomes the purple-black of aSEQ1_NINJA, aSEQ14 and aSEQ16. Both in linear light. */
+  castAdd?: [number, number, number];
 }
 
 const DEFAULT: Look = {
@@ -133,12 +145,16 @@ export class Stage {
     // but must stay sharp: they don't glow, except the slash.
     this.glow.customEmissiveColorSelector = (_mesh, _sub, material, result) => {
       const m = material as StandardMaterial & { emissiveColor?: Color3 };
-      if ((m.disableLighting && m.name !== 'slash') || m.metadata?.noGlow) {
+      // (neon tubes are unlit too, and are the one thing that must have a halo: the glass glows on the air round it)
+      if ((m.disableLighting && m.name !== 'slash' && !m.name.includes('neon_')) || m.metadata?.noGlow) {
         result.set(0, 0, 0, 0);
         return;
       }
       const e = m.emissiveColor ?? Color3.Black();
-      result.set(e.r, e.g, e.b, 1);
+      // the letters' tubes throw a halo; the thin frame and the door's strip only a breath of one, or the whole
+      // board turns to pink milk
+      const k = /neon_[abc]$/.test(m.name) ? 0.5 : m.name.includes('neon_') ? 0.12 : 1;
+      result.set(e.r * k, e.g * k, e.b * k, 1);
     };
 
     const pipe = (this.pipeline = new DefaultRenderingPipeline('look', true, scene, [this.camera]));
@@ -191,7 +207,14 @@ export class Stage {
     this.pipeline.bloomWeight = o.bloom;
     this.motion.motionStrength = o.blur ?? 0;
     this.fill.intensity = o.fill ?? 0;
-    if (this.ink) this.ink.strength = o.ink ?? 1;
+    this.camera.minZ = o.near ?? 0.05;
+    this.camera.maxZ = o.far ?? 2000;
+    if (this.ink) {
+      this.ink.strength = o.ink ?? 1;
+      this.ink.far = o.inkFar ?? 40;
+    }
+    Toon.tint.set(...(o.cast ?? [1, 1, 1]));
+    Toon.add.set(...(o.castAdd ?? [0, 0, 0]));
     this.fill.diffuse = Color3.FromHexString(o.keyColor).add(new Color3(0.25, 0.25, 0.25));
     this.pipeline.bloomThreshold = 0.7;
     const ip = this.pipeline.imageProcessing;

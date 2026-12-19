@@ -453,7 +453,43 @@ export class Effects {
     d.visibility = Math.min(1, alpha);
   }
 
+  /**
+   * Pools of blood on the ground (gSEQ22_LAYER1): flat dark red, a lighter middle, as painted. Each is
+   * [x, z, radius]; null or nothing takes them away.
+   */
+  pools(list: [number, number, number][] | null): void {
+    const n = list?.length ?? 0;
+    while (this.poolDiscs.length < n) {
+      const i = this.poolDiscs.length;
+      const d = MeshBuilder.CreateDisc(`pool${i}`, { radius: 1, tessellation: 28 }, this.scene);
+      if (!this.poolMat) {
+        const m = (this.poolMat = new StandardMaterial('blood_pool', this.scene));
+        m.disableLighting = true;
+        m.emissiveColor = Color3.FromHexString('#4a0206');
+        m.zOffset = -3;
+        m.metadata = { noGlow: true };
+      }
+      d.material = this.poolMat;
+      d.rotation.x = Math.PI / 2;
+      d.parent = this.root;
+      d.isPickable = false;
+      this.poolDiscs.push(d);
+    }
+    this.poolDiscs.forEach((d, i) => {
+      const q = list?.[i];
+      d.setEnabled(!!q);
+      if (!q) return;
+      d.position.set(q[0], 0.012 + i * 0.001, q[1]);
+      // not round: each a little longer one way, turned differently
+      d.scaling.set(q[2] * (1.25 - 0.1 * (i % 3)), q[2] * (0.8 + 0.1 * (i % 2)), 1);
+      d.rotation.y = i * 1.3;
+    });
+  }
+  private poolDiscs: Mesh[] = [];
+  private poolMat?: StandardMaterial;
+
   reset(): void {
+    this.pools(null);
     this.stormSky?.show(false);
     this.seaSky?.show(false);
     this.shadowDisc?.setEnabled(false);

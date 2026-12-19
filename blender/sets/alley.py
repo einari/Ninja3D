@@ -131,8 +131,8 @@ def build(E):
     # runners vanish behind. Only the chase's camera has it (render/sets.ts: `only_`); its edges are where the
     # painting has them, seen from cam_chase (fitted with compare.ts OVERLAY=1).
     from sets import toonkit as T
-    T.flat(E, 'only_chase_roof', '#0a0a3c')
-    T.flat(E, 'only_chase_ledge', '#1c1e5c')
+    T.flat(E, 'only_chase_roof', '#3c3c52')       # shows as #171727 and #272b47 in the alley's light, as painted
+    T.flat(E, 'only_chase_ledge', '#52566e')
     roof = [(-0.23, 2.75), (2.3, 1.46), (5.6, -0.22), (5.6, 9.7)]
     E.prism(roof, 0.0, 1.38, 'only_chase_roof')
     E.prism([(-0.33, 2.70), (2.25, 1.36), (5.6, -0.34), (5.6, 9.8), (-0.33, 2.78)], 1.38, 1.5, 'only_chase_ledge')
@@ -171,9 +171,10 @@ def build(E):
 
 def beyond(E, rnd):
     from sets import toonkit as T
-    T.flat(E, 'ruin_near', '#3a4470')
-    T.flat(E, 'ruin_mid', '#4c5684')
-    T.flat(E, 'ruin_far', '#5e6894')
+    # gSEQ9_LAYER1: the city at the end is dark violet silhouettes (#171337) against paler blue ones (#13274f)
+    T.flat(E, 'ruin_near', '#5a5282', unlit=True)
+    T.flat(E, 'ruin_mid', '#526f94', unlit=True)
+    T.flat(E, 'ruin_far', '#5e7a9c', unlit=True)
     T.sky_dome(E, 'sky', [(0.0, '#3a4478'), (0.15, '#262e5c'), (0.5, '#10163a'), (1.0, '#080a22')], radius=2500)
     E.quad([(-200, END, 0), (200, END, 0), (200, END - 400, 0), (-200, END - 400, 0)], 'flags', uv='box')
     for k in range(70):

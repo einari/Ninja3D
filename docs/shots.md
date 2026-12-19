@@ -114,3 +114,56 @@ above, by clip planes set per mesh while it draws (`Actor.slice`); the top half 
 
 The head (gSEQ21_HEAD) is the same trick with five planes: one at the neck, four round the head so the
 shoulders and the collar stay behind. It drifts through the dark blue, blood running from the neck.
+
+## The neon
+
+`neonFlicker()` in `shots/city.ts`. gSEQ3_NEON1 is the sign dark, gSEQ3_NEON2 lit. A neon sign is lengths of
+tube on one transformer, and when it ages one length fails, not the sign: it drops out, glows a dull ember,
+and strikes again in a stutter of short flashes before it holds, while the others burn on and dip with it.
+The middle length (d-h-o) is the bad one, about every 4.7 s; the last (r-s-e) blinks twice every 11 s; the
+first and the frame only hum. Dark glass is dull red, as NEON1 paints it. The pink light on the wall follows
+how much of the sign is lit. It is a function of the demo's time, so a seek shows the same flicker.
+
+## The end
+
+`fog` in `shots/alley.ts` follows `NinjaIntoFog()` of 1996. The camera and the background are the landing's
+(the same painting, gSEQ9_LAYER1); in front lie what is left of the mutant and the kid, blood pooled round
+them (`Effects.pools`). The first picture of aSEQ22_NINJA is held six seconds: he stands with his back to us,
+looking back over his shoulder (`lookback`). Then 27 pictures in three seconds: each is smaller than the
+last, and that is all the motion there is, so he is put at the distance each picture's height gives (4.6 m
+to 28 m) and steps at the pace of the pictures: slow steps, far apart, as drawn. The last pictures are
+dithered away; here he dissolves (`Actor.dissolve`), the ink lets go of him beyond 16 m and the haze is
+thicker. The fog bank over the ruins is half transparent: the city shows through it.
+
+## Cameras refitted in the third pass
+
+- **tower**: from in front and round to his left; 3.4 mm of him a row of gSEQ7_NINJA (he is drawn long in
+  the leg), so the head shot shows head, shoulders and the folded arms.
+- **ninja-up, ninja-close** (aSEQ14, aSEQ16): level and straight in front, aimed by his head bone; he runs at
+  the camera (`charge`: six pictures a cycle, fists pumping in front of the belly).
+- **attack** (gSEQ18_ATTACK): from above and in front of his head; the sword level over the head in the right
+  fist, the open left hand thrown out at the camera.
+
+## The title cards
+
+The two silent cards light themselves (`Logo.glow(0.75)`, no halo from the glow layer) and turn only a few
+degrees: lit by a lamp alone and turned half a radian, the small lines (A, &, PRODUCTION 1995/96) could not be
+read. 1996 shows flat colour on black.
+
+## The cut and the head
+
+- **laugh, cut**: the camera stands in front of him, a third of the way round to his left and below his chest,
+  so the face and the belly are seen and the left shoulder is the mountain at the right. From further round
+  the arm hid him.
+- **stand** (gSEQ20_STAND): the mutant stands upright, arms hanging (`beaten`), not in his fighting stance.
+- **head** (gSEQ21_HEAD): `Actor.part('body')` shrinks the head bone to nothing, so the collar and shoulders
+  stay whole round the stump; a clip plane through the neck cut the shoulders too, because he is hunched and
+  they are higher than his neck. `part('head')` on a second mutant shrinks the hips and grows the head back:
+  only the head is left, at the hips' joint. Its axes are the head bone's (y the crown's way, z the face's),
+  read in the actor's own space before it is moved. The shot is lit flat and cast blue, as painted.
+
+## The music under the credits
+
+The module's last pattern jumps to order 27, so in 1996 the credits' tune went round on its last eight
+patterns. The rendered file plays once; when it ends the player goes back 37.87 s (8 x 64 rows at speed 5,
+169 BPM) instead of to the start, which put the intro's music under the credits.

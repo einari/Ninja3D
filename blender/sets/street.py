@@ -34,15 +34,23 @@ CORNER = 2.5
 
 
 def materials(E):
-    T.painted(E, 'cobble', '#4a3050', dark='#2c1c34', light='#6a4a70', tile=3, scale=8, seed=2, amount=0.9, posterize=3)
-    T.painted(E, 'road', '#2a2848', dark='#1a1834', light='#3a3860', tile=8, scale=6, seed=4, amount=0.6)
-    T.painted(E, 'pink_wall', '#8c7290', dark='#6a5070', light='#a890ac', tile=8, scale=2, seed=6, amount=0.35, streaks=0.25)
-    T.painted(E, 'tenement', '#1c2244', dark='#10142c', light='#2a3260', tile=6, scale=3, seed=7, amount=0.6, streaks=0.5)
-    T.painted(E, 'ruin', '#1a2a52', dark='#101a38', light='#2a3c6c', tile=10, scale=3, seed=9, amount=0.6)
-    T.flat(E, 'ruin_far', '#4a5c8c')
-    T.flat(E, 'ruin_mid', '#34467a')
-    T.painted(E, 'concrete', '#26305a', dark='#161c3a', light='#3a4678', tile=4, scale=4, seed=11, amount=0.7)
-    T.flat(E, 'metal', '#3a4060')
+    # The colours are the paintings', counted (gSEQ3_LAYER1: the tenement #000b1b and #00000b, its lit foot
+    # #372f4b and #2f2343, the mounds #27132f; LAYER2: one navy #000b2f with #001337 on its edges; LAYER3: the sky
+    # #071f43, silhouettes #072347 to #1f375b paler with distance, the plume of light #2b3f5f). What is written
+    # here is what shows as that (tools/look/paint.py). The big dark shapes are unlit: a silhouette of 1996 is
+    # one flat tone whatever light is near it.
+    T.painted(E, 'cobble', '#6f5277', dark='#4a4068', light='#776a8a', tile=3, scale=8, seed=2, amount=0.9, posterize=3, unlit=True)
+    T.painted(E, 'road', '#00415f', dark='#000041', light='#1a4a70', tile=8, scale=6, seed=4, amount=0.6, unlit=True)
+    T.painted(E, 'pink_wall', '#7f7791', dark='#776a8a', light='#8a7a94', tile=8, scale=2, seed=6, amount=0.5, streaks=0.25, unlit=True)
+    T.painted(E, 'tenement', '#00415f', dark='#000041', light='#104a6a', tile=6, scale=3, seed=7, amount=0.5, streaks=0.3, unlit=True)
+    T.painted(E, 'ruin', '#004177', dark='#003a6c', light='#00527f', tile=10, scale=3, seed=9, amount=0.5, unlit=True)
+    T.flat(E, 'ruin_far', '#657f9d', unlit=True)
+    T.flat(E, 'ruin_mid', '#3a6a8d', unlit=True)
+    T.flat(E, 'plume', '#8397ad', unlit=True)
+    T.flat(E, 'plume_hi', '#a2b2c4', unlit=True)
+    T.flat(E, 'haze_ground', '#527397', unlit=True)
+    T.painted(E, 'concrete', '#004177', dark='#003a6c', light='#00527f', tile=4, scale=4, seed=11, amount=0.5, unlit=True)
+    T.flat(E, 'metal', '#00527f', unlit=True)
     T.flat(E, 'post', '#7a7a9a')
     T.flat(E, 'dark', '#0a0a18')
     T.flat(E, 'door', '#6a5a7a')
@@ -50,22 +58,27 @@ def materials(E):
     T.flat(E, 'sign_red', '#d02050')
     T.flat(E, 'sign_box', '#3a1a2a')
     T.flat(E, 'car', '#8a2a1a')
-    T.flat(E, 'cable', '#0a0c1a')
+    T.flat(E, 'cable', '#00003a', unlit=True)
     T.flat(E, 'pipe', '#3a3048')
-    T.flat(E, 'cloth', '#2a3058')
+    T.flat(E, 'cloth', '#00003a', unlit=True)
     T.flat(E, 'win_lit', '#e8c060', unlit=True)
     T.flat(E, 'win_cold', '#8ab0e0', unlit=True)
-    T.flat(E, 'unlit_neon', '#ff3cb4', unlit=True)
+    # the neon: three lengths of tube on circuits of their own (Wil, dho, rse), the frame round them, and the
+    # strip over the door; the shots flicker them one by one (shots/city.ts)
+    for part in ('a', 'b', 'c', 'frame', 'door'):
+        T.flat(E, f'unlit_neon_{part}', '#ff3cb4', unlit=True)
+    T.flat(E, 'door_leaf', '#8e88a6', unlit=True)
+    T.flat(E, 'door_frame', '#7f7791', unlit=True)
     T.flat(E, 'unlit_lamp', '#f0f4ff', unlit=True)
     T.flat(E, 'unlit_lamp_y', '#ffe0a0', unlit=True)
-    T.flat(E, 'shaft', '#8aa0d0', unlit=True, double=True)
-    T.flat(E, 'pool', '#c8c8e0', unlit=True, double=True)
+    T.flat(E, 'shaft', '#7a8fa8', unlit=True, double=True)
+    T.flat(E, 'pool', '#b4b4c8', unlit=True, double=True)
 
 
 def build(E):
     materials(E)
     rnd = random.Random(5)
-    T.sky_dome(E, 'sky', [(0.0, '#1e2c5a'), (0.1, '#18244c'), (0.35, '#0e1434'), (1.0, '#060818')], radius=3000)
+    T.sky_dome(E, 'sky', [(0.0, '#416f91'), (0.12, '#35658a'), (1.0, '#2f5d84')], radius=3000)     # shows as #071f43: one flat navy, as painted
 
     # --- the ground: the road up the middle, cobbles, the mounds in front
     E.quad([(-40, -10, 0), (40, -10, 0), (40, 200, 0), (-40, 200, 0)], 'road', uv='box')
@@ -79,7 +92,7 @@ def build(E):
     pool = []
     for i in range(24):
         a = 2 * math.pi * i / 24
-        pool.append((2.3 + 2.6 * math.cos(a), 9.2 + 1.1 * math.sin(a), 0.03))
+        pool.append((1.2 + 4.6 * math.cos(a), 8.6 + 2.2 * math.sin(a), 0.03))        # wide: half the street is in it
     bm = bmesh.new()
     vs = [bm.verts.new(p) for p in pool]
     bm.faces.new(vs)
@@ -121,22 +134,37 @@ def tenement(E, rnd):
     E.cyl((x0 + r, y0 + r, 0), (x0 + r, y0 + r, G), r, 'pink_wall', segs=24)
     E.box(((x0 + x1) / 2, y0 - 0.15, G + 0.1), (x1 - x0 + 0.3, 0.6, 0.3), 'concrete')        # a ledge
     E.box(((x0 + x1) / 2, y0 - 0.05, 0.35), (x1 - x0, 0.3, 0.7), 'concrete')                 # the plinth
-    # the arched door, sunk in the wall, a lit sign box over it
-    dx = 5.0
-    E.box((dx, y0 - 0.02, 1.4), (2.2, 0.1, 2.8), 'door_d')
-    E.cyl((dx, y0 - 0.04, 2.6), (dx, y0 - 0.14, 2.6), 1.1, 'door_d', segs=20)
-    E.box((dx, y0 - 0.06, 1.25), (1.7, 0.1, 2.5), 'door')
-    E.cyl((dx, y0 - 0.08, 2.5), (dx, y0 - 0.16, 2.5), 0.85, 'door', segs=20)
-    E.box((dx, y0 - 0.12, 1.25), (0.05, 0.08, 2.5), 'door_d')
-    E.box((dx, y0 - 0.25, 3.55), (1.3, 0.3, 0.38), 'sign_box')
-    E.box((dx, y0 - 0.41, 3.55), (1.1, 0.03, 0.22), 'unlit_lamp_y')
+    # the door of the bar (gSEQ3_NEON1/2): a lift door. A heavy metal frame with rounded shoulders stands out
+    # of the wall; in it two sliding leaves that meet at a seam down the middle, a rail across each, a small
+    # barred window low at the seam; over it the indicator box, its strip lit pink with the neon
+    dx, dw, dh = 5.0, 1.7, 2.7
+    E.box((dx, y0 - 0.1, (dh + 0.25) / 2), (dw + 0.7, 0.3, dh + 0.25), 'door_frame')
+    for sg in (-1, 1):                                             # the rounded shoulders of the frame
+        E.cyl((dx + sg * (dw / 2 + 0.0), y0 + 0.05, dh + 0.05), (dx + sg * (dw / 2 + 0.0), y0 - 0.25, dh + 0.05), 0.4, 'door_frame', segs=20)
+    E.box((dx, y0 - 0.1, dh + 0.25), (dw, 0.3, 0.4), 'door_frame')
+    E.box((dx, y0 - 0.2, dh / 2 + 0.02), (dw, 0.14, dh), 'dark')                       # the opening
+    for sg in (-1, 1):
+        cxl = dx + sg * (dw / 4 + 0.006)
+        E.box((cxl, y0 - 0.22, dh / 2 + 0.02), (dw / 2 - 0.03, 0.12, dh - 0.06), 'door_leaf')
+        E.box((cxl, y0 - 0.29, 1.05), (dw / 2 - 0.03, 0.03, 0.07), 'door_frame')         # rails
+        E.box((cxl, y0 - 0.29, 2.05), (dw / 2 - 0.03, 0.03, 0.05), 'door_frame')
+        E.box((cxl, y0 - 0.285, 2.4), (dw / 2 - 0.2, 0.02, 0.4), 'door_frame')           # a sunk panel above
+    E.box((dx, y0 - 0.29, dh / 2), (0.035, 0.03, dh - 0.06), 'dark')                      # the seam
+    E.box((dx, y0 - 0.292, 0.62), (0.42, 0.03, 0.36), 'dark')                             # the barred window
+    for k in range(4):
+        E.box((dx - 0.15 + k * 0.1, y0 - 0.3, 0.62), (0.02, 0.02, 0.36), 'door_frame')
+    E.box((dx, y0 - 0.3, 0.62), (0.42, 0.02, 0.02), 'door_frame')
+    E.box((dx, y0 - 0.2, 0.06), (dw + 0.3, 0.5, 0.12), 'concrete')                        # the sill
+    E.box((dx, y0 - 0.3, dh + 0.78), (1.5, 0.36, 0.46), 'sign_box')                       # the indicator
+    E.box((dx, y0 - 0.49, dh + 0.78), (1.3, 0.03, 0.26), 'dark')
+    E.box((dx, y0 - 0.5, dh + 0.86), (1.2, 0.02, 0.05), 'unlit_neon_door')
     # the neon over the bar: Wildhorse in pink glass tubes, in a dark frame on the wall, the frame's left
     # edge where the picture of 1996 has it, its length the word's
     w = neon(E, (3.25, y0 - 0.42), 4.6, 1.05)
     cx, wid = 2.7 + (w + 1.1) / 2, w + 1.1
     E.box((cx, y0 - 0.2, 5.15), (wid + 0.6, 0.25, 1.75), 'sign_box')
     E.box((cx, y0 - 0.33, 5.15), (wid + 0.3, 0.03, 1.5), 'dark')
-    E.box((cx, y0 - 0.36, 5.15), (wid, 0.02, 1.36), 'unlit_neon')
+    E.box((cx, y0 - 0.36, 5.15), (wid, 0.02, 1.36), 'unlit_neon_frame')
     E.box((cx, y0 - 0.37, 5.15), (wid - 0.1, 0.02, 1.3), 'dark')
     # upper floors: dark, windows, a fire escape, up to the roof at 24 m
     E.box(((x0 + x1) / 2, (y0 + y1) / 2 + 0.3, 16.0), (x1 - x0, y1 - y0, 16.0), 'tenement')
@@ -216,25 +244,31 @@ def neon(E, left, base, height):
         v = json.load(f)
     x0, y0, x1, yb = v['box']
     k = height / (yb - y0)
-    cu = bpy.data.curves.new('neon', 'CURVE')
-    cu.dimensions = '3D'
-    cu.bevel_depth = v['width'] / 2 * k
-    cu.bevel_resolution = 3
-    cu.use_fill_caps = True
-    for line in v['lines']:
-        sp = cu.splines.new('POLY')
-        sp.points.add(len(line) - 1)
-        for pt, (px, py) in zip(sp.points, line):
-            pt.co = (left[0] + (px - x0) * k, left[1], base - (py - yb) * k, 1.0)
-    ob = bpy.data.objects.new('neon', cu)
-    bpy.context.scene.collection.objects.link(ob)
-    dg = bpy.context.evaluated_depsgraph_get()
-    me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
-    bpy.data.objects.remove(ob)
-    me.materials.append(E.mats['unlit_neon'][0])
-    out = bpy.data.objects.new('neon', me)
-    bpy.context.scene.collection.objects.link(out)
-    E.extra.append(out)
+    # three lengths of tube, each its own mesh and material: W-i-l, d-h-o, r-s-e (by where a stroke lies)
+    cuts = (x0 + (x1 - x0) * 0.29, x0 + (x1 - x0) * 0.72)
+    for part, lo, hi in (('a', -1e9, cuts[0]), ('b', cuts[0], cuts[1]), ('c', cuts[1], 1e9)):
+        cu = bpy.data.curves.new(f'neon_{part}', 'CURVE')
+        cu.dimensions = '3D'
+        cu.bevel_depth = v['width'] / 2 * k
+        cu.bevel_resolution = 3
+        cu.use_fill_caps = True
+        for line in v['lines']:
+            mid = sum(px for px, _ in line) / len(line)
+            if not lo <= mid < hi:
+                continue
+            sp = cu.splines.new('POLY')
+            sp.points.add(len(line) - 1)
+            for pt, (px, py) in zip(sp.points, line):
+                pt.co = (left[0] + (px - x0) * k, left[1], base - (py - yb) * k, 1.0)
+        ob = bpy.data.objects.new(f'neon_{part}', cu)
+        bpy.context.scene.collection.objects.link(ob)
+        dg = bpy.context.evaluated_depsgraph_get()
+        me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+        bpy.data.objects.remove(ob)
+        me.materials.append(E.mats[f'unlit_neon_{part}'][0])
+        out = bpy.data.objects.new(f'neon_{part}', me)
+        bpy.context.scene.collection.objects.link(out)
+        E.extra.append(out)
     return (x1 - x0) * k
 
 
@@ -300,23 +334,27 @@ def car(E, c):
 def ruins(E, rnd):
     """The ruined city beyond, in the fog (LAYER3 and the back of LAYER2): towers in silhouette, paler with
     distance, gantries between them; moonlight falls through the clouds in shafts from the upper left."""
-    for k in range(34):
-        y = rnd.uniform(40, 150)
-        x = rnd.uniform(-45, 15) * (y / 80)
-        h = rnd.uniform(12, 30) * (1.5 if -20 < x < 0 else 1.0)
-        w, d = rnd.uniform(3, 8), rnd.uniform(3, 8)
-        mat = 'ruin_far' if y > 90 else 'ruin_mid'
-        E.box((x, y, h / 2), (w, d, h), mat, rot=(0, rnd.uniform(-3, 3), rnd.uniform(-10, 10)))
-        # broken tops: a smaller block askew, a spire
-        if rnd.random() < 0.5:
-            E.box((x + rnd.uniform(-1, 1), y, h + 2), (w * 0.6, d * 0.6, 4), mat, rot=(rnd.uniform(-8, 8), rnd.uniform(-8, 8), 0))
+    # LAYER3: far off and low, a skyline of works and chimneys in the haze, paler with distance; over it a great
+    # plume of lit cloud, a mountain of it, brightest at its heart; a pale flat ground from there to the street
+    E.quad([(-400, 36, 0.05), (400, 36, 0.05), (400, 700, 0.05), (-400, 700, 0.05)], 'haze_ground')
+    for k in range(70):
+        y = rnd.uniform(170, 330)
+        x = rnd.uniform(-170, 120)
+        far = y > 250
+        h = rnd.uniform(5, 16) + (rnd.uniform(6, 22) if abs(x + 30) < 60 else 0)
+        w, d = rnd.uniform(6, 22), rnd.uniform(6, 14)
+        mat = 'ruin_far' if far else 'ruin_mid'
+        E.box((x, y, h / 2), (w, d, h), mat)
+        if rnd.random() < 0.4:                           # a chimney, a mast
+            E.cyl((x + rnd.uniform(-w / 3, w / 3), y, h), (x + rnd.uniform(-w / 3, w / 3), y, h + rnd.uniform(8, 30)), rnd.uniform(0.6, 1.6), mat, segs=6)
         if rnd.random() < 0.3:
-            E.cyl((x, y, h), (x + rnd.uniform(-2, 2), y, h + rnd.uniform(6, 18)), rnd.uniform(0.3, 0.8), mat, segs=6)
-    for k in range(6):                                   # gantries
-        y = rnd.uniform(45, 90)
-        E.box((rnd.uniform(-25, 0), y, rnd.uniform(8, 18)), (rnd.uniform(10, 25), 1.0, 0.8), 'ruin_mid')
+            E.box((x + w * 0.2, y, h + 2.5), (w * 0.5, d * 0.5, 5), mat)
+    for (px, pz, r) in ((-40, 40, 75), (-75, 20, 55), (0, 15, 60), (-30, 95, 55), (-55, 70, 50), (-10, 60, 50), (-35, 140, 34), (-20, 115, 40), (40, 5, 45), (-110, 0, 45)):
+        E.sphere((px, 420, pz), r, 'plume', segs=(20, 12))
+    for (px, pz, r) in ((-38, 50, 42), (-30, 85, 30), (-48, 25, 30)):
+        E.sphere((px, 380, pz), r, 'plume_hi', segs=(18, 10))
     for k in range(5):
         x = -26 + k * 6 + rnd.uniform(-2, 2)
-        y = 60 + rnd.uniform(-10, 20)
-        w = rnd.uniform(2.5, 5)
-        E.quad([(x - w, y, 60), (x + w, y, 60), (x + w * 1.6 + 22, y + 10, 0), (x - w * 1.6 + 22, y + 10, 0)], 'shaft', double=True)
+        y = 340 + rnd.uniform(-10, 20)
+        w = rnd.uniform(4, 9)
+        E.quad([(x * 3 - w, y, 110), (x * 3 + w, y, 110), (x * 3 + w * 1.6 + 60, y + 10, 0), (x * 3 - w * 1.6 + 60, y + 10, 0)], 'shaft', double=True)

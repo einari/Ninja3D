@@ -1,17 +1,17 @@
 // The alley: seven paintings of 1996 are one place seen from different cameras (blender/sets/alley.py).
 // Babylon coordinates: the door is at z = -8, the open end at z = +26; actors with yaw 0 face +z.
-import { Matrix, Plane, Quaternion, StandardMaterial, Texture, Vector3 } from '@babylonjs/core';
+import { Matrix, Quaternion, StandardMaterial, Texture, Vector3 } from '@babylonjs/core';
 import {
-  aSEQ12_NINJA, aSEQ21_CUT, aSEQ4_CHASE, aSEQ9_NINJA, aSEQ22_NINJA,
+  aSEQ12_NINJA, aSEQ21_CUT, aSEQ4_CHASE, aSEQ9_NINJA,
 } from '../demo/files.ts';
 import { animShare, clamp, mix, pictureOf, runShare, smooth } from './progress.ts';
-import type { Ctx, Shot } from './shot.ts';
+import { PURPLE, type Ctx, type Shot } from './shot.ts';
 
 const V = (x: number, y: number, z: number): Vector3 => new Vector3(x, y, z);
 const NIGHT = { sky: '#05061a', fog: 0.012, fogColor: '#2a3262', key: [0.35, -0.75, -0.55] as [number, number, number], keyColor: '#9aa8ff', keyPower: 1.5,
   rimColor: '#9ab0ff', rimPower: 2.0, ambient: '#4a5490', ground: '#10101c', ambientPower: 0.95, exposure: 1.1, grain: 0,
   // the people drawn lit against the dark paintings, as the sprites are (Look.fill)
-  fill: 0.9 };
+  fill: 1.8 };
 
 /** The alley at night, its door lamp on. */
 function alley(c: Ctx, extra: Partial<Parameters<Ctx['stage']['look']>[0]> = {}, ...only: string[]): void {
@@ -101,14 +101,17 @@ const caught: Shot = {
     const k = KID_FENCE;
     // the camera first, looking down at the kid; the mutant beside it, facing the way it looks, so that
     // only his right shoulder and arm are in the picture, at the left edge
-    const cam = V(k.x - 1.15, 1.65, k.z + 3.3);
+    // (roto.py: the kid is 135 rows of the picture's 256, low at the right)
+    const cam = V(k.x - 1.55, 1.9, k.z + 4.44);
     const d = V(k.x - cam.x, 0, k.z - cam.z).normalize();
     const yaw = Math.atan2(d.x, d.z);
     const screenLeft = V(d.z, 0, -d.x);
-    const m = cam.add(d.scale(0.3)).add(screenLeft.scale(0.72));
+    // (his right shoulder, a ball of 27 cm, a metre in front of the lens and left of its axis: nearer, the lens
+    // was inside it)
+    const m = cam.add(d.scale(1.1)).add(screenLeft.scale(1.05));
     c.mutant.show().place(m.x, 0, m.z, yaw + 0.15).pose('reach', s, c.dt);
     c.kid.show().place(k.x, 0, k.z, Math.atan2(cam.x - k.x, cam.z - k.z) * 0.6).pose('cornered', s, c.dt);
-    c.stage.shoot(cam, V(k.x - 0.55, 0.6, k.z), 0.66);
+    c.stage.shoot(cam, V(k.x - 1.21, 1.04, k.z - 0.42), 0.66);
   },
 };
 
@@ -121,19 +124,18 @@ const legs: Shot = {
     camera(c, 'legs', 1.0);
     // (after the 16 pictures the scene runs a fade of 20 steps through the same counters: he has arrived)
     const s = standing || c.m.aWrap !== 16 ? 1 : runShare(c.m, c.frac);
-    const walking = smooth(0, 0.75, s);
-    // he walks past the camera on the floor and stops astride it, a metre on: his feet and legs huge, the
-    // mutant far off between them (aSEQ6_LEGS)
-    const p = V(mix(0.35, 0.68, walking), 0, mix(6.35, 5.1, walking));
+    // aSEQ6_LEGS: his feet and legs huge in front of the camera on the floor, the mutant far off between them
     if (standing) {
       c.ninja.show().place(-0.6, 0, -1.5, Math.PI).pose('raise', c.ticks / 57.1 / 2, c.dt);
-      c.mutant.show().place(0.7, 0, -5.0, 0).pose('stance', 0, c.dt);
-      // gSEQ20_STAND: over the ninja's back, he big at the left, the sword up; the mutant at the right behind
-      c.stage.shoot(V(0.1, 1.05, 3.2), V(-0.05, 1.25, -3.5), 0.8);
+      // the mutant stands where he stood, upright, his arms hanging: he does not know yet
+      c.mutant.show().place(0.45, 0, -4.4, 0).pose('beaten', c.ticks / 57.1 / 2, c.dt);
+      // gSEQ20_STAND: behind the ninja, he fills the height of the picture at the left, the sword up and its
+      // blade down across the mutant, who is half his size behind at the right
+      c.stage.shoot(V(0.2, 1.1, 1.9), V(0.05, 1.2, -3.5), 0.8);
     } else {
-      c.ninja.show().place(p.x, 0, p.z, Math.PI);
-      // two strides, then he stops in mid-stride, feet apart, as the last pictures have him
-      c.ninja.pose('walk', walking * 1.5, c.dt);
+      // (the clip `stride` is the sixteen pictures: he is placed where he ends)
+      // (drawn nearly twice his size: the feet are 75 pixels long)
+      c.ninja.show().place(0.6, 0, 4.95, Math.PI / 2, 1.9).pose('stride', s, c.dt);
       // far off in the lamplight the mutant bends over the kid, cowering at his feet
       c.mutant.show().place(MUT_DOOR.x, 0, MUT_DOOR.z, 1.75).pose('loom', s, c.dt);
       c.kid.show().place(KID_DOWN.x, 0, KID_DOWN.z, -0.9).pose('cower', s * 3, c.dt);
@@ -145,11 +147,29 @@ const legs: Shot = {
 const surprise: Shot = {
   scenes: ['surprise'],
   update(c) {
-    alley(c, { fog: 0.0, keyPower: 2.4 });
+    // (the hood is drawn in two clear blues, lit and shaded: lifted, or it sinks into the navy of the vest)
+    alley(c, { fog: 0.0, keyPower: 2.4, castAdd: [0, 0.05, 0.13], bloom: 0.1 });
     const s = runShare(c.m, c.frac);
     // the close-up of 1996 (aANGRY) shows only his head in profile, turning to us
     c.mutant.show().place(MUT_DOOR.x, 0, MUT_DOOR.z, 1.75).pose('surprise', s, c.dt);
-    faceCam(c, 1.5, 1.35, 0.5, 0.05);
+    // (roto.py over aANGRY: the head in profile from crown to chin fills the height of the picture)
+    // aANGRY: his head in profile from crown to chin fills the height of the picture, the collar behind it. He
+    // has heard something and looks over his right shoulder; the camera stands in front of him (from his side
+    // the head is hidden between the shoulders)
+    // The camera is set by the head itself: square to the way the face looks (the bone's z; its y is the crown's
+    // way), so the profile stays a profile while he moves.
+    const hb = c.mutant.bone('head');
+    hb?.computeWorldMatrix(true);
+    const hm = hb?.getWorldMatrix();
+    if (hb && hm) {
+      const face = Vector3.TransformNormal(V(0, 0, 1), hm).normalize();
+      const crown = Vector3.TransformNormal(V(0, 1, 0), hm).normalize();
+      const fwd = Vector3.Cross(face, Vector3.Up()).normalize();
+      const mid = hb.getAbsolutePosition().add(crown.scale(0.1)).subtract(face.scale(0.05));
+      // (a quarter round to the front of him: aANGRY shows the stripe down the face and the near eye, with the
+      // ear's disc in the middle of the picture; dead side-on the face was a sliver)
+      c.stage.shoot(mid.subtract(fwd.scale(1.45)).add(face.scale(0.75)).add(V(0, 0.1, 0)), mid.subtract(face.scale(0.03)), 0.27);
+    }
   },
 };
 
@@ -169,17 +189,18 @@ const turn: Shot = {
   scenes: ['turn'],
   update(c) {
     alley(c);
-    camera(c, 'above', 0.85);
+    camera(c, 'above', 0.6);
     const s = runShare(c.m, c.frac);
-    c.ninja.show().place(-2.6, 0, -5.4, Math.PI * 0.6).pose('cross', s, c.dt);
+    // (roto.py over aSEQ8: he stands near the camera at the left, half the picture tall, arms at his sides)
+    c.ninja.show().place(-1.9, 0, -4.6, Math.PI * 0.75).pose('stand', s * 0.3, c.dt);
     c.mutant.show().place(MUT_DOOR.x, 0, MUT_DOOR.z, 1.75).pose('turn', s, c.dt);
     c.kid.show().place(KID_DOWN.x, 0, KID_DOWN.z, -0.9).pose('cower', s * 2, c.dt);
   },
 };
 
 /** The ninja seen from the door, with the open end and the city behind him: aSEQ9 (jump), aSEQ12 (landing), aSEQ22 (into the fog). */
-function endView(c: Ctx, fogAlpha: number): void {
-  alley(c, { fog: 0.008 + fogAlpha * 0.012, fogColor: '#4a5490', sky: '#0a0e2a' });
+function endView(c: Ctx, fogAlpha: number, extra: Partial<Parameters<Ctx['stage']['look']>[0]> = {}): void {
+  alley(c, { fog: 0.008 + fogAlpha * 0.012, fogColor: '#4a5490', sky: '#0a0e2a', ...extra });
   camera(c, 'end', END_FOV);
   // the bank of fog over the ruins, drifting (1996 scrolls gSEQ9_FOG 12 pixels a second)
   c.fx.fogBank.show(V(0, 0, 74), c.m.time / 1000);
@@ -197,7 +218,8 @@ const jump: Shot = {
     endView(c, 0.3);
     const crouching = c.m.aWrap === 4;
     const pic = pictureOf(c.frame, aSEQ9_NINJA, 18);
-    const at = V(0.3, 0, AT_END + 3.5);
+    // (roto.py: the sprite is 180 rows tall here)
+    const at = V(0.3, 0, AT_END + 1.85);
     camera(c, 'end', END_FOV, V(0, -0.2, 0));
     if (crouching) {
       c.ninja.show().place(at.x, 0, at.z, Math.PI).pose('crouch', animShare(c.m, c.frac), c.dt);
@@ -221,7 +243,9 @@ const landing: Shot = {
     // he falls from the roof he leapt off, far above, at a steady 18 m/s (1.8 m a picture): at 7 head first at
     // the top of the picture, at 8 halfway down, at 9 on the ground; before that only his shadow (pictures 1-6)
     const h = Math.max(0, (9 - at) * 1.8);
-    const spot = V(0.3, 0, AT_END + 0.2);
+    // (fitted with tools/blender/roto.py to the feet and the height of the beckoning pictures, 28-34)
+    // the dive and the sprawl are drawn a quarter of a metre to the left of where he stands up
+    const spot = V(0.14 + 0.22 * (1 - smooth(25.5, 27, at)), 0, AT_END + 0.83);
     // (picture n is drawn for the time [n, n+1): its pose is the one in the middle of it)
     c.ninja.show(at >= 6.5).place(spot.x, h, spot.z, Math.PI).pose('land', clamp((at - 0.5) / 34), c.dt);
     const falling = at >= 1 && at < 10;
@@ -247,10 +271,14 @@ const fight: Shot = {
     switch (scene) {
       case 'faceoff': {
         // aSEQ13: close and low in front of him, squared up, the fists out to the sides filling the picture
-        alley(c, { fill: 0.8 });
-        c.mutant.pose('stance', s * 2, c.dt);
+        // (gSEQ13_BACK is near black: the lamp over the door behind him is all but out here, and he is drawn in
+        // full colour against it)
+        alley(c, { cast: [1.2, 1.2, 1.3], castAdd: [0.03, 0.045, 0.09], bloom: 0.1 });
+        c.stage.lamp.intensity = 1.2;
+        // (the four pictures change at 0.3, 0.8 and 1.6 s of the scene's 1.9: the clip's keys are set to that)
+        c.mutant.pose('stance', clamp(c.ticks / 57.1 / 1.9), c.dt);
         c.ninja.show(false);
-        c.stage.shoot(V(mutantAt.x - 0.1, 1.1, mutantAt.z + 2.4), V(mutantAt.x, 1.25, mutantAt.z), 1.0);
+        c.stage.shoot(V(mutantAt.x + 0.1, 0.45, mutantAt.z + 2.2), V(mutantAt.x - 0.15, 1.31, mutantAt.z), 0.95);
         break;
       }
       case 'mutant-up':
@@ -262,7 +290,7 @@ const fight: Shot = {
         c.stage.look({ ...NIGHT, sky: '#0a0820', keyColor: '#e8e4ff', keyPower: 1.8, key: [-0.4, -0.5, -0.8], ambient: '#5a5890', ambientPower: 1.0,
           rimColor: '#a0a8ff', rimPower: 2.5, grain: 0 });
         // aSEQ15: head and chest, the head high in the picture; aSEQ17: the face, filling it
-        if (scene === 'mutant-up') faceCam(c, 1.1, 0.0, 0.85, -0.05, -0.24);
+        if (scene === 'mutant-up') faceCam(c, 1.15, 0.0, 0.85, 0.0, -0.05);
         else faceCam(c, 0.7, 0.0, 0.62, 0.3, 0.02);
         break;
       }
@@ -270,27 +298,36 @@ const fight: Shot = {
       case 'ninja-close': {
         // aSEQ14 and aSEQ16: he comes on, fists ready, against the charged blue of the close-ups
         c.sets.use('sky');
-        c.stage.look({ ...blue, fog: 0, grain: 0 });
+        c.stage.look({ ...blue, fog: 0, grain: 0, ...PURPLE });
         c.mutant.show(false);
         const at = c.sets.mark('sky', 'at_aura');
         const step = s * (scene === 'ninja-up' ? 1.2 : 0.6);
-        c.ninja.place(at.x, at.y, at.z + step, 0).pose('walk', c.ticks / 57.1 / 1.6, c.dt);
+        // (six pictures a cycle, as drawn)
+        c.ninja.place(at.x, at.y, at.z + step, 0).pose('charge', animShare(c.m, c.frac), c.dt);
         // aSEQ14: from below, chest and head, the shoulders filling the width, the hilt over his shoulder;
         // aSEQ16: closer, the face and the fists coming at us
         const close = scene !== 'ninja-up';
-        const t = V(at.x, at.y + (close ? 1.78 : 1.55), at.z + step);
-        c.stage.shoot(V(t.x - 0.08, t.y - (close ? 0.45 : 0.6), t.z + (close ? 0.8 : 1.45)), t, close ? 0.9 : 0.95);
+        // straight in front of him, level with his chest: he runs at us bent forward, the head low between
+        // the shoulders, the fists coming up in front (aSEQ14: thighs to crown; aSEQ16: chest and head)
+        const hb = c.ninja.bone('head');
+        hb?.computeWorldMatrix(true);
+        const hd = hb?.getAbsolutePosition().clone() ?? V(at.x, at.y + 1.8, at.z + step);
+        const t = V(hd.x, hd.y - (close ? 0.12 : 0.42), hd.z);
+        c.stage.shoot(V(t.x + 0.05, t.y + (close ? 0.1 : 0.25), t.z + (close ? 1.1 : 1.75)), t, close ? 0.62 : 0.72);
         break;
       }
       case 'attack': {
         // gSEQ18_ATTACK over gSEQ11_MBLURR: he draws the sword, the blue streaks rushing past behind him
         c.sets.use('sky');
-        c.stage.look({ ...blue, fog: 0, grain: 0, keyPower: 2.0 });
+        c.stage.look({ ...blue, fog: 0, grain: 0, keyPower: 2.0, ...PURPLE });
         c.mutant.show(false);
         const at = c.sets.mark('sky', 'at_rise');
         c.ninja.place(at.x, at.y, at.z, 0).pose('draw', s, c.dt);
         // gSEQ18_ATTACK: from above and in front, close; he leans in, the hand reaching at us, the sword across
-        c.stage.shoot(V(at.x - 0.1, at.y + 2.5, at.z + 1.25), V(at.x + 0.05, at.y + 1.25, at.z), 1.0);
+        const hb = c.ninja.bone('head');
+        hb?.computeWorldMatrix(true);
+        const hd = hb?.getAbsolutePosition().clone() ?? V(at.x, at.y + 1.6, at.z);
+        c.stage.shoot(V(hd.x - 0.1, hd.y + 0.8, hd.z + 0.9), V(hd.x + 0.05, hd.y - 0.2, hd.z), 1.0);
         const st = c.stage.scene.getMaterialByName('streaks') as StandardMaterial | null;
         const tex = st?.emissiveTexture as Texture | null;
         const blur = c.frame.draws.find((d) => d.pic === 174);
@@ -359,8 +396,11 @@ function cutCam(c: Ctx, at: Vector3): void {
   const yaw = 0.1;
   const left = V(Math.cos(yaw), 0, -Math.sin(yaw));
   const fwd = V(Math.sin(yaw), 0, Math.cos(yaw));
-  const eye = at.add(left.scale(1.6)).add(fwd.scale(1.3)).add(V(0, 0.85, 0));
-  c.stage.shoot(eye, at.add(left.scale(0.2)).add(fwd.scale(0.15)).add(V(0, 1.6, 0)), 0.95);
+  // (in front of him, a third of the way round to his left, below his chest and looking up: the face and the
+  // belly are seen, the left shoulder is the mountain at the right, the right fist comes in at the lower left.
+  // From further round, as it was, the arm hid all of him.)
+  const eye = at.add(left.scale(0.95)).add(fwd.scale(2.2)).add(V(0, 0.95, 0));
+  c.stage.shoot(eye, at.add(left.scale(0.25)).add(V(0, 1.55, 0)), 0.95);
 }
 
 const laugh: Shot = {
@@ -426,120 +466,113 @@ const head: Shot = {
   update(c) {
     // no place round them: a dark blue ground, as 1996 sets its backdrop colour by hand
     c.sets.use(null);
-    c.stage.look({ sky: '#000020', fog: 0, key: [0.5, -0.7, -0.5], keyColor: '#d8dcff', keyPower: 2.0, rimColor: '#8090ff', rimPower: 2.5,
-      ambient: '#3a3a80', ambientPower: 0.9, grain: 0, fill: 0.6 });
+    // (lit flat from the camera: the pictures have no shadow side)
+    c.stage.look({ sky: '#000020', fog: 0, key: [0.2, -0.75, -0.6], keyColor: '#d8dcff', keyPower: 2.0, rimColor: '#8090ff', rimPower: 1.0,
+      ambient: '#8a8ac0', ambientPower: 2.2, grain: 0, fill: 0.6,
+      // gSEQ21_HEAD and aSEQ21_GUSH are painted in the blues of the night: the vest #002347, the skin a dull #5b4300
+      cast: [0.8, 0.72, 0.45], castAdd: [0, 0.03, 0.12] });
     const t = clamp(c.ticks / (80 * 60 / 57.1 * 0.95));
     const at = V(2.6, 0, -5.6);
     const yaw = 0.1;
-    // what is left: he stands as the cut left him
-    c.mutant.show().place(at.x, 0, at.z, yaw).pose('cut', 1, c.dt);
-    const headBone = c.mutant.bone('head');
-    const neckBone = c.mutant.bone('neck');
-    headBone?.computeWorldMatrix(true);
-    neckBone?.computeWorldMatrix(true);
-    const h = headBone?.getAbsolutePosition().clone() ?? at.add(V(0, 1.6, 0));
-    const n = neckBone?.getAbsolutePosition().clone() ?? h.add(V(0, -0.1, 0));
-    const up = h.subtract(n).normalize();
-    const cutAt = Vector3.Lerp(n, h, 0.2);
-    c.mutant.slice(Plane.FromPositionAndNormal(cutAt, up), -1);
-    c.fx.stump(cutAt.add(up.scale(-0.004)), up, 0.075);
-    c.fx.bloodFrom(cutAt.add(up.scale(0.01)), 220, 0.03);
-    // the camera: over his front and to his left, looking down at the cut
     const fwd = V(Math.sin(yaw), 0, Math.cos(yaw));
     const across = V(Math.cos(yaw), 0, -Math.sin(yaw));
-    // looking down the neck, so the cut is seen nearly face on, the collar of the vest round it
-    const eye = cutAt.add(up.scale(0.6)).add(fwd.scale(0.16)).add(across.scale(0.2));
-    // the cut sits right of the middle and low (gSEQ21_HEAD: x 205 of 320, y 170 of 256)
-    const right = across.scale(-1);
-    const look = cutAt.add(right.scale(-0.12)).add(fwd.scale(0.08));
+    // what is left: he stands as the cut left him, the head gone, the collar whole round the cut
+    c.mutant.show().place(at.x, 0, at.z, yaw).pose('cut', 1, c.dt).part('body');
+    const neckBone = c.mutant.bone('neck');
+    const headBone = c.mutant.bone('head');
+    neckBone?.computeWorldMatrix(true);
+    headBone?.computeWorldMatrix(true);
+    const n = neckBone?.getAbsolutePosition().clone() ?? at.add(V(0, 1.5, 0));
+    const cutAt = headBone?.getAbsolutePosition().clone() ?? n.add(V(0, 0.1, 0));
+    const up = cutAt.subtract(n).normalize();
+    c.fx.stump(cutAt.add(up.scale(0.01)), up, 0.1);
+    c.fx.bloodFrom(cutAt.add(up.scale(0.03)), 220, 0.03);
+    // the camera: over his front, looking down into the collar; the cut sits right of the middle and low
+    // (gSEQ21_HEAD: x 205 of 320, y 170 of 256)
+    const eye = cutAt.add(up.scale(0.45)).add(fwd.scale(0.32)).add(across.scale(0.16)).add(V(0, 0.22, 0));
+    const camF0 = cutAt.subtract(eye).normalize();
+    const camR0 = Vector3.Cross(camF0, Vector3.Up()).normalize();
+    const camU0 = Vector3.Cross(camR0, camF0).normalize();
+    const look = cutAt.add(camR0.scale(-0.11)).add(camU0.scale(0.07));
     c.stage.shoot(eye, look, 0.9);
-    // the head: cut at the same place, a box round it, then carried in front of the camera
-    const top = c.mutantTop.show().place(at.x, 0, at.z, yaw).pose('roar', 0.9, c.dt);
-    const th = top.bone('head');
-    const tn = top.bone('neck');
-    th?.computeWorldMatrix(true);
-    tn?.computeWorldMatrix(true);
-    const th0 = th?.getAbsolutePosition().clone() ?? h;
-    const tn0 = tn?.getAbsolutePosition().clone() ?? n;
-    const tup = th0.subtract(tn0).normalize();
-    const tcut = Vector3.Lerp(tn0, th0, 0.4);
-    const mid = th0.add(tup.scale(0.09));
-    const before = top.root.computeWorldMatrix(true).clone();
-    top.root.scaling.setAll(1);
-    const toLocal = before.clone().invert();
     const camF = look.subtract(eye).normalize();
-    // (the scene is right-handed)
     const camR = Vector3.Cross(camF, Vector3.Up()).normalize();
     const camU = Vector3.Cross(camR, camF).normalize();
-    // he faces the left of the picture, thrown back, a little towards us; and turns slowly as he goes. The
-    // head's frame as posed (its face: his forward, square to the neck) is turned onto the wanted one.
-    const eyes = top.meshes.find((m) => /_eyes/.test(m.material?.name ?? ''));
-    const ep = eyes?.getPositionData(true) ?? null;
-    let toEyes = fwd;
-    if (eyes && ep) {
-      const sum = Vector3.Zero();
-      for (let i = 0; i < ep.length; i += 3) sum.addInPlaceFromFloats(ep[i]!, ep[i + 1]!, ep[i + 2]!);
-      toEyes = Vector3.TransformCoordinates(sum.scale(3 / ep.length), eyes.computeWorldMatrix(true)).subtract(th0);
-    }
-    const face0 = toEyes.subtract(tup.scale(Vector3.Dot(toEyes, tup))).normalize();
-    const side = Vector3.Cross(tup, face0).normalize();
-    const box = [
-      Plane.FromPositionAndNormal(mid.add(side.scale(-0.13)), side), Plane.FromPositionAndNormal(mid.add(side.scale(0.13)), side.scale(-1)),
-      Plane.FromPositionAndNormal(mid.add(face0.scale(-0.11)), face0), Plane.FromPositionAndNormal(mid.add(face0.scale(0.2)), face0.scale(-1)),
-    ];
-    const face = camR.scale(-0.6).add(camU.scale(0.45)).add(camF.scale(-0.8)).normalize();
-    const top1 = camU.add(camR.scale(0.7)).normalize();
+    // the head alone, roaring; carried in front of the camera: in profile, facing the left of the picture,
+    // thrown back, a little towards us, drifting slowly down and to the left out of the picture
+    const top = c.mutantTop.show().pose('roar', 0.9, c.dt).part('head');
+    // (the head bone's y is the crown's way, its z the face's: turn those onto where the picture has them)
+    const face = camR.scale(-0.75).add(camU.scale(0.3)).add(camF.scale(-0.6)).normalize();
+    const crown = camU.add(camR.scale(0.4)).normalize();
     const frame = (f: Vector3, u: Vector3): Matrix => {
       const x = Vector3.Cross(u, f).normalize();
       const y = Vector3.Cross(f, x).normalize();
       return Matrix.FromValues(x.x, x.y, x.z, 0, y.x, y.y, y.z, 0, f.x, f.y, f.z, 0, 0, 0, 0, 1);
     };
-    const turn = frame(face0, tup).transpose().multiply(frame(face, top1));
-    const spin = Matrix.RotationAxis(camF, 0.08 * t);
-    const rot = Quaternion.FromRotationMatrix(before.getRotationMatrix().multiply(turn).multiply(spin));
-    top.root.rotationQuaternion = rot;
-    top.root.position.setAll(0);
-    const turned = top.root.computeWorldMatrix(true);
-    const headNow = Vector3.TransformCoordinates(Vector3.TransformCoordinates(mid, toLocal), turned);
-    // where it is: near the camera, up and left, drifting down and left (the picture's 1/3 px a tick)
-    const want = eye.add(camF.scale(0.5)).add(camR.scale(-0.08 - 0.16 * t)).add(camU.scale(0.03 - 0.14 * t));
-    top.root.position.copyFrom(want.subtract(headNow));
-    const world = top.root.computeWorldMatrix(true);
-    const move = toLocal.multiply(world);
-    // the cut runs under the jaw: low at the front, up at the nape
-    const under = tup.add(face0.scale(0.9)).normalize();
-    top.slice(Plane.FromPositionAndNormal(tcut, under).transform(move), 1, box.map((p) => p.transform(move)));
+    // the head's axes and the hips' joint in the actor's own space, read before it is moved (the bone's y is the
+    // crown's way, its z the face's; with the body shrunk to nothing the head sits at the hips' joint)
+    const th = top.bone('head');
+    const hips = top.bone('hips');
+    const toLocal = top.root.getWorldMatrix().clone().invert();
+    const hm = th?.getWorldMatrix();
+    const up0 = hm ? Vector3.TransformNormal(Vector3.TransformNormal(V(0, 1, 0), hm), toLocal).normalize() : Vector3.Up();
+    const face0 = hm ? Vector3.TransformNormal(Vector3.TransformNormal(V(0, 0, 1), hm), toLocal).normalize() : V(0, 0, 1);
+    const hipsLocal = hips ? Vector3.TransformCoordinates(hips.getAbsolutePosition(), toLocal) : Vector3.Zero();
+    const turn = frame(face0, up0).transpose().multiply(frame(face, crown)).multiply(Matrix.RotationAxis(camF, 0.08 * t));
+    top.root.scaling.setAll(1);
+    top.root.rotationQuaternion = Quaternion.FromRotationMatrix(turn);
+    const mid = Vector3.TransformNormal(hipsLocal, turn).add(crown.scale(0.1));
+    const want = eye.add(camF.scale(0.42)).add(camR.scale(-0.09 - 0.08 * t)).add(camU.scale(-0.01 - 0.07 * t));
+    top.root.position.copyFrom(want.subtract(mid));
   },
 };
 
-/** aSEQ22_NINJA (27 pictures) on gSEQ22_BACK: he walks away into the fog, past what is left. */
+/** How tall the ninja is in each picture of aSEQ22_NINJA, in rows of the 256: he is that much further off. */
+const FOG_ROWS = [138, 140, 141, 144, 138, 131, 123, 116, 111, 106, 102, 98, 95, 92, 88, 84, 80, 75, 70, 66, 63, 59, 55, 50, 45, 40, 30, 22];
+
+/**
+ * NinjaIntoFog() of 1996: the background and the camera of the landing (gSEQ9_LAYER1) with the fog drifting
+ * over the ruins, in front what is left of the mutant and the kid (gSEQ22_LAYER1), blood on the pillars.
+ * The ninja stands in the middle of it, his back to us, looking back over his shoulder, for the first six
+ * seconds (picture 0 of aSEQ22_NINJA until the fog has drifted 101 pixels); then he turns his head and walks
+ * away, straight into the fog: 27 pictures in three seconds, each smaller than the last, the last ones
+ * dissolving. The alley stays empty of him until the fade, six seconds later. He is put where each picture
+ * has him (its height says how far), and steps at the pace of the pictures.
+ */
 const fog: Shot = {
   scenes: ['fog'],
   update(c) {
-    endView(c, 0.8);
-    // gSEQ22: further back, the bodies in the foreground (the mutant big at the right, the kid at the left)
-    camera(c, 'end', 0.95, V(0, 0.2, -2.6));
-    const pic = Math.max(0, pictureOf(c.frame, aSEQ22_NINJA, 27));
-    const s = clamp((pic + c.frac) / 27);
-    const walk = c.ticks / 57.1;
-    const p = V(0.1, 0, mix(AT_END - 1.2, AT_END + 14, clamp(walk / 14)));
-    // he walks away from us into the fog (the camera looks along +z; +x is the left of the picture)
-    c.ninja.show().place(p.x, 0, p.z, 0).pose('walk', walk / 1.3, c.dt);
-    // the headless mutant big in the right foreground, the kid curled up at the left
-    c.mutant.show().place(-1.4, 0, AT_END - 2.4, -2.2).pose('dead', 0, c.dt);
+    const cam = c.sets.mark('alley', 'cam_end');
+    // the fog's drift in pixels (0.25 a tick), and the picture of the walk with its fraction
+    const drift = (c.ticks + c.frac) * 0.2503;
+    const p = clamp((drift - 101) * 0.48, 0, 27);
+    const walking = p > 0;
+    // he goes into it: the haze thickens round him and the ink lets go of him
+    endView(c, 0.8, { inkFar: 16, fog: 0.03 });
+    camera(c, 'end', END_FOV);
+    const i = Math.min(26, Math.floor(p));
+    const rows = mix(FOG_ROWS[i]!, FOG_ROWS[i + 1]!, p - i);
+    // (2.09 m tall, `rows` of the 256 rows the camera sees)
+    const dist = 2.09 / (2 * Math.tan(END_FOV / 2) * (rows / 256));
+    const at = V(cam.x - 0.05, 0, cam.z + dist);
+    c.ninja.show(p < 27).place(at.x, 0, at.z, 0);
+    if (walking) c.ninja.pose('walk', 0.1 + p / 9, c.dt).dissolve(1 - smooth(20, 26.8, p));
+    else c.ninja.pose('lookback', c.ticks / 57.1 / 4, c.dt);
+    // what is left of the mutant, on his back, his boots towards us at the right; the kid lying at the left
+    c.mutant.show().place(-0.75, 0, cam.z + 3.1, 0.35).pose('dead', 0, c.dt);
+    c.mutant.part('body');
     const neck = c.mutant.bone('neck');
     const head = c.mutant.bone('head');
     neck?.computeWorldMatrix(true);
     head?.computeWorldMatrix(true);
+    const pools: [number, number, number][] = [[-0.3, cam.z + 3.5, 0.55], [0.5, cam.z + 3.2, 0.3], [-1.2, cam.z + 2.9, 0.3], [0.9, cam.z + 3.6, 0.22]];
     if (neck && head) {
       const n = neck.getAbsolutePosition(), h = head.getAbsolutePosition();
-      const up = h.subtract(n).normalize();
-      const cut = Vector3.Lerp(n, h, 0.3);
-      c.mutant.slice(Plane.FromPositionAndNormal(cut, up), -1);
-      c.fx.stump(cut, up, 0.075);
+      c.fx.stump(h, h.subtract(n).normalize(), 0.1);
+      pools.push([h.x, h.z, 0.45]);
     }
-    c.kid.show().place(1.5, 0, AT_END - 1.6, 2.4).pose('lie', walk / 2, c.dt);
-    void s;
+    c.fx.pools(pools);
+    c.kid.show().place(1.25, 0, cam.z + 3.3, 2.4).pose('lie', c.ticks / 57.1 / 2, c.dt);
   },
 };
 

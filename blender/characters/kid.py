@@ -32,7 +32,8 @@ C = dict(skin='#f8c4a0', dark='#c88060', hi='#ffe6d0', red='#f8a090', lip='#b060
          shirt='#c02a52', shirt_d='#4a0a22', shirt_hi='#f06a8a', jeans='#2c4a80', jeans_d='#0c1a38', jeans_hi='#5a7ab8',
          shoe='#7a4a1a', shoe_d='#2a1406', shoe_hi='#b07a3a', sole='#3a2410', sole_d='#140a04')
 # A cartoon boy, as drawn: the head nearly as wide as his shoulders, big round eyes, a button nose
-HEAD_K = 1.78
+# (measured on aSEQ3_CHASE and aSEQ5_MKID: the head with its hair is 45 percent of his height, the legs short)
+HEAD_K = 2.4
 FACE = G.Face(jaw=0.8, chin=0.7, brow=0.3, cheek=0.0, jowl=0.4, nose=0.55, nose_w=1.05, lips=0.3, lid=0.004, scowl=-1.2, neck=0.62, mouth_w=1.45)
 # the eyes are drawn on bulges of the face, big ovals, white with a blue iris (the eyeballs of the kit are too
 # small for a cartoon face)
@@ -43,7 +44,7 @@ CHAINS = [Chain(['quiff1', 'quiff2'], 260, 10, 2.0, 0.7)]
 
 
 def skeleton():
-    s = humanoid(hip_h=0.58, torso=0.4, neck=0.055, head=0.3, shoulder_w=0.15, shoulder_drop=0.035, upper_arm=0.2, forearm=0.18,
+    s = humanoid(hip_h=0.43, torso=0.34, neck=0.05, head=0.3, shoulder_w=0.15, shoulder_drop=0.035, upper_arm=0.17, forearm=0.16,
                  hand=0.15, arm_down=55, foot=0.2, pelvis_w=0.07, stance=0.03, ankle_h=0.06)
     G.add_fingers(s, 0.78)
     hc = s.at('head', 0.4)
@@ -224,10 +225,12 @@ def anims(s):
 
     # cornered (aSEQ5_MKID, 6 pictures in a loop): his back flat to the fence, up on his toes, the arms spread
     # out against the planks, the head tipped back to look up at the mutant, screaming; squirming
-    CORNER = M(P(loc=(0, 0.02, 0.03), hips=(-8, 0, 0), spine=(-6, 0, 0), chest=(-10, 0, 0), head=(-24, 0, 6),
-                 ikL=(0.1, 0.02, 0.05, 34, 8), ikR=(0.09, 0.0, 0.04, 30, 10)),
-               H(L=(0.86, 0.22, 0.2), R=(0.86, 0.2, 0.16)), G.OPEN, P(jaw=(30, 0, 0)))
-    SQUIRM = M(CORNER, P(head=(-18, 0, -8), hips=(-8, 0, 5), ikL=(0.12, -0.08, 0.12, 20, 8)), H(L=(0.88, 0.18, 0.32), R=(0.82, 0.26, 0.1)))
+    # (over the pictures with tools/blender/roto.py: he leans back on the planks, his feet out in front of him,
+    # knees bent; the arms out level, the right hand open towards the mutant)
+    CORNER = M(P(loc=(0, 0.12, -0.07), hips=(-20, 0, 0), spine=(-4, 0, 0), chest=(-2, 0, 0), head=(-14, 0, 14),
+                 ikL=(0.06, -0.16, 0, 0, 8), ikR=(0.06, -0.2, 0, 0, 10)),
+               H(L=(0.92, 0.1, -0.06), R=(0.9, -0.22, -0.02)), G.OPEN, P(jaw=(30, 0, 0)))
+    SQUIRM = M(CORNER, P(head=(-10, 0, 6), hips=(-20, 0, 5), ikL=(0.08, -0.2, 0.03, 10, 8)), H(L=(0.92, 0.06, 0.02), R=(0.88, -0.28, -0.08)))
     add('cornered', 'aSEQ5_MKID', 0.6, spline((0, CORNER), (0.5, SQUIRM), (1.0, CORNER), loop=True), loop=True, title='Cornered at the fence',
         events=[(0.2, 'scream')])
     # cowering on the ground at the mutant's feet (aSEQ6_LEGS, aSEQ8): down on his heels, the arms over his head

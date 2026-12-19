@@ -3,20 +3,85 @@
 import { StandardMaterial, Texture, Vector3 } from '@babylonjs/core';
 import { aSEQ11_NINJA } from '../demo/files.ts';
 import { clamp, drawOf, mix, pictureOf, smooth } from './progress.ts';
-import type { Ctx, Shot } from './shot.ts';
+import { PURPLE, type Ctx, type Shot } from './shot.ts';
 
 const V = (x: number, y: number, z: number): Vector3 => new Vector3(x, y, z);
 
 function street(c: Ctx): void {
   c.sets.use('street');
   // a cold moon from behind the ruins, the pink of the neon on the tenement's corner
-  c.stage.look({ sky: '#0a0e2a', fog: 0.009, fogColor: '#34487c', key: [0.35, -0.5, 0.8], keyColor: '#8a9cff', keyPower: 1.3,
-    rimColor: '#9ab0ff', rimPower: 1.6, ambient: '#4a4c90', ambientPower: 1.1, exposure: 1.15, bloom: 0.45, grain: 0 });
+  // (the sky and the haze of gSEQ3_LAYER3, #071f43; the far towers are painted for 300 m of this fog)
+  c.stage.look({ sky: '#082142', fog: 0.0016, fogColor: '#12305a', key: [0.35, -0.5, 0.8], keyColor: '#8a9cff', keyPower: 1.0,
+    rimColor: '#9ab0ff', rimPower: 1.2, ambient: '#4a4c90', ambientPower: 0.8, exposure: 1.15, bloom: 0.45, grain: 0, far: 3000,
+    // the people drawn lit against the dark street, as the sprites are
+    fill: 1.8 });
   const neon = c.sets.mark('street', 'lamp_neon', [5, 5, -9]);
   c.stage.lamp.position.copyFrom(neon);
   c.stage.lamp.diffuse.set(1, 0.3, 0.6);
-  c.stage.lamp.intensity = 16;
+  c.stage.lamp.intensity = 2 * (0.1 + 0.9 * neonFlicker(c));
   c.stage.lamp.range = 14;
+}
+
+/**
+ * The Wildhorse sign is a neon sign past its best (gSEQ3_NEON1 is the sign dark, gSEQ3_NEON2 lit). A neon
+ * sign is lengths of glass tube in series on a transformer; when one length ages (the gas leaks, an electrode
+ * wears) it is that length that fails, not the sign: it drops out, glows a dull ember at its ends, and strikes
+ * again in a stutter of short flashes before it holds, while its neighbours burn on and only dip with it.
+ * Here the middle length (d-h-o) is the bad one, the last (r-s-e) blinks now and then in sympathy, the first
+ * and the frame are steady but for the mains hum. All of it is a function of the demo's time, so a seek
+ * shows the same flicker. Returns how much of the sign is lit (for the pink light it throws).
+ */
+function neonFlicker(c: Ctx): number {
+  const t = c.m.time / 1000;
+  const rnd = (n: number): number => {
+    const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  const hum = 0.94 + 0.06 * rnd(Math.floor(t * 30));
+  // The bad length (dho) never holds for long. Every 2.6 s, at a moment of its own, it drops out; it sits dark
+  // with only an ember at its electrodes, then tries to strike: a stutter of flashes 1/25 s long, more of them
+  // lit as the gas warms, until it holds. Between the failures it buzzes: single dark frames now and then.
+  const L = 2.6;
+  const k = Math.floor(t / L);
+  const u = t - k * L - (0.2 + 0.9 * rnd(k));
+  const dark = 0.15 + 0.55 * rnd(k + 9);
+  const strike = 0.5 + 0.5 * rnd(k + 17);
+  let b = rnd(Math.floor(t * 25) + 3) > 0.93 ? 0.35 : hum;
+  if (u >= 0 && u < 0.3 + dark + strike) {
+    if (u < 0.08) b = 0.05;                                   // out
+    else if (u < 0.12) b = 1;                                 // back for a blink
+    else if (u < 0.25) b = 0.05;
+    else if (u < 0.3) b = 0.6;
+    else if (u < 0.3 + dark) b = 0.07 + 0.03 * rnd(Math.floor(t * 40));          // the ember
+    else {
+      const w = (u - 0.3 - dark) / strike;                    // striking again, surer as it goes
+      b = rnd(k * 7 + Math.floor(u * 25)) < 0.25 + 0.6 * w ? 1 : 0.1;
+    }
+  }
+  // the last length (rse): it sags and swells slowly, and blinks twice every seven seconds or so
+  const v = t - Math.floor(t / 7.3) * 7.3 - 4.1;
+  const sag = 0.8 + 0.2 * Math.sin(t * 2.1) * Math.sin(t * 0.77);
+  const cc = v >= 0 && v < 0.06 ? 0.1 : v >= 0.11 && v < 0.2 ? 0.15 : v >= 0.3 && v < 0.34 ? 0.1 : hum * sag;
+  // (the others dip a little when the bad one strikes: they share the transformer)
+  const dip = b < 0.5 ? 0.88 : 1;
+  // And the whole sign goes: 1996 has two pictures of it, lit (gSEQ3_NEON2) and dark (gSEQ3_NEON1: the tubes a
+  // dull red, the board black, the wall round it dimmer), made to be swapped. Every 6 s or so the transformer
+  // lets go for a moment, twice, and everything on it is the dark picture.
+  const w = t - Math.floor(t / 6.1) * 6.1 - (1.3 + 2.5 * rnd(Math.floor(t / 6.1) + 31));
+  const all = (w >= 0 && w < 0.09) || (w >= 0.16 && w < 0.2) || (w >= 0.5 && w < 0.72) ? 0 : 1;
+  const parts: Record<string, number> = { a: hum * dip * all, b: b * all, c: cc * dip * all, frame: (0.96 + 0.04 * hum) * dip * all, door: Math.min(1, b + 0.25) * all };
+  for (const [name, level] of Object.entries(parts)) {
+    // (the set's loader names an unlit material unlit_<its name>, so this is unlit_unlit_neon_a: looked up by
+    // the name the set gives it, the sign was never found and never flickered)
+    const m = c.stage.scene.materials.find((x) => x.name.endsWith(`neon_${name}`)) as StandardMaterial | undefined;
+    // dark glass, dull red, when it is out (as gSEQ3_NEON1 paints it); pink lit
+    if (m) m.emissiveColor.set(mix(0.155, 1, level), mix(0.0, 0.07, level), mix(0.0, 0.46, level));
+  }
+  // the wall round the sign is painted in its light (unlit, as all the painting's tones are): it dims with it
+  const lit = (parts.a! + parts.b! + parts.c!) / 3;
+  const wall = c.stage.scene.materials.find((x) => x.name.endsWith('pink_wall')) as StandardMaterial | undefined;
+  if (wall) wall.emissiveColor.setAll(0.72 + 0.28 * lit);
+  return lit;
 }
 
 /**
@@ -65,16 +130,18 @@ const chase: Shot = {
     c.stage.motion.motionStrength = 1.8;
     c.stage.shoot(c.sets.mark('street', 'cam_street'), c.sets.mark('street', 'look_street'), 0.96);
     const pic = Math.max(0, pictureOf(c.frame, 31, 45));
-    const s = clamp((pic + c.frac) / 45);
+    // (how far into its picture too: counted by pictures alone the two of them moved eight times a second, in jerks)
+    const s = clamp((pic + clamp((c.m.aSub + c.frac) / Math.max(1, c.m.aTicksPer))) / 45);
     // as in the pictures (ground positions in the set's metres, x right, y away from the camera): the kid
     // comes from far up the street on the left, over the mounds, past the camera and out at the right; the
     // mutant shows far behind him once, then lunges in after him close to the camera
-    const kidPath: Key[] = [[0.1, -12, 32], [0.36, -5, 16], [0.53, -1.2, 8.0], [0.66, -0.4, 4.6], [0.77, 1.3, 4.2], [0.87, 3.4, 3.9], [0.95, 6, 3.8]];
-    const mutPath: Key[] = [[0.3, -10, 26], [0.42, -8, 20], [0.7, -4.8, 7.5], [0.77, -3.2, 6.0], [0.87, 0.3, 4.6], [1.0, 5, 4]];
+    const kidPath: Key[] = [[0.1, -12, 32], [0.36, -5, 16], [0.53, -1.2, 8.0], [0.66, -0.4, 4.6], [0.8, 1.3, 4.2], [0.9, 3.4, 3.9], [0.96, 6, 3.8]];
+    // (put on the sprites with tools/blender/roto.py; he is drawn a third bigger than he is)
+    const mutPath: Key[] = [[0.3, -10, 26], [0.42, -8, 20], [0.7, -4.4, 6.0], [0.8, -1.1, 4.4], [0.91, 1.6, 4.0], [1.0, 4.5, 3.9]];
     const kp = follow(kidPath, s);
     if (kp) c.kid.show().place(kp.x, 0, kp.z, kp.yaw).pose('run', c.ticks / 57.1 / 0.42, c.dt);
     const mp = s < 0.42 || s > 0.7 ? follow(mutPath, s) : undefined;
-    if (mp) c.mutant.show().place(mp.x, 0, mp.z, mp.yaw).pose('run', c.ticks / 57.1 / 0.62, c.dt);
+    if (mp) c.mutant.show().place(mp.x, 0, mp.z, mp.yaw, 1.3).pose('run', c.ticks / 57.1 / 0.62, c.dt);
   },
 };
 
@@ -87,14 +154,19 @@ const tower: Shot = {
   update(c) {
     c.sets.use('tower');
     c.stage.look({ sky: '#141232', fog: 0.008, fogColor: '#4a4880', key: [-0.3, -0.5, -0.8], keyColor: '#9a9aff', keyPower: 1.4, rimColor: '#c0c8ff', rimPower: 2.8,
-      ambient: '#3a3870', ambientPower: 0.8, bloom: 0.4, grain: 0 });
+      ambient: '#3a3870', ambientPower: 0.8, bloom: 0.4, grain: 0, ...PURPLE });
     const row = drawOf(c.frame, 147)?.y ?? 532;
     // rows of the 800-row picture: the centre of the screen is row + 128; he is 2.09 m from sole to crown
-    const centre = (row + 128) / 800;
+    // his crown is at row 70 of the picture and his soles near row 720: he is drawn long in the leg, and from crown
+    // to sash it is 3.9 mm a row, over all 3.2: 3.4 mm a row here; the screen shows 256 rows, its middle at row + 128
     const at = c.sets.mark('tower', 'at_ninja');
-    const h = at.y + 2.09 * (1 - centre);
+    // (and his head is high in the picture at the end)
+    const h = at.y + 2.09 + 0.12 - (row + 128 - 70) * 0.0034;
     c.ninja.show().place(at.x, at.y, at.z, 0).pose('cross', c.ticks / 57.1 / 2.4, c.dt);
-    c.stage.shoot(V(at.x + 0.2, h - 0.12, at.z + 2.3), V(at.x, h + 0.02, at.z), 0.34);
+    // from in front of him and round to his left, level: his left shoulder near and big at the right of the
+    // picture, the head turned away to the left (aSEQ7_HEAD)
+    const a = 0.5;
+    c.stage.shoot(V(at.x + Math.sin(a) * 2.3, h - 0.05, at.z + Math.cos(a) * 2.3), V(at.x, h, at.z), 0.374);
   },
 };
 

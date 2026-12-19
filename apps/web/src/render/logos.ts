@@ -124,7 +124,12 @@ export class Logo {
 
   /** Make the lettering light itself a little (`k` 0..): the pictures of 1996 glow on black. */
   glow(k: number): this {
-    for (const m of this.materials) if (!m.disableLighting) m.emissiveColor = m.diffuseColor.scale(k);
+    for (const m of this.materials) {
+      if (m.disableLighting) continue;
+      m.emissiveColor = m.diffuseColor.scale(k);
+      // lettering that lights itself to be read must stay sharp: no halo from the glow layer round it
+      m.metadata = { ...(m.metadata ?? {}), noGlow: k > 0.3 };
+    }
     return this;
   }
 

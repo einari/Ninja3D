@@ -64,7 +64,7 @@ rewritten). [Characters](characters.md), [animation](animation.md).
 ![The cast: the ninja, the kid, the mutant, from four sides](images/cast.jpg)
 
 What each must keep from his pictures is written at the top of his module, as in CORE 3D: what identifies
-him at 80 pixels. For the ninja: the wedge of shoulders on stilts of legs; the red of hood, tails and
+him at 80 pixels. For the ninja: the wedge of shoulders on stilts of legs; the red of scarf, tails and
 sash; the sword's diagonal across the back; the pale wrapped hands.
 
 ## Built anew: places

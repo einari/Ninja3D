@@ -206,7 +206,7 @@ float coverage(vec2 xz) {
 float remap(float v, float a, float b, float c, float d) { return c + (v - a) / (b - a) * (d - c); }
 
 /** Cloud density at p (metres); without the detail for the light march */
-float density(vec3 p, bool detail) {
+float density(vec3 p, float fine) {
   float S = layer.z;
   vec3 q = p + vec3(time * 6.0, 0.0, time * 2.0) * S;
   // the underside lumpy, rolling down in curls; the top billowing up
@@ -217,12 +217,20 @@ float density(vec3 p, bool detail) {
   float grad = smoothstep(0.0, 0.12, h) * smoothstep(1.0, 0.55, h);
   vec4 n = texture(noise, q / (1700.0 * S));
   float shape = n.r * 0.55 + n.g * 0.45;
-  float d = remap(shape * grad, 1.0 - coverage(p.xz), 1.0, 0.0, 1.0);
-  if (detail && d > 0.0) {
+  // (not a remap to 0..1 over the coverage: at a break the coverage goes to nothing and the remap to a cliff,
+  // which left grains of full cloud a few metres across in the break, lit bright and hit by one ray in three)
+  float cov = coverage(p.xz);
+  float d = (shape * grad - (1.0 - cov)) / max(cov, 0.3);
+  if (fine > 0.0 && d > 0.0) {
     float e = texture(noise, q / (640.0 * S) + vec3(0.0, time * 0.004, 0.0)).g;
-    d = remap(d, (1.0 - e) * 0.25, 1.0, 0.0, 1.0);
+    d = remap(d, (1.0 - e) * 0.25 * fine, 1.0, 0.0, 1.0);
   }
-  return clamp(d, 0.0, 1.0) * 0.05 / S;
+  // a soft onset: a wisp thinner than a step is either hit or missed by a ray, and its neighbour on the screen
+  // decides otherwise, which drew the pattern of the jitter in every thin lit edge
+  d = clamp(d, 0.0, 1.0);
+  // (thin enough that the lit skin of a cloud, one mean free path deep, is deeper than a step of the march:
+  // at 0.05 it was 20 m under 58 m steps, and every edge by a break sparkled with the rays that happened on it)
+  return d * smoothstep(0.0, 0.22, d) * 0.02 / S;
 }
 
 /** Light reaching p through the cloud above it, towards the light (5 steps) */
@@ -232,10 +240,10 @@ float lightTo(vec3 p) {
   vec3 s = p;
   for (int i = 0; i < 5; i++) {
     s += shaftDir.xyz * step;
-    od += density(s, false) * step;
+    od += density(s, 0.0) * step;
     step *= 1.7;
   }
-  return exp(-od * 0.9);
+  return exp(-od * 2.4);
 }
 
 /** Inside the beam from above at q: the column, slanting along the light */
@@ -256,7 +264,10 @@ void main() {
   bool above = eye.y > layer.y;
   if (!above && el < -0.002) { gl_FragColor = vec4(haze, 1.0); return; }
   if (above) sky = mix(haze, vec3(0.02, 0.03, 0.13), smoothstep(-0.05, 0.5, el));
-  float jitter = 0.5 + 0.5 * (hash12(gl_FragCoord.xy) - 0.5);
+  // where along its step a ray starts: interleaved gradient noise, a full step wide. (White noise half a step
+  // wide left both its grain and the bands of the steps in the picture, standing still on the screen while the
+  // sky scrolled behind them: a dirty window.)
+  float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
 
   // where the ray is inside the layer
   float tA, tB;
@@ -287,11 +298,11 @@ void main() {
         hz = 0.0005 * exp(-q.y / 500.0) * (0.5 + texture(noise, vec3(q.xz / 900.0, q.y / 3000.0)).r);
         float up = (layer.x - 100.0 - q.y) / shaftDir.y;
         vec3 e0 = q + shaftDir.xyz * max(up, 0.0);
-        float od = density(e0 + shaftDir.xyz * 120.0, false) * 300.0 + density(e0 + shaftDir.xyz * 420.0, false) * 400.0
-                 + density(e0 + shaftDir.xyz * 820.0, false) * 400.0;
-        lit = exp(-od * 1.5);
+        // light comes down where the deck is open, and that is all the shafts know of it: marched through the
+        // cloud's own density, 32 steps of 160 m met its small holes by chance and dotted the sky with them
+        lit = smoothstep(0.5, 0.08, coverage(e0.xz + shaftDir.xz * 300.0));
       }
-      shaft += trans * hz * dt * lit * moon * 0.9;
+      shaft += trans * hz * dt * lit * moon * 0.45;
       trans *= exp(-hz * dt * 0.12);
     }
   }
@@ -300,12 +311,15 @@ void main() {
   vec3 cl = vec3(0.0);
   float ta = 1.0;
   if (tB > tA) {
-    const int NC = 96;
+    const int NC = 176;
     float dt = (tB - tA) / float(NC);
+    // the fine curls are 60 m and less: where the steps are longer than that (rays near the horizon, through
+    // kilometres of cloud) they cannot be sampled, only hit by chance, so they are left out there
+    float fine = smoothstep(55.0, 14.0, dt);
     for (int i = 0; i < NC; i++) {
       float t = tA + (float(i) + jitter) * dt;
       vec3 p = eye + dir * t;
-      float d = density(p, true);
+      float d = density(p, fine);
       if (d > 0.0) {
         float L = lightTo(p);
         float hfrac = clamp((p.y - layer.x) / (layer.y - layer.x), 0.0, 1.0);

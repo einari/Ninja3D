@@ -2,12 +2,13 @@
 
 From the pictures (assets/sheets/aSEQ1_NINJA, aSEQ9_NINJA, aSEQ12_NINJA, aSEQ22_NINJA, gSEQ20_STAND):
 a superhero build, enormous shoulders and chest over a narrow waist and long thin legs, in a
-skin-tight navy suit. A red hood frames a face hidden behind a dark mask, with two red eyes;
-two long red tails fly from the back of the hood. A red sash with a knot and two tails at the
+skin-tight navy suit that covers the head too. A red scarf is wound round the neck and round the
+face, a thick roll framing a dark mask with two red eyes (aSEQ14, aSEQ16); it is knotted at the back
+of the head and its two long ends fly in the wind. A red sash with a knot and two tails at the
 waist. Forearms and hands wrapped in dusky salmon bandages. A long black sword on the back, hilt
 over the right shoulder, the sheath down to the left hip. Feet in navy tabi.
 
-What identifies him at 80 pixels: the wedge of shoulders on stilts of legs, the red of hood,
+What identifies him at 80 pixels: the wedge of shoulders on stilts of legs, the red of scarf,
 tails and sash, the sword's diagonal across the back, and the pale wrapped hands.
 """
 import math
@@ -21,30 +22,41 @@ from core3d import sculpt as K
 from core3d.anim import Anim, layer, spline
 from core3d.dynamics import Chain
 from core3d.locks import Locks, bez
-from core3d.moves import M, P, arms, breathe, gait, lie_front, reach
+from core3d.moves import M, P, arms, breathe, gait, lie_front, reach, run
 from core3d.rig import V, add_chain, humanoid
-from core3d.sculpt import Cone, Ell, Field, Fn, smax, smoothstep
+from core3d.sculpt import Cone, Ell, Field, Fn, Path, smax, smoothstep
+
+TAU = 2 * math.pi
 from core3d.shapes import bm_tube
 
 NAME = 'Ninja'
 TITLE = 'The ninja'
-DESCRIPTION = 'Masked, red-hooded and very quiet. He walks out of the fog when somebody needs help.'
+DESCRIPTION = 'Masked, a red scarf round his face, and very quiet. He walks out of the fog when somebody needs help.'
 FPS = 60
 EXPORT = dict(export_image_format='WEBP', export_image_quality=86, export_optimize_animation_size=True,
               export_optimize_animation_keep_anim_armature=True)
-# Albedo: the pictures are lit by night, so their navy is near black (#000737 .. #001747); the suit is
-# painted the navy a lamp would show, and the scenes' light brings it back down.
-C = dict(suit='#563e86', suit_d='#24143e', suit_hi='#8068b8', mask='#5e4488', mask_d='#24143e', mask_hi='#8a70bc',
-         red='#b0161c', red_d='#3a0206', red_hi='#ff5a40', wrap='#b47a60', wrap_d='#4a2418', wrap_hi='#e8b090',
-         lacquer='#0c0c14', steel='#b8c4d4', hilt='#5a0a0e', gold='#c89a3a',
+# Albedo: the colours of the pictures themselves. The people are cel-painted (render/toon.ts, `cel`): the
+# lit tone on the screen is the albedo, the shadow tones shares of it, whatever the light of the place, as a
+# sprite of 1996 has its own colours on every background. The suit is #001747 lit and #000737 in shadow, the
+# wraps #77433b and #4f1f0f, the red #5f0000 and #370000 (aSEQ12_NINJA); painted a little above those,
+# because the mid tone covers most of him.
+C = dict(suit='#0a2468', suit_d='#06164a', suit_hi='#102c78', mask='#12226a', mask_d='#06164a', mask_hi='#1a2e80',
+         red='#8a0c0c', red_d='#5a0404', red_hi='#a41410', wrap='#9a5a4c', wrap_d='#6a3424', wrap_hi='#aa6a5a',
+         lacquer='#06060c', steel='#b8c4d4', hilt='#5a0a0e', gold='#c8682a',
          skin='#b47a60', dark='#4a2418', hi='#e8b090', lip='#2a1c44', brow='#2a1c44', hair='#2a1c44')
 HEAD_K = 0.96
 FACE = G.Face(jaw=1.12, chin=1.05, brow=1.25, cheek=0.9, nose=0.8, nose_w=0.9, lips=0.6, scowl=1.2, neck=1.45, brows=False)
 STILLS = [('stand', 0.0, (-30, 6, 7.0, (0, 0, 1.1))), ('raise', 0.6, (-40, 4, 7.6, (0, 0, 1.2)))]
-CHAINS = [Chain(['tail1.L', 'tail2.L', 'tail3.L'], (90, 50, 30), 6, 6.0, 1.3, collide=False, skull=False),
-          Chain(['tail1.R', 'tail2.R', 'tail3.R'], (90, 50, 30), 6, 6.0, 1.3, collide=False, skull=False),
-          Chain(['sash1', 'sash2'], (110, 60), 7, 6.0, 1.1, collide=False)]
-SWORD_BLADE = 0.74     # tsuba to tip
+# the ends of the scarf and the sash are light cloth: the wind carries them out level (aSEQ1_NINJA), and the
+# body stops them (they went through his back and his thigh)
+# (the scarf's ends fly free: stopped at the body they lay pinned down his back whatever the wind)
+CHAINS = [Chain(['tail1.L', 'tail2.L', 'tail3.L'], (60, 34, 20), 5, 5.0, 1.6, 1.0, collide=False, skull=False),
+          Chain(['tail1.R', 'tail2.R', 'tail3.R'], (80, 30, 14), 4, 7.0, 1.6, 0.7, collide=False, skull=False),
+          Chain(['sash1', 'sash2'], (70, 40), 7, 5.0, 1.6)]
+TEX = 3072             # the close-ups fill the screen with his chest and face
+# (drawn long and broad: in gSEQ20_STAND the blade is as long as his trunk and legs to the knee, and five
+# pixels wide; at its true size it was a hair on the screen)
+SWORD_BLADE = 1.1      # tsuba to tip
 SWORD_GRIP = 0.27
 
 
@@ -55,7 +67,7 @@ def skeleton():
     hc = s.at('head', 0.4)
     G.add_jaw(s, hc, HEAD_K)
     G.prop_hand(s, length=0.14)
-    k = hc + V(0.02, 0.105, 0.0)                 # the hood's knot, behind the head
+    k = hc + V(0.02, 0.15, -0.15)                # the scarf's knot, behind the neck
     add_chain(s, 'tail.L', 'head', [k, k + V(0.05, 0.14, -0.08), k + V(0.09, 0.3, -0.18), k + V(0.12, 0.46, -0.3)], mirror=True)
     h = s.head('hips') + V(0.1, -0.12, 0.02)      # the sash's knot, front left
     add_chain(s, 'sash', 'hips', [h, h + V(0.04, -0.02, -0.18), h + V(0.07, -0.02, -0.4)])
@@ -72,7 +84,9 @@ def attach(ob, ar):
 def build_mesh(s, ar, log=print):
     T = G.Torso(s, 1.62, 1.3)
     H = G.HeadSpace(s.at('head', 0.4), HEAD_K, 1.0, 1.0, 0.04)
-    core = G.torso_field(T, 0.0042, 1.5, chest=1.12, lo=(-0.5, -0.6, T.base - 0.2), hi=(0.5, 0.4, T.base + 1.0))
+    # (the chest is drawn in a few broad, smooth shapes: with the muscles pushed to 1.5 every pec and ab stood
+    # out as a lump of its own, and the cel shading drew each of them)
+    core = G.torso_field(T, 0.0042, 0.6, chest=1.08, lo=(-0.5, -0.6, T.base - 0.2), hi=(0.5, 0.4, T.base + 1.0))
     sh, el, wr = (np.array(s.head(b)) for b in ('upperarm.L', 'forearm.L', 'hand.L'))
     kn, an = np.array(s.head('shin.L')), np.array(s.head('foot.L'))
     tv = lambda Pw: T.inv(*Pw.T)
@@ -103,7 +117,7 @@ def build_mesh(s, ar, log=print):
         p.lay(0.45 * G.line(np.abs(cx) - 0.0, 0.0016) * (cy > 0.03) * (cz > 1.05), C['suit_d'])    # seam down the back
         return p
     B = G.bare_body(s, T, core, 1.62, 1.68, 0.0042)
-    body = G.Piece('body', B, body_paint, G.BODY_BONES, 8400, blur=1, reach=0.01, uv=1.15,
+    body = G.Piece('body', B, body_paint, G.BODY_BONES, 8400, blur=3, reach=0.01, uv=1.15,
                    hide=lambda Pv, Q: (G.axis_coords(el, wr, np.abs(Pv[:, 0]), Pv[:, 1], Pv[:, 2])[0] > 0.985) | ((tv(Pv)[2] < 0.97) & (np.abs(Pv[:, 0]) < 0.36)))
 
     # --- legs: long and slim, the suit to the ankles
@@ -150,23 +164,40 @@ def build_mesh(s, ar, log=print):
                    hide=lambda Pv, Q: (Q[:, 2] < -0.19) | ((Q[:, 1] > -0.01) & (Q[:, 2] > -0.12)))
 
     # --- the hood: a shell over skull, ears and neck with an opening for the face
-    Hd = Field((-0.15, -0.16, -0.26), (0.15, 0.2, 0.16), 0.0022, reach=0.03)
+    Hd = Field((-0.18, -0.17, -0.26), (0.18, 0.21, 0.16), 0.0022, reach=0.03)
     sl, x, y, z = Hd._box(Hd.lo, Hd.lo + Hd.n * Hd.v, 0)
     skull = np.minimum(Ell((0, 0.02, 0.036), (0.0815, 0.1025, 0.0925)).sd(x, y, z), HF.on(x, y, z))
     neck = Cone((0, 0.025, -0.06), (0, 0.04, -0.27), 0.074, 0.1).sd(x, y, z)
-    shell = smax(np.minimum(skull, neck) - 0.02, -(np.minimum(skull, neck) - 0.006), 0.004)
-    opening = np.sqrt((x / 0.072) ** 2 + ((z + 0.03) / 0.092) ** 2) - 1.0          # a wide oval round the face, as drawn
+    opening = np.sqrt((x / 0.066) ** 2 + ((z + 0.03) / 0.096) ** 2) - 1.0          # a tall oval round the face, as drawn
+    # The whole head is the suit's navy mask, lying close: he has no red hood. The red is a scarf: a thick loose
+    # loop of cloth round the neck, lying on the shoulders and standing up over the chin (aSEQ7_HEAD, aSEQ11,
+    # aSEQ12), a second turn under it, knotted at the nape, where its two ends fly from. When he ducks his head
+    # between his shoulders the loop rings his face (aSEQ14, aSEQ16, gSEQ18_ATTACK).
+    shell = smax(np.minimum(skull, neck) - 0.008, -(np.minimum(skull, neck) - 0.003), 0.003)
     shell = smax(shell, np.where(y < -0.03, -opening * 0.05, -1.0), 0.004)
     Hd.d = shell.astype(np.float32)
-    a = np.arctan2(x, -(y - 0.02))
-    Hd.d -= (0.003 * G.ridge(z * 120 + 2.0 * np.sin(a * 3), 1.6) * smoothstep(-0.05, -0.2, z)).astype(np.float32)   # folds round the neck
-    Hd.d -= (0.0025 * G.ridge(a * 5 + z * 30, 1.8) * smoothstep(0.02, 0.12, y)).astype(np.float32)
-    Hd.add(Ell((0.012, 0.118, 0.0), (0.032, 0.026, 0.03)), 0.008)                    # the knot
+
+    def loop(cz, rx, ry, tilt, r, n=20):
+        pts = [(rx * math.sin(TAU * i / n), 0.018 - ry * math.cos(TAU * i / n), cz + tilt * math.cos(TAU * i / n)) for i in range(n)]
+        return pts + pts[:1], r
+    LOOPS = [(-0.128, 0.098, 0.112, 0.016, 0.043), (-0.186, 0.112, 0.122, 0.006, 0.04)]
+    for cz, rx, ry, tilt, r in LOOPS:
+        pts, rr = loop(cz, rx, ry, tilt, r)
+        Hd.add(Path(pts, rr), 0.012)
+    a = np.arctan2(x, -(y - 0.018))
+    Hd.d -= (0.004 * G.ridge(a * 4 + z * 60, 1.6) * smoothstep(-0.07, -0.1, z)).astype(np.float32)        # folds along the loops
+    Hd.add(Ell((0.02, 0.15, -0.15), (0.04, 0.034, 0.036)), 0.01)                     # the knot, at the nape
 
     def hood_paint(Pw, n, ao, cav, Q):
-        p = G.cloth(Q, n, ao, cav, C['red'], C['red_d'], C['red_hi'], 0.8, 0.12, 7)
-        op = np.sqrt((Q[:, 0] / 0.072) ** 2 + ((Q[:, 2] + 0.03) / 0.092) ** 2)
-        p.lay(0.6 * smoothstep(1.25, 1.02, op) * (Q[:, 1] < -0.02), C['red_d'])      # the edge rolls in
+        p = G.cloth(Q, n, ao, cav, C['suit'], C['suit_d'], C['suit_hi'], 0.8, 0.05, 7)
+        r = G.cloth(Q, n, ao, cav, C['red'], C['red_d'], C['red_hi'], 0.8, 0.06, 7)
+        ang = np.arctan2(Q[:, 0], -(Q[:, 1] - 0.018))
+        scarf = np.sqrt((Q[:, 0] - 0.02) ** 2 + (Q[:, 1] - 0.15) ** 2 + (Q[:, 2] + 0.15) ** 2) < 0.06
+        for cz, rx, ry, tilt, rr in LOOPS:
+            d = np.sqrt((Q[:, 0] - rx * np.sin(ang)) ** 2 + (Q[:, 1] - 0.018 + ry * np.cos(ang)) ** 2 + (Q[:, 2] - cz - tilt * np.cos(ang)) ** 2)
+            scarf |= d < rr + 0.012
+        scarf |= Q[:, 2] < -0.2
+        p.put(scarf, r)
         return p
     hood = G.Piece('hood', Hd, hood_paint, lambda Pv, Q, k: {'head': np.clip((Q[:, 2] + 0.2) / 0.08, 0, 1),
                                                                  'neck': 1 - np.clip((Q[:, 2] + 0.2) / 0.08, 0, 1)},
@@ -177,7 +208,8 @@ def build_mesh(s, ar, log=print):
     Sa = Field((-0.4, -0.36, zc - 0.12), (0.4, 0.36, zc + 0.12), 0.0028, reach=0.03)
     sl, x, y, z = Sa._box(Sa.lo, Sa.lo + Sa.n * Sa.v, 0)
     c = core.on(x, y, z)
-    band = np.maximum(np.abs(c - 0.014) - 0.009, np.abs(z - zc - 0.004 * np.sin(np.arctan2(x, y) * 3)) - 0.05)
+    # (well clear of the suit: the waist bends under it and a thin band let the body through)
+    band = np.maximum(np.abs(c - 0.02) - 0.015, np.abs(z - zc - 0.004 * np.sin(np.arctan2(x, y) * 3)) - 0.05)
     Sa.d = band.astype(np.float32)
     kp = np.array(s.head('sash1'))
     Sa.add(Ell(tuple(kp + (0, 0.012, 0)), (0.05, 0.034, 0.042)), 0.012)
@@ -213,7 +245,7 @@ def build_mesh(s, ar, log=print):
     tails = L.object('Ninja_tails', rm)
 
     # --- eyes: two red glints in the dark of the mask
-    em = G.material('ninja_eyes', image=G.eye_texture('ninja_eyes', '#ff2010', '#ffa060', '#200404', '#200404', glow=True), rough=0.3, glow=3.0)
+    em = G.material('ninja_eyes', image=G.eye_texture('ninja_eyes', '#ff2010', '#ffa060', '#000000', '#000000', glow=True), rough=0.3, glow=1.0)
     eyes = G.eyes_and_mouth(NAME, H, FACE, em, teeth=False)
     # the mask covers the eyes; in 1996 they glow through it, red: bring them out through the cloth
     for o in eyes:
@@ -221,13 +253,13 @@ def build_mesh(s, ar, log=print):
             cx = sum(v.co.x for v in o.data.vertices) / len(o.data.vertices)
             cz = sum(v.co.z for v in o.data.vertices) / len(o.data.vertices)
             for v in o.data.vertices:
-                v.co.y -= 0.02
-                v.co.x = cx + (v.co.x - cx) * 1.5          # slanted slits, wider than tall, as drawn
+                v.co.y -= 0.011                            # (only the slits: further out the balls bulged and glowed)
+                v.co.x = cx + (v.co.x - cx) * 1.3          # slanted slits, wider than tall, as drawn
                 v.co.z = cz + (v.co.z - cz) * 0.8 + (v.co.x - cx) * (0.35 if cx > 0 else -0.35)
             o.data.update()
     parts = [tails] + eyes
     proxy = G.proxy_field(s, T, H, 1.6, 1.6, 1.15, 1.1)
-    obs, sculpt = G.build(NAME, ar, [head, hood, body, legs, hands, feet, sash], proxy, parts, log=log)
+    obs, sculpt = G.build(NAME, ar, [head, hood, body, legs, hands, feet, sash], proxy, parts, tex=TEX, log=log)
     obs += swords(s, ar, core)
     return obs, sculpt
 
@@ -274,11 +306,11 @@ def sword_mesh(bm, base, d, side, grip=True, sheath=False, blade=False):
     if sheath:
         n = 14
         pts = [pt(0.002 + (SWORD_BLADE + 0.03) * i / (n - 1), 0.03 * ((i / (n - 1)) ** 2)) for i in range(n)]
-        tube(bm, 0, pts, [0.021] * (n - 1) + [0.016], segs=12, ellipse=(0.62, 1.0))
+        tube(bm, 0, pts, [0.034] * (n - 1) + [0.024], segs=12, ellipse=(0.55, 1.0))
     if blade:
         n = 18
         pts = [pt(SWORD_BLADE * i / (n - 1), 0.026 * ((i / (n - 1)) ** 2)) for i in range(n)]
-        tube(bm, 2, pts, [0.0145 * (1 - 0.25 * i / (n - 1)) for i in range(n - 1)] + [0.002], segs=8, ellipse=(0.18, 1.0))
+        tube(bm, 2, pts, [0.03 * (1 - 0.25 * i / (n - 1)) for i in range(n - 1)] + [0.003], segs=8, ellipse=(0.3, 1.0))
 
 
 def rigid(name, bm, mats, bone, ar):
@@ -329,25 +361,55 @@ def anims(s):
         base = fn if callable(fn) else (lambda t: fn)
         a.append(Anim(name, f'ninja/{src}', dur, base, loop, title, list(events), wind, blend, floor, {'sword': sword}))
 
-    def windy(k=1.0, up=0.0):
-        """The wind of the intro: from his left front, gusting."""
-        return lambda t: (k * (-5 - 2.5 * math.sin(TAU * t * 2)), k * (6 + 3 * math.sin(TAU * t + 1)), up + 1.5 * k * math.sin(TAU * t * 3))
+    def windy(x, y=5.0, up=10.0):
+        """A steady wind that carries the scarf's ends out level, gusting (armature space: x+ his left, y+ behind
+        him). In every picture of 1996 they fly to the right of the screen: which side of him that is depends on
+        where the camera of the shot stands."""
+        return lambda t: (x * (0.75 + 0.45 * math.sin(TAU * t * 2)), y * (1 + 0.5 * math.sin(TAU * t + 1)), up * (0.6 + 0.9 * math.sin(TAU * t * 3)))
 
     # --- standing on the rock above the city (aSEQ1_NINJA, 15 pictures in a loop)
     TALL = P(loc=(0, 0.0, -0.01), hips=(0, 0, 4), spine=(-2, 0, 0), chest=(-4, 0, -2), head=(-4, 0, -6),
              ikL=(0.06, -0.06, 0, 0, 12), ikR=(0.08, 0.1, 0, 0, 22))
     STAND = M(TALL, H(L=(0.2, -0.02, -0.92), R=(0.22, 0.02, -0.9)), P(elbowL=(1, 0.5, 0), elbowR=(1, 0.5, 0)), G.FIST)
-    add('stand', 'aSEQ1_NINJA', 3.6, layer(lambda t: STAND, breathe(0.8, 2)), loop=True, title='Stands above the city', wind=windy(1.3))
+    # aSEQ1_NINJA (roto.py): seen from behind, his weight on the left leg, the right foot set back and across, so
+    # the legs are one narrow column under the wedge of his back; the arms hang clear of the body, fists closed;
+    # the head turned a little to the left, towards the city
+    ROCK = M(P(loc=(0.03, 0.0, -0.02), hips=(0, 0, 10), spine=(-2, -3, 0), chest=(-4, -3, -6), head=(-4, 0, 14),
+               ikL=(-0.1, -0.08, 0, 0, 6), ikR=(-0.12, 0.14, 0, 0, 34)),
+             H(L=(0.27, 0.0, -0.9), R=(0.27, 0.04, -0.88)), P(elbowL=(1, 0.5, 0), elbowR=(1, 0.5, 0)), G.FIST)
+    add('stand', 'aSEQ1_NINJA', 3.6, layer(lambda t: ROCK, breathe(0.8, 2)), loop=True, title='Stands above the city', wind=windy(-80, 4, 26))
 
     # --- arms crossed on the tower (aSEQ7_BODY / aSEQ7_HEAD)
-    CROSS = M(TALL, P(chest=(-6, 0, 0), head=(4, 0, 0)), H(L=(-0.72, -0.36, -0.1), R=(-0.64, -0.28, -0.22)),
-              P(elbowL=(1.2, -0.3, -0.4), elbowR=(1.2, -0.3, -0.6)), G.FIST)
-    add('cross', 'aSEQ7_BODY', 2.4, layer(lambda t: CROSS, breathe(1.0, 1)), loop=True, title='Arms crossed', wind=windy(1.0))
+    CROSS = M(TALL, P(chest=(-6, 0, 0), head=(4, 0, 0)), H(L=(-0.6, -0.44, -0.3), R=(-0.56, -0.36, -0.38)),
+              P(elbowL=(1.2, -0.2, -1.0), elbowR=(1.2, -0.2, -1.0)), G.FIST)
+    add('cross', 'aSEQ7_BODY', 2.4, layer(lambda t: CROSS, breathe(1.0, 1)), loop=True, title='Arms crossed', wind=windy(30, 4, 9))
 
     # --- walking (aSEQ6_LEGS walks in, aSEQ22_NINJA walks away into the fog)
     walk = gait(P(chest=(-4, 0, 0), head=(-2, 0, 0)), stride=0.92, lift=0.16, stance=0.58, bounce=0.03, drop=0.05, lean=4, twist=7,
                 reach=reach(s), arm_swing=0.22, fore=0.5, arm_lift=0.06, arm_out=0.12, width=0.02, sway=0.02, toe_off=30, heel=-14)
-    add('walk', 'aSEQ22_NINJA', 1.3, lambda t: M(walk(t), G.FIST), loop=True, title='Walks', wind=(0, 3, 0.5))
+    add('walk', 'aSEQ22_NINJA', 1.3, lambda t: M(walk(t), G.FIST), loop=True, title='Walks', wind=windy(-8, 10, 3))
+
+    # --- aSEQ6_LEGS (16 pictures, seen from the floor, side on): a foot comes down into the picture and plants
+    # (0-4), the other leg swings through and plants a long stride on (5-9), and he stands astride, both legs
+    # straight (10-15). The clip is made where he ends: he begins a stride and a half behind (+y).
+    def step(y, lift=0.0, pitch=0.0, side=-0.1):        # (both feet on one line: the camera is half a metre from them, and a foot nearer it is twice the size)
+        return (side, y, lift, pitch, 4)
+    # (a foot and a half apart, measured on the pictures; drawn with both legs upright)
+    ASTRIDE = M(P(loc=(0, 0.0, -0.03), hips=(2, 0, 0), chest=(-2, 0, 0), ikL=step(0.21), ikR=step(-0.21)),
+                H(L=(0.24, 0.0, -0.9), R=(0.24, 0.0, -0.9)), G.FIST)
+    add('stride', 'aSEQ6_LEGS', 1.9, spline(
+        (0.0, M(ASTRIDE, P(loc=(0, 0.8, -0.06), ikL=step(0.6, 0.3, 28), ikR=step(1.2, 0.02, -20)))),
+        (0.16, M(ASTRIDE, P(loc=(0, 0.6, -0.06), ikL=step(0.32, 0.1, 12), ikR=step(1.1, 0.05, -34)))),
+        (0.27, M(ASTRIDE, P(loc=(0, 0.45, -0.06), ikL=step(0.21), ikR=step(0.95, 0.12, -40)))),
+        (0.4, M(ASTRIDE, P(loc=(0, 0.25, -0.04), ikL=step(0.21), ikR=step(0.3, 0.26, -24)))),
+        (0.52, M(ASTRIDE, P(loc=(0, 0.08, -0.04), ikL=step(0.21), ikR=step(-0.12, 0.14, 16)))),
+        (0.62, ASTRIDE), (1.0, ASTRIDE)), title='Steps in and stands astride', wind=windy(-8, 10, 3))
+
+    # --- the end (aSEQ22_NINJA, its first picture held six seconds): he stands over what is left, his back to
+    # us, the shoulders turned a little, looking back over his left shoulder; then he walks away
+    BACK = M(TALL, P(hips=(0, 0, 10), chest=(-2, 0, 22), head=(4, 0, 58)), H(L=(0.2, 0.0, -0.92), R=(0.22, 0.02, -0.9)),
+             P(elbowL=(1, 0.5, 0), elbowR=(1, 0.5, 0)), G.FIST)
+    add('lookback', 'aSEQ22_NINJA', 4.0, layer(lambda t: BACK, breathe(0.8, 1)), loop=True, title='Looks back', wind=windy(-8, 10, 3))
 
     # --- crouch and leap off the roof (aSEQ9_NINJA: 4 pictures twice, then 14)
     CROUCH = M(P(loc=(0, 0.04, -0.42), hips=(34, 0, 0), spine=(14, 0, 0), chest=(10, 0, 0), head=(-38, 0, 0),
@@ -356,17 +418,23 @@ def anims(s):
     DEEP = M(CROUCH, P(loc=(0, 0.06, -0.5), hips=(42, 0, 0)), H(L=(0.4, -0.2, -0.7), R=(0.42, -0.1, -0.72)))
     # 1996: four pictures twice (he stands, ready, the wind in his tails), then fourteen: down into a deep
     # crouch (4-9), up like a shot, straight as a spear, arms at his sides (10), gone out of the top (11-17)
-    READY = M(STAND, P(loc=(0, 0.0, -0.06), hips=(8, 0, 0), chest=(4, 0, 0), head=(-6, 0, 0), ikL=(0.0, -0.04, 0, 0, 6), ikR=(0.0, 0.08, 0, 0, 8)))
+    # (fitted over the pictures with tools/blender/roto.py: feet as wide as the shoulders, the arms held out from
+    # the body like a wrestler's)
+    READY = M(STAND, P(loc=(0, 0.0, -0.08), hips=(8, 0, 0), chest=(4, 0, 0), head=(-6, 0, 0), ikL=(0.14, -0.04, 0, 0, 16), ikR=(0.14, 0.04, 0, 0, 16)),
+              H(L=(0.42, -0.06, -0.8), R=(0.42, -0.06, -0.8)))
     add('crouch', 'aSEQ9_NINJA', 0.7, spline((0, READY), (0.5, M(READY, P(loc=(0, 0.0, -0.08)))), (1.0, READY), loop=True), loop=True,
-        title='Ready to jump', wind=windy(0.6))
-    LOW = M(DEEP, H(L=(0.3, 0.2, -0.75), R=(0.32, 0.25, -0.72)), G.FIST)
+        title='Ready to jump', wind=windy(30, 2, 12))
+    # the deep crouch (pictures 6-9): squatting upright, knees splayed wide, the fists outside the knees
+    LOW = M(P(loc=(0, 0.04, -0.52), hips=(14, 0, 0), spine=(6, 0, 0), chest=(4, 0, 0), head=(-10, 0, 0),
+              ikL=(0.24, -0.04, 0, 0, 34), ikR=(0.24, 0.04, 0, 0, 34)),
+            H(L=(0.56, -0.2, -0.6), R=(0.56, -0.2, -0.6)), P(elbowL=(1, 0.4, 0), elbowR=(1, 0.4, 0)), G.FIST)
     SHOT = M(P(loc=(0, 0.0, 1.1), hips=(-4, 0, 0), spine=(-2, 0, 0), chest=(-2, 0, 0), head=(-6, 0, 0),
                ikL=(0.0, 0.02, 0.0, 50, 0), ikR=(0.0, 0.0, 0.02, 50, 0)),
              H(L=(0.12, 0.08, -0.95), R=(0.14, 0.1, -0.94)), G.FIST)
     GONE = M(SHOT, P(loc=(0, 0.0, 7.0)))
-    add('leap', 'aSEQ9_NINJA', 0.98, spline((0, READY), (0.14, LOW), (0.38, M(LOW, P(loc=(0, 0.06, -0.56)))), (0.45, M(SHOT, P(loc=(0, 0, 0.3)))),
+    add('leap', 'aSEQ9_NINJA', 0.98, spline((0, READY), (0.16, LOW), (0.42, M(LOW, P(loc=(0, 0.06, -0.58)))), (0.47, M(SHOT, P(loc=(0, 0, 0.3)))),
                                             (0.53, M(SHOT, P(loc=(0, 0, 2.6)))), (0.6, GONE, 'stop'), (1.0, GONE)),
-        title='Leaps', events=[(0.44, 'jump')], wind=(0, 0, -6), floor=False, blend=0.05)
+        title='Leaps', events=[(0.45, 'jump')], wind=(0, 0, -30), floor=False, blend=0.05)
 
     # --- falling through the clouds, arms spread (aSEQ11_NINJA, 30 pictures)
     SPREAD = M(P(loc=(0, 0, 0), hips=(-10, 0, 0), spine=(-8, 0, 0), chest=(-10, 0, 0), head=(-20, 0, 0),
@@ -374,7 +442,7 @@ def anims(s):
                H(L=(0.9, -0.1, 0.2), R=(0.92, 0.0, 0.1)), G.OPEN)
     add('fall', 'aSEQ11_NINJA', 1.6, layer(lambda t: SPREAD, lambda t: P(hips=(0, 3 * math.sin(TAU * t), 0), chest=(2 * math.sin(TAU * t * 2), 0, 0),
                                                                        **{'forearm.L': (-6 * math.sin(TAU * t), 0, 0)})),
-        loop=True, title='Falls', wind=(0, 0, 18), floor=False)
+        loop=True, title='Falls', wind=(0, 0, 34), floor=False)
 
     # --- landing (aSEQ12_NINJA, 35 pictures): head first, flat on the ground, up into a crouch, stands and beckons
     # aSEQ12, as drawn: he comes down head first, straight as a post, legs together, fists by his ears (7-9);
@@ -383,40 +451,62 @@ def anims(s):
     # (the legs by FK: leg IK aims at the floor, and the floor is above him)
     DIVE = M(P(root=(180, 0, 0), rootloc=(0, 0, 2.02), hips=(0, 0, 4), spine=(-2, 0, 0), chest=(-4, 0, 0), head=(14, 0, 0),
                thighL=(-2, 2, 0), thighR=(-8, 2, 0), shinR=(16, 0, 0), footL=(30, 0, 0), footR=(36, 0, 0)),
-             H(L=(0.24, -0.2, 0.06), R=(0.24, -0.2, 0.06)), P(elbowL=(1, 0.1, 0.4), elbowR=(1, 0.1, 0.4)), G.FIST)
-    FLAT = M(lie_front(s, hands=((0.34, -0.16, 0.42), (0.34, -0.16, 0.42)), head=(-24, 0, 0), spread=0.16), G.OPEN)
-    TWITCH = M(FLAT, H(L=(0.36, -0.08, 0.5), R=(0.38, -0.06, 0.48)), P(head=(-30, 0, 6)))
+             H(L=(0.5, -0.1, -0.55), R=(0.5, -0.1, -0.55)), P(elbowL=(1, 0.3, 0.2), elbowR=(1, 0.3, 0.2)), G.FIST)
+    FLAT = M(lie_front(s, hands=((0.22, 0.14, -0.05), (0.22, 0.14, -0.05)), head=(-24, 0, 0), spread=0.1), G.OPEN)
+    TWITCH = M(FLAT, H(L=(0.24, 0.2, -0.02), R=(0.22, 0.1, -0.08)), P(head=(-30, 0, 6)))
     UP1 = M(P(loc=(0, 0.1, -0.62), hips=(74, 0, 0), spine=(18, 0, 0), chest=(8, 0, 0), head=(-44, 0, 0),
               ikL=(0.2, 0.22, 0, 30, 16), ikR=(0.2, 0.3, 0, 40, 20)),
             H(L=(0.45, -0.55, -0.62), R=(0.45, -0.55, -0.62)), G.OPEN)
-    HUNCH = M(TALL, P(loc=(0, 0, -0.14), hips=(14, 0, 0), chest=(14, 0, 0), head=(-16, 0, 0), ikL=(0.18, 0.0, 0, 0, 12), ikR=(0.18, 0.02, 0, 0, 12)),
+    # (he lands facing us and gets up turned to the left of the picture, side on, a little towards us: the
+    # turn is in the clip, at the root)
+    SIDE = P(root=(0, 0, -62))
+    HUNCH = M(TALL, SIDE, P(loc=(0, 0, -0.14), hips=(14, 0, 0), chest=(14, 0, 0), head=(-16, 0, 0), ikL=(0.14, -0.16, 0, 0, 12), ikR=(0.14, 0.2, 0, 0, 12)),
               H(L=(-0.04, -0.5, -0.3), R=(-0.04, -0.5, -0.3)), P(elbowL=(1, 0.2, 0), elbowR=(1, 0.2, 0)), G.FIST)
-    CALL = M(TALL, P(loc=(0, 0, -0.07), hips=(8, 0, 0), chest=(10, 0, 6), head=(-10, 0, 0), ikL=(0.18, 0.06, 0, 0, 12), ikR=(0.16, -0.04, 0, 0, 12)),
-             H(L=(0.08, -0.55, 0.45), R=(-0.02, -0.68, 0.02)), P(elbowL=(1, 0.2, -0.2), elbowR=(1, 0.2, -0.2)), G.OPEN)
+    # aSEQ12 28-34: feet wide apart, one before the other, the hips pushed forward and the back arched, the
+    # head down between the raised arms; both hands high in front of him, open, fingers spread: come on
+    CALL = M(TALL, P(root=(0, 0, -78)), P(loc=(0, 0.1, -0.12), hips=(-24, 0, 6), spine=(-6, 0, 0), chest=(12, 0, -8), head=(20, 0, 10),
+                     ikL=(0.06, -0.42, 0, 0, 10), ikR=(0.08, 0.3, 0, 0, 30)),
+             H(L=(0.2, -0.7, 0.5), R=(-0.06, -0.86, 0.26)), P(elbowL=(1, 0.1, -0.3), elbowR=(1, 0.3, -0.5)), G.OPEN)
     BECKON = M(CALL, G.fingers('L', (40, 50, 30), (0, 10, 10)), G.fingers('R', (40, 50, 30), (0, 10, 10)))
     # keyed on the pictures of 1996 (picture n at n/34): 0-6 he is above the picture (only his shadow grows),
     # 7 head first at the top, 8 halfway, 9 his head and shoulders hit the ground, 10-25 flat on his face,
     # twitching, 26 up on his hands, 27 standing, 28-34 beckoning. The fall itself is the shot's.
     k = lambda n: n / 34  # noqa: E731
-    add('land', 'aSEQ12_NINJA', 4.9, spline((0, DIVE), (k(7), DIVE), (k(9), M(DIVE, P(loc=(0, -0.1, 0.0)))), (k(10), FLAT, 'cut'),
-                                            (k(14), TWITCH), (k(18), FLAT), (k(21), TWITCH), (k(25), FLAT), (k(26), UP1), (k(27), HUNCH),
+    add('land', 'aSEQ12_NINJA', 4.9, spline((0, DIVE), (k(7), DIVE), (k(9), M(DIVE, P(loc=(0, -0.1, 0.0)))), (k(9.4), FLAT, 'cut'),
+                                            (k(14), TWITCH), (k(18), FLAT), (k(21), TWITCH), (k(25), FLAT), (k(26), M(UP1, P(root=(0, 0, -30)))), (k(27), HUNCH),
                                             (k(28.5), BECKON), (k(30), CALL), (k(31.5), BECKON), (k(33), CALL), (1.0, BECKON)),
-        title='Lands', events=[(k(9.5), 'impact')], blend=0.05, floor=False)
+        title='Lands', events=[(k(9.4), 'impact')], blend=0.05, floor=False,
+        wind=lambda t: (0, 30, 6) if t > k(26.5) else (0, 0, 0))
 
     # --- the fight: he comes on, fists ready (aSEQ14, aSEQ16)
     GUARD = M(P(loc=(0, 0.02, -0.12), hips=(8, 0, 12), spine=(6, 0, -4), chest=(6, 0, -8), head=(-10, 0, 0),
                 ikL=(0.12, -0.24, 0, 0, 14), ikR=(0.14, 0.24, 0, 0, 30)),
               H(L=(-0.06, -0.62, -0.1), R=(0.06, -0.42, -0.3)), P(elbowL=(1, 0.3, -0.2), elbowR=(1, 0.3, -0.2)), G.FIST)
     add('guard', 'aSEQ14', 0.7, layer(lambda t: GUARD, lambda t: P(chest=(2 * math.sin(TAU * t), 0, 0), **{'hand.L': (0, 0, 4 * math.sin(TAU * t))})),
-        loop=True, title='Ready to fight', wind=(0, 2, 0))
+        loop=True, title='Ready to fight', wind=windy(12, 10, 18))
 
-    # --- the sword drawn from the back and held before the eyes (gSEQ18_ATTACK)
-    REACH = M(GUARD, P(chest=(-4, 0, 10), head=(-6, 0, -6)), H(R=(-0.1, 0.12, 0.62)), P(elbowR=(1, -0.3, 1)), G.fingers('R', (40, 50, 30), (10, 20, 20)))
-    PULL = M(GUARD, P(chest=(-6, 0, -14)), H(R=(0.5, -0.3, 0.5)), P(elbowR=(1, 0, 0.6)), G.GRIP, BL((0.6, 0.3, -0.75), (0, -1, 0)))
-    HOLD = M(GUARD, P(chest=(-2, 0, -6), head=(-4, 0, 4)), H(L=(-0.1, -0.62, 0.32), R=(-0.12, -0.5, 0.3)), G.GRIP,
-             BL((-1, -0.1, 0.08), (0, 0, 1)))
-    add('draw', 'gSEQ18_ATTACK', 1.1, spline((0, GUARD), (0.3, REACH), (0.42, REACH, 'stop'), (0.62, PULL), (0.85, HOLD), (1.0, HOLD)),
-        title='Draws the sword', events=[(0.42, 'draw')], sword='draw', blend=0.05)
+    # aSEQ14 and aSEQ16 (6 pictures each, a cycle): he runs at us, hunched, the fists pumping one after the
+    # other in front of the chest, the shoulders rolling
+    charge = run(P(hips=(8, 0, 0), chest=(16, 0, 0), head=(-10, 0, 0), clavL=(0, 0, 14), clavR=(0, 0, 14)), stride=1.05, lift=0.3, stance=0.34,
+                 lean=30, twist=18, reach=reach(s), pump=1.2, arm_out=-0.06, width=0.05)
+
+    def pump(t):
+        # the fists in front of the belly, elbows out, one up and forward as the other drops back
+        u = math.sin(TAU * t)
+        return M(charge(t), H(L=(0.02, -0.5 - 0.2 * u, -0.34 + 0.16 * u), R=(0.02, -0.5 + 0.2 * u, -0.34 - 0.16 * u)),
+                 P(elbowL=(1, 0.1, 0.1), elbowR=(1, 0.1, 0.1)), G.FIST)
+    add('charge', 'aSEQ14', 0.63, pump, loop=True, title='Runs at him', wind=windy(6, 26, 14))
+
+    # --- the sword drawn and held level over his head, the open hand thrown out at us (gSEQ18_ATTACK)
+    # gSEQ18_ATTACK is one picture, seen from above and in front: he leaps at us bent far forward, the face
+    # turned up; the right fist over his right shoulder holds the sword level above his head, the blade
+    # pointing across to his left; the left hand thrown out at us, open, the fingers spread wide
+    HOLD = M(P(loc=(0, -0.1, -0.2), hips=(16, 0, -8), spine=(8, 0, -4), chest=(6, 0, -10), head=(-30, 0, 6),
+               ikL=(0.2, -0.5, 0.25, 30, 10), ikR=(0.14, 0.5, 0.1, 40, 20)),
+             H(L=(0.36, -0.46, 0.9), R=(0.3, 0.15, 0.7)), P(elbowL=(1, -0.2, 0.2), elbowR=(1, 0.3, 0.6)),
+             G.fingers('L', (0, 4, 2), (-16, 0, 0), 1.0), G.fingers('R', (58, 72, 42), (26, 30, 34)), BL((1, -0.12, 0.06), (0, -0.3, 1)))
+    add('draw', 'gSEQ18_ATTACK', 1.1, layer(lambda t: HOLD, lambda t: P(chest=(1.5 * math.sin(TAU * t * 2), 0, 0))),
+        title='Leaps with the sword', sword='hand', blend=0.05, floor=False, wind=windy(-20, 22, 10))
 
     # --- the slash (aSEQ19: only its white arc is drawn)
     WIND = M(GUARD, P(hips=(4, 0, 28), chest=(-6, 0, 30), head=(-6, 0, -24)), H(L=(0.1, -0.4, -0.5), R=(-0.3, -0.1, 0.62)),
@@ -428,7 +518,11 @@ def anims(s):
         title='Slashes', events=[(0.36, 'slash')], sword='hand', blend=0.04)
 
     # --- the sword raised over the beaten mutant (gSEQ20_STAND)
-    RAISE = M(TALL, P(chest=(-8, 0, -10), head=(-6, 0, 14)), H(L=(0.3, -0.75, -0.2), R=(0.24, -0.25, 0.7)), G.OPEN, G.GRIP,
-              P(elbowR=(1, 0.2, 0.3)), BL((-0.2, -0.7, -0.6), (0, -0.4, 1)))
-    add('raise', 'gSEQ20_STAND', 2.0, layer(lambda t: RAISE, breathe(1.2, 1)), loop=True, title='Raises the sword', sword='hand', wind=windy(0.5))
+    # gSEQ20_STAND, seen from behind him: the cut is done; he stands tall, leaning away to his left, the right
+    # arm up over his head, the sword in it pointing down and forward at the mutant; the left arm thrown out
+    # low to his left, the hand open; scarf and sash flying to his left
+    RAISE = M(TALL, P(loc=(0, 0, 0), hips=(-2, 6, 0), spine=(-2, 6, 0), chest=(-4, 8, 6), head=(6, 0, -8), ikL=(0.04, -0.02, 0, 0, 8), ikR=(0.04, 0.06, 0, 0, 12)),
+              H(L=(0.86, 0.1, -0.42), R=(0.12, -0.2, 0.86)), G.OPEN, G.fingers('R', (58, 72, 42), (26, 30, 34)),
+              P(elbowR=(1, 0.2, 0.3), elbowL=(1, 0.4, -0.2)), BL((-0.78, -0.16, -0.62), (0.6, 0, -0.8)))
+    add('raise', 'gSEQ20_STAND', 2.0, layer(lambda t: RAISE, breathe(1.2, 1)), loop=True, title='Raises the sword', sword='hand', wind=windy(30, 5, 8))
     return a

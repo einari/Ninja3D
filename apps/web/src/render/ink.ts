@@ -25,7 +25,7 @@ export class Ink {
   /** Strength 0..1 (a shot may lighten it: the slash in the dark) */
   strength = 1;
   /** Width in pixels at a 600 pixel high picture */
-  width = 2.4;
+  width = 0.85;
   /** Beyond this distance (metres) the lines fade out, so far cities do not turn to scribble */
   far = 40;
   color = Color3.FromHexString('#0a0612');
@@ -111,10 +111,13 @@ void main(void) {
     k = max(k, 1.0 - dot(n0, texture2D(normalSampler, vUV + dx).xyz));
     k = max(k, 1.0 - dot(n0, texture2D(normalSampler, vUV - dy).xyz));
     k = max(k, 1.0 - dot(n0, texture2D(normalSampler, vUV + dy).xyz));
-    crease = 0.85 * smoothstep(0.22, 0.4, k);
+    crease = 0.6 * smoothstep(0.3, 0.55, k);
   }
   float a = max(outline, crease) * strength * smoothstep(far, far * 0.55, zn);
-  gl_FragColor = vec4(mix(c.rgb, inkColor, a), c.a);
+  // the lines of 1996 are not black: each is a darker tone of the colour it borders (the olive of the mutant's
+  // arm has a dark olive line, the ninja's suit a darker navy one)
+  vec3 line = mix(c.rgb * 0.32, inkColor, 0.25);
+  gl_FragColor = vec4(mix(c.rgb, line, a), c.a);
   if (strength > 5.0) gl_FragColor = vec4(fract(abs(texture2D(depthSampler, vUV).r)), texture2D(normalSampler, vUV).y * 0.5 + 0.5, a, 1.0);
 }
 `;

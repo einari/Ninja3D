@@ -54,7 +54,9 @@ away is modelled at its real size and distance, in flat paint ([the look](the-lo
   horizon; the city is 95 towers on a rise 1.9 km away, spires and two needles, a few windows lit; roads run
   from it. The skull on its pole and the rocks are where the near layer has them.
 - **The street** (`street.py`): the lamp at the corner with its signs and floodlight, the tenement with
-  its rounded corner, the arched door and the neon WILDHOUSE as glowing tubes in a script font, fire
+  its rounded corner, the bar's lift door (a heavy frame with rounded shoulders, two sliding leaves that meet
+  at a seam, a barred window low at the seam, the indicator box over it) and the neon Wildhorse as glass tubes
+  in three lengths (W-i-l, d-h-o, r-s-e: `unlit_neon_a/b/c`, the frame and the door's strip), fire
   escapes and the washing line; the overpass on its pillar with round lamps and hanging cables; the ruined
   city in the fog with shafts of light.
 - **The alley's open end** (`alley.py`): two pillars on plinths, ruins paler with distance, a rolling bank
@@ -69,3 +71,16 @@ away is modelled at its real size and distance, in flat paint ([the look](the-lo
 The sets carry their lamps as marks; the [shots](shots.md) light them. Materials named `unlit_` (lamp
 glass, lit windows, the neon) glow by themselves. No environment map: at night the only highlights are
 the lamps', and a dull `specularIntensity` keeps old render from looking wet.
+
+## Fourth pass: the paintings' own colours and distances
+
+- **Wasteland**: he stands on a ridge 110 m above the plain (`DROP`). From 1.4 m a flat plain lies in the line
+  of the horizon; the painting sees it from above, roads fanning out and the city's own ground showing. The
+  camera's far plane is 30 km there (`Look.near`, `Look.far`). Plain, roads and towers are unlit in the
+  painting's navy.
+- **Street**: the far city is a low skyline of works and chimneys 170 to 330 m off with a mountain of lit
+  cloud over it (spheres, `plume`), not towers at 40 m; the sky one flat navy; fog 0.0016. The lamp's pool is
+  wide. The wall round the sign is unlit and dims with the neon.
+- **Neon**: besides the bad length, the whole sign drops to gSEQ3_NEON1 (tubes dull red, wall dim) for a
+  moment every six seconds: 1996 has exactly those two pictures of it.
+- **Alley**: walls, ground, dressed stone and fence in the colours counted in gSEQ4/6/8/9.

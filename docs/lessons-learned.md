@@ -69,3 +69,27 @@ The comparison sheet is about a hundred lines. It found the swapped close-ups, t
 mutant, the camera inside the mutant's shoulder, the kid hanging into a close-up of the mutant's face, the
 missing city of the intro and the soft paintings, each at a glance. CORE 3D taught the same lesson; it is
 worth repeating.
+
+## A sprite is not lit by its background
+
+The third pass put the 1996 frame beside the 3D one at 640 pixels and the cast was the wrong colour in every
+shot: painted bright to survive the night, then tinted by each place's lamps. A sprite has its own colours.
+Making the people cels with the albedo read from the pictures, and giving the few shots where 1996 repaints
+the ninja a cast of their own, fixed all of them at once.
+
+**When every shot is wrong in a different way, the model of the thing is wrong, not the shots.**
+
+## Read the source before timing anything
+
+The walk into the fog started at the cut and took fourteen seconds. `NinjaIntoFog()` holds the first picture
+until the fog has drifted so far, then plays 27 pictures in three seconds. The sizes of those pictures are
+the walk.
+
+- Look a thing up by the name it has at run time, not the name the build gave it: the neon never flickered
+  because its materials are `unlit_unlit_neon_*`.
+- A share counted in whole pictures is 8 steps a second. Anything that moves by it (a path, a camera) must
+  add how far into the picture the frame is.
+- Do not tune a pose by rebuilding: `tools/blender/roto.py` shows it over the 1996 frame in seconds.
+- An empty `location.hash` splits into `['']`, and a default parameter does not replace an empty string: the
+  viewer opened from the start screen showed nothing.
+- `||` separates the steps of `tools/shot/shot.ts`: no `||` in JavaScript passed to `eval:`.

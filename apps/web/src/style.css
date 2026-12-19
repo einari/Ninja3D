@@ -10,3 +10,6 @@ body.compare #view { left: 50vw; width: 50vw; }
 #start:focus-visible { outline: 1px solid var(--fg); outline-offset: -12px; }
 #hint { font-size: 11px; opacity: 0.5; letter-spacing: 0.1em; text-transform: none; }
 #hud { position: fixed; top: 8px; left: 8px; opacity: 0.7; z-index: 3; white-space: pre; }
+
+#toviewer { display: block; margin-top: 18px; color: #9ab0ff; font-size: 14px; text-decoration: none; }
+#toviewer:hover { text-decoration: underline; }

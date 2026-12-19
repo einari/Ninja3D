@@ -42,17 +42,29 @@ hair that `core3d.dynamics` swings after the body moves.
 `blender/characters/ninja.py`, 28,700 triangles, 2.09 m.
 
 From aSEQ1_NINJA, aSEQ9..12_NINJA, aSEQ22_NINJA, gSEQ7_NINJA and gSEQ18_ATTACK: a superhero's build,
-enormous shoulders and chest over a narrow waist and long thin legs; a skin-tight navy suit; a red hood
-over a dark mask with two red eyes, its two long tails flying; a red sash knotted at the front left; the
+enormous shoulders and chest over a narrow waist and long thin legs; a skin-tight navy suit that covers the
+head; a red scarf wound round the neck and rolled round the face, over a dark mask with two red eyes, its two
+long ends flying from a knot at the nape; a red sash knotted at the front left; the
 forearms and hands wound in bandages; a long sword on the back, the hilt over the right shoulder.
 
 - **Body and legs**: a bare body (`bare_body`, chest 1.12) painted as suit, a seam down the back; the
   forearms carry a bandage pattern: a 3 cm strip wound round the arm's axis, edges darker, each turn
   overlapping the last (`wraps()` in the module). The hands are wound the same way.
-- **The hood** is a shell: the skull and neck field, grown by 12 mm and hollowed by 3 mm, with an oval
-  cut where the face looks out. Folds gather round the neck, a knot sits at the back.
+- **The head** is the suit's navy mask all over, lying close, with a tall oval where the face looks out. He
+  has no red hood.
+- **The scarf** is a thick loose loop of red cloth round the neck (two turns, tubes of 4 cm along rings in the
+  hood's field), lying on the shoulders and standing up over the chin, knotted behind the neck where its two
+  ends fly from. When he ducks his head between his shoulders the loop rings his face, which is what aSEQ14
+  and aSEQ16 draw. The first two versions read those pictures as a red hood; aSEQ7_HEAD, aSEQ11 and aSEQ12
+  show the dark head above the scarf.
+- **The chest** is smooth: muscle 0.6 and three passes of blur. At 1.5 every pec and ab was a lump and the cel
+  shading drew each of them; 1996 draws the chest in a few broad shapes.
+- **The sword** is drawn long and broad (blade 1.1 m, 6 cm wide): at its true size it was a hair on the screen.
 - **Tails and sash ends** are ribbons (`core3d.locks`, made for Sean's hair in CORE 3D) on bone chains, so
-  the wind and the body's motion swing them.
+  the wind and the body's motion swing them. The sash's ends stop at the body (they went through his thigh); the scarf's ends fly free (stopped at the
+  body they lay pinned down his back whatever the wind), and the sash band stands 2 cm off the suit. Every clip has its wind
+  (`windy(x, y, up)`): in 1996 the ends always fly to the right of the screen, so which side of him the wind
+  comes from depends on where the shot's camera stands.
 - **The eyes** are the kit's eyes with a glowing texture: two red points in the dark of the mask.
 - **The sword** comes in three objects, because the story needs it in two places: `Ninja_sword` (in its
   sheath on the back, from above the right shoulder to the left hip, 3.5 cm off the back), `Ninja_sheath`
@@ -100,8 +112,12 @@ proportion. What changed:
   chin rimmed in blue, the creases inked. His mouth opens on teeth: the jaw is a bone, `jaw=(30, 0, 0)` in a
   pose opens it, and the roar, the laugh, the run and the cut all use it. His skin is the yellow-olive of the
   drawings.
-- **The ninja** is purple, not navy, under the red hood; the hood's opening is wider; his eyes glow red
-  through the mask as slanted slits.
+- **The ninja** is navy (#001747, #000737 in shadow), purple-black only where a shot casts him so; his eyes
+  glow red through the mask as slanted slits.
+- **The mutant's face** (aSEQ17): a broad yellow stripe from the crown down over brow, nose and mouth, the
+  hood blue beside it; black sockets with red eyes in them; a dark line round the lips.
+- **Textures** are 3072 px a character (ninja, mutant): at 1536 the close-ups, where a chest fills the
+  screen, were soft.
 - **The kid** is a cartoon boy: the head 1.78 times a man's, nearly as wide as his shoulders; big oval eyes
   painted white with a blue iris, ringed in ink, on bulges of the face; thick brows lifted in fear; yellow
   hair; his mouth open when he is held.
@@ -113,3 +129,16 @@ the head close, and puts them on one sheet; `anims` renders six moments of every
 looked at next to the contact sheets of 1996 after every change. The viewer takes a frozen pose and a
 camera in its URL (`/viewer/#mutant/roar/0.6/head`), which is how the faces were tuned in the cel look the
 demo has. [Checking](checking.md).
+
+## Measured again on the pictures (third pass)
+
+- **The kid** is a cartoon: head and hair are 45 percent of his height in aSEQ3_CHASE and aSEQ5_MKID. `HEAD_K`
+  2.4, hips at 0.43 m, a trunk of 0.34 m. He was built with a grown boy's proportions.
+- **The mutant** (aSEQ13) is as broad over the shoulders as he is tall: `shoulder_w` 0.76, the trunk three
+  times a man's width, arms 3.3 times a man's girth with a deltoid ball of 27 cm. The vest covers the trunk
+  from collar to belt and hangs open on a strip of chest and belly; the shoulders are bare. The gauntlets are
+  buckets from the middle of the forearm to the wrist (a piece of their own, `bucket`), the hands as wide as
+  the buckets, the blue cuff on his left arm. `figure.bare_body` and `proxy_field` take `box`, the half width
+  the trunk is taken from: at 0.40 a trunk this wide was cut off flat.
+- Still not as drawn: the vest's edge at the shoulders is ragged, the legs are thicker than the thin ones of
+  aSEQ13, and the head is sunk so far that it can only be seen in profile from in front (see aANGRY).

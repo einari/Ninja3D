@@ -10,6 +10,8 @@ group and says so: its `source` in the character's JSON is the group's symbol.
 | ninja | `stand` | aSEQ1_NINJA | 15 pictures in a loop on the rock, the wind in his tails |
 | | `cross` | aSEQ7_BODY | arms crossed on the tower |
 | | `walk` | aSEQ22_NINJA | walks away into the fog (also: the legs walking in, aSEQ6_LEGS) |
+| | `lookback` | aSEQ22_NINJA | its first picture, held six seconds: his back to us, looking over his shoulder |
+| | `charge` | aSEQ14, aSEQ16 | runs at the camera, hunched, the fists pumping |
 | | `crouch`, `leap` | aSEQ9_NINJA | 4 pictures twice (ready), then 14: down into a crouch, up like a shot, straight as a spear, out of the picture |
 | | `fall` | aSEQ11_NINJA | 30 pictures: arms spread in the air |
 | | `land` | aSEQ12_NINJA | 35: head first, flat on the ground, up, and he beckons |
@@ -86,3 +88,60 @@ In `caught` the kid hangs from the mutant's right fist. The kid is not parented 
 instance can't be re-parented into another skinned hierarchy cheaply); every frame, after the mutant is
 posed, the shot reads the world position of his `hand.R` bone and places the kid under it (`hang()` in
 `shots/alley.ts`).
+
+## Posing over the pictures (rotomation)
+
+`tools/blender/roto.py <ninja|kid|mutant> out.png <seconds>...` is how a pose is checked against 1996. For each
+moment it asks the running page which clip the character is in, how far, and where the shot's camera stands
+relative to him; the open Blender (through the "MCP for Blender" add-on, see `tools/blender/live.py`) poses the
+last built character with the clip *as it is on disk* and renders him through that camera; the render is laid
+over the frame of 1996 of that moment. Change a pose in `blender/characters/<id>.py`, run it again: three
+seconds, no rebuild. `--web` adds the remake's own frame, `--fresh` asks the page again after a shot changed.
+
+It leaves the Blender scene with the camera `RotoCam` looking through the shot's camera and the 1996 frame as
+its background picture, so the pose can also be looked at, and tried by hand, in the viewport.
+
+What it found in the first pass, and what is fitted with it now:
+
+- the landing (aSEQ12): where he stands (`spot`), the dive with the fists out at his hips, the sprawl with the
+  hands by his shoulders, the beckoning stance leaning back with the feet 0.7 m apart;
+- the jump (aSEQ9): feet as wide as the shoulders and the arms held out; the squat upright with the knees
+  splayed; the sprite is 180 rows tall, so he stands 1.6 m nearer than he did;
+- the kid at the fence (aSEQ5_MKID): leaning back on the planks, arms out level; the camera 4.7 m off so that
+  he is 135 rows tall, low at the right;
+- the mutant's fighting stance (aSEQ13 is four pictures: square, swinging round, fists up twice), keyed on the
+  times the pictures change;
+- aANGRY: the camera is set from the head bone, square to the face, so the profile stays a profile;
+- the street chase: the mutant's path, and both of them moving with the fraction of a picture (they moved in
+  jerks of a picture, eight a second);
+- aSEQ6_LEGS: he walks in from the left, side on; aSEQ8: he stands at the left, near the camera.
+
+A camera that is set from a bone only moves after a rebuild (`--reuse-mesh`): the page poses the built file.
+
+### Fitted in the fourth pass
+
+- `stand` (aSEQ1_NINJA): weight on the left leg, the right foot set back and across, arms clear of the body.
+- `stride` (aSEQ6_LEGS, new): the sixteen pictures as one clip; a foot plants, the other swings through, he
+  stands astride with both legs upright. Both feet on one line: the camera is half a metre from them. He is
+  drawn nearly twice his size there (scale 1.9).
+- The mutant's vest hangs on the trunk alone (hung on the arms it flew open when the fists came up).
+- Not right yet: the sword attack, the cut and the head.
+
+### Fitting a pose by numbers (`roto.py --pose`)
+
+`tools/blender/roto.py mutant out.png 103.9 --pose "M(P(hips=(22, 5, -24), ...), H(L=(...), R=(...)), G.FIST)"`
+poses the open Blender with the expression instead of the clip (`BASE` is the clip's own pose at that moment;
+`P`, `M`, `H`, `G`, `s` as in the character's script) and prints where each joint falls in the picture in
+pixels, its distance from the camera, and which way the face and the crown point as the camera sees them
+(`face 0,0,1` looks into the lens). Read the same joints off the 1996 picture and close the gap; no rebuild
+between tries. Guessing arm targets by eye failed five times on the mutant's stance; with the numbers it took
+a dozen tries.
+
+What the numbers showed for the fighting stance (aSEQ13): the camera is at his knees, 2.2 m off, looking up;
+he leans down at it with the trunk swung 40 degrees to his right. That alone gives the picture's boulder of
+a left shoulder, the fists as big as his chest, the head below the shoulders and the legs to the corners.
+Hand targets are in the chest's frame: once the chest is turned, "forward" is no longer at the camera.
+
+The mutant's collar is a crescent behind the head, open to the front: as a ring it hid the face whenever the
+head turned in it. His head is a fifth bigger (`HEAD_K` 1.12), as aSEQ15 measures it against the chest.
+aANGRY's camera stands a quarter round to the front of the head, so the stripe and the near eye show.

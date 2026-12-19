@@ -58,9 +58,15 @@ export class Cast {
         const info = (await (await fetch(asset(`characters/${id}.json`))).json()) as CharacterJson;
         const container = await LoadAssetContainerAsync(asset(info.file), this.scene);
         for (const g of container.animationGroups) g.stop();
-        toonMeshes(container.meshes, this.scene, (n) => ({ unlit: n.startsWith('unlit_'), shine: /sword|blade|helmet|gauntlet/i.test(n) ? 0.6 : 0 }));
+        toonMeshes(container.meshes, this.scene, (n) => ({ unlit: n.startsWith('unlit_'), cel: true, shine: /steel/i.test(n) ? 0.6 : 0 }));
         // the inside of the mouth is seen from inside and at a slant past the lips: both its sides count
-        for (const m of container.meshes) if (m.material && /_(eyes|mouth)(@|$)/.test(m.material.name)) m.material.backFaceCulling = false;
+        for (const m of container.meshes) {
+          if (!m.material || !/_(eyes|mouth)(@|$)/.test(m.material.name)) continue;
+          m.material.backFaceCulling = false;
+          // the eyes shine by themselves but throw no halo: in 1996 they are two small red slits, and the glow
+          // layer made a pale ball of the whole face round them
+          m.material.metadata = { ...(m.material.metadata ?? {}), noGlow: true };
+        }
         return { id, info, container, clips: new Map(info.animations.map((a) => [a.name, a])) };
       })();
       this.loading.set(id, p);
@@ -106,7 +112,29 @@ export class Actor {
     this.swordBack = this.meshes.filter((m) => has(m, /_sword\b/));
     this.swordHand = this.meshes.filter((m) => has(m, /_(sheath|blade)\b/));
     this.root.setEnabled(false);
+    // bone sizes asked for by a shot are put on after the clips have posed the skeleton (they key the scale too)
+    scene.onAfterAnimationsObservable.add(() => {
+      for (const [name, k] of this.sizes) this.bones.get(name)?.scaling.setAll(k);
+    });
   }
+
+  /**
+   * Take the head off, or leave only the head: the mutant after the cut. `'body'`: the head bone shrinks to
+   * nothing, so the head closes into the top of the neck (a stump covers it) while the collar and the shoulders
+   * stay whole, which a clip plane through the neck could not do: he is hunched, his shoulders are higher than
+   * his neck. `'head'`: the chest shrinks to nothing and the head grows back by as much, so only the head is
+   * left, at the chest's joint. `null`: whole again (and `show()` does that too).
+   */
+  part(which: 'body' | 'head' | null): this {
+    this.sizes.clear();
+    if (which === 'body') this.sizes.set('head', 0.001);
+    if (which === 'head') {
+      this.sizes.set('hips', 0.001);
+      this.sizes.set('head', 1000);
+    }
+    return this;
+  }
+  private readonly sizes = new Map<string, number>();
 
   /** Where and which way: `yaw` 0 looks along +z (towards a camera at +z). */
   place(x: number, y: number, z: number, yaw = 0, scale = 1): this {
@@ -122,8 +150,18 @@ export class Actor {
 
   show(on = true): this {
     this.root.setEnabled(on);
+    if (this.faded) this.dissolve(1);
+    if (this.sizes.size) this.sizes.clear();
     return this;
   }
+
+  /** Dissolve: 1 solid, 0 gone (the ninja into the fog). `show()` makes him solid again. */
+  dissolve(v: number): this {
+    this.faded = v < 1;
+    for (const m of this.meshes) m.visibility = v;
+    return this;
+  }
+  private faded = false;
 
   clip(name: string): ClipInfo | undefined {
     return this.ch.clips.get(name);

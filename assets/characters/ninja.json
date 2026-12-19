@@ -2,10 +2,10 @@
   "id": "ninja",
   "name": "Ninja",
   "title": "The ninja",
-  "description": "Masked, red-hooded and very quiet. He walks out of the fog when somebody needs help.",
+  "description": "Masked, a red scarf round his face, and very quiet. He walks out of the fog when somebody needs help.",
   "file": "characters/ninja.glb",
-  "height": 2.1,
-  "triangles": 29009,
+  "height": 2.088,
+  "triangles": 28997,
   "animations": [
     {
       "name": "stand",
@@ -41,6 +41,28 @@
       }
     },
     {
+      "name": "stride",
+      "title": "Steps in and stands astride",
+      "source": "ninja/aSEQ6_LEGS",
+      "duration": 1.9,
+      "loop": false,
+      "events": [],
+      "props": {
+        "sword": "back"
+      }
+    },
+    {
+      "name": "lookback",
+      "title": "Looks back",
+      "source": "ninja/aSEQ22_NINJA",
+      "duration": 4.0,
+      "loop": true,
+      "events": [],
+      "props": {
+        "sword": "back"
+      }
+    },
+    {
       "name": "crouch",
       "title": "Ready to jump",
       "source": "ninja/aSEQ9_NINJA",
@@ -59,7 +81,7 @@
       "loop": false,
       "events": [
         {
-          "time": 0.44,
+          "time": 0.45,
           "name": "jump"
         }
       ],
@@ -87,7 +109,7 @@
       "loop": false,
       "events": [
         {
-          "time": 0.279,
+          "time": 0.276,
           "name": "impact"
         }
       ],
@@ -108,20 +130,26 @@
       }
     },
     {
+      "name": "charge",
+      "title": "Runs at him",
+      "source": "ninja/aSEQ14",
+      "duration": 0.63,
+      "loop": true,
+      "events": [],
+      "props": {
+        "sword": "back"
+      }
+    },
+    {
       "name": "draw",
-      "title": "Draws the sword",
+      "title": "Leaps with the sword",
       "source": "ninja/gSEQ18_ATTACK",
       "duration": 1.1,
       "loop": false,
-      "events": [
-        {
-          "time": 0.42,
-          "name": "draw"
-        }
-      ],
+      "events": [],
       "blend": 0.05,
       "props": {
-        "sword": "draw"
+        "sword": "hand"
       }
     },
     {

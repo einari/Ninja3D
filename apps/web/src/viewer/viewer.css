@@ -11,3 +11,8 @@ li small { opacity: 0.55; }
 figure { margin: 12px 0 0; }
 figure img { width: 100%; image-rendering: pixelated; background: #222; }
 figcaption { opacity: 0.5; font-size: 11px; }
+
+#panel a { color: #9ab0ff; }
+#cams { list-style: none; padding: 0; margin: 6px 0 10px; display: flex; flex-wrap: wrap; gap: 4px; }
+#cams li { cursor: pointer; padding: 2px 8px; border: 1px solid #2a3260; border-radius: 3px; font-size: 12px; }
+#cams li.on { background: #2a3260; }

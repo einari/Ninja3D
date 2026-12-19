@@ -85,9 +85,11 @@ def flat(E, name, color, unlit=False, double=False):
     return E.mat(name, color=color, roughness=1.0, unlit=unlit, double_sided=double)
 
 
-def painted(E, name, base, tile=2.0, **kw):
+def painted(E, name, base, tile=2.0, unlit=False, **kw):
+    """``unlit``: the paint's own colours on the screen whatever the light (far ground, far towers: what a
+    painting of 1996 gives one flat tone)"""
     img = mottle('t_' + name, base, **kw)
-    m = E.mat(name, color='#ffffff', image=img, tile=tile, roughness=1.0)
+    m = E.mat(name, color='#ffffff', image=img, tile=tile, roughness=1.0, unlit=unlit)
     tex = next(n for n in E.mats[name][0].node_tree.nodes if n.type == 'TEX_IMAGE')
     tex.interpolation = 'Linear'
     return m
@@ -278,13 +280,17 @@ def toon_kit(E):
         E.mat(name, color='#ffffff', image=img, tile=tile, roughness=1.0)
         n = next(n for n in E.mats[name][0].node_tree.nodes if n.type == 'TEX_IMAGE')
         n.interpolation = 'Linear'
-    tex('stucco', mottle('t_stucco', '#5a6488', dark='#464e70', light='#6a7498', scale=2, seed=17, amount=0.3, streaks=0.3, posterize=3), 8.0)
-    tex('stucco_dark', mottle('t_stucco_dark', '#3c4262', dark='#2e3452', light='#4a5272', scale=2, seed=19, amount=0.3, streaks=0.3, posterize=3), 8.0)
-    tex('masonry', blocks('t_masonry', ('#565e80', '#4c5474', '#606a8c'), '#22243a', seed=3, edge='#6e78a0'), 3.0)
-    tex('dressed', blocks('t_dressed', ('#6a7498', '#5e6890'), '#2a2c44', rows=3, cols=2, seed=5, edge='#848eb4'), 1.5)
-    tex('flags', blocks('t_flags', ('#5a6080', '#525878', '#62688a'), '#2e3048', rows=4, cols=4, seed=7), 3.0)
-    tex('concrete', mottle('t_concrete', '#4c5270', dark='#383c58', light='#5c6282', scale=4, seed=9, amount=0.4, posterize=4), 4.0)
-    tex('fence', blocks('t_fence', ('#8a3a2a', '#7a3424', '#94442e'), '#2a0c08', rows=1, cols=10, seed=29, line=4), 1.6)
+    # (written as tools/look/paint.py gives them for the colours wanted on the screen: a dark colour that is not
+    # nearly grey loses its red on the way and shows as teal)
+    # (measured against gSEQ4/6/8/9: the walls are the darkest thing, #0f1323 with #000017 shadows; the ground and
+    # the dressed stone the lightest, #2b3353 and #272b47; the fence a dull #4b272f)
+    tex('stucco', mottle('t_stucco', '#4b536b', dark='#424a60', light='#555d76', scale=2, seed=17, amount=0.3, streaks=0.3, posterize=3), 8.0)
+    tex('stucco_dark', mottle('t_stucco_dark', '#3c4258', dark='#34394e', light='#444a62', scale=2, seed=19, amount=0.3, streaks=0.3, posterize=3), 8.0)
+    tex('masonry', blocks('t_masonry', ('#747d98', '#70748f', '#78819c'), '#5a5a70', seed=3, edge='#8a93ae'), 3.0)
+    tex('dressed', blocks('t_dressed', ('#747d98', '#70748f'), '#5a5a70', rows=3, cols=2, seed=5, edge='#8a93ae'), 1.5)
+    tex('flags', blocks('t_flags', ('#747d98', '#70748f', '#78819c'), '#5a5a70', rows=4, cols=4, seed=7), 3.0)
+    tex('concrete', mottle('t_concrete', '#727a95', dark='#6a6e88', light='#7a839e', scale=4, seed=9, amount=0.5, posterize=3), 4.0)
+    tex('fence', blocks('t_fence', ('#9b747d', '#937078', '#a07a82'), '#6a5060', rows=1, cols=10, seed=29, line=4), 1.6)
     tex('board', mottle('t_board', '#6a4a30', dark='#4a3020', light='#7a5a3a', scale=4, seed=32), 1.2)
     tex('door', mottle('t_door', '#c0a040', dark='#a08030', light='#d0b050', scale=2, seed=33, amount=0.2, posterize=2), 1.2)
     tex('barrel', mottle('t_barrel', '#8a8a3a', dark='#5a5a20', light='#aaa850', scale=3, seed=36, amount=0.4, posterize=3), 1.4)

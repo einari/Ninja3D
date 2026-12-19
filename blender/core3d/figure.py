@@ -240,13 +240,13 @@ def apart(F, s, zmax, gap=0.0035, k=0.012):
     return F.cut(Fn(lambda x, y, z: np.maximum(np.abs(x) - gap, z - zmax), (-gap, -0.4, -0.1), (gap, 0.4, zmax)), k)
 
 
-def bare_body(s, T, core, g, f, voxel=0.0032):
-    """Torso and arms in one skin"""
+def bare_body(s, T, core, g, f, voxel=0.0032, box=0.40):
+    """Torso and arms in one skin.  ``box``: half the width the trunk is taken from (a giant's is wider)"""
     top = float(T.p(0, 0, 1.6)[2])
     low = min(T.base, float(s.head('hand.L').z)) - 0.1
     wide = float(s.head('hand.L').x) + 0.12
     F = Field((-wide, -0.55, low), (wide, 0.4, top), voxel, reach=0.05)
-    sl, x, y, z = F._box((-0.40, -0.5, T.base - 0.1), (0.40, 0.33, top), 0)
+    sl, x, y, z = F._box((-box, -0.5, T.base - 0.1), (box, 0.33, top), 0)
     F.d[sl] = core.on(x, y, z)
     return arms(F, s, g, f)
 
@@ -1152,12 +1152,13 @@ def uv_layout(lows):
                 uvl.foreach_set('uv', a * k)
 
 
-def proxy_field(s, T, space: HeadSpace, arm=1.0, fore=1.0, leg=1.0, calf=1.0, belly=None, hunch_extra=None, voxel=0.009):
+def proxy_field(s, T, space: HeadSpace, arm=1.0, fore=1.0, leg=1.0, calf=1.0, belly=None, hunch_extra=None, voxel=0.009, box=0.40):
     """One closed body for bone heat"""
     top = float(space.hc[2]) + 0.2
-    F = Field((-0.95, -0.6, -0.03), (0.95, 0.45, top), voxel, reach=0.09)
+    wide = max(0.95, float(s.head('hand.L').x) + 0.2)
+    F = Field((-wide, -0.6, -0.03), (wide, 0.45, top), voxel, reach=0.09)
     t = torso_field(T, 0.009, 0.5, belly)
-    sl, x, y, z = F._box((-0.40, -0.48, T.base - 0.14), (0.40, 0.32, T.base + T.LEN * T.k + 0.16), 0)
+    sl, x, y, z = F._box((-box, -0.48, T.base - 0.14), (box, 0.32, T.base + T.LEN * T.k + 0.16), 0)
     F.d[sl] = t.on(x, y, z)
     arms(F, s, arm, fore)
     hc, k = space.hc, space.k

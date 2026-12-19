@@ -14,10 +14,12 @@ export class FogBank {
   constructor(scene: Scene) {
     this.root = new TransformNode('fogbank', scene);
     // back to front: further layers paler and higher, the near ones darker and lower
+    // (gSEQ9_FOG: blue-grey heaps, their lit tops a greener blue; laid over the ruins half transparent, so the
+    // city shows through the whole bank)
     const spec = [
-      { d: 0, w: 170, h: 22, y: 1, tones: ['#5a64a8', '#6e7ab8', '#8690c8', '#a0a8d8'], alpha: 0.8, seed: 3, speed: 0.6 },
-      { d: -8, w: 150, h: 17, y: -0.5, tones: ['#4c5698', '#606cac', '#7a86c0', '#98a2d4'], alpha: 0.78, seed: 11, speed: 1.0 },
-      { d: -16, w: 130, h: 12, y: -1, tones: ['#424c8c', '#56609e', '#6c78b4', '#8a94c8'], alpha: 0.7, seed: 29, speed: 1.5 },
+      { d: 0, w: 170, h: 26, y: 0, tones: ['#3a4884', '#465894', '#5468a4', '#5a74ac'], alpha: 0.55, seed: 3, speed: 0.6 },
+      { d: -8, w: 150, h: 19, y: -0.5, tones: ['#34427c', '#40508c', '#4c609c', '#526ca4'], alpha: 0.5, seed: 11, speed: 1.0 },
+      { d: -16, w: 130, h: 13, y: -1, tones: ['#2e3a72', '#3a4884', '#465894', '#4a649c'], alpha: 0.45, seed: 29, speed: 1.5 },
     ];
     for (const [i, s] of spec.entries()) {
       const tex = billows(scene, `fog${i}`, s.tones, s.seed);
@@ -71,26 +73,35 @@ function billows(scene: Scene, name: string, tones: string[], seed: number): Dyn
       g.fill();
     }
   };
-  // the body of the band: solid below the billows
+  // the top of the bank is a skyline of its own: heaps piled high here, low there (three slow waves), and on
+  // it puffs of every size, so no two are alike and none stand in a row
+  const top = (x: number): number => {
+    const u = (x / W) * Math.PI * 2;
+    return H * (0.42 - 0.16 * Math.sin(u + seed) - 0.1 * Math.sin(2 * u + seed * 1.7) - 0.05 * Math.sin(5 * u + seed * 0.6));
+  };
   g.fillStyle = tones[0]!;
-  g.fillRect(0, H * 0.55, W, H * 0.45);
-  // rows of billows, back (high, small) to front (low, big); each lit on top: a darker body, a lighter cap
-  // up and to the left, a lit rim on the very top of the front rows
-  for (let row = 0; row < 4; row++) {
-    const n = 18 + row * 4;
+  g.beginPath();
+  g.moveTo(0, H);
+  for (let x = 0; x <= W; x += 8) g.lineTo(x, top(x) + H * 0.06);
+  g.lineTo(W, H);
+  g.fill();
+  // back to front: the body tone, a lighter cap on what faces up and left, a thin lit rim on the tops
+  for (let row = 0; row < 3; row++) {
+    const n = 26 + row * 10;
     for (let k = 0; k < n; k++) {
-      const x = ((k + rnd() * 0.8) / n) * W;
-      const rx = (W / n) * (0.7 + rnd() * 0.6);
-      const ry = H * (0.12 + 0.05 * row) * (0.7 + rnd() * 0.5);
-      const y = H * (0.3 + row * 0.1) + (rnd() - 0.5) * H * 0.12;
-      // a puff: its shadowed body, then the lit top as a cap cut off by the next row (drawn over it)
-      blob(x, y, rx, ry, tones[Math.min(tones.length - 1, row === 0 ? 1 : 0)]!);
+      const x = rnd() * W;
+      const size = (0.35 + rnd() * rnd() * 1.6) * (1 - row * 0.2);
+      const rx = W * 0.022 * size * (1 + rnd() * 0.6);
+      const ry = H * 0.13 * size;
+      const y = top(x) + H * (0.02 + row * 0.13) + (rnd() - 0.3) * H * 0.08;
+      blob(x, y, rx, ry, tones[0]!);
       g.save();
       g.beginPath();
-      g.rect(0, 0, W, y - ry * 0.15);
+      g.rect(0, 0, W, y + ry * 0.1);
       g.clip();
-      blob(x - rx * 0.1, y - ry * 0.05, rx * 0.92, ry * 0.95, tones[Math.min(tones.length - 1, 1 + (row > 1 ? 1 : 0))]!);
-      if (row >= 2) blob(x - rx * 0.2, y - ry * 0.2, rx * 0.6, ry * 0.75, tones[Math.min(tones.length - 1, 3)]!);
+      blob(x - rx * 0.08, y - ry * 0.1, rx * 0.9, ry * 0.9, tones[1]!);
+      if (rnd() < 0.6) blob(x - rx * 0.16, y - ry * 0.28, rx * 0.66, ry * 0.7, tones[2]!);
+      if (row === 0 && rnd() < 0.5) blob(x - rx * 0.2, y - ry * 0.55, rx * 0.4, ry * 0.42, tones[3]!);
       g.restore();
     }
   }

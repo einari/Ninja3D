@@ -4,16 +4,17 @@
   "title": "The mutant",
   "description": "Two and a half metres of muscle under a helmet. Laughs a lot, until he stops.",
   "file": "characters/mutant.glb",
-  "height": 2.309,
-  "triangles": 33614,
+  "height": 2.351,
+  "triangles": 35179,
   "animations": [
     {
       "name": "stance",
-      "title": "Stands",
+      "title": "Squares up",
       "source": "mutant/aSEQ13",
       "duration": 1.6,
-      "loop": true,
-      "events": []
+      "loop": false,
+      "events": [],
+      "blend": 0.05
     },
     {
       "name": "run",
@@ -55,7 +56,7 @@
       "duration": 1.2,
       "loop": false,
       "events": [],
-      "blend": 0.1
+      "blend": 0.02
     },
     {
       "name": "turn",
@@ -63,6 +64,14 @@
       "source": "mutant/aSEQ8",
       "duration": 1.0,
       "loop": false,
+      "events": []
+    },
+    {
+      "name": "beaten",
+      "title": "Stands, cut",
+      "source": "mutant/gSEQ20_STAND",
+      "duration": 2.0,
+      "loop": true,
       "events": []
     },
     {

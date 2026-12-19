@@ -1,6 +1,8 @@
-// The cast, one at a time: turn them, play their clips, and see the pictures of 1996 each clip copies.
+// The cast, one at a time: turn them, play their clips, and see the pictures of 1996 each clip copies; and the
+// places, each from the cameras of its paintings or flown round freely.
 import { ArcRotateCamera, Color4, DirectionalLight, Engine, HemisphericLight, MeshBuilder, PBRMaterial, Scene, ShadowGenerator, Vector3 } from '@babylonjs/core';
 import { Actor, Cast } from '../render/actors.ts';
+import { Sets } from '../render/sets.ts';
 import { mouthsFirst, Toon } from '../render/toon.ts';
 import { asset } from '../shared/asset.ts';
 
@@ -38,6 +40,54 @@ ground.material = gm;
 ground.receiveShadows = true;
 
 const cast = new Cast(scene);
+const sets = new Sets(scene);
+const where = document.getElementById('where') as HTMLSelectElement;
+const cams = document.getElementById('cams')!;
+const PLACES = ['wasteland', 'street', 'alley', 'tower', 'sky'];
+const loaded = new Set<string>();
+camera.maxZ = 4000;
+
+/** Show a place (or the empty stage): its named cameras become a list; the character stands at its first `at_` mark. */
+async function place(id: string): Promise<void> {
+  if (id && !loaded.has(id)) {
+    await sets.load(id);
+    loaded.add(id);
+  }
+  const set = sets.use(id || null);
+  ground.setEnabled(!set);
+  key.intensity = set ? 1.4 : 2.0;
+  cams.replaceChildren();
+  const marks = set?.info.marks ?? {};
+  const at = Object.keys(marks).find((k) => k.startsWith('at_'));
+  const spot = at ? sets.mark(id, at) : Vector3.Zero();
+  if (actor) actor.root.position.copyFrom(spot);
+  const go = (pos: Vector3, look: Vector3): void => {
+    // an orbit camera: turn round the point the painting's camera looks at, 6 m in front of it
+    const d = look.subtract(pos).normalize();
+    camera.target.copyFrom(pos.add(d.scale(6)));
+    camera.setPosition(pos);
+  };
+  for (const name of Object.keys(marks).filter((k) => k.startsWith('cam_'))) {
+    const li = document.createElement('li');
+    li.textContent = name.slice(4);
+    li.onclick = () => {
+      go(sets.mark(id, name), sets.mark(id, `look_${name.slice(4)}`, [spot.x, spot.y + 1, spot.z]));
+      for (const el of cams.children) el.classList.toggle('on', el === li);
+    };
+    cams.append(li);
+  }
+  if (set) {
+    const first = cams.firstElementChild as HTMLLIElement | null;
+    if (first) first.click();
+    else go(spot.add(new Vector3(0, 1.4, 7)), spot.add(new Vector3(0, 1.1, 0)));
+  } else if (actor) {
+    camera.target.set(0, actor.ch.info.height * 0.55, 0);
+    camera.radius = actor.ch.info.height * 2.4;
+  }
+}
+where.add(new Option('(none)', ''));
+for (const id of PLACES) where.add(new Option(id, id));
+where.onchange = () => void place(where.value);
 let actor: Actor | undefined;
 let clip = '';
 let t = 0;
@@ -47,8 +97,11 @@ async function show(id: string): Promise<void> {
   actor?.root.dispose();
   actor = new Actor(ch).show();
   for (const m of actor.meshes) shadows.addShadowCaster(m);
-  camera.target.set(0, ch.info.height * 0.55, 0);
-  camera.radius = ch.info.height * 2.4;
+  if (where.value) actor.root.position.copyFrom(sets.mark(where.value, Object.keys(sets.get(where.value)?.info.marks ?? {}).find((k) => k.startsWith('at_')) ?? ''));
+  else {
+    camera.target.set(0, ch.info.height * 0.55, 0);
+    camera.radius = ch.info.height * 2.4;
+  }
   about.textContent = `${ch.info.title}. ${ch.info.description} ${ch.info.triangles.toLocaleString()} triangles, ${ch.info.height.toFixed(2)} m.`;
   clips.replaceChildren(...ch.info.animations.map((a) => {
     const li = document.createElement('li');
@@ -71,9 +124,18 @@ function play(name: string, src: string, li: HTMLElement): void {
 for (const id of ['ninja', 'kid', 'mutant']) who.add(new Option(id, id));
 who.onchange = () => void show(who.value);
 // #id[/clip[/share[/view]]]: a frozen pose from a camera preset (front, side, back, head, face3q), for checks
-const [start = 'ninja', hClip, hShare, hView] = location.hash.slice(1).split('/');
+const [hStart, hClip, hShare, hView] = location.hash.slice(1).split('/');
+// (an empty hash splits into one empty string, which is not a character: the page the start screen links to
+// came up empty)
+const start = hStart && ['ninja', 'kid', 'mutant'].includes(hStart) ? hStart : 'ninja';
 who.value = start;
 await show(start);
+// ?place=alley opens with a place
+const startPlace = new URLSearchParams(location.search).get('place');
+if (startPlace && PLACES.includes(startPlace)) {
+  where.value = startPlace;
+  await place(startPlace);
+}
 if (hClip) clip = hClip;
 const frozen = hShare !== undefined ? Number(hShare) : undefined;
 const views: Record<string, [number, number, number, number]> = {

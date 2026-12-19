@@ -33,8 +33,17 @@ URL options after `#`: `t=42` starts 42 s after the first note, `freeze` stops t
 `hud` shows the clock and the scene, `compare` opens with the 1996 picture beside, `low` turns off the
 expensive effects. Example: `http://localhost:5190/#t=95&hud&compare`.
 
-The cast viewer is at `/viewer/`: turn the characters, play every clip, and see the pictures of 1996
-each clip was made after.
+The viewer is at `/viewer/` (and one click from the start screen): turn the characters, play every clip, see
+the pictures of 1996 each clip was made after, and stand them in any of the places, seen from the cameras of
+its paintings or flown round freely (`/viewer/?place=alley#mutant`).
+
+`tools/blender/roto.py ninja out.png 98 100.5` lays the character, posed by its clip and rendered by the open
+Blender through the shot's camera, over the frames of 1996 of those moments
+([animation](docs/animation.md#posing-over-the-pictures-rotomation)).
+
+`tools/blender/live.py` runs Python in the Blender that is open on the machine, through the socket of the
+"MCP for Blender" add-on (port 9876): open a built character, pose it, look at the viewport
+(`--shot file.png`), try a change. What is found goes back into `blender/`, which stays the source.
 
 ## How it was made
 
