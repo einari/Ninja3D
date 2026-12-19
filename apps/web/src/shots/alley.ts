@@ -215,8 +215,18 @@ const landing: Shot = {
   update(c) {
     endView(c, 0.3);
     const pic = Math.max(0, pictureOf(c.frame, aSEQ12_NINJA, 35));
-    const s = clamp((pic + c.frac * 0.5) / 34);
-    c.ninja.show().place(0.3, 0, AT_END + 0.2, Math.PI).pose('land', s, c.dt);
+    // the picture and how far into it (1996 holds picture 0, the empty alley, for 3.6 s, then plays at 5 ticks
+    // a picture): the pose runs on smoothly between pictures
+    const into = pic > 0 && pic < 34 && c.m.aFrame === pic ? clamp((c.m.aSub + c.frac) / Math.max(1, c.m.aTicksPer)) : 0;
+    const at = pic + into;
+    // he falls from the roof he leapt off, far above, at a steady 18 m/s (1.8 m a picture): at 7 head first at
+    // the top of the picture, at 8 halfway down, at 9 on the ground; before that only his shadow (pictures 1-6)
+    const h = Math.max(0, (9 - at) * 1.8);
+    const spot = V(0.3, 0, AT_END + 0.2);
+    // (picture n is drawn for the time [n, n+1): its pose is the one in the middle of it)
+    c.ninja.show(at >= 6.5).place(spot.x, h, spot.z, Math.PI).pose('land', clamp((at - 0.5) / 34), c.dt);
+    const falling = at >= 1 && at < 10;
+    c.fx.groundShadow(spot, 0.15 + 0.5 / (1 + h / 3), falling ? 0.9 / (1 + h / 8) : 0);
     // the 14-step shake table of 1996 moves the picture by up to 10 rows: here it moves the camera
     const d = c.frame.draws.find((x) => x.op === 'layer' && x.pic >= aSEQ12_NINJA && x.pic < aSEQ12_NINJA + 35);
     const rows = d ? d.y - 20 : 0;

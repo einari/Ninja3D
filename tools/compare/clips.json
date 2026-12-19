@@ -1,0 +1,22 @@
+{
+  "stand": { "scene": "intro", "first": 3, "count": 16, "frames": [0, 3, 6, 9, 12] },
+  "chase": { "scene": "chase", "first": 78, "count": 28, "frames": [0, 5, 10, 15, 20, 25] },
+  "caught": { "scene": "caught", "first": 108, "count": 6, "frames": [0, 1, 2, 3, 4, 5] },
+  "legs": { "scene": "legs", "first": 116, "count": 16, "frames": [0, 2, 5, 8, 11, 13, 15] },
+  "body": { "scene": "tower", "first": 133, "count": 6, "frames": [0, 2, 4] },
+  "head": { "scene": "tower", "first": 139, "count": 8, "frames": [0, 2, 4, 6] },
+  "surprise": { "scene": "surprise", "first": 148, "count": 4, "frames": [0, 1, 2, 3] },
+  "leap": { "scene": "jump", "first": 156, "count": 18, "frames": [0, 4, 7, 9, 10, 11, 13] },
+  "fall": { "scene": "air", "first": 176, "count": 30, "frames": [0, 6, 12, 18, 24, 29] },
+  "land": { "scene": "landing", "first": 207, "count": 35, "frames": [3, 7, 8, 9, 10, 20, 26, 27, 30] },
+  "faceoff": { "scene": "faceoff", "first": 243, "count": 4, "frames": [0, 1, 2, 3] },
+  "ninja-up": { "scene": "ninja-up", "first": 247, "count": 6, "frames": [0, 2, 4, 5] },
+  "mutant-up": { "scene": "mutant-up", "first": 253, "count": 2, "frames": [0, 1] },
+  "ninja-close": { "scene": "ninja-close", "first": 255, "count": 6, "frames": [0, 2, 4, 5] },
+  "mutant-close": { "scene": "mutant-close", "first": 261, "count": 2, "frames": [0, 1] },
+  "slash": { "scene": "slash", "first": 264, "count": 17, "frames": [0, 4, 8, 12, 16] },
+  "laugh": { "scene": "laugh", "first": 283, "count": 2, "frames": [0, 1] },
+  "cut": { "scene": "cut", "first": 285, "count": 11, "frames": [0, 3, 6, 8, 10] },
+  "gush": { "scene": "cut", "first": 296, "count": 4, "frames": [0, 1, 2, 3] },
+  "walk": { "scene": "fog", "first": 303, "count": 32, "frames": [0, 6, 12, 18, 24, 30] }
+}

@@ -388,7 +388,48 @@ export class Effects {
   }
   private line?: Mesh;
 
+  private shadowDisc?: Mesh;
+
+  /**
+   * The soft shadow on the ground under someone high above it (the sky's light, not the moon's): `radius`
+   * metres, `alpha` 0..1. aSEQ12: before he drops into the picture his shadow grows where he will land.
+   */
+  groundShadow(at: Vector3, radius: number, alpha: number): void {
+    if (!this.shadowDisc) {
+      const size = 64;
+      const data = new Uint8Array(size * size * 4);
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const d = Math.hypot(x - 31.5, y - 31.5) / 31.5;
+          const k = (y * size + x) * 4;
+          data[k] = data[k + 1] = data[k + 2] = 0;
+          // dense in the middle, a soft rim: the umbra and penumbra of a body in a sky's light
+          data[k + 3] = Math.round(255 * Math.max(0, Math.min(1, (1 - d) / 0.45)) ** 1.5);
+        }
+      }
+      const tex = RawTexture.CreateRGBATexture(data, size, size, this.scene, false, false, Texture.TRILINEAR_SAMPLINGMODE);
+      tex.hasAlpha = true;
+      const m = new StandardMaterial('groundShadow', this.scene);
+      m.disableLighting = true;
+      m.emissiveColor = new Color3(0.02, 0.02, 0.06);
+      m.diffuseTexture = tex;
+      m.useAlphaFromDiffuseTexture = true;
+      m.zOffset = -2;
+      this.shadowDisc = MeshBuilder.CreateGround('groundShadow', { width: 2, height: 2 }, this.scene);
+      this.shadowDisc.material = m;
+      this.shadowDisc.parent = this.root;
+      this.shadowDisc.isPickable = false;
+    }
+    const d = this.shadowDisc;
+    d.setEnabled(alpha > 0.01);
+    d.position.set(at.x, at.y + 0.01, at.z);
+    // seen from low in front, a round shadow is a flat ellipse, as drawn
+    d.scaling.set(radius, 1, radius * 0.8);
+    d.visibility = Math.min(1, alpha);
+  }
+
   reset(): void {
+    this.shadowDisc?.setEnabled(false);
     this.line?.setEnabled(false);
     this.spatter?.setEnabled(false);
     this.stumpRoot?.setEnabled(false);

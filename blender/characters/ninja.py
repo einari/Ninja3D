@@ -377,19 +377,31 @@ def anims(s):
         loop=True, title='Falls', wind=(0, 0, 18), floor=False)
 
     # --- landing (aSEQ12_NINJA, 35 pictures): head first, flat on the ground, up into a crouch, stands and beckons
-    DIVE = M(P(loc=(0, 0, 1.2), hips=(160, 0, 0), spine=(4, 0, 0), head=(-30, 0, 0), ikL=(0.1, 0.2, 1.2, 60), ikR=(0.06, 0.3, 1.1, 60)),
-             H(L=(0.7, -0.2, 0.6), R=(0.7, -0.2, 0.6)), G.OPEN)
-    FLAT = M(lie_front(s, hands=((0.9, -0.1, 0.3), (0.9, -0.1, 0.3)), head=(-4, 0, 0), spread=0.24), P(loc=(0, -0.2, -0.9)), G.OPEN)
-    TWITCH = M(FLAT, H(L=(0.95, 0.15, 0.32), R=(0.95, 0.2, 0.3)))
-    UP1 = M(P(loc=(0, 0.1, -0.5), hips=(60, 0, 0), spine=(20, 0, 0), chest=(10, 0, 0), head=(-50, 0, 0),
-              ikL=(0.16, 0.1, 0, 0, 16), ikR=(0.16, 0.34, 0, 40, 20)),
-            H(L=(0.3, -0.7, -0.6), R=(0.3, -0.6, -0.65)), G.OPEN)
-    CALL = M(TALL, P(chest=(-6, 0, 10), head=(-8, 0, -14)), H(L=(0.2, -0.02, -0.92), R=(0.1, -0.85, 0.2)), G.FIST,
-             G.fingers('R', (8, 10, 6), (-6, 4, 4), 0.3))
-    BECKON = M(CALL, G.fingers('R', (70, 85, 50), (10, 20, 20)))
-    add('land', 'aSEQ12_NINJA', 4.9, spline((0, DIVE), (0.08, M(DIVE, P(loc=(0, -0.1, 0.0)))), (0.11, FLAT, 'cut'), (0.3, TWITCH), (0.45, FLAT), (0.6, TWITCH),
-                                            (0.72, FLAT), (0.76, UP1), (0.82, CALL), (0.88, BECKON), (0.92, CALL), (0.96, BECKON), (1.0, CALL)),
-        title='Lands', events=[(0.1, 'impact')], blend=0.05, floor=False)
+    # aSEQ12, as drawn: he comes down head first, straight as a post, legs together, fists by his ears (7-9);
+    # flat on his face, elbows bent, hands up by his head (10-25); up on his hands, head down (26); standing,
+    # hunched, fists low in front (27); then leaning in, both hands up and open, the left high: come on (28-34)
+    # (the legs by FK: leg IK aims at the floor, and the floor is above him)
+    DIVE = M(P(root=(180, 0, 0), rootloc=(0, 0, 2.02), hips=(0, 0, 4), spine=(-2, 0, 0), chest=(-4, 0, 0), head=(14, 0, 0),
+               thighL=(-2, 2, 0), thighR=(-8, 2, 0), shinR=(16, 0, 0), footL=(30, 0, 0), footR=(36, 0, 0)),
+             H(L=(0.24, -0.2, 0.06), R=(0.24, -0.2, 0.06)), P(elbowL=(1, 0.1, 0.4), elbowR=(1, 0.1, 0.4)), G.FIST)
+    FLAT = M(lie_front(s, hands=((0.34, -0.16, 0.42), (0.34, -0.16, 0.42)), head=(-24, 0, 0), spread=0.16), G.OPEN)
+    TWITCH = M(FLAT, H(L=(0.36, -0.08, 0.5), R=(0.38, -0.06, 0.48)), P(head=(-30, 0, 6)))
+    UP1 = M(P(loc=(0, 0.1, -0.62), hips=(74, 0, 0), spine=(18, 0, 0), chest=(8, 0, 0), head=(-44, 0, 0),
+              ikL=(0.2, 0.22, 0, 30, 16), ikR=(0.2, 0.3, 0, 40, 20)),
+            H(L=(0.45, -0.55, -0.62), R=(0.45, -0.55, -0.62)), G.OPEN)
+    HUNCH = M(TALL, P(loc=(0, 0, -0.14), hips=(14, 0, 0), chest=(14, 0, 0), head=(-16, 0, 0), ikL=(0.18, 0.0, 0, 0, 12), ikR=(0.18, 0.02, 0, 0, 12)),
+              H(L=(-0.04, -0.5, -0.3), R=(-0.04, -0.5, -0.3)), P(elbowL=(1, 0.2, 0), elbowR=(1, 0.2, 0)), G.FIST)
+    CALL = M(TALL, P(loc=(0, 0, -0.07), hips=(8, 0, 0), chest=(10, 0, 6), head=(-10, 0, 0), ikL=(0.18, 0.06, 0, 0, 12), ikR=(0.16, -0.04, 0, 0, 12)),
+             H(L=(0.08, -0.55, 0.45), R=(-0.02, -0.68, 0.02)), P(elbowL=(1, 0.2, -0.2), elbowR=(1, 0.2, -0.2)), G.OPEN)
+    BECKON = M(CALL, G.fingers('L', (40, 50, 30), (0, 10, 10)), G.fingers('R', (40, 50, 30), (0, 10, 10)))
+    # keyed on the pictures of 1996 (picture n at n/34): 0-6 he is above the picture (only his shadow grows),
+    # 7 head first at the top, 8 halfway, 9 his head and shoulders hit the ground, 10-25 flat on his face,
+    # twitching, 26 up on his hands, 27 standing, 28-34 beckoning. The fall itself is the shot's.
+    k = lambda n: n / 34  # noqa: E731
+    add('land', 'aSEQ12_NINJA', 4.9, spline((0, DIVE), (k(7), DIVE), (k(9), M(DIVE, P(loc=(0, -0.1, 0.0)))), (k(10), FLAT, 'cut'),
+                                            (k(14), TWITCH), (k(18), FLAT), (k(21), TWITCH), (k(25), FLAT), (k(26), UP1), (k(27), HUNCH),
+                                            (k(28.5), BECKON), (k(30), CALL), (k(31.5), BECKON), (k(33), CALL), (1.0, BECKON)),
+        title='Lands', events=[(k(9.5), 'impact')], blend=0.05, floor=False)
 
     # --- the fight: he comes on, fists ready (aSEQ14, aSEQ16)
     GUARD = M(P(loc=(0, 0.02, -0.12), hips=(8, 0, 12), spine=(6, 0, -4), chest=(6, 0, -8), head=(-10, 0, 0),

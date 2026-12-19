@@ -5,7 +5,7 @@
   "description": "Masked, red-hooded and very quiet. He walks out of the fog when somebody needs help.",
   "file": "characters/ninja.glb",
   "height": 2.1,
-  "triangles": 28745,
+  "triangles": 29009,
   "animations": [
     {
       "name": "stand",
@@ -87,7 +87,7 @@
       "loop": false,
       "events": [
         {
-          "time": 0.1,
+          "time": 0.279,
           "name": "impact"
         }
       ],
