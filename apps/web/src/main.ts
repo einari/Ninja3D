@@ -158,7 +158,9 @@ async function boot(): Promise<void> {
   for (const s of SET_IDS) {
     const set = sets.get(s);
     if (set) {
-      stage.castShadows(set.meshes.filter((m) => !/noshadow/.test(m.name)));
+      // sky, clouds, far ruins and fog throw no shadows (they are kilometres off: the shadow map would draw
+      // hundreds of thousands of triangles for nothing)
+      stage.castShadows(set.meshes.filter((m) => !/noshadow/.test(m.name) && !/^(cloud|sky|shaft|ruin|fog|flags|stars|moon|streak|unlit_)/.test(m.material?.name ?? '')));
       // the solid parts are inked like the people; clouds, fog, skies, light and far ruins stay soft
       stage.ink?.add(set.meshes.filter((m) => !/^(unlit_|cloud|fog|sky|shaft|ruin|streak|stars|moon|flags)/.test(m.material?.name ?? '')));
     }

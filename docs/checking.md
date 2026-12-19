@@ -65,3 +65,15 @@ yarn test
 - every mark a shot asks for exists in the set's JSON.
 
 The last two catch the commonest mistake of all: renaming a clip or a mark in Blender and not in the shots.
+
+## Frame time
+
+```sh
+node tools/shot/fps.ts 15            # frame times at 15 s, playing, on this machine's GPU (1280x720)
+node tools/shot/fps.ts 15 1920 1080
+```
+
+Prints the median and 95th percentile of 240 frames and the triangles drawn. The intro (the heaviest set)
+measured on an M-series Mac at 1280x720: 16.6 ms median, 18 ms p95 (vsync-bound), about 380,000
+triangles in the picture. The storm clouds are decimated hard (they are 1.3 to 2.9 km away) and nothing in
+the sky casts shadows: before that the intro drew 1.4 million triangles a frame and its set was 14 MB.

@@ -141,7 +141,7 @@ def clouds(E, rnd):
             # the underside rises with distance; curls hang below it; the deck is thick above
             z = 140 + (d - 1300) * 0.12 + r * 0.4 + rnd.random() ** 2 * 420
             balls.append((math.cos(a) * d, math.sin(a) * d, z, r, (1.3, 1.3, 0.8)))
-        T.sky_uv(T.metaballs(E, f'cloud{k}', balls, 'cloud', resolution=18, decimate=0.4).data, *SKY_UV)
+        T.sky_uv(T.metaballs(E, f'cloud{k}', balls, 'cloud', resolution=18, decimate=0.12).data, *SKY_UV)
         # the frilled underside: small curls along the bottom of the deck, the moonlit ones pale
         balls = []
         for j in range(40):
@@ -150,7 +150,7 @@ def clouds(E, rnd):
             r = rnd.uniform(35, 80)
             z = 120 + (d - 1300) * 0.12 + rnd.uniform(0, 160)
             balls.append((math.cos(a) * d, math.sin(a) * d, z, r, (1.6, 1.6, 0.9)))
-        T.sky_uv(T.metaballs(E, f'curls{k}', balls, 'cloud', resolution=9, decimate=0.35).data, *SKY_UV)
+        T.sky_uv(T.metaballs(E, f'curls{k}', balls, 'cloud', resolution=12, decimate=0.2).data, *SKY_UV)
     # the ceiling: nearer and higher, darker, covering the top of the picture down to the deck
     for k in range(6):
         balls = []
@@ -158,7 +158,7 @@ def clouds(E, rnd):
             a = math.radians(rnd.uniform(8 + k * 33, 48 + k * 33))
             d = rnd.uniform(450, 1500)
             balls.append((math.cos(a) * d, math.sin(a) * d, 380 + d * 0.12 + rnd.uniform(0, 120), rnd.uniform(150, 260), (1.6, 1.6, 0.55)))
-        T.sky_uv(T.metaballs(E, f'ceiling{k}', balls, 'cloud', resolution=26, decimate=0.4).data, *SKY_UV)
+        T.sky_uv(T.metaballs(E, f'ceiling{k}', balls, 'cloud', resolution=26, decimate=0.12).data, *SKY_UV)
     # the shafts: flat wedges of light, from the break down to the plain, facing the camera
     for s in SHAFTS:
         for w0, dw in ((-60, 90), (50, 60)):
