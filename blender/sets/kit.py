@@ -65,10 +65,11 @@ def crate(E, c, s, rot=0.0, mat='crate'):
 def porthole(E, c, r, y_face, depth=0.25):
     """A round vent in a wall facing -y: a deep ring of stone, dark inside, three slats across."""
     x, _, z = c
-    E.torus((x, y_face - 0.04, z), r, 0.07, 'dressed', axis=(0, 1, 0), segs=28, rsegs=8)
+    # (gSEQ4_LAYER1: the ring is as dark as the wall, a shade lighter on its lower lip - not pale stone)
+    E.torus((x, y_face - 0.04, z), r, 0.07, 'stucco_dark', axis=(0, 1, 0), segs=28, rsegs=8)
     E.cyl((x, y_face + depth, z), (x, y_face - 0.01, z), r - 0.04, 'void', segs=24)
     for k in (-0.5, 0, 0.5):
-        E.box((x, y_face - 0.03, z + k * r * 0.9), (2 * r * math.sqrt(max(0.0, 1 - (k * 0.9) ** 2)) - 0.06, 0.04, 0.06), 'steel', rot=(20, 0, 0))
+        E.box((x, y_face - 0.03, z + k * r * 0.9), (2 * r * math.sqrt(max(0.0, 1 - (k * 0.9) ** 2)) - 0.06, 0.04, 0.06), 'iron', rot=(20, 0, 0))
 
 
 def sewer_arch(E, cx, y_face, w, h):

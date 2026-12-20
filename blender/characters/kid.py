@@ -43,7 +43,7 @@ FACE = G.Face(jaw=0.55, chin=0.5, brow=0.3, cheek=0.0, jowl=0.4, nose=0.55, nose
 # the eyes are drawn on bulges of the face, big ovals, white with a blue iris (the eyeballs of the kit are too
 # small for a cartoon face)
 EYE_C = (0.031, -0.081, 0.008)
-EYE_W, EYE_H = 0.021, 0.027
+EYE_W, EYE_H = 0.0181, 0.0232
 STILLS = [('run', 0.25, (-40, 6, 4.4, (0, 0, 0.7)))]
 CHAINS = [Chain(['quiff1', 'quiff2'], 260, 10, 2.0, 0.7)]
 
@@ -155,7 +155,7 @@ def build_mesh(s, ar, log=print):
         p.lay(smoothstep(0.98, 0.9, e) * front, '#f4f4dc')                        # the white
         # a small black pupil high in the white: he looks up at the mutant (aSEQ5_MKID; no coloured iris)
         ir = np.hypot(ax - EYE_C[0] + 0.004, Q[:, 2] - EYE_C[2] - 0.011)
-        p.lay(smoothstep(0.0085, 0.0075, ir) * front, '#003840')
+        p.lay(smoothstep(0.0115, 0.0105, ir) * front, '#003840')
         # brows: thin dark strokes high over the eyes, lifted in the middle (afraid)
         bz = EYE_C[2] + EYE_H + 0.008 + 0.008 * smoothstep(0.045, 0.015, ax)
         p.lay(smoothstep(0.003, 0.0018, np.abs(Q[:, 2] - bz)) * (ax > 0.012) * (ax < 0.048) * front, '#b78841')
@@ -181,10 +181,10 @@ def build_mesh(s, ar, log=print):
     Sc.d = d.astype(np.float32)
     # (the chase pictures, aSEQ3/4_CHASE, draw him in profile with the hair standing in points up and back off the
     # crown: the tufts are long enough to read so from the side, and lean back)
-    for a_, b_, r_ in (((0.0, -0.02, 0.148), (0.0, -0.035, 0.215), 0.02), ((0.035, 0.0, 0.145), (0.062, 0.0, 0.205), 0.017),
-                       ((-0.035, 0.0, 0.145), (-0.065, 0.005, 0.2), 0.017), ((0.0, 0.035, 0.15), (0.0, 0.085, 0.222), 0.021),
-                       ((0.03, 0.07, 0.13), (0.05, 0.135, 0.185), 0.019), ((-0.03, 0.07, 0.13), (-0.05, 0.14, 0.18), 0.019),
-                       ((0.0, 0.1, 0.105), (0.0, 0.185, 0.14), 0.021)):
+    # (the mop of aSEQ5_MKID is smooth: only a few short locks stand off its crown, leaning back; where he runs
+    # the flame is over it)
+    for a_, b_, r_ in (((0.0, 0.0, 0.15), (0.0, 0.03, 0.178), 0.02), ((0.04, 0.02, 0.143), (0.058, 0.055, 0.166), 0.018),
+                       ((-0.04, 0.02, 0.143), (-0.06, 0.06, 0.163), 0.018), ((0.0, 0.07, 0.135), (0.0, 0.12, 0.15), 0.02)):
         Sc.add(Cone(a_, b_, r_, 0.003), 0.012)
 
     def scalp_paint(Pw, n, ao, cav, Q):
@@ -306,13 +306,13 @@ def anims(s):
     # out against the planks, the head tipped back to look up at the mutant, screaming; squirming
     # (over the pictures with tools/blender/roto.py: he leans back on the planks, his feet out in front of him,
     # knees bent; the arms out level, the right hand open towards the mutant)
-    # (aSEQ5_MKID again, at four times its size: he has slid down the planks - the trunk tipped far back, the legs
-    # out in front of him towards us, the big shoes nearest; the arms flung wide and a little up, the mouth a
-    # great black hole, the eyes rolled up)
-    CORNER = M(P(loc=(0, 0.24, -0.2), hips=(-36, 0, 0), spine=(8, 0, 0), chest=(12, 0, 0), head=(-10, 0, 12),
-                 ikL=(0.07, -0.36, 0, -25, 10), ikR=(0.1, -0.44, 0, -25, 14)),
+    # (aSEQ5_MKID: he stands backed against the planks, leaning back, the feet apart and a little in front of
+    # him, the knees giving; the arms flung wide and a little up, the mouth a great black hole, the eyes rolled
+    # up at the mutant, the head tipped back)
+    CORNER = M(P(loc=(0, 0.1, -0.09), hips=(-16, 0, 0), spine=(-2, 0, 0), chest=(2, 0, 0), head=(-12, 0, 12),
+                 ikL=(0.1, -0.2, 0, 0, 12), ikR=(0.12, -0.24, 0, 0, 16)),
                H(L=(0.9, 0.1, 0.12), R=(0.88, -0.18, 0.16)), G.OPEN, P(jaw=(38, 0, 0)))
-    SQUIRM = M(CORNER, P(head=(-6, 0, 4), hips=(-36, 0, 5), ikL=(0.09, -0.4, 0.03, -15, 10)), H(L=(0.92, 0.06, 0.02), R=(0.88, -0.28, -0.08)))
+    SQUIRM = M(CORNER, P(head=(-8, 0, 4), hips=(-18, 0, 5), ikL=(0.1, -0.22, 0.03, 0, 12)), H(L=(0.92, 0.06, 0.02), R=(0.88, -0.28, -0.08)))
     add('cornered', 'aSEQ5_MKID', 0.6, spline((0, CORNER), (0.5, SQUIRM), (1.0, CORNER), loop=True), loop=True, title='Cornered at the fence',
         events=[(0.2, 'scream')])
     # cowering on the ground at the mutant's feet (aSEQ6_LEGS, aSEQ8): down on his heels, the arms over his head

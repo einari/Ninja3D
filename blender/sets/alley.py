@@ -55,6 +55,19 @@ def build(E):
     E.box_mm((-0.24, BACK - 0.82, door_h + 0.58), (0.24, BACK - 0.48, door_h + 0.6), 'lamp_glow')
     E.light((0, BACK - 0.7, door_h + 0.5), color='#ffc84a', intensity=60.0, range_=14.0, name='lamp_door')
     E.marker('door_lamp', (0, BACK - 0.65, door_h + 0.58))
+    # gSEQ4_LAYER1 at four times its size: the door stands OPEN, its leaf swung out to the left with the light on
+    # it; in the light a crate, a barrel beside it; the light lies on the ground in a yellow oval
+    E.box((-1.02, BACK - 0.52, 1.2), (0.07, 1.25, 2.4), 'door', rot=(0, 0, -32))
+    E.box((-1.0, BACK - 0.56, 1.25), (0.1, 0.12, 0.2), 'iron', rot=(0, 0, -32))
+    K.crate(E, (0.5, BACK - 0.95, 0), 0.85, 6)
+    K.barrel(E, (1.35, BACK - 0.6, 0))
+    from sets import toonkit as T2
+    T2.flat(E, 'unlit_pool_y', '#c7b700', unlit=True, double=True)
+    T2.flat(E, 'unlit_pool_y2', '#baa400', unlit=True, double=True)
+    for mat, k, z in (('unlit_pool_y2', 1.0, 0.012), ('unlit_pool_y', 0.82, 0.02)):
+        pts = [(0.35 + 2.1 * k * math.cos(math.tau * i / 28), BACK - 1.55 + 1.05 * k * math.sin(math.tau * i / 28), z) for i in range(28)]
+        for i in range(1, 27):
+            E.quad([pts[0], pts[i], pts[i + 1], pts[i + 1]], mat)
     # vents, grating, pipes, a junction box
     for x in (-2.1, 1.1):
         K.porthole(E, (x, BACK, 4.1), 0.55, BACK)

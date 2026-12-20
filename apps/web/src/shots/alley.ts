@@ -96,11 +96,11 @@ const chase: Shot = {
     // drawn bigger than the place they run in, as in the pictures
     // sprinting: a stride every 0.34 s for the kid, the mutant's longer ones a little slower
     const k = path(KID_RUN, p);
-    if (k) c.kid.show().place(k.x, 0, k.z, k.yaw, 1.15).pose('run', t / 0.34, c.dt);
+    if (k) c.kid.show().place(k.x, 0, k.z, k.yaw, 1.15).size('flame', 0.001).pose('run', t / 0.34, c.dt);
     else c.kid.show(false);
     const m = path(MUTANT_RUN, p);
     // he slows by the door: the last pictures are him pulling up, reaching
-    if (m) c.mutant.show().place(m.x, 0, m.z, m.yaw, 1.2).pose('run', (t - 0.2) / mix(0.42, 0.7, smooth(24, 27, p)), c.dt);
+    if (m) c.mutant.show().place(m.x, 0, m.z, m.yaw, 1.2).size('flame', 0.001).pose('run', (t - 0.2) / mix(0.42, 0.7, smooth(24, 27, p)), c.dt);
     else c.mutant.show(false);
   },
 };
@@ -134,11 +134,11 @@ const caught: Shot = {
     // (aSEQ5: the bare shoulder is a great olive ball left of the middle, a strip of the vest at the left edge,
     // the helmet just in at the top left, the grey glove at the bottom; he is stood 0.3 m up to bring the
     // shoulder that high in the picture - his feet are out of it)
-    const w = [0.75, 1.4, -0.35, 0.3];
+    const w = [0.75, 1.55, -0.1, 0.3];
     const m = cam.add(d.scale(w[0])).add(screenLeft.scale(w[1]));
     c.mutant.show().place(m.x, w[3], m.z, yaw + w[2]).pose('reach', s, c.dt);
     // (aSEQ5: he is 135 rows of the 256 from hair to shoes, right of the middle)
-    c.kid.show().place(k.x - 0.35, 0, k.z + 0.25, Math.atan2(cam.x - k.x, cam.z - k.z) * 0.8, 1.25).pose('cornered', s, c.dt);
+    c.kid.show().place(k.x - 0.4, 0, k.z + 0.55, Math.atan2(cam.x - k.x, cam.z - k.z) * 0.8, 0.95).pose('cornered', s, c.dt);
     c.stage.shoot(cam, V(k.x - 1.21, 1.04, k.z - 0.42), 0.66);
   },
 };
@@ -150,7 +150,10 @@ const legs: Shot = {
     const standing = c.frame.scene === 'stand';
     // (aSEQ6_LEGS draws his legs in the purple-black of the intro, #3b1f3f, not in navy)
     alley(c, standing ? { keyPower: 2.0 } : { ...PURPLE });
-    camera(c, 'legs', 1.0);
+    // (gSEQ6_BACK draws the lit doorway two fifths of the picture's height and the mutant in it a fifth: the
+    // camera and the legs stand 5.5 m nearer the door than the painting's first fitting had them)
+    const NEAR = standing ? 0 : -5.5;
+    camera(c, 'legs', 1.0, V(0, 0, NEAR));
     // (after the 16 pictures the scene runs a fade of 20 steps through the same counters: he has arrived)
     const s = standing || c.m.aWrap !== 16 ? 1 : runShare(c.m, c.frac);
     // aSEQ6_LEGS: his feet and legs huge in front of the camera on the floor, the mutant far off between them
@@ -166,7 +169,7 @@ const legs: Shot = {
     } else {
       // (the clip `stride` is the sixteen pictures: he is placed where he ends)
       // (drawn nearly twice his size: the feet are 75 pixels long)
-      c.ninja.show().place(0.35, 0, 4.95, Math.PI / 2, 1.9).pose('stride', s, c.dt);
+      c.ninja.show().place(0.35, 0, 4.95 + NEAR, Math.PI / 2, 1.9).pose('stride', s, c.dt);
       // far off in the lamplight the mutant bends over the kid, cowering at his feet
       // aSEQ6_LEGS, between his legs: the mutant bent over the kid - and when the ninja has turned to face him
       // (from picture 11) he straightens up and turns his head and then all of himself round towards us

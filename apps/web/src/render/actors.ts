@@ -147,6 +147,12 @@ export class Actor {
   }
   private readonly sizes = new Map<string, number>();
 
+  /** One bone at `k` times its size for this frame (the kid's flame of hair off: `size('flame', 0.001)`); `show()` clears it. */
+  size(bone: string, k: number): this {
+    this.sizes.set(bone, k);
+    return this;
+  }
+
 
   /** Where and which way: `yaw` 0 looks along +z (towards a camera at +z). */
   place(x: number, y: number, z: number, yaw = 0, scale = 1): this {
