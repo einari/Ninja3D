@@ -73,7 +73,8 @@ export class Sets {
     for (const n of container.rootNodes) n.parent = root;
     // `unlit_` materials: the far and the airy (sky, haze, plumes, far ruins, lamps, neon, windows, light in the
     // air, thin cables) glow by themselves; the near and solid (walls, road, doors) are painted and shaded
-    const airy = /^unlit_(unlit_|sky|cloud|fog|haze|plume|pool|shaft|lamp|neon|ruin_far|ruin_mid|ruin_near|win|aura|streaks|tower|cable)/;
+    // (the wasteland is all far away - the plain, the road, the city five kilometres off: all of it stays as painted)
+    const airy = id === 'wasteland' ? /^unlit_/ : /^unlit_(unlit_|sky|cloud|fog|haze|plume|pool|shaft|lamp|neon|ruin_far|ruin_mid|ruin_near|win|aura|streaks|tower|cable)/;
     // What a lamp of the place lights (gSEQ3_LAYER1: the bar's wall is navy-black but for a dome of light round
     // the street lamp, the door stands in it): nearly dark by itself, its painted colour where the lamp reaches
     const lamplit = /pink_wall|door_frame|door_leaf/;

@@ -129,6 +129,15 @@ Marks: `[ ]` open · `[~]` a version is in, only checked in stills · `[x]` done
 
 (appended as we go: date/commit, scene, what is off, what was done)
 
+### Sweep 1 (book made from the build after commit "Ninja: both fists show…")
+
+- **intro, -2..8 s**: (1) our picture fades in from about -1 s; 1996 is black until 2 s and fades in 2..4 s.
+  (2) Sky: 1996 is deep navy, nearly black above, with ONE lit cloud mountain (white-blue) at the left over the
+  horizon; ours is an even purple-grey with a bright vertical streak in the middle and a bright band along the
+  horizon — wrong colours and wrong composition. (3) A dark post stands in our picture from 2 s; in 1996 the
+  red-brown post comes in from the right edge at 7.5 s as the picture scrolls. (4) Our ground is black; 1996 has
+  the blue plain with lighter patches and the red-brown rocks at the bottom left from 3 s.
+
 ## Done earlier (checked side by side)
 
 - Mutant close-ups whole (chest, mouth inside, ear discs, crest); laugh upright; cut lines on the skin
@@ -136,3 +145,24 @@ Marks: `[ ]` open · `[~]` a version is in, only checked in stills · `[x]` done
   (`Effects.rush`); cars; the bar's house founded; depth by shade first pass; credits page fits the picture;
   viewer plays 1996's pictures; two hills on the street; alley door lamp a real softened spot; air clips;
   `.blend` as the character source; ink at a third of its width in the colour's darker tone; cel characters.
+- **intro, 8..18 s**: (5) REGRESSION fixed: the plain had gone black — the new painted-and-lit rule took the
+  wasteland's far ground as a near wall; the wasteland stays unlit now. Re-check its colours against 1996 (blue
+  plain with lighter patches). (6) The skull on its stake: 1996 grey-brown skull, eye sockets, on a thin crooked
+  stake in a red-brown rock; ours a red ball on a straight post. (7) Lightning 10.2-10.8 s: 1996 lightens the
+  whole picture twice and keeps every shape; ours turns the sky flat white-grey and leaves the ground black.
+  (8) The city: 1996 light blue towers with lit windows before the lit cloud; ours a black silhouette with
+  needle spires too thin and tall. (9) Sky still purple-grey with one white blob.
+- **intro, 18..28 s**: (10) Fade-out: 1996 is black by 24.6 s, ours fades 24.8..25.4 (half a second late; and
+  the fade-in is two seconds early, see 1): the intro's brightness does not follow 1996's palette fade.
+  (11) Lightning 21.2-21.8 s: 1996 flashes the NINJA pale (beige-pink, lit) twice; ours whitens the sky and leaves
+  him dark. (12) A pink/magenta post stands by his right foot from 21.4 s (a `post` material lit wrong).
+  (13) He is drawn a little smaller and further left in 1996, all of him in the picture standing on the rocks.
+- **FIXED for every scene (1, 7, 10, 11 and the city's early fade-in)**: 1996 fades by adding to each palette
+  colour, clamped; we dimmed by multiplying. Now the canvas is offset the same way (`Stage.present`: CSS
+  `brightness(1/c) contrast(c)` = x - s; inverted twice = x + s for flashes). Fade-ins come as late and fade-outs
+  go as early as in 1996; lightning lifts the whole picture, people too, and keeps the shapes.
+- **logo, 28..34 s**: the NINJA logo is about a quarter bigger than 1996's all the way (29.4 s: 80% of the width
+  against 60%); in the first second 1996 is flat bright red (#aa0000), ours dark maroon with gradients.
+- **city, 34..38 s**: framing of the first pan differs: 1996 shows the dark tenement at the right with its fire
+  escape and a string of ragged flags across the whole top; ours has the flags smaller and squarer, a light arch
+  shape (the plume) in the middle that 1996 does not show until later.

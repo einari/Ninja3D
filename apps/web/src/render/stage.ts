@@ -109,6 +109,7 @@ export class Stage {
   /** 0 to 1: the picture goes white */
   flash = 0;
   private readonly cover: HTMLDivElement;
+  private filter = '';
 
   constructor(canvas: HTMLCanvasElement, readonly low = false) {
     this.engine = new Engine(canvas, true, { stencil: true, preserveDrawingBuffer: true }, true);
@@ -279,11 +280,19 @@ export class Stage {
     }
     const b = Math.max(0, Math.min(1, this.brightness));
     const f = Math.max(0, Math.min(1, this.flash));
-    if (f > 0.001) {
-      this.cover.style.background = `rgba(255,255,255,${f})`;
-    } else {
-      this.cover.style.background = `rgba(0,0,0,${1 - b})`;
+    // 1996 fades by ADDING to every colour of the palette, clamped (ILBM_Palette: value + fade): a fade to black
+    // takes the same amount off every colour, so a dark picture is gone long before the fade is through (the
+    // night scenes come in late and go out early), and a flash to white lifts everything and keeps every shape.
+    // On the canvas: brightness(1/c) then contrast(c) with c = 1 + 2s is x - s; between two inversions, x + s.
+    const sub = 1 - b;
+    const canvas = this.engine.getRenderingCanvas();
+    if (canvas) {
+      const off = (k: number): string => `brightness(${(1 / (1 + 2 * k)).toFixed(4)}) contrast(${(1 + 2 * k).toFixed(4)})`;
+      const filter = f > 0.001 ? `invert(1) ${off(f)} invert(1)` : sub > 0.001 ? off(sub) : '';
+      if (filter !== this.filter) canvas.style.filter = this.filter = filter;
     }
+    // (and quite black at the end of a fade, whatever glows)
+    this.cover.style.background = `rgba(0,0,0,${b < 0.02 && f <= 0.001 ? 1 : 0})`;
     this.scene.render();
   }
 
