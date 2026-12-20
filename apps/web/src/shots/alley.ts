@@ -466,7 +466,13 @@ function cutCam(c: Ctx, at: Vector3, front = 0): void {
 const laugh: Shot = {
   scenes: ['laugh', 'cut'],
   update(c) {
+    // (aSEQ21 stands on the same dark as the face-off, gSEQ13_BACK: no lit doorway behind him, and no glare on
+    // the yellow of his face)
     alley(c, { keyPower: 1.9 });
+    c.sets.use(null);
+    lampCone(c, false);
+    c.stage.look({ sky: '#060209', fog: 0, bloom: 0, fill: 3.2, keyPower: 3.2, key: [0.2, -0.5, -1], ambient: '#b0b0d0', ambientPower: 1.6,
+      cast: [1.2, 1.2, 1.3], castAdd: [0.03, 0.045, 0.09] });
     const cutting = c.frame.scene === 'cut';
     const at = V(2.6, 0, -5.6);
     c.mutant.show().place(at.x, 0, at.z, 0.1);
@@ -535,7 +541,7 @@ const head: Shot = {
     c.stage.look({ sky: '#000020', fog: 0, key: [0.2, -0.75, -0.6], keyColor: '#d8dcff', keyPower: 2.0, rimColor: '#8090ff', rimPower: 1.0,
       ambient: '#8a8ac0', ambientPower: 2.2, grain: 0, fill: 1.6,
       // gSEQ21_HEAD and aSEQ21_GUSH are painted in the blues of the night: the vest #002347, the skin a dull #5b4300
-      cast: [1.5, 1.25, 1.1], castAdd: [0, 0.05, 0.14] });
+      cast: [1.5, 1.25, 1.1], castAdd: [0, 0.05, 0.14], bloom: 0 });
     const t = clamp(c.ticks / (80 * 60 / 57.1 * 0.95));
     const at = V(2.6, 0, -5.6);
     const yaw = 0.1;
@@ -569,7 +575,8 @@ const head: Shot = {
     // (the head bone's y is the crown's way, its z the face's: turn those onto where the picture has them)
     // (gSEQ21_HEAD: the yellow face three quarters to us at the left, mouth wide, the ear in the middle of the
     // picture, the helmet's dome away to the right; the cut shows right of it)
-    const q = [-0.6, 0.3, -1, 1, 0.4, 0.2, 0.9, 0.0, -0.09];
+    // (sweep 3: in profile, facing left, as drawn - the first fitting showed the top of the helmet)
+    const q = [-0.9, 0.3, -0.8, 0.2, 0.8, 0.7, 1.05, 0.0, -0.01];
     const face = camR.scale(q[0]).add(camU.scale(q[1])).add(camF.scale(q[2])).normalize();
     const crown = camU.scale(q[3]).add(camR.scale(q[4])).add(camF.scale(q[5])).normalize();
     const frame = (f: Vector3, u: Vector3): Matrix => {
@@ -645,7 +652,9 @@ const fog: Shot = {
     if (walking) c.ninja.pose('walk', 0.1 + since / CYCLE, c.dt).dissolve(1 - smooth(1.5, 4.6, gone));
     else c.ninja.pose('lookback', c.ticks / 57.1 / 4, c.dt);
     // what is left of the mutant, on his back, his boots towards us at the right; the kid lying at the left
-    c.mutant.show().place(-0.75, 0, cam.z + 3.1, 0.35).pose('dead', 0, c.dt);
+    // (gSEQ22_LAYER1: what is left of him lies in the dark of the foreground - greys and a dull olive, only the
+    // cut red)
+    c.mutant.show().place(-0.75, 0, cam.z + 3.1, 0.35).pose('dead', 0, c.dt).night(0.6);
     c.mutant.part('body');
     const neck = c.mutant.bone('neck');
     const head = c.mutant.bone('head');
