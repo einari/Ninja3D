@@ -66,6 +66,7 @@ def materials(E):
     T.flat(E, 'plume', '#8397ad', unlit=True)
     T.flat(E, 'plume_hi', '#a2b2c4', unlit=True)
     T.flat(E, 'haze_ground', '#527397', unlit=True)
+    T.flat(E, 'haze_near', '#527397', unlit=True)
     T.painted(E, 'concrete', '#004177', dark='#003a6c', light='#00527f', tile=4, scale=4, seed=11, amount=0.5, unlit=True)
     T.flat(E, 'metal', '#00527f', unlit=True)
     T.flat(E, 'post', '#7a7a9a')
@@ -117,7 +118,7 @@ def build(E):
             x0, x1, y0, y1 = xs[i], xs[i + 1], ys[j], ys[j + 1]
             # (from 60 m on it lies in the haze: 1996 has dark ground only along the very foot of the picture)
             E.quad([(x0, y0, ground(x0, y0)), (x1, y0, ground(x1, y0)), (x1, y1, ground(x1, y1)), (x0, y1, ground(x0, y1))],
-                   'road' if y0 < 58 else 'haze_ground', uv='box')
+                   'road' if y0 < 58 else 'haze_near', uv='box')
     for k in range(60):
         x, y = rnd.uniform(-9, 9), rnd.uniform(-1, 9)
         if abs(x - 2.2) < 1.8 and y > 7:
@@ -155,6 +156,7 @@ def build(E):
     E.light((CORNER + 0.9, FRONT - 1.3, 3.6), color='#d0c0ff', intensity=40.0, range_=9.0, name='lamp_street')
 
     # --- marks: the crane from the roofs to the street, the path of the chase
+    # (the camera comes down without tilting; the far city's turn is made by turning the far city, Sets.tiltFar)
     E.marker('cam_top', (0.0, 0.0, 14.0), 55)
     E.marker('look_top', (1.0, 30.0, 18.2))
     E.marker('cam_street', (0.0, 0.0, 1.2), 55)
@@ -339,48 +341,49 @@ def neon(E, left, base, height):
 
 
 def overpass(E, rnd):
-    """gSEQ3_LAYER2, measured in the street's own pictures: a bridge crosses the left half of the picture, its
-    deck 30 pixels thick a little above the middle when the camera is down on the street (45 s) and still under
-    the picture's foot when it is up at the roofs (37 s) - which puts it 22 m off and 7.6 m up. Three oval ports
-    in its face, cables hanging from it in loops; its underside comes down in a curve at both ends, an arch the
-    far city shows through. At the left it stands on a pylon that goes up to a dish 30 m over the street; at
-    the right it runs into a dark leaning ruin against the side of the bar's house."""
-    y = 22.0
-    z0, z1 = 7.8, 9.2
-    xl, xr = -14.4, 2.4
+    """gSEQ3_LAYER2. Where it is follows from how the layers scroll while the camera comes down 12.8 m without
+    tilting: the house (LAYER1, 10 m off) 315 rows, this one 256: it is 13.4 m off. (The far city, LAYER3, 94
+    rows: that is done by turning it, Sets.tiltFar.) In the picture at the end (49 s) its deck lies 28 degrees
+    up, 21 rows thick, from 31 degrees left to 6 degrees right: 7.5 to 8.9 m up, from x = -8.1 to 2. Three oval
+    ports in its face, cables hanging from it in loops; its underside comes down in a curve at both ends, an
+    arch the far city shows through. At the left it stands on a pylon that goes up to a dish; at the right it
+    runs into a dark leaning ruin against the side of the bar's house."""
+    y = 13.4
+    z0, z1 = 7.5, 8.9
+    xl, xr = -8.4, 2.1
     E.box(((xl + xr) / 2, y, (z0 + z1) / 2), (xr - xl, 2.6, z1 - z0), 'concrete')
     E.box(((xl + xr) / 2, y - 1.35, z1 + 0.15), (xr - xl, 0.2, 0.3), 'concrete')     # the parapet
-    for x in (-10.4, -6.2, -2.0):                                                       # the ports: long ovals
-        for (mat, ry, hw, d) in (('metal', 0.5, 0.75, 0.06), ('ruin', 0.36, 0.72, 0.1)):
-            E.box((x, y - 1.3 - d, 8.5), (hw * 2, 0.06, ry * 2), mat)
+    for x in (-6.0, -3.4, -0.8):                                                       # the ports: long ovals
+        for (mat, ry, hw, d) in (('metal', 0.44, 0.52, 0.06), ('ruin', 0.32, 0.5, 0.1)):
+            E.box((x, y - 1.3 - d, 8.2), (hw * 2, 0.06, ry * 2), mat)
             for sg in (-1, 1):
-                E.cyl((x + sg * hw, y - 1.3 - d + 0.03, 8.5), (x + sg * hw, y - 1.3 - d - 0.03, 8.5), ry, mat, segs=16)
+                E.cyl((x + sg * hw, y - 1.3 - d + 0.03, 8.2), (x + sg * hw, y - 1.3 - d - 0.03, 8.2), ry, mat, segs=16)
     # the arch: the underside comes down to the pylon and to the ruin in two haunches
-    E.box((xl + 2.0, y, 6.5), (4.6, 2.4, 1.6), 'concrete', rot=(0, -40, 0))
-    E.box((xr - 2.0, y, 6.5), (4.6, 2.4, 1.6), 'concrete', rot=(0, 40, 0))
+    E.box((xl + 1.4, y, 6.5), (3.2, 2.4, 1.3), 'concrete', rot=(0, -40, 0))
+    E.box((xr - 1.4, y, 6.5), (3.2, 2.4, 1.3), 'concrete', rot=(0, 40, 0))
     # the pylon: a square tower from the hollow's floor to far over the bridge, knobbed with platforms, the dish
     # on its top leaning out to the right
     px = xl + 0.3
-    E.box((px, y, 9.0), (1.3, 1.6, 38.0), 'concrete')
-    for z in (11.5, 16.0, 21.0, 26.0):
-        E.box((px + 0.2, y - 0.2, z), (2.0, 2.0, 0.4), 'concrete')
+    E.box((px, y, 7.0), (0.95, 1.2, 32.0), 'concrete')
+    for z in (11.0, 14.0, 17.0, 20.0):
+        E.box((px + 0.2, y - 0.2, z), (1.5, 1.6, 0.3), 'concrete')
         E.box((px + 1.3, y - 0.9, z + 0.9), (0.1, 0.1, 1.4), 'metal')
-    E.cyl((px, y, 28.0), (px + 0.5, y, 30.6), 0.14, 'metal', segs=6)
-    dish(E, (px + 1.2, y - 0.6, 30.0), 1.7)
-    E.cyl((px + 1.2, y - 0.9, 30.2), (px + 4.6, y - 1.4, 32.2), 0.06, 'metal', segs=5)    # its feed arm, far out
+    E.cyl((px, y, 28.0), (px + 0.3, y, 23.6), 0.1, 'metal', segs=6)
+    dish(E, (px + 0.8, y - 0.6, 23.4), 1.1)
+    E.cyl((px + 0.8, y - 0.9, 23.6), (px + 3.0, y - 1.4, 25.0), 0.05, 'metal', segs=5)    # its feed arm, far out
     # the ruin the bridge runs into: against the side of the bar's house, leaning, to the top of the picture
-    E.box((1.6, y + 0.5, 20.0), (1.9, 5.0, 60.0), 'ruin')
-    E.box((0.9, y + 0.5, 15.0), (1.6, 4.0, 14.0), 'ruin', rot=(0, -9, 0))
-    E.box((0.3, y + 0.5, 9.5), (1.2, 3.4, 4.0), 'ruin', rot=(0, -18, 0))
-    for (mx, mz, mh) in ((-0.2, 21.5, 2.4), (0.4, 22.0, 3.4), (1.0, 22.4, 1.8)):
+    E.box((1.9, y + 0.5, 20.0), (1.3, 5.0, 60.0), 'ruin')
+    E.box((1.4, y + 0.5, 15.0), (1.0, 4.0, 14.0), 'ruin', rot=(0, -7, 0))
+    E.box((1.0, y + 0.5, 10.3), (0.9, 3.4, 3.4), 'ruin', rot=(0, -15, 0))
+    for (mx, mz, mh) in ((0.5, 21.5, 1.8), (0.9, 22.0, 2.5), (1.3, 22.2, 1.3)):
         E.cyl((mx, y, mz), (mx + 0.12, y, mz + mh), 0.05, 'metal', segs=5)
     # cables hanging from the deck in loops, and a few broken ends
     for k in range(8):
-        x0 = xl + 1.2 + k * 1.6 + rnd.uniform(-0.3, 0.3)
-        x1 = x0 + rnd.uniform(1.2, 3.4)
-        B.cable(E, (x0, y - 1.2, z0), (min(x1, xr - 0.4), y - 1.2 + rnd.uniform(-0.3, 0.3), z0), sag=rnd.uniform(0.9, 3.2), r=0.06, mat='cable', n=14)
+        x0 = xl + 0.9 + k * 1.05 + rnd.uniform(-0.25, 0.25)
+        x1 = x0 + rnd.uniform(0.9, 2.4)
+        B.cable(E, (x0, y - 1.2, z0), (min(x1, xr - 0.4), y - 1.2 + rnd.uniform(-0.3, 0.3), z0), sag=rnd.uniform(0.8, 2.8), r=0.05, mat='cable', n=14)
     for k in range(4):
-        x = xl + 2.5 + k * 3.1
+        x = xl + 1.8 + k * 2.1
         E.cyl((x, y - 1.2, z0), (x + 0.15, y - 1.2, z0 - rnd.uniform(1.8, 4.0)), 0.05, 'cable', segs=5)
 
 
@@ -388,9 +391,9 @@ def middle(E, rnd):
     """The street beyond: the lamps down in the hollow, the wrecked red car far off, rubble; the leaning ruin
     behind the bar that the bridge runs into."""
     # (the lamps as the picture has them under the bridge: one big, two small behind it, each further off)
-    for (lx, ly) in ((-3.9, 34.0), (-4.6, 70.0), (-1.2, 130.0)):
-        lamp(E, (lx, ly, ground(lx, ly)), 6.5 + 6.0)
-    car(E, (-9.5, 46.0, ground(-9.5, 46.0)))            # a speck of red at the foot of the picture, left
+    for (lx, ly) in ((-3.3, 26.0), (-3.6, 50.0), (-1.0, 90.0)):
+        lamp(E, (lx, ly, ground(lx, ly)), 6.0 + 6.0)
+    car(E, (-8.2, 20.0, ground(-8.2, 20.0)))            # a speck of red at the foot of the picture, left
     for k in range(20):
         bx, by = rnd.uniform(-10, 4), rnd.uniform(18, 34)
         B.boulder(E, (bx, by, ground(bx, by) - 0.1), (rnd.uniform(0.4, 1.2),) * 2 + (0.4,), 'concrete', rnd, n=10)
@@ -419,27 +422,27 @@ def ruins(E, rnd):
     # (in the street's picture it lies under the bridge, six degrees BELOW the level of the lens: the land falls
     # away beyond the hollow, the city stands 30 m lower, 300 m off; its light a mound no higher than our eyes)
     E.quad([(-400, 60, -5.9), (400, 60, -5.9), (400, 215, -5.9), (-400, 215, -5.9)], 'haze_ground')
-    E.quad([(-400, 215, -5.9), (400, 215, -5.9), (400, 262, -60), (-400, 262, -60)], 'haze_ground')
-    E.quad([(-400, 262, -60), (400, 262, -60), (400, 900, -60), (-400, 900, -60)], 'haze_ground')
+    E.quad([(-400, 215, -5.9), (400, 215, -5.9), (400, 262, -26), (-400, 262, -26)], 'haze_ground')
+    E.quad([(-400, 262, -26), (400, 262, -26), (400, 900, -26), (-400, 900, -26)], 'haze_ground')
     for k in range(70):
         y = rnd.uniform(275, 360)
-        x = rnd.uniform(-170, 60)
+        x = rnd.uniform(-230, 40)
         far = y > 320
-        h = rnd.uniform(14, 40) + (rnd.uniform(15, 55) if abs(x + 62) < 70 else 0)       # (towers: they stand tall in the light)
+        h = rnd.uniform(14, 40) + (rnd.uniform(15, 55) if abs(x + 98) < 70 else 0)       # (towers: they stand tall in the light)
         w, d = rnd.uniform(6, 22), rnd.uniform(6, 14)
         mat = 'ruin_far' if far else 'ruin_mid'
-        E.box((x, y, -60 + h / 2), (w, d, h), mat)
+        E.box((x, y, -26 + h / 2), (w, d, h), mat)
         if rnd.random() < 0.4:                           # a chimney, a mast
             cx = x + rnd.uniform(-w / 3, w / 3)
-            E.cyl((cx, y, -60 + h), (cx, y, -60 + h + rnd.uniform(15, 60)), rnd.uniform(1.0, 2.4), mat, segs=6)
+            E.cyl((cx, y, -26 + h), (cx, y, -26 + h + rnd.uniform(15, 60)), rnd.uniform(1.0, 2.4), mat, segs=6)
         if rnd.random() < 0.3:
-            E.box((x + w * 0.2, y, -60 + h + 2.5), (w * 0.5, d * 0.5, 5), mat)
-    for (px, pz, r) in ((-66, 0, 72), (-125, -25, 62), (-10, -30, 62), (-62, 50, 42), (-98, 28, 48), (-36, 24, 48), (-180, -45, 56), (45, -50, 52), (-230, -52, 46), (-150, 5, 44)):
+            E.box((x + w * 0.2, y, -26 + h + 2.5), (w * 0.5, d * 0.5, 5), mat)
+    for (px, pz, r) in ((-100, 40, 72), (-160, 12, 62), (-45, 8, 62), (-98, 92, 42), (-134, 68, 48), (-70, 64, 48), (-215, -8, 56), (10, -12, 52), (-265, -16, 46), (-185, 44, 44)):
         E.sphere((px, 400, pz), r, 'plume', segs=(20, 12))
-    for (px, pz, r) in ((-64, 2, 44), (-58, 34, 26), (-82, -22, 32)):
+    for (px, pz, r) in ((-98, 42, 44), (-92, 74, 26), (-116, 16, 32)):
         E.sphere((px, 385, pz), r, 'plume_hi', segs=(18, 10))
     for k in range(5):
-        x = -150 + k * 18 + rnd.uniform(-3, 3)
+        x = -200 + k * 18 + rnd.uniform(-3, 3)
         y = 372 + rnd.uniform(-6, 6)
         w = rnd.uniform(4, 9)
-        E.quad([(x - w, y, 120), (x + w, y, 120), (x + w * 1.6 + 80, y + 4, -58), (x - w * 1.6 + 80, y + 4, -58)], 'shaft', double=True)
+        E.quad([(x - w, y, 120), (x + w, y, 120), (x + w * 1.6 + 80, y + 4, -24), (x - w * 1.6 + 80, y + 4, -24)], 'shaft', double=True)

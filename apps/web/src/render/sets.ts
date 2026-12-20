@@ -1,4 +1,4 @@
-import { Constants, LoadAssetContainerAsync, Scene, ShaderMaterial, StandardMaterial, TransformNode, Vector3, type AbstractMesh, type AssetContainer } from '@babylonjs/core';
+import { Constants, LoadAssetContainerAsync, Quaternion, Scene, ShaderMaterial, StandardMaterial, TransformNode, Vector3, type AbstractMesh, type AssetContainer } from '@babylonjs/core';
 import '@babylonjs/loaders/glTF';
 import { asset } from '../shared/asset.ts';
 import { toonMeshes } from './toon.ts';
@@ -81,7 +81,7 @@ export class Sets {
     // the dome itself is painted on, and the lamps add to it (the neon's pink flickers on it)
     const domelit = /wall_lit|door_leaf/;
     toonMeshes(container.meshes, this.scene, (n) => ({ unlit: n.startsWith('unlit_') && airy.test(n),
-      painted: n.startsWith('unlit_') && !airy.test(n) && (lamplit.test(n) ? { own: 0.13, lit: 1.3 } : domelit.test(n) ? { own: 0.95, lit: 0.22 } : true), glow: /^cloud_sea|^cloud_lit/.test(n) ? 0.4 : /^cloud/.test(n) ? 1.0 : /^fog/.test(n) ? 0.75 : /^ruin_far/.test(n) ? 0.5 : 0 }));
+      painted: n.startsWith('unlit_') && !airy.test(n) && (lamplit.test(n) ? { own: 0.13, lit: 1.3 } : /door_leaf/.test(n) ? { own: 0.55, lit: 0.3 } : domelit.test(n) ? { own: 0.95, lit: 0.22 } : true), glow: /^cloud_sea|^cloud_lit/.test(n) ? 0.4 : /^cloud/.test(n) ? 1.0 : /^fog/.test(n) ? 0.75 : /^ruin_far/.test(n) ? 0.5 : 0 }));
     // light falling through the clouds: added to what is behind it, fading towards the ground
     for (const m of root.getChildMeshes(false)) {
       const mat = m.material;
@@ -166,6 +166,25 @@ export class Sets {
 
   get(id: string): LoadedSet | undefined {
     return this.all.get(id);
+  }
+
+  private readonly tilted = new Map<AbstractMesh, { p: Vector3; q: Quaternion | null }>();
+
+  /**
+   * Turn the far parts of a set (meshes whose material's name matches `which`) by `angle` about the line through
+   * `eye` across the picture (the world's x): what a camera tilting by that angle does to what is far away,
+   * without tilting it - 1996 scrolls its far layer up the picture while the house's verticals stay upright.
+   */
+  tiltFar(id: string, which: RegExp, eye: Vector3, angle: number): void {
+    for (const m of this.all.get(id)?.meshes ?? []) {
+      if (!which.test(m.material?.name ?? '')) continue;
+      let o = this.tilted.get(m);
+      if (!o) this.tilted.set(m, (o = { p: m.position.clone(), q: m.rotationQuaternion?.clone() ?? null }));
+      m.position.copyFrom(o.p);
+      m.rotationQuaternion = o.q?.clone() ?? Quaternion.Identity();
+      if (angle) m.rotateAround(eye, Vector3.Right(), angle);
+      m.computeWorldMatrix(true);
+    }
   }
 
   /** A named point of a set (a mark or a lamp), as a vector. */

@@ -300,3 +300,28 @@ still. Full sweep"
 
 Order: (1) the kid - model and every pose against the pictures; (2) full book remade, every sheet looked
 through, environments/shading/lighting first, then poses; findings logged below as they are found.
+
+### Sweep 3 (round 4) - what was found and done, scene by scene
+
+- **Kid (C1-C5) - REDRAWN from aSEQ5_MKID**, the one close picture: colours counted and written through
+  paint.py (hair #ffd700, skin orange-tan #cb6b2b, sweater #730037, jeans grey-blue #334f6b, shoes #5b1b00);
+  hair one thick yellow mop over the whole top of the head with a fringe and tufts on the crown; head wide and
+  round; whites of the eyes big with small black pupils rolled up; bigger hands and shoes; `cornered` slid down
+  the fence, legs towards us, arms flung wide, mouth open; dead: small, lower left, sunk in the night
+  (`Actor.night(k)`). STILL OFF: the chase sprites (aSEQ3/4_CHASE) draw him differently from aSEQ5 - orange
+  hair (#ff9f00) in a flame, head a third of his height, in profile; ours in the chase turns his face to the
+  camera at 53.6 s and his head is smaller. The face has no drawn nose/cheek line; mouth is a small hole.
+- **intro**: sky REPLACED by the painting's own (render/stormsky.ts `painted`): dark deck, billowed edge, four
+  lit openings with a lattice of light, scrolling by itself as LAYER1 does; plain and city repainted in the
+  counted colours (they were near black); city a broad low crowd; skull in profile, dark; no stray pole; the
+  purple post a stump by his foot; rocks along the bottom; ninja as tall as drawn (87 % of the picture), wraps
+  in the purple cast (`castWarm`). STILL OFF: openings are triangles, 1996's are softer swirls with strata;
+  no roads/patches drawn on the plain towards the city; city has no domes/bridges; his back muscles are drawn
+  in lighter purple, ours flat; his sash tails fly more than drawn.
+- **logo**: flat red as 1996 (shines by itself, no gloss/glare/bloom), 0.77 of the size it had.
+- **street**: bridge, pylon+dish, leaning ruin placed from how LAYER2 scrolls (13.4 m off, 7.5-8.9 m up);
+  far city turned under the camera by 20 degrees as LAYER3 scrolls (`Sets.tiltFar`), and low under the arch;
+  the wall flat and dark with the lamp's dome painted on it in the three counted lilacs, lamps add to it;
+  door narrower with dark frame; rags on the line; lamp head a capsule, pennant a triangle. STILL OFF: sky is
+  flat (1996: dark cloud texture); the far city in the arch is plain silhouettes (1996: light shafts, towers
+  in haze); road in front lacks the purple mounds' shapes; the door is too pale.

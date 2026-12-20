@@ -107,8 +107,13 @@ const city: Shot = {
     const pos = Vector3.Lerp(top, low, eased);
     const look = Vector3.Lerp(c.sets.mark('street', 'look_top'), c.sets.mark('street', 'look_street'), eased);
     c.stage.shoot(pos, look, 0.96);
+    // gSEQ3_LAYER3 scrolls 94 rows up the picture while the house scrolls 315: the far city turns under the
+    // camera by 20 degrees, with nothing tilting (see blender/sets/street.py, overpass)
+    c.sets.tiltFar('street', FAR, pos, -0.35 * (1 - eased));
   },
 };
+
+const FAR = /ruin_far|ruin_mid|plume|shaft|haze_ground/;
 
 type Key = [number, number, number];
 
@@ -143,6 +148,7 @@ const chase: Shot = {
     street(c);
     c.stage.motion.motionStrength = 1.8;
     c.stage.shoot(c.sets.mark('street', 'cam_street'), c.sets.mark('street', 'look_street'), 0.96);
+    c.sets.tiltFar('street', FAR, c.sets.mark('street', 'cam_street'), 0);
     const pic = Math.max(0, pictureOf(c.frame, 31, 45));
     // (how far into its picture too: counted by pictures alone the two of them moved eight times a second, in jerks)
     const s = clamp((pic + clamp((c.m.aSub + c.frac) / Math.max(1, c.m.aTicksPer))) / 45);
