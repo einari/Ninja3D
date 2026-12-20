@@ -11,6 +11,7 @@ of the shirt, his size next to the mutant.
 import math
 
 import numpy as np
+from mathutils import Vector
 
 from core3d import figure as G
 from core3d import sean_sculpt as SS
@@ -49,6 +50,9 @@ def skeleton():
     G.add_fingers(s, 0.78)
     hc = s.at('head', 0.4)
     G.add_jaw(s, hc, HEAD_K)
+    # the eyelids hang on a bone of their own inside the head: at its rest size they are shut over the eyes; the
+    # page keeps it shrunk to nothing (render/actors.ts) until a shot shuts his eyes (the end: he is dead)
+    s.add('lids', Vector(hc) + Vector((0, -0.03, 0.008)) * HEAD_K, Vector(hc) + Vector((0, -0.06, 0.008)) * HEAD_K, 'head')
     k = hc + V(0, 0.05, 0.12)
     add_chain(s, 'quiff', 'head', [k, k + V(0, 0.07, 0.05), k + V(0, 0.15, 0.06)])
     return s
@@ -205,8 +209,38 @@ def build_mesh(s, ar, log=print):
     em = G.material('kid_eyes', image=G.eye_texture('kid_eyes', '#3a5a7a', '#8ab0d0', '#f4f0ec', '#f0ece0', pupil=0.2, size=0.36,
                                                     mouth=('#04070e', '#141a2a'), tongue=('#3a0610', '#8a1a28')), rough=0.15)
     parts = [hair] + [o for o in G.eyes_and_mouth(NAME, H, FACE, em, teeth='upper', tongue=True) if 'eye' not in o.name]
+    parts += eyelids(H)
     proxy = G.proxy_field(s, T, H, 0.8, 0.8, 0.72, 0.7)
     return G.build(NAME, ar, [head, scalp, shirt, hands, jeans, shoes], proxy, parts, log=log)
+
+
+def eyelids(H):
+    """Shut eyes: a lid of skin over each painted eye and the dark line of the lashes across it, on the bone
+    `lids`."""
+    import bmesh
+    import bpy
+    from core3d import sculpt as K
+    out = []
+    for name, colour, rad, dz in (('lid', C['skin'], (EYE_W * 1.14, 0.0165, EYE_H * 1.14), 0.0),
+                                  ('lash', '#201010', (EYE_W * 1.0, 0.0185, 0.0024), -0.009)):
+        bm = bmesh.new()
+        for sx in (-1, 1):
+            vs = bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=1.0)['verts']
+            for v in vs:
+                v.co = Vector((sx * EYE_C[0] + v.co.x * rad[0], EYE_C[1] + 0.004 + v.co.y * rad[1], EYE_C[2] + dz + v.co.z * rad[2]))
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y > EYE_C[1] + 0.004], context='VERTS')
+        for v in bm.verts:
+            v.co = Vector(H.out(np.array([v.co]))[0])
+        me = bpy.data.meshes.new(f'{NAME}_{name}')
+        bm.to_mesh(me)
+        bm.free()
+        me.materials.append(G.material(f'kid_{name}', color=colour, rough=0.8))
+        ob = bpy.data.objects.new(f'{NAME}_{name}', me)
+        bpy.context.scene.collection.objects.link(ob)
+        K.shade(ob)
+        K.set_weights(ob, {'lids': np.ones(len(me.vertices))})
+        out.append(ob)
+    return out
 
 
 def anims(s):
@@ -241,8 +275,10 @@ def anims(s):
         loop=True, title='Cowers')
 
     # lying where he fell (gSEQ22_BACK)
-    LIE = M(lie_back(s, hands=((0.7, 0.18, 0.5), (0.6, 0.18, -0.3)), head=(10, 0, 30), knees=0.3, spread=0.12), G.RELAX)
-    add('lie', 'gSEQ22_BACK', 2.0, layer(lambda t: LIE, lambda t: P(chest=(1.5 * math.sin(TAU * t), 0, 0))), loop=True, title='Lies still')
+    # gSEQ22_LAYER1: flat on his back, the feet towards us (we see the soles), the legs a little apart, both arms
+    # thrown out to the sides with the hands open, palms up, the head back. He is dead: nothing moves.
+    LIE = M(lie_back(s, hands=((0.95, 0.2, 0.2), (0.95, 0.2, 0.25)), head=(-8, 0, 6), knees=0.12, spread=0.22), G.OPEN)
+    add('lie', 'gSEQ22_BACK', 2.0, lambda t: LIE, loop=True, title='Lies dead')
 
     # standing, afraid (the chase begins)
     AFRAID = M(P(loc=(0, 0.02, -0.03), hips=(-4, 0, 0), chest=(-8, 0, 0), head=(-10, 0, 0), ikL=(0.03, -0.04, 0, 0, 10), ikR=(0.03, 0.06, 0, 0, 14)),

@@ -583,15 +583,22 @@ const fog: Shot = {
     const p = clamp((drift - 101) * 0.48, 0, 27);
     const walking = p > 0;
     // he goes into it: the haze thickens round him and the ink lets go of him
-    endView(c, 0.8, { inkFar: 16, fog: 0.03 });
-    camera(c, 'end', END_FOV);
-    const i = Math.min(26, Math.floor(p));
-    const rows = mix(FOG_ROWS[i]!, FOG_ROWS[i + 1]!, p - i);
+    // He walks away, at a walk: 1996 shrinks his picture as if he ran thirty metres in four seconds, which in
+    // a real alley is the camera zooming. Here he starts where the first picture has him (150 rows tall) and
+    // walks into the fog at a little over a metre a second, a step of the clip to a step on the ground; the
+    // fog takes him within eight metres, well before the picture fades.
+    const rows0 = FOG_ROWS[0]!;
     // (2.09 m tall, `rows` of the 256 rows the camera sees)
-    const dist = 2.09 / (2 * Math.tan(END_FOV / 2) * (rows / 256));
-    const at = V(cam.x - 0.05, 0, cam.z + dist);
-    c.ninja.show(p < 27).place(at.x, 0, at.z, 0);
-    if (walking) c.ninja.pose('walk', 0.1 + p / 9, c.dt).dissolve(1 - smooth(20, 26.8, p));
+    const dist0 = 2.09 / (2 * Math.tan(END_FOV / 2) * (rows0 / 256));
+    const since = Math.max(0, (drift - 101) / 0.2503 / 57.1);          // seconds since he set off
+    const CYCLE = 1.3, STRIDE = 1.45;                                   // the walk clip: seconds and metres a cycle
+    const gone = since / CYCLE * STRIDE;
+    // (the ink lets go of him as the fog takes him: its reach draws in to just short of where he is)
+    endView(c, 0.8, { inkFar: mix(16, dist0 + gone - 0.4, smooth(1.2, 2.6, gone)), fog: 0.03 });
+    camera(c, 'end', END_FOV);
+    const at = V(cam.x - 0.05, 0, cam.z + dist0 + gone);
+    c.ninja.show(gone < 4.7).place(at.x, 0, at.z, 0);
+    if (walking) c.ninja.pose('walk', 0.1 + since / CYCLE, c.dt).dissolve(1 - smooth(1.5, 4.6, gone));
     else c.ninja.pose('lookback', c.ticks / 57.1 / 4, c.dt);
     // what is left of the mutant, on his back, his boots towards us at the right; the kid lying at the left
     c.mutant.show().place(-0.75, 0, cam.z + 3.1, 0.35).pose('dead', 0, c.dt);
@@ -607,7 +614,9 @@ const fog: Shot = {
       pools.push([h.x, h.z, 0.45]);
     }
     c.fx.pools(pools);
-    c.kid.show().place(1.25, 0, cam.z + 3.3, 2.4).pose('lie', c.ticks / 57.1 / 2, c.dt);
+    // the kid at the left, further off than the mutant: on his back, feet towards us, arms out. Dead: quite still,
+    // his eyes shut.
+    c.kid.show().place(1.5, 0, cam.z + 4.3, Math.PI + 0.2).pose('lie', 0, 0).eyesShut();
   },
 };
 
