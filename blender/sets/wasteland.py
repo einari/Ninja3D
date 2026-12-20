@@ -28,8 +28,8 @@ def build(E):
     T.flat(E, 'rock', '#4a1e2a')
     T.flat(E, 'rock_dark', '#24101a')
     # (the skull is the rocks' own dark purple-grey, #23131b with #1f070b in its hollows: not bone white, not red)
-    T.flat(E, 'bone', '#68505d', unlit=True)
-    T.flat(E, 'bone_dark', '#63333f', unlit=True)
+    T.flat(E, 'bone', '#4e3c46', unlit=True)
+    T.flat(E, 'bone_dark', '#40262e', unlit=True)
     E.smooth('bone')
     T.flat(E, 'void', '#05030a')
     T.flat(E, 'post', '#5a2a6a')
@@ -85,8 +85,10 @@ def build(E):
         y = rnd.uniform(-4, 1.1)
         if (abs(x) < 1.3 and -1.0 < y < 1.2) or y < -3.2:
             continue
-        s = rnd.uniform(0.25, 1.1) * (1.0 if y < 3 else 1.8)
-        B.boulder(E, (x, y, -0.3 - 0.03 * y), (s * 1.6, s, s * 0.45), 'rock' if rnd.random() < 0.6 else 'rock_dark', rnd)
+        # (gSEQ1_LAYER3: heaps up to 60 rows high along the bottom of the picture, with flat stretches between;
+        # from 5 m a row is a centimetre: the big ones stand 0.6 m over the ridge)
+        s = rnd.uniform(0.3, 1.0) * (1.9 if rnd.random() < 0.22 else 1.0)
+        B.boulder(E, (x, y, -0.3 - 0.03 * y), (s * 1.6, s, s * 0.62), 'rock' if rnd.random() < 0.6 else 'rock_dark', rnd)
     # his rock: a flat top at z 0
     E.cyl((0, 0.1, -0.6), (0.05, 0.15, 0.0), 0.95, 'rock', r2=0.8, segs=9)
     B.boulder(E, (1.0, -0.5, -0.35), (1.1, 0.9, 0.35), 'rock_dark', rnd)
@@ -98,7 +100,7 @@ def build(E):
     # (a thin crooked stick; the skull in profile, looking to the left of the picture, its jaw hanging)
     E.cyl((sx, sy, -0.4), (sx + 0.05, sy, 0.3), 0.028, 'pole', segs=8)
     E.cyl((sx + 0.05, sy, 0.3), (sx + 0.01, sy, 0.74), 0.024, 'pole', segs=8)
-    skull(E, (sx - 0.01, sy, 0.93), 1.55)
+    skull(E, (sx - 0.01, sy, 0.9), 1.2)
     # the broken purple post: a stump no higher than his shin, waisted (20 pixels of the 256)
     E.cyl((1.1, 0.9, -0.4), (1.1, 0.9, -0.12), 0.07, 'post', r2=0.04, segs=10)
     E.cyl((1.1, 0.9, -0.12), (1.1, 0.9, 0.0), 0.04, 'post', r2=0.075, segs=10)

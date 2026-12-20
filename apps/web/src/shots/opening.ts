@@ -43,9 +43,9 @@ const F = 160 / Math.tan(Math.atan(Math.tan(FOV / 2) * (4 / 3)));
 /** Metres the camera trucks per pixel of near-layer scroll, and the scroll at which it is level with him */
 const TRUCK = 0.007;
 const NEAR0 = 1280;
-const DIST = 5.55;      // (5.21 until he grew to 2.09 m: his feet were under the picture's edge)
+const DIST = 4.88;      // (he is 87 percent of the picture's height at the end, 22 s: head on row 14, feet on row 238)
 /** Height over his feet (from the horizon and his feet in 1996) */
-const EYE = 1.03;
+const EYE = 0.86;
 /** The camera's turn when the far layer has scrolled all the way (358 px): it looks straight at the city */
 const END_YAW = Math.atan2(1900, 330);
 
@@ -74,7 +74,9 @@ const intro: Shot = {
     c.stage.flash = 0;
     c.stage.look({ sky: '#04051a', fog: 0.00012, fogColor: '#1a2452', key: [0.35, -0.45, -1], keyColor: '#a4aadc', keyPower: 0.85 + lightning * 6,
       rimColor: '#ff5a8a', rimPower: 1.4 + lightning * 3, ambient: '#2c3878', ambientPower: 0.36 + lightning * 1.5,
-      exposure: 1.1, contrast: 1.15, bloom: 0.35, grain: 0, vignette: 1.5, near: 0.2, far: 30000, ...PURPLE });
+      exposure: 1.1, contrast: 1.15, bloom: 0.35, grain: 0, vignette: 1.5, near: 0.2, far: 30000, ...PURPLE,
+      // (aSEQ1_NINJA: wraps and all in the purples #1f0023, #270f2b, #3b1f3f; only the scarf and sash red)
+      castWarm: 0.08, castAdd: [0.085, 0.035, 0.05] });
     // Blender azimuth (from +x towards +y) of the camera's axis: pans right as the far layer scrolls
     const az = END_YAW + (358 - far) / F;
     const dir = (a: number): Vector3 => V(Math.cos(a), 0, -Math.sin(a));
@@ -95,7 +97,8 @@ const intro: Shot = {
         turn = pic / 16;
       }
     }
-    c.ninja.show().place(0, 0.02, 0, Math.atan2(330, -1900) + 0.3).pose('stand', turn, c.dt);
+    // (he stands turned a little to the left of the picture: we see his back and his right side)
+    c.ninja.show().place(0, 0.02, 0, Math.atan2(330, -1900) - 0.3).pose('stand', turn, c.dt);
     // the storm: volumetric clouds, the moonlight through the four breaks of the painting
     const storm = c.fx.storm.show();
     storm.time = c.m.time / 1000;
@@ -121,14 +124,17 @@ const logo: Shot = {
   update(c) {
     const z = c.frame.draws.find((d) => d.op === 'zoom')?.zoom;
     const w = z?.w ?? 320;
-    const l = c.logos.ninja.show().glow(0.05);
-    c.stage.look({ blur: 1.5, sky: '#000000', fog: 0, key: [0.3, -0.4, -1], keyColor: '#ffe0d0', keyPower: 3.5, rimColor: '#ff5040', rimPower: 3,
-      ambient: '#301818', ambientPower: 0.4, bloom: 0.08, vignette: 2.5 });
+    const l = c.logos.ninja.show().glow(1.6);
+    // (gSEQ2_LOGO is flat: one red, #aa0000, the 2 behind it a darker red; no gloss, no glare, no glow: it shines
+    // by itself and no light falls on it)
+    c.stage.look({ blur: 1.5, sky: '#000000', fog: 0, key: [0, 0, -1], keyColor: '#ffffff', keyPower: 0, rimColor: '#ff5040', rimPower: 0,
+      ambient: '#ffffff', ambientPower: 0, bloom: 0, vignette: 0 });
     const fov = 0.7;
     const aspect = c.stage.width / Math.max(1, c.stage.height);
     const half = Math.tan(fov / 2) * aspect;
     // the logo (4 m) is w/320 of the screen width: its distance from the camera
-    const dist = 2 / ((w / 320) * half);
+    // (measured against the pictures at 30.6 and 32 s: the lettering is 0.77 of that)
+    const dist = 2 / ((w / 320) * half * 0.77);
     const cy = z ? (z.oy + z.h / 2 - 128) / 128 : 0;
     l.root.position.set(0, -cy * dist * Math.tan(fov / 2) * 0.0, -dist + 6);
     const spin = smooth(0, 1, 1 - w / 7600);
@@ -141,7 +147,7 @@ const logo: Shot = {
     l.reveal(shine ? Math.min(1, (shine.pic - 19 + (shine.pic < 26 ? c.frac : 0)) / 7) : 0);
     c.stage.lamp.position.set(shine ? mix(-6, 6, (shine.pic - 19) / 7) : -20, 1, l.root.position.z + 3);
     c.stage.lamp.diffuse.set(1, 1, 1);
-    c.stage.lamp.intensity = shine ? 80 : 0;
+    c.stage.lamp.intensity = 0;
     c.stage.lamp.range = 20;
   },
 };

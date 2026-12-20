@@ -66,6 +66,8 @@ export interface Look {
   cast?: [number, number, number];
   /** and plus this: with `cast`, navy becomes the purple-black of aSEQ1_NINJA, aSEQ14 and aSEQ16. Both in linear light. */
   castAdd?: [number, number, number];
+  /** How much warm paint (skin, wraps, scarf) is spared the cast: default 1 */
+  castWarm?: number;
 }
 
 const DEFAULT: Look = {
@@ -231,6 +233,7 @@ export class Stage {
     }
     Toon.tint.set(...(o.cast ?? [1, 1, 1]));
     Toon.add.set(...(o.castAdd ?? [0, 0, 0]));
+    Toon.warm = o.castWarm ?? 1;
     this.fill.diffuse = Color3.FromHexString(o.keyColor).add(new Color3(0.25, 0.25, 0.25));
     this.pipeline.bloomThreshold = 0.7;
     const ip = this.pipeline.imageProcessing;

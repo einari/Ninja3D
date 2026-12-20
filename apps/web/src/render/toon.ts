@@ -49,6 +49,9 @@ export const Toon = {
   tint: new Color3(1, 1, 1),
   /** Added to the people's colours after the tint (`Look.castAdd`) */
   add: new Color3(0, 0, 0),
+  /** How much of the cast warm paint (skin, wraps, scarf) is spared: 1 all of it, 0 none (the intro: he is one
+   * purple-black shape, wraps and all) */
+  warm: 1,
   /**
    * Cuts drawn on the people (the mutant's, aSEQ21_CUT): up to three thin red lines, each where a plane meets
    * the skin, within `radius` of `origin`. A plane is (normal, distance from the origin); a line is drawn where
@@ -109,7 +112,7 @@ class ToonPlugin extends MaterialPluginBase {
       ubo.updateFloat4('toonA', Toon.edge1 * r, Toon.edge2 * r, Toon.soft * r, Toon.celDark);
       ubo.updateFloat4('toonB', Toon.celMid, 1, Toon.specEdge, Toon.specLevel);
     }
-    ubo.updateFloat4('toonC', Toon.tint.r, Toon.tint.g, Toon.tint.b, this.cel ? 1 : 0);
+    ubo.updateFloat4('toonC', Toon.tint.r, Toon.tint.g, Toon.tint.b, this.cel ? 1 + Toon.warm : 0);
     ubo.updateFloat4('toonD', Toon.add.r, Toon.add.g, Toon.add.b, this.night);
     const k = Toon.cut;
     ubo.updateFloat4('toonCutO', k.origin.x, k.origin.y, k.origin.z, this.cel ? k.radius : 0);
@@ -137,7 +140,7 @@ class ToonPlugin extends MaterialPluginBase {
           // (the cast of a shot is for cloth and steel; paint that is warm - skin, the wraps of hands and shins,
           // the red scarf - is never darkened or turned by it: 1996 keeps the wraps pink-tan on the purple ninja)
           // (nor is bright steel: the blade stays white-blue)
-          float tWarm = max(smoothstep(0.02, 0.12, baseColor.r - baseColor.b), smoothstep(0.5, 0.7, baseColor.g));
+          float tWarm = (toonC.w - 1.0) * max(smoothstep(0.02, 0.12, baseColor.r - baseColor.b), smoothstep(0.5, 0.7, baseColor.g));
           diffuseBase = toonC.w > 0.5 ? mix(toonC.rgb, vec3(1.0), tWarm) * q : tC * q;
 #ifdef SPECULARTERM
           float sL = dot(specularBase, vec3(0.3333));
@@ -152,7 +155,7 @@ class ToonPlugin extends MaterialPluginBase {
           float t = dot(q, S.xyz);
           return (1.0 - smoothstep(w - a, w + a, d)) * step(lo, t) * step(t, S.w);
         }`,
-      CUSTOM_FRAGMENT_BEFORE_FOG: `if (toonC.w > 0.5) color.rgb += toonD.rgb * (1.0 - max(smoothstep(0.02, 0.12, baseColor.r - baseColor.b), smoothstep(0.5, 0.7, baseColor.g)));
+      CUSTOM_FRAGMENT_BEFORE_FOG: `if (toonC.w > 0.5) color.rgb += toonD.rgb * (1.0 - (toonC.w - 1.0) * max(smoothstep(0.02, 0.12, baseColor.r - baseColor.b), smoothstep(0.5, 0.7, baseColor.g)));
         if (toonD.w > 0.0) color.rgb = mix(color.rgb, vec3(0.5, 0.52, 0.8) * dot(color.rgb, vec3(0.3, 0.59, 0.11)), toonD.w);
         if (toonCutO.w > 0.0) {
           vec3 cq = vPositionW - toonCutO.xyz;
