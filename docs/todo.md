@@ -111,7 +111,15 @@ Marks: `[ ]` open · `[~]` a version is in, only checked in stills · `[x]` done
 
 ## E. Shots, effects, timing
 
-- [~] E1 (2nd try: in Chrome with the tune playing all eight pages show, 190 s the last; the only leap in the code
+- [~] E1 (3rd try, the real cause of "the final words never come" as far as it can be found: our own even
+      schedule ran five seconds ahead of 1996 and took the last page away three seconds before the tune ended.
+      Now the shot follows 1996's OWN pages and fades (`m.credits.page/text`): every page as long as 1996 had
+      it, the last one - "Thanks to everybody at Funcom!" - up from 188 s and standing when the tune ends at
+      191.8 s, on until 194.6 s, then page and logo out together (black at 197 s). Checked at nine moments
+      against 1996 page for page, and a whole run from the start screen in Chrome with the tune playing went
+      through to the end. If it still stops early for the user: which browser? Safari before 18.4 cannot play
+      the Ogg Opus tune at all.)
+- (older note) (2nd try: in Chrome with the tune playing all eight pages show, 190 s the last; the only leap in the code
       was at the tune's `ended`, to the file's claimed length - now it goes on from where the tune stopped. If it
       still ends on page 7 for the user: ask which browser, and log `audio.currentTime`/`duration` at `ended`.)
       **Credits end on "Kim M. Jensen"; the last pages (Norsk Ninjautleie…, "Thanks to everybody at
@@ -252,3 +260,21 @@ Marks: `[ ]` open · `[~]` a version is in, only checked in stills · `[x]` done
   watched playing in Chrome with sound earlier this round: all eight pages came.
 - **The book in `docs/frames/` must be made again after each round** (`tools/compare/snapshot.sh`, then
   `URL=http://localhost:5191/ node tools/compare/book.ts`).
+
+### Sweep 2 (book remade after commit bc47b28; fog and credits sheets again after the credits change)
+
+- **end, 132..143 s**: the kid lies flat at the lower left, ninja's tails hang as in 1996, he walks off and is
+  gone by 139.8 (1996: 139.6). Off: the kid is nearly black with only his hair catching the light like an
+  ember (1996: brown shoes, blue jeans, hands and blond hair all readable) - C5; his hair is the last thing
+  to fade (to 142.4; 1996 is black at 141.2); the dissolving ninja is a pale outline from 138.4 where 1996
+  has a small dark figure (B15); mutant remains (olive lump vs. cut ring, boot, gloves).
+- **credits, 143.6..197 s**: pages now 1996's own, see E1. Our logo is a little duller grey than 1996's white.
+- Not re-looked after the last fixes: nothing else changed since the book was made.
+
+### Where parity stands (honest summary, end of this round)
+
+Close: credits; the pan timing of city and tower; landing timing; laugh/cut composition; sword swings.
+Recognisably the same but off in look: intro (sky, city, skull), street (left half of the set), alley walls,
+air (cloud mountain), faceoff stance, charge (cowl), end (kid's light, remains).
+Wrong: caught (aSEQ5 camera), head (aSEQ21 shows the back of the helmet), draw (gSEQ18 pose), turn (aSEQ8
+framing), kid's hair, mutant's chest/face detail in the close-ups.

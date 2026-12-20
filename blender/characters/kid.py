@@ -187,8 +187,9 @@ def build_mesh(s, ar, log=print):
 
     def scalp_paint(Pw, n, ao, cav, Q):
         # orange-yellow, flat; what faces down and back is the darker orange of the pictures' shadow tone
-        p = G.cloth(Q, n, ao, cav, '#f4d868', '#c09a38', '#fce488', 0.3, 0.0, 12)
-        p.lay(0.6 * smoothstep(0.15, -0.5, n[:, 2]), '#b88c30')
+        # (not brighter than the rest of him: it shone on in the dark after everything else had faded)
+        p = G.cloth(Q, n, ao, cav, '#d8b448', '#a07c28', '#e4c460', 0.3, 0.0, 12)
+        p.lay(0.6 * smoothstep(0.15, -0.5, n[:, 2]), '#987428')
         return p
     scalp = G.Piece('scalp', Sc, scalp_paint, 'head', 4200, out=H.out, inv=H.inv, uv=0.7, reach=0.004)
 

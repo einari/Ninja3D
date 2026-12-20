@@ -440,7 +440,7 @@ def anims(s):
     # --- walking (aSEQ6_LEGS walks in, aSEQ22_NINJA walks away into the fog)
     walk = gait(P(chest=(-4, 0, 0), head=(-2, 0, 0)), stride=0.92, lift=0.16, stance=0.58, bounce=0.03, drop=0.05, lean=4, twist=7,
                 reach=reach(s), arm_swing=0.22, fore=0.5, arm_lift=0.06, arm_out=0.12, width=0.02, sway=0.02, toe_off=30, heel=-14)
-    add('walk', 'aSEQ22_NINJA', 1.3, lambda t: M(walk(t), G.FIST), loop=True, title='Walks', wind=windy(-8, 10, 3))
+    add('walk', 'aSEQ22_NINJA', 1.3, lambda t: M(walk(t), G.FIST), loop=True, title='Walks', wind=windy(-1.5, 2, 0.5))
 
     # --- aSEQ6_LEGS (16 pictures, seen from the floor, side on): a foot comes down into the picture and plants
     # (0-4), the other leg swings through and plants a long stride on (5-9), and he stands astride, both legs
@@ -467,7 +467,7 @@ def anims(s):
     # us, the shoulders turned a little, looking back over his left shoulder; then he walks away
     BACK = M(TALL, P(hips=(0, 0, 10), chest=(-2, 0, 22), head=(4, 0, 58)), H(L=(0.2, 0.0, -0.92), R=(0.22, 0.02, -0.9)),
              P(elbowL=(1, 0.5, 0), elbowR=(1, 0.5, 0)), G.FIST)
-    add('lookback', 'aSEQ22_NINJA', 4.0, layer(lambda t: BACK, breathe(0.8, 1)), loop=True, title='Looks back', wind=windy(-8, 10, 3))
+    add('lookback', 'aSEQ22_NINJA', 4.0, layer(lambda t: BACK, breathe(0.8, 1)), loop=True, title='Looks back', wind=windy(-1.5, 2, 0.5))
 
     # --- crouch and leap off the roof (aSEQ9_NINJA: 4 pictures twice, then 14)
     CROUCH = M(P(loc=(0, 0.04, -0.42), hips=(34, 0, 0), spine=(14, 0, 0), chest=(10, 0, 0), head=(-38, 0, 0),

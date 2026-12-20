@@ -13,9 +13,14 @@ const PX = 0.01;
  * (48 s from the first frame of the credits to its last note): the logo alone, the eight pages each fading
  * in from black, standing, and fading right out to black again, then the logo going out with the music.
  */
-export const CREDITS = { length: 48.0, lead: 2.4, tail: 3.2, fade: 1.3, gap: 0.25, pages: 8 };
+export const CREDITS = { length: 48.0, lead: 2.4, tail: 3.2, fade: 1.3, gap: 0.25, pages: 8,
+  /** Seconds into the credits: the last page stands until `hold` (the tune ends at 48.2), all is black at `out` */
+  hold: 51.0, out: 53.5 };
 
-/** Which page shows at `t` seconds into the credits (0..7, or -1) and how much of it (0..1). */
+/**
+ * An even telling of the eight pages in the tune's last 48 s (not used by the shot any more: it follows 1996's
+ * own page times, see below).
+ */
 export function creditsAt(t: number): { page: number; text: number; logo: number } {
   const C = CREDITS;
   const each = (C.length - C.lead - C.tail) / C.pages;
@@ -38,7 +43,13 @@ const credits: Shot = {
       ambient: '#1c2030', ambientPower: 0.6, bloom: 0, vignette: 1.2, grain: 0 });
     // (the tick counter of the animations stands still in the credits: the machine's own time)
     const t = Math.max(0, c.m.time - (c.m.credits?.start ?? c.m.time)) / 1000;
-    const cr = creditsAt(t);
+    // The pages are 1996's own, each for as long and with the same fade as 1996 gave it (the machine's page and
+    // text level): two to six seconds a page, the story page from 183 s, and the last one - "Thanks to everybody
+    // at Funcom!" - coming up at 188 s, so that it is the one standing when the tune ends at 191.8 s. 1996 then
+    // went round again for as long as one cared to watch; here it ends on those words: they stand on after the
+    // last note, and then the page and the logo go out together.
+    const out = 1 - smooth(CREDITS.hold, CREDITS.out, t);
+    const cr = { page: t < CREDITS.out ? c.m.credits?.page ?? -1 : -1, text: (c.m.credits?.text ?? 0) * out, logo: smooth(0, 1.2, t) * out };
     const l = c.logos.credits.show();
     // the card logo where the picture of 1996 has it (its centre at 280, 104), turning a little
     const logo = l.node('logo');
