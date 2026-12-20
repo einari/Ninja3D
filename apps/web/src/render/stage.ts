@@ -264,6 +264,14 @@ export class Stage {
   }
 
   /** The people the fill light lights. */
+  /**
+   * What only the lamps light (the bar's wall and door): out of the moon's, the sky's and the rim's light, so that
+   * it shows the lamp's dome and the neon's pink on it and is dark beyond them, as painted.
+   */
+  lampOnly(meshes: AbstractMesh[]): void {
+    for (const l of [this.key, this.rim, this.ambient]) l.excludedMeshes.push(...meshes);
+  }
+
   lightPeople(meshes: AbstractMesh[]): void {
     this.fill.includedOnlyMeshes.push(...meshes);
   }

@@ -77,9 +77,11 @@ export class Sets {
     const airy = id === 'wasteland' ? /^unlit_/ : /^unlit_(unlit_|sky|cloud|fog|haze|plume|pool|shaft|lamp|neon|ruin_far|ruin_mid|ruin_near|win|aura|streaks|tower|cable)/;
     // What a lamp of the place lights (gSEQ3_LAYER1: the bar's wall is navy-black but for a dome of light round
     // the street lamp, the door stands in it): nearly dark by itself, its painted colour where the lamp reaches
-    const lamplit = /pink_wall|door_frame|door_leaf/;
+    const lamplit = /pink_wall/;
+    // the dome itself is painted on, and the lamps add to it (the neon's pink flickers on it)
+    const domelit = /wall_lit|door_leaf/;
     toonMeshes(container.meshes, this.scene, (n) => ({ unlit: n.startsWith('unlit_') && airy.test(n),
-      painted: n.startsWith('unlit_') && !airy.test(n) && (lamplit.test(n) ? { own: 0.13, lit: 1.3 } : true), glow: /^cloud_sea|^cloud_lit/.test(n) ? 0.4 : /^cloud/.test(n) ? 1.0 : /^fog/.test(n) ? 0.75 : /^ruin_far/.test(n) ? 0.5 : 0 }));
+      painted: n.startsWith('unlit_') && !airy.test(n) && (lamplit.test(n) ? { own: 0.13, lit: 1.3 } : domelit.test(n) ? { own: 0.95, lit: 0.22 } : true), glow: /^cloud_sea|^cloud_lit/.test(n) ? 0.4 : /^cloud/.test(n) ? 1.0 : /^fog/.test(n) ? 0.75 : /^ruin_far/.test(n) ? 0.5 : 0 }));
     // light falling through the clouds: added to what is behind it, fading towards the ground
     for (const m of root.getChildMeshes(false)) {
       const mat = m.material;

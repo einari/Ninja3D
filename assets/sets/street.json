@@ -58,14 +58,14 @@
   {
    "name": "lamp_street",
    "pos": [
-    3.1,
-    4.4,
-    -7.8
+    3.4,
+    3.6,
+    -8.7
    ],
-   "color": "#e0e8ff",
+   "color": "#d0c0ff",
    "power": 40.0,
    "range": 9.0
   }
  ],
- "triangles": 296102
+ "triangles": 296430
 }

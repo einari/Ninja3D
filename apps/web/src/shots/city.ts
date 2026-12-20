@@ -22,9 +22,11 @@ function street(c: Ctx): void {
   c.stage.lamp.range = 7;
   // the street lamp on its post by the door: white, steady, on the wall, the door and the ground under it
   c.stage.lamp2.position.copyFrom(c.sets.mark('street', 'lamp_street', [1.6, 4.4, -9.4]));
-  c.stage.lamp2.diffuse.set(0.88, 0.91, 1);
-  c.stage.lamp2.intensity = 1.05;
-  c.stage.lamp2.range = 9;
+  // (gSEQ3_LAYER1: its light is a dome on the wall, a man's reach wide and to over the door; lilac; the wall
+  // beyond it is as dark as the house above)
+  c.stage.lamp2.diffuse.set(0.8, 0.7, 1);
+  c.stage.lamp2.intensity = 1.2;
+  c.stage.lamp2.range = 6.5;
 }
 
 /**

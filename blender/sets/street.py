@@ -73,7 +73,7 @@ def materials(E):
     T.flat(E, 'door', '#6a5a7a')
     T.flat(E, 'door_d', '#2a2038')
     T.flat(E, 'sign_red', '#d02050')
-    T.flat(E, 'sign_box', '#3a1a2a')
+    T.flat(E, 'sign_box', '#944a73', unlit=True)       # (the sign's panel: dark red, #4f0f2b)
     T.flat(E, 'car', '#8a2a1a')
     T.flat(E, 'car_glass', '#1c1c38')
     T.flat(E, 'car_dark', '#0c0c1c')
@@ -92,8 +92,12 @@ def materials(E):
     # strip over the door; the shots flicker them one by one (shots/city.ts)
     for part in ('a', 'b', 'c', 'frame', 'door'):
         T.flat(E, f'unlit_neon_{part}', '#ff3cb4', unlit=True)
-    T.flat(E, 'door_leaf', '#8e88a6', unlit=True)
-    T.flat(E, 'door_frame', '#7f7791', unlit=True)
+    # (the door: a frame as dark as the wall round leaves of grey-lilac, #434363 with #373b53)
+    T.flat(E, 'door_leaf', '#8a8aa2', unlit=True)
+    T.flat(E, 'door_frame', '#00415f', unlit=True)
+    T.flat(E, 'wall_lit_a', '#7f7791', unlit=True)
+    T.flat(E, 'wall_lit_b', '#776a8a', unlit=True)
+    T.flat(E, 'wall_lit_c', '#6f5277', unlit=True)
     T.flat(E, 'unlit_lamp', '#f0f4ff', unlit=True)
     T.flat(E, 'unlit_lamp_y', '#ffe0a0', unlit=True)
     T.flat(E, 'shaft', '#7a8fa8', unlit=True, double=True)
@@ -111,7 +115,9 @@ def build(E):
     for i in range(len(xs) - 1):
         for j in range(len(ys) - 1):
             x0, x1, y0, y1 = xs[i], xs[i + 1], ys[j], ys[j + 1]
-            E.quad([(x0, y0, ground(x0, y0)), (x1, y0, ground(x1, y0)), (x1, y1, ground(x1, y1)), (x0, y1, ground(x0, y1))], 'road', uv='box')
+            # (from 60 m on it lies in the haze: 1996 has dark ground only along the very foot of the picture)
+            E.quad([(x0, y0, ground(x0, y0)), (x1, y0, ground(x1, y0)), (x1, y1, ground(x1, y1)), (x0, y1, ground(x0, y1))],
+                   'road' if y0 < 58 else 'haze_ground', uv='box')
     for k in range(60):
         x, y = rnd.uniform(-9, 9), rnd.uniform(-1, 9)
         if abs(x - 2.2) < 1.8 and y > 7:
@@ -146,7 +152,7 @@ def build(E):
     E.light((CORNER + 3.5, FRONT - 1.5, 5.0), color='#ff3a8a', intensity=30.0, range_=12.0, name='lamp_neon')
     # (where the street lamp's light is: out in front of the wall beside the post, so its dome falls on the wall
     # round the corner and the door, and its pool on the ground at the post's foot)
-    E.light((CORNER + 0.6, FRONT - 2.2, 4.4), color='#e0e8ff', intensity=40.0, range_=9.0, name='lamp_street')
+    E.light((CORNER + 0.9, FRONT - 1.3, 3.6), color='#d0c0ff', intensity=40.0, range_=9.0, name='lamp_street')
 
     # --- marks: the crane from the roofs to the street, the path of the chase
     E.marker('cam_top', (0.0, 0.0, 14.0), 55)
@@ -164,23 +170,31 @@ def tenement(E, rnd):
     # ground floor, rounded at the corner, lit pink
     r = 1.6
     G = 8.0      # the ground floor is tall: a shop front, the neon on it
-    E.box(((x0 + r + x1) / 2, (y0 + y1) / 2, G / 2), (x1 - x0 - r, y1 - y0, G), 'pink_wall')
-    E.box((x0 + r / 2, (y0 + r + y1) / 2, G / 2), (r, y1 - y0 - r, G), 'pink_wall')
-    E.cyl((x0 + r, y0 + r, 0), (x0 + r, y0 + r, G), r, 'pink_wall', segs=24)
+    # (gSEQ3_LAYER1 at four times its size: the wall is flat and as navy-black as the house over it; on it the
+    # street lamp's light lies in a DOME - straight up the corner by the post, over the sign, and down in a curve
+    # to the right of the door - lilac #372f4b, with a rim of #2f2343 and of #27132f round it. Three flat
+    # patches, one in the other; the lamps of the place add to them (the neon's pink comes and goes on them).)
+    E.box(((x0 + x1) / 2, (y0 + y1) / 2, G / 2), (x1 - x0, y1 - y0, G), 'tenement')
+    for k, (mat, grow) in enumerate((('wall_lit_c', 0.5), ('wall_lit_b', 0.25), ('wall_lit_a', 0.0))):
+        pts = [(x0 + 0.02, y0 - 0.02 - 0.01 * k, 0.0)]
+        H, W = 6.9 + grow, 3.9 + grow
+        for i in range(25):
+            a = math.pi / 2 * i / 24
+            pts.append((x0 + 0.02 + W * math.cos(a), y0 - 0.02 - 0.01 * k, H * math.sin(a)))
+        for i in range(1, len(pts) - 1):
+            E.quad([pts[0], pts[i], pts[i + 1], pts[i + 1]], mat)
     E.box(((x0 + x1) / 2, y0 - 0.15, G + 0.1), (x1 - x0 + 0.3, 0.6, 0.3), 'concrete')        # a ledge
     # The house stands on the hill top, and the hill falls away along its side: it goes on down into the ground
     # as a footing of the same wall, to below the hollow. (It stopped at the level of its door and hung in the
     # air over the slope.)
     D = 8.0
-    E.box(((x0 + r + x1) / 2, (y0 + y1) / 2, -D / 2), (x1 - x0 - r, y1 - y0, D), 'pink_wall')
-    E.box((x0 + r / 2, (y0 + r + y1) / 2, -D / 2), (r, y1 - y0 - r, D), 'pink_wall')
-    E.cyl((x0 + r, y0 + r, -D), (x0 + r, y0 + r, 0), r, 'pink_wall', segs=24)
+    E.box(((x0 + x1) / 2, (y0 + y1) / 2, -D / 2), (x1 - x0, y1 - y0, D), 'tenement')
     E.box((x0 - 0.1, (y0 + r + y1) / 2, 0.0), (0.25, y1 - y0 - r, 0.5), 'concrete')          # a course where the floor is
     E.box(((x0 + x1) / 2, y0 - 0.05, 0.35), (x1 - x0, 0.3, 0.7), 'concrete')                 # the plinth
     # the door of the bar (gSEQ3_NEON1/2): a lift door. A heavy metal frame with rounded shoulders stands out
     # of the wall; in it two sliding leaves that meet at a seam down the middle, a rail across each, a small
     # barred window low at the seam; over it the indicator box, its strip lit pink with the neon
-    dx, dw, dh = 5.0, 1.7, 2.7
+    dx, dw, dh = 4.9, 1.3, 2.7
     E.box((dx, y0 - 0.1, (dh + 0.25) / 2), (dw + 0.7, 0.3, dh + 0.25), 'door_frame')
     for sg in (-1, 1):                                             # the rounded shoulders of the frame
         E.cyl((dx + sg * (dw / 2 + 0.0), y0 + 0.05, dh + 0.05), (dx + sg * (dw / 2 + 0.0), y0 - 0.25, dh + 0.05), 0.4, 'door_frame', segs=20)
@@ -227,15 +241,21 @@ def tenement(E, rnd):
     E.cyl((x0 + 9, y0 + 3, 24.1), (x0 + 9, y0 + 3, 28.5), 0.07, 'metal', segs=6)
     dish(E, (x0 + 9, y0 + 2.6, 28.6), 1.1)
     # the washing line across the street, from the tenement to the ruin opposite
-    a, b = (x0 - 0.1, y0 + 2.0, 21.0), (-12.0, 15.0, 20.0)
-    B.cable(E, a, b, sag=1.6, r=0.025, mat='cable', n=16)
-    for k in range(9):
-        t = (k + 1) / 10
+    # (gSEQ3_LAYER1: it runs from the fire escape out of the left of the picture; on it a few big rags, torn - a
+    # shirt, trousers, strips - not a row of pennants)
+    a, b = (x0 - 0.1, y0 + 2.0, 21.0), (-17.0, 16.0, 19.4)
+    B.cable(E, a, b, sag=1.6, r=0.03, mat='cable', n=16)
+    for t, w0, kind in ((0.2, 0.5, 'strip'), (0.3, 0.45, 'strip'), (0.42, 1.3, 'rag'), (0.52, 0.4, 'strip'), (0.66, 1.9, 'rag'), (0.86, 2.3, 'rag')):
         x = a[0] + (b[0] - a[0]) * t
         y = a[1] + (b[1] - a[1]) * t
         z = a[2] + (b[2] - a[2]) * t - 1.6 * 4 * t * (1 - t)
-        w, h = rnd.uniform(0.5, 0.9), rnd.uniform(0.6, 1.2)
-        E.quad([(x - w / 2, y, z), (x + w / 2, y, z), (x + w / 2, y, z - h), (x - w / 2, y, z - h)], 'cloth', double=True)
+        n = 1 if kind == 'strip' else 4
+        for q in range(n):
+            xa = x - w0 / 2 + w0 * q / n
+            xb = xa + w0 / n
+            h = rnd.uniform(1.4, 2.4) if kind == 'strip' else rnd.uniform(0.9, 2.2)
+            h2 = h + rnd.uniform(-0.5, 0.5)
+            E.quad([(xa, y, z), (xb, y, z), (xb, y, z - h2), (xa, y, z - h)], 'cloth', double=True)
 
 
 def fire_escape(E, c, floors):
@@ -266,12 +286,15 @@ def lamp_post(E, c):
         E.torus((x, y, z + 3.0 + k * 2.4), 0.1, 0.03, 'post')
     # the floodlight: an arm to the left, a wedge of a head pointing down at the street
     E.cyl((x, y, z + 4.6), (x - 0.9, y - 0.2, z + 4.9), 0.05, 'post', segs=6)
-    E.box((x - 1.15, y - 0.25, z + 4.85), (0.62, 0.36, 0.3), 'post', rot=(0, -14, 10))
-    E.box((x - 1.15, y - 0.25, z + 4.68), (0.54, 0.3, 0.04), 'unlit_lamp', rot=(0, -14, 10))
+    # (a big pale capsule of a head, 40 pixels long in the picture, lit underneath)
+    E.box((x - 1.3, y - 0.25, z + 4.85), (1.05, 0.44, 0.34), 'post', rot=(0, -12, 8))
+    E.cyl((x - 1.8, y - 0.32, z + 4.74), (x - 1.84, y - 0.33, z + 4.73), 0.2, 'post', segs=12)
+    E.box((x - 1.3, y - 0.25, z + 4.66), (0.95, 0.36, 0.04), 'unlit_lamp', rot=(0, -12, 8))
     # a sign with an arrow under it, the red pennant over it
     E.box((x - 0.75, y - 0.1, z + 4.15), (1.0, 0.06, 0.32), 'dark')
     E.box((x - 0.75, y - 0.14, z + 4.15), (0.8, 0.02, 0.06), 'sign_red')
-    E.prism([(x - 0.08, y - 0.1), (x - 0.75, y - 0.15), (x - 0.08, y - 0.2)], z + 5.2, z + 5.75, 'sign_red')
+    # the pennant: a red triangle flying to the left
+    E.quad([(x - 0.08, y - 0.14, z + 5.2), (x - 0.08, y - 0.14, z + 5.75), (x - 0.95, y - 0.16, z + 5.42), (x - 0.95, y - 0.16, z + 5.42)], 'sign_red', double=True)
     E.box((x - 0.05, y - 0.12, z + 4.7), (0.24, 0.24, 0.5), 'metal')
     # a bracket of small lamps at the top
     E.cyl((x, y, z + 11.6), (x - 0.8, y - 0.1, z + 11.8), 0.04, 'post', segs=6)
@@ -316,44 +339,61 @@ def neon(E, left, base, height):
 
 
 def overpass(E, rnd):
-    """The overpass on the left: a deck 9.6 to 11 m up, 14 m away, on a fat pillar; round lamps on it, cables below."""
-    y = 14.0
-    E.box((-6.0, y, 10.3), (16.0, 3.2, 1.4), 'concrete')
-    E.box((-6.0, y - 1.7, 11.2), (16.0, 0.3, 0.5), 'concrete')
-    E.cyl((-13.0, y, -6.5), (-13.0, y, 10.0), 1.5, 'concrete', r2=1.2, segs=16)
-    E.box((-13.0, y, 9.7), (3.6, 3.4, 0.8), 'concrete')
-    # the right end, broken, rests on the ruin behind the tenement
-    E.box((2.6, y + 1.0, 10.0), (2.0, 2.6, 1.0), 'concrete', rot=(0, 8, 0))
-    for k in range(3):
-        x = -10.0 + k * 4.6
-        E.cyl((x, y - 0.6, 11.0), (x, y - 0.6, 11.25), 1.0, 'metal', r2=0.85, segs=16)
-        E.cyl((x, y - 0.6, 11.25), (x, y - 0.6, 11.45), 0.85, 'win_cold', r2=0.6, segs=16)
-    # cables hanging from the deck in loops
+    """gSEQ3_LAYER2, measured in the street's own pictures: a bridge crosses the left half of the picture, its
+    deck 30 pixels thick a little above the middle when the camera is down on the street (45 s) and still under
+    the picture's foot when it is up at the roofs (37 s) - which puts it 22 m off and 7.6 m up. Three oval ports
+    in its face, cables hanging from it in loops; its underside comes down in a curve at both ends, an arch the
+    far city shows through. At the left it stands on a pylon that goes up to a dish 30 m over the street; at
+    the right it runs into a dark leaning ruin against the side of the bar's house."""
+    y = 22.0
+    z0, z1 = 7.8, 9.2
+    xl, xr = -14.4, 2.4
+    E.box(((xl + xr) / 2, y, (z0 + z1) / 2), (xr - xl, 2.6, z1 - z0), 'concrete')
+    E.box(((xl + xr) / 2, y - 1.35, z1 + 0.15), (xr - xl, 0.2, 0.3), 'concrete')     # the parapet
+    for x in (-10.4, -6.2, -2.0):                                                       # the ports: long ovals
+        for (mat, ry, hw, d) in (('metal', 0.5, 0.75, 0.06), ('ruin', 0.36, 0.72, 0.1)):
+            E.box((x, y - 1.3 - d, 8.5), (hw * 2, 0.06, ry * 2), mat)
+            for sg in (-1, 1):
+                E.cyl((x + sg * hw, y - 1.3 - d + 0.03, 8.5), (x + sg * hw, y - 1.3 - d - 0.03, 8.5), ry, mat, segs=16)
+    # the arch: the underside comes down to the pylon and to the ruin in two haunches
+    E.box((xl + 2.0, y, 6.5), (4.6, 2.4, 1.6), 'concrete', rot=(0, -40, 0))
+    E.box((xr - 2.0, y, 6.5), (4.6, 2.4, 1.6), 'concrete', rot=(0, 40, 0))
+    # the pylon: a square tower from the hollow's floor to far over the bridge, knobbed with platforms, the dish
+    # on its top leaning out to the right
+    px = xl + 0.3
+    E.box((px, y, 9.0), (1.3, 1.6, 38.0), 'concrete')
+    for z in (11.5, 16.0, 21.0, 26.0):
+        E.box((px + 0.2, y - 0.2, z), (2.0, 2.0, 0.4), 'concrete')
+        E.box((px + 1.3, y - 0.9, z + 0.9), (0.1, 0.1, 1.4), 'metal')
+    E.cyl((px, y, 28.0), (px + 0.5, y, 30.6), 0.14, 'metal', segs=6)
+    dish(E, (px + 1.2, y - 0.6, 30.0), 1.7)
+    E.cyl((px + 1.2, y - 0.9, 30.2), (px + 4.6, y - 1.4, 32.2), 0.06, 'metal', segs=5)    # its feed arm, far out
+    # the ruin the bridge runs into: against the side of the bar's house, leaning, to the top of the picture
+    E.box((1.6, y + 0.5, 20.0), (1.9, 5.0, 60.0), 'ruin')
+    E.box((0.9, y + 0.5, 15.0), (1.6, 4.0, 14.0), 'ruin', rot=(0, -9, 0))
+    E.box((0.3, y + 0.5, 9.5), (1.2, 3.4, 4.0), 'ruin', rot=(0, -18, 0))
+    for (mx, mz, mh) in ((-0.2, 21.5, 2.4), (0.4, 22.0, 3.4), (1.0, 22.4, 1.8)):
+        E.cyl((mx, y, mz), (mx + 0.12, y, mz + mh), 0.05, 'metal', segs=5)
+    # cables hanging from the deck in loops, and a few broken ends
     for k in range(8):
-        x0 = -12 + k * 1.9 + rnd.uniform(-0.4, 0.4)
-        x1 = x0 + rnd.uniform(1.2, 3.5)
-        B.cable(E, (x0, y - 1.4, 9.6), (x1, y - 1.4 + rnd.uniform(-0.4, 0.4), 9.6), sag=rnd.uniform(1.0, 3.6), r=0.06, mat='cable', n=14)
-    for k in range(3):
-        x = -9 + k * 4.2
-        E.cyl((x, y - 1.4, 9.6), (x + 0.2, y - 1.4, 9.6 - rnd.uniform(2.5, 4.5)), 0.05, 'cable', segs=5)
+        x0 = xl + 1.2 + k * 1.6 + rnd.uniform(-0.3, 0.3)
+        x1 = x0 + rnd.uniform(1.2, 3.4)
+        B.cable(E, (x0, y - 1.2, z0), (min(x1, xr - 0.4), y - 1.2 + rnd.uniform(-0.3, 0.3), z0), sag=rnd.uniform(0.9, 3.2), r=0.06, mat='cable', n=14)
+    for k in range(4):
+        x = xl + 2.5 + k * 3.1
+        E.cyl((x, y - 1.2, z0), (x + 0.15, y - 1.2, z0 - rnd.uniform(1.8, 4.0)), 0.05, 'cable', segs=5)
 
 
 def middle(E, rnd):
-    """The street beyond: a lamp, the wrecked red car, rubble; the ruined block behind the overpass."""
-    # (all of it down in the hollow, on the ground as it lies there; the lamps tall enough to stand up out of it)
-    lamp(E, (-4.6, 26.0, ground(-4.6, 26.0)), 6.3 + 5.0)
-    lamp(E, (-1.0, 34.0, ground(-1.0, 34.0)), 5.0 + 5.0)
-    lamp(E, (1.5, 30.0, ground(1.5, 30.0)), 4.0 + 5.0)
-    car(E, (-8.2, 20.0, ground(-8.2, 20.0)))             # the wreck lies on the far hill
+    """The street beyond: the lamps down in the hollow, the wrecked red car far off, rubble; the leaning ruin
+    behind the bar that the bridge runs into."""
+    # (the lamps as the picture has them under the bridge: one big, two small behind it, each further off)
+    for (lx, ly) in ((-3.9, 34.0), (-4.6, 70.0), (-1.2, 130.0)):
+        lamp(E, (lx, ly, ground(lx, ly)), 6.5 + 6.0)
+    car(E, (-9.5, 46.0, ground(-9.5, 46.0)))            # a speck of red at the foot of the picture, left
     for k in range(20):
         bx, by = rnd.uniform(-10, 4), rnd.uniform(18, 34)
         B.boulder(E, (bx, by, ground(bx, by) - 0.1), (rnd.uniform(0.4, 1.2),) * 2 + (0.4,), 'concrete', rnd, n=10)
-    # the ruined block on the left, behind the overpass (LAYER2): broken floors, an empty frame, a dish on top
-    E.box((-18.0, 18.0, 5.5), (10.0, 6.0, 25.0), 'ruin')
-    E.box((-14.5, 17.0, 19.0), (3.0, 4.0, 3.0), 'ruin')
-    dish(E, (-17.0, 15.5, 20.5), 1.4)
-    for fl in range(5):
-        E.box((-13.2, 15.2, 2 + fl * 3.4), (0.4, 0.3, 0.3), 'dark')
     # behind the tenement on the right: more blocks, darker
     E.box((10.0, 40.0, 14.0), (14.0, 8.0, 28.0), 'ruin')
 
@@ -376,25 +416,30 @@ def ruins(E, rnd):
     distance, gantries between them; moonlight falls through the clouds in shafts from the upper left."""
     # LAYER3: far off and low, a skyline of works and chimneys in the haze, paler with distance; over it a great
     # plume of lit cloud, a mountain of it, brightest at its heart; a pale flat ground from there to the street
-    E.quad([(-400, 60, -5.9), (400, 60, -5.9), (400, 700, -5.9), (-400, 700, -5.9)], 'haze_ground')
+    # (in the street's picture it lies under the bridge, six degrees BELOW the level of the lens: the land falls
+    # away beyond the hollow, the city stands 30 m lower, 300 m off; its light a mound no higher than our eyes)
+    E.quad([(-400, 60, -5.9), (400, 60, -5.9), (400, 215, -5.9), (-400, 215, -5.9)], 'haze_ground')
+    E.quad([(-400, 215, -5.9), (400, 215, -5.9), (400, 262, -60), (-400, 262, -60)], 'haze_ground')
+    E.quad([(-400, 262, -60), (400, 262, -60), (400, 900, -60), (-400, 900, -60)], 'haze_ground')
     for k in range(70):
-        y = rnd.uniform(170, 330)
-        x = rnd.uniform(-170, 120)
-        far = y > 250
-        h = rnd.uniform(5, 16) + (rnd.uniform(6, 22) if abs(x + 30) < 60 else 0)
+        y = rnd.uniform(275, 360)
+        x = rnd.uniform(-170, 60)
+        far = y > 320
+        h = rnd.uniform(14, 40) + (rnd.uniform(15, 55) if abs(x + 62) < 70 else 0)       # (towers: they stand tall in the light)
         w, d = rnd.uniform(6, 22), rnd.uniform(6, 14)
         mat = 'ruin_far' if far else 'ruin_mid'
-        E.box((x, y, h / 2), (w, d, h), mat)
+        E.box((x, y, -60 + h / 2), (w, d, h), mat)
         if rnd.random() < 0.4:                           # a chimney, a mast
-            E.cyl((x + rnd.uniform(-w / 3, w / 3), y, h), (x + rnd.uniform(-w / 3, w / 3), y, h + rnd.uniform(8, 30)), rnd.uniform(0.6, 1.6), mat, segs=6)
+            cx = x + rnd.uniform(-w / 3, w / 3)
+            E.cyl((cx, y, -60 + h), (cx, y, -60 + h + rnd.uniform(15, 60)), rnd.uniform(1.0, 2.4), mat, segs=6)
         if rnd.random() < 0.3:
-            E.box((x + w * 0.2, y, h + 2.5), (w * 0.5, d * 0.5, 5), mat)
-    for (px, pz, r) in ((-40, 40, 75), (-75, 20, 55), (0, 15, 60), (-30, 95, 55), (-55, 70, 50), (-10, 60, 50), (-35, 140, 34), (-20, 115, 40), (40, 5, 45), (-110, 0, 45)):
-        E.sphere((px, 420, pz), r, 'plume', segs=(20, 12))
-    for (px, pz, r) in ((-38, 50, 42), (-30, 85, 30), (-48, 25, 30)):
-        E.sphere((px, 380, pz), r, 'plume_hi', segs=(18, 10))
+            E.box((x + w * 0.2, y, -60 + h + 2.5), (w * 0.5, d * 0.5, 5), mat)
+    for (px, pz, r) in ((-66, 0, 72), (-125, -25, 62), (-10, -30, 62), (-62, 50, 42), (-98, 28, 48), (-36, 24, 48), (-180, -45, 56), (45, -50, 52), (-230, -52, 46), (-150, 5, 44)):
+        E.sphere((px, 400, pz), r, 'plume', segs=(20, 12))
+    for (px, pz, r) in ((-64, 2, 44), (-58, 34, 26), (-82, -22, 32)):
+        E.sphere((px, 385, pz), r, 'plume_hi', segs=(18, 10))
     for k in range(5):
-        x = -26 + k * 6 + rnd.uniform(-2, 2)
-        y = 340 + rnd.uniform(-10, 20)
+        x = -150 + k * 18 + rnd.uniform(-3, 3)
+        y = 372 + rnd.uniform(-6, 6)
         w = rnd.uniform(4, 9)
-        E.quad([(x * 3 - w, y, 110), (x * 3 + w, y, 110), (x * 3 + w * 1.6 + 60, y + 10, 0), (x * 3 - w * 1.6 + 60, y + 10, 0)], 'shaft', double=True)
+        E.quad([(x - w, y, 120), (x + w, y, 120), (x + w * 1.6 + 80, y + 4, -58), (x - w * 1.6 + 80, y + 4, -58)], 'shaft', double=True)
