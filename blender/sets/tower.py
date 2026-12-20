@@ -8,6 +8,7 @@ scrolls up him from his feet to his head while the city scrolls slower: here it 
 import math
 import random
 
+from sets import cars
 from sets import toonkit as T
 
 TITLE = 'The city at his back'
@@ -28,6 +29,14 @@ def build(E):
     T.flat(E, 'car', '#4a4a72')
     T.flat(E, 'car_glass', '#1c1c38')
     T.flat(E, 'tyre', '#121226')
+    T.flat(E, 'car_dark', '#0c0c1c')
+    T.flat(E, 'car_hub', '#6a6e88')
+    T.flat(E, 'car_lamp', '#c8c8a0')
+    T.flat(E, 'car_tail', '#7a1418')
+    T.flat(E, 'car_bar_red', '#a01820')
+    T.flat(E, 'car_bar_blue', '#2030a0')
+    T.flat(E, 'car_b', '#5a3a4a')
+    T.flat(E, 'car_c', '#3a5a5a')
     rnd = random.Random(9)
     T.sky_dome(E, 'sky', [(0.0, '#5a5890'), (0.12, '#46447a'), (0.35, '#2a2856'), (1.0, '#141232')], radius=2500)
 
@@ -39,7 +48,9 @@ def build(E):
     for k in range(14):
         x = -24 + k * 3.6 + rnd.uniform(-0.4, 0.4)
         y = 24 + (k % 3) * 6 + rnd.uniform(-0.5, 0.5)
-        car(E, (x, y, 0), rnd.uniform(-10, 10))
+        # (saloons and vans in three paints, one patrol car among them)
+        kind = 'patrol' if k == 5 else ('van' if k % 4 == 2 else 'saloon')
+        cars.car(E, (x, y, 0), 90 + rnd.uniform(-10, 10) + (180 if k % 3 == 1 else 0), kind=kind, paint=('car', 'car_b', 'car_c')[k % 3], tyre='tyre')
     # rows of tenements: windows in grids, a few lit
     for row, (y0, mat, n, hmin, hmax) in enumerate(((60, 'tenement', 9, 12, 22), (100, 'tenement_mid', 11, 16, 30), (150, 'tenement_far', 14, 20, 45))):
         x = -60.0
@@ -75,13 +86,3 @@ def build(E):
     E.marker('at_ninja', (0.0, 0.1, HIGH + 0.12))
     E.marker('cam_tower', (0.25, -2.6, HIGH + 1.0), 40)
     E.marker('look_tower', (0.0, 0.1, HIGH + 1.0))
-
-
-def car(E, c, yaw):
-    x, y, z = c
-    E.box((x, y, z + 0.55), (1.8, 4.2, 0.6), 'car', rot=(0, 0, yaw))
-    E.box((x, y + 0.2, z + 1.1), (1.6, 2.2, 0.55), 'car', rot=(0, 0, yaw))
-    E.box((x, y + 0.2, z + 1.1), (1.65, 2.0, 0.42), 'car_glass', rot=(0, 0, yaw))
-    for dx in (-0.8, 0.8):
-        for dy in (-1.3, 1.3):
-            E.cyl((x + dx - 0.1, y + dy, z + 0.33), (x + dx + 0.1, y + dy, z + 0.33), 0.33, 'tyre', segs=10)

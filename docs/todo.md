@@ -4,26 +4,34 @@ What is still off against the pictures of 1996, as asked for. Ticked when done a
 
 ## Asked for, open
 
-- [ ] Ninja coming on (aSEQ14, aSEQ16): the surroundings a blur of speed; the camera on his torso, he looks
-      into it, and his hands swing right up to the lens (a wide lens, close).
-- [ ] Credits: jerky; each card does not fade all the way out; they must end with the music; the letters look
-      like bitmaps.
-- [ ] End: the kid is dead - completely still, eyes closed, in the pose of the picture. The ninja walks away
-      into the fog (today the camera zooms).
-- [ ] Mutant's laugh: he stands up straight, head thrown back a little, and laughs slower.
-- [ ] The cut on the mutant: drawn on his body as in 1996, not a ring through him.
-- [ ] The sword cuts: a black screen, the blade swung in half circles with motion blur.
-- [ ] Cars: real car models (two or three kinds), in the street, the alley and under the tower.
-- [ ] Frame by frame over every clip for pose and timing: sword draw, slash, charge, guard, walk; mutant run,
-      reach, loom, cut; kid run.
+- [ ] Frame by frame over every clip for pose and timing: sword draw (gSEQ18), guard, walk; mutant run, reach,
+      loom; kid run.
+- [ ] Ninja coming on (aSEQ14/16): he is still drawn darker and slimmer than the pictures (the lit tone of the
+      purple is missing, the shoulders are not as broad).
+- [ ] The cut (aSEQ21_CUT): the spatter of the burst is thin; the camera a little further round than drawn.
+- [ ] The sword's swings: the second swing's hook at the right edge is left out; half a picture early.
+- [ ] Mutant: the vest's lower edge is ragged; the fighting stance's legs and fists against aSEQ13.
 - [ ] Ninja landing: open palms flat to the camera; one leg straight up in the crumple.
 - [ ] Intro: the sash streams with the scarf.
 - [ ] In the air: the open-armed pose is seen too much from behind; the tumble's poses.
 - [ ] Street: the hollow's far side is a hard dark slope; the wreck sits too high.
 - [ ] Kid in the colours of the pictures (sweater #730037).
 - [ ] Sets: more depth by light and shade; alley's far city; street's far city.
+- [ ] The dissolving ninja keeps a faint outline for a second (the transparent skin over itself).
 
 ## Done in this pass
 
 - [x] Mutant close-ups (aSEQ15, aSEQ17, aANGRY): framing; the chest is whole (it was sliced off flat by the
       box it was taken from), the mouth has an inside, the ear discs read, a low crest.
+- [x] Mutant's laugh (aSEQ21_LAUGH): upright, head thrown back, twice a second.
+- [x] The cut: three red lines drawn on his skin where planes meet it (`Toon.cut`), growing as the pictures
+      draw them, widening at the burst; by the clock, so he no longer jumps between the last two pictures.
+- [x] The sword's swings (aSEQ19): four crescents on black, navy to white to navy, soft with speed
+      (`Effects.swipe`).
+- [x] Ninja coming on: wide lens close in front, fists up to it, the place a rush of blue shards
+      (`Effects.rush`).
+- [x] Credits: told once in the music's last 48 s; every page fades right in and right out, by the clock;
+      rounder, heavier letters; no bloom; the tune ends with them.
+- [x] End: the ninja walks into the fog at a walk; the kid dead on his back, feet to us, eyes shut, still.
+- [x] Cars (`blender/sets/cars.py`): saloon, patrol car, van; the car park under the tower, the wreck on the
+      street's far hill, the patrol wreck by the alley.

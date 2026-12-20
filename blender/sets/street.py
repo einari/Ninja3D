@@ -23,6 +23,7 @@ import bmesh
 import bpy
 
 from core3d import masonry as B
+from sets import cars
 from sets import toonkit as T
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -74,6 +75,14 @@ def materials(E):
     T.flat(E, 'sign_red', '#d02050')
     T.flat(E, 'sign_box', '#3a1a2a')
     T.flat(E, 'car', '#8a2a1a')
+    T.flat(E, 'car_glass', '#1c1c38')
+    T.flat(E, 'car_dark', '#0c0c1c')
+    T.flat(E, 'car_hub', '#6a6e88')
+    T.flat(E, 'car_lamp', '#c8c8a0')
+    T.flat(E, 'car_tail', '#7a1418')
+    T.flat(E, 'car_bar_red', '#a01820')
+    T.flat(E, 'car_bar_blue', '#2030a0')
+    T.flat(E, 'tyre', '#0e0e1c')
     T.flat(E, 'cable', '#00003a', unlit=True)
     T.flat(E, 'pipe', '#3a3048')
     T.flat(E, 'cloth', '#00003a', unlit=True)
@@ -348,13 +357,8 @@ def lamp(E, c, h):
 
 
 def car(E, c):
-    x, y, z = c
-    E.box((x, y, z + 0.45), (4.0, 1.8, 0.6), 'car', rot=(0, 4, 18))
-    E.box((x - 0.3, y, z + 0.95), (2.0, 1.6, 0.5), 'car', rot=(0, 4, 18))
-    E.box((x - 0.3, y - 0.05, z + 0.95), (1.8, 1.65, 0.36), 'dark', rot=(0, 4, 18))
-    for dx in (-1.3, 1.3):
-        for dy in (-0.9, 0.9):
-            E.tyre((x + dx * 0.95, y + dy + dx * 0.3, z + 0.32), 'dark', axis=(0, 1, 0), R=0.32, r=0.12)
+    """The wreck on the far hill: a saloon down on its rims, a wheel gone, the bonnet up, nose down the slope."""
+    cars.car(E, c, 18, kind='saloon', paint='car', tyre='tyre', pitch=4, wreck=True)
 
 
 def ruins(E, rnd):

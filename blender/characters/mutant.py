@@ -346,7 +346,7 @@ def anims(s):
     STOP = M(UPRIGHT, P(spine=(2, 0, 0), chest=(4, 0, 0), head=(10, 0, 0), jaw=(6, 0, 0)), HANG)
     SINK = M(UPRIGHT, P(loc=(0, 0.02, -0.04), hips=(3, 0, 0), spine=(8, 0, 0), chest=(11, 0, 0), head=(0, 0, 0), jaw=(4, 0, 0)), HANG)
     # (the hands come up open in front of him, low at the sides of the picture)
-    HIT = M(SINK, P(head=(-12, 0, 0), jaw=(30, 0, 0)), H(L=(0.5, -0.8, -0.45), R=(0.52, -0.8, -0.45)), G.CLAW)
+    HIT = M(SINK, P(head=(-12, 0, 0), jaw=(30, 0, 0)), H(L=(0.62, -0.42, -0.6), R=(0.64, -0.42, -0.6)), G.CLAW)
     DOWN = M(lie_back(s, hands=((0.8, 0.2, 0.4), (0.7, 0.2, -0.2)), head=(20, 0, 30), knees=0.2, spread=0.2), G.OPEN)
     add('cut', 'aSEQ21_CUT', 2.6, layer(spline((0, STOP), (0.12, STOP), (0.5, SINK), (0.63, SINK), (0.7, HIT), (1.0, HIT)),
                                          lambda t: P(chest=(1.2 * math.sin(TAU * t * 9) * smoothstep(0.66, 0.72, t), 0, 0))),

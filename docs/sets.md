@@ -97,3 +97,12 @@ the lamps', and a dull `specularIntensity` keeps old render from looking wet.
   shader (`render/sets.ts`): brightest where one looks through the most of it, nothing at its outline,
   thinning towards the ground. (A material from a glTF file is marked opaque and ignores its alpha: that is
   why the cone was a solid yellow hat before.)
+
+## Cars
+
+`blender/sets/cars.py`: `cars.car(E, at, yaw, kind, paint=..., wreck=...)`. Three kinds (`saloon`, `patrol`,
+`van`), each a skin over stations along its length (half width, bottom, top), so it has a bonnet, a boot and
+shoulders; on it a raked glasshouse, a roof, pillars, bumpers, lamps, wheel arches, and tyres with hubs. A
+`wreck` sits down on its rims, has a wheel gone and the bonnet up. Each set gives it its own materials (the
+names are parameters). The car park under the tower has all three in three paints; the street has a wrecked
+saloon on the far hill; the street by the alley a wrecked patrol car.

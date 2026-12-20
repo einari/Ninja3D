@@ -175,3 +175,20 @@ aANGRY's camera stands a quarter round to the front of the head, so the stripe a
 - The sash's flying end is half as wide.
 - The mutant's collar is only behind the neck (a quarter turn each side, tapering), and the vest is hollowed
   out where the head is and where it goes when he thrusts it forward: it lay through his jaw.
+
+### Seventh pass
+
+- **Mutant's laugh** is upright with the head thrown back, a heavy laugh twice a second (the two pictures of
+  1996 change five times a second, a shudder that in the round reads as a frenzy).
+- **The cut** runs by the clock (2.6 s), not by the picture: the last two pictures of 1996 turn about, and
+  following them made him jump. He stops laughing, looks down, sinks forward, and at the burst his hands
+  come up open. The red lines are drawn on his skin: `Toon.cut` gives up to three planes, and the cel shader
+  paints red where a plane meets a character within a radius (each with a sweep, so it grows along him).
+- **The ninja's charge** is bent forward with the shoulders up and the face lifted at the lens; the fists
+  come an arm's length forward in turn. The shot puts a wide lens (1.15 rad) 0.7 to 1 m in front of his
+  chest.
+- **The kid's `lie`** is a dead still pose on his back, arms out. He has eyelids on a bone `lids`, kept
+  shrunk to nothing by the page; `Actor.eyesShut()` lets them out.
+- **A bare body is taken from a box deep enough for it** (`bare_body(depth=...)`): the mutant's chest was
+  sliced off flat half a metre in front of his hips, a plate with no pecs, and its inside showed through his
+  open mouth.

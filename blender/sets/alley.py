@@ -204,9 +204,9 @@ def cone(E, top, radius, h):
 
 def car(E, c, rnd):
     """A wrecked patrol car on the street, lights on the roof."""
-    x, y, z = c
-    E.box((x, y, z + 0.55), (1.9, 4.4, 0.7), 'steel', rot=(0, 0, 8))
-    E.box((x + 0.1, y - 0.2, z + 1.15), (1.6, 2.2, 0.55), 'stucco', rot=(0, 0, 8))
-    for dx, dy in ((-0.85, 1.4), (0.85, 1.4), (-0.85, -1.4), (0.85, -1.4)):
-        B.tyre(E, (x + dx, y + dy, z + 0.35), rnd, mat='rubber', axis=(1, 0, 0), R=0.32, r=0.12)
-    E.box((x + 0.05, y - 0.2, z + 1.5), (0.9, 0.25, 0.14), 'lamp_glow', rot=(0, 0, 8))
+    from sets import cars
+    from sets import toonkit as T
+    for n, col in (('car_glass', '#1c1c38'), ('car_dark', '#0c0c1c'), ('car_hub', '#6a6e88'), ('car_lamp', '#c8c8a0'), ('car_tail', '#7a1418'),
+                   ('car_bar_red', '#a01820'), ('car_bar_blue', '#2030a0'), ('car_paint', '#3a4664')):
+        T.flat(E, n, col)
+    cars.car(E, c, 98, kind='patrol', paint='car_paint', tyre='rubber', wreck=True)
