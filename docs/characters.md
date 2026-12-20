@@ -160,3 +160,16 @@ demo has. [Checking](checking.md).
   the trunk is taken from: at 0.40 a trunk this wide was cut off flat.
 - Still not as drawn: the vest's edge at the shoulders is ragged, the legs are thicker than the thin ones of
   aSEQ13, and the head is sunk so far that it can only be seen in profile from in front (see aANGRY).
+
+## Ninja, eighth pass
+
+Read again from aSEQ1_NINJA, aSEQ7_BODY/HEAD, aSEQ11, aSEQ12 and gSEQ20:
+
+- A wedge: `torso_field(waist=0.7, lats=1.35)` (new parameters, 1.0 for the others), arms 1.8/1.9, shoulders 0.375.
+- The sword reaches from above his head to below the knee (`SWORD_BLADE` 1.55, `SWORD_GRIP` 0.4, the guard at
+  the shoulder).
+- Scarf and sash each end in two tails of four bones, 0.6-1 m. All four share one `SWAY` (same cloth, same
+  wind) and differ only by `Chain.delay`, so they move alike and never in step. The gusts are one slow swell
+  a round (`windy`).
+- The sash is a band high on the waist; the knot is on his left side, a little behind, where the sheath
+  crosses the hip; the tails leave it straight out behind him so a side wind cannot carry them through him.

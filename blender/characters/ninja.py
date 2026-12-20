@@ -50,30 +50,44 @@ STILLS = [('stand', 0.0, (-30, 6, 7.0, (0, 0, 1.1))), ('raise', 0.6, (-40, 4, 7.
 # the ends of the scarf and the sash are light cloth: the wind carries them out level (aSEQ1_NINJA), and the
 # body stops them (they went through his back and his thigh)
 # (the scarf's ends fly free: stopped at the body they lay pinned down his back whatever the wind)
-CHAINS = [Chain(['tail1.L', 'tail2.L', 'tail3.L'], (60, 34, 20), 5, 5.0, 1.6, 1.0, collide=False, skull=False),
-          Chain(['tail1.R', 'tail2.R', 'tail3.R'], (80, 30, 14), 4, 7.0, 1.6, 0.7, collide=False, skull=False),
-          # (the sash's ends fly the way the scarf's do, in every picture: as light on the wind as they are)
-          # (not stopped by the body: blown against it they were pushed out on the wrong side, into the wind)
-          Chain(['sash1', 'sash2', 'sash3'], (42, 26, 16), 5, 5.0, 1.6, 1.3, collide=False, skull=False)]
+# aSEQ1_NINJA: both the scarf and the sash end in TWO long tails, each near a metre, that fly out level and
+# roll in waves; of each pair one flies higher and further, the other hangs lower. Four bones a tail, loose
+# towards the tip, so a wave can run along it.
+# All four tails are the same cloth in the same wind and move alike; each a little later than the one before,
+# so they are never in step.
+SWAY = dict(stiffness=(60, 30, 18, 12), damping=4.5, gravity=4.5, max_angle=1.0, wind=1.0, skull=False)
+CHAINS = [Chain(['tail1.L', 'tail2.L', 'tail3.L', 'tail4.L'], collide=False, **SWAY),
+          Chain(['tail1.R', 'tail2.R', 'tail3.R', 'tail4.R'], collide=False, delay=0.14, **SWAY),
+          # (the knot is at his left hip, behind: the tails leave it straight out behind him, see skeleton())
+          Chain(['sash1', 'sash2', 'sash3', 'sash4'], collide=False, delay=0.3, **SWAY),
+          Chain(['sashb1', 'sashb2', 'sashb3', 'sashb4'], collide=False, delay=0.44, **SWAY)]
 TEX = 3072             # the close-ups fill the screen with his chest and face
 # (drawn long and broad: in gSEQ20_STAND the blade is as long as his trunk and legs to the knee, and five
 # pixels wide; at its true size it was a hair on the screen)
-SWORD_BLADE = 1.1      # tsuba to tip
-SWORD_GRIP = 0.27
+# (aSEQ1_NINJA: on his back it reaches from well above his head to below his knee)
+SWORD_BLADE = 1.55     # tsuba to tip
+SWORD_GRIP = 0.4
 
 
 def skeleton():
-    s = humanoid(hip_h=1.06, torso=0.70, neck=0.075, head=0.235, shoulder_w=0.345, shoulder_drop=0.06, upper_arm=0.36, forearm=0.34,
+    s = humanoid(hip_h=1.06, torso=0.70, neck=0.075, head=0.235, shoulder_w=0.375, shoulder_drop=0.06, upper_arm=0.36, forearm=0.34,
                  hand=0.33, arm_down=52, foot=0.29, pelvis_w=0.11, stance=0.06, hunch=4, head_hunch=-2, ankle_h=0.085)
     G.add_fingers(s, 1.35)
     hc = s.at('head', 0.4)
     G.add_jaw(s, hc, HEAD_K)
     G.prop_hand(s, length=0.14)
     k = hc + V(0.02, 0.15, -0.15)                # the scarf's knot, behind the neck
-    add_chain(s, 'tail.L', 'head', [k, k + V(0.05, 0.14, -0.08), k + V(0.09, 0.3, -0.18), k + V(0.12, 0.46, -0.3)], mirror=True)
-    h = s.head('hips') + V(0.1, -0.12, 0.02)      # the sash's knot, front left
-    # (the ends are as long as his forearm and hand: aSEQ12 draws them flying half a metre out past his hip)
-    add_chain(s, 'sash', 'hips', [h, h + V(0.04, -0.02, -0.2), h + V(0.07, -0.02, -0.42), h + V(0.09, -0.02, -0.64)])
+    add_chain(s, 'tail.L', 'head', [k, k + V(0.05, 0.2, -0.08), k + V(0.09, 0.44, -0.18), k + V(0.12, 0.7, -0.3), k + V(0.14, 0.96, -0.44)], mirror=True)
+    # The sash and its knot, read from every view of 1996 (aSEQ1 and gSEQ20 from behind, aSEQ7_BODY and aSEQ12
+    # from in front, aSEQ11 in the air): a broad band high on the waist, above the hip bones; the knot on his
+    # LEFT side, a little to the back, where the sheath crosses his hip; the two tails leave it together, out
+    # and back. (Seen from behind in the wind they lie across his back to the right; from in front they fly
+    # from the right edge of his body.) Six to nine tenths of a metre long.
+    h = V(0.168, 0.075, s.head('hips').z + 0.19)
+    # (they leave the knot straight out behind him: a wind from either side then lays them across behind his
+    # back or out past his hip, never through him. Stopped by the body instead, they bunched up on his back.)
+    add_chain(s, 'sash', 'spine', [h, h + V(0.06, 0.18, -0.03), h + V(0.11, 0.36, -0.09), h + V(0.15, 0.54, -0.18), h + V(0.18, 0.71, -0.3)])
+    add_chain(s, 'sashb', 'spine', [h, h + V(0.03, 0.17, -0.08), h + V(0.05, 0.33, -0.19), h + V(0.07, 0.48, -0.33), h + V(0.08, 0.62, -0.49)])
     return s
 
 
@@ -85,11 +99,13 @@ def attach(ob, ar):
 
 
 def build_mesh(s, ar, log=print):
+    # aSEQ1_NINJA: a wedge. The back spreads from a waist a third as wide as the shoulders up into broad lats;
+    # the arms are as thick as his thighs and hang well clear of the trunk
     T = G.Torso(s, 1.62, 1.3)
     H = G.HeadSpace(s.at('head', 0.4), HEAD_K, 1.0, 1.0, 0.04)
     # (the chest is drawn in a few broad, smooth shapes: with the muscles pushed to 1.5 every pec and ab stood
     # out as a lump of its own, and the cel shading drew each of them)
-    core = G.torso_field(T, 0.0042, 0.6, chest=1.08, lo=(-0.5, -0.6, T.base - 0.2), hi=(0.5, 0.4, T.base + 1.0))
+    core = G.torso_field(T, 0.0042, 0.6, chest=1.08, waist=0.7, lats=1.35, lo=(-0.5, -0.6, T.base - 0.2), hi=(0.5, 0.4, T.base + 1.0))
     sh, el, wr = (np.array(s.head(b)) for b in ('upperarm.L', 'forearm.L', 'hand.L'))
     kn, an = np.array(s.head('shin.L')), np.array(s.head('foot.L'))
     tv = lambda Pw: T.inv(*Pw.T)
@@ -119,7 +135,7 @@ def build_mesh(s, ar, log=print):
         cx, cy, cz = tv(Pw)
         p.lay(0.45 * G.line(np.abs(cx) - 0.0, 0.0016) * (cy > 0.03) * (cz > 1.05), C['suit_d'])    # seam down the back
         return p
-    B = G.bare_body(s, T, core, 1.62, 1.68, 0.0042)
+    B = G.bare_body(s, T, core, 1.8, 1.9, 0.0042, box=0.46)
     body = G.Piece('body', B, body_paint, G.BODY_BONES, 8400, blur=3, reach=0.01, uv=1.15,
                    hide=lambda Pv, Q: (G.axis_coords(el, wr, np.abs(Pv[:, 0]), Pv[:, 1], Pv[:, 2])[0] > 0.985) | ((tv(Pv)[2] < 0.97) & (np.abs(Pv[:, 0]) < 0.36)))
 
@@ -207,15 +223,18 @@ def build_mesh(s, ar, log=print):
                    4200, out=H.out, inv=H.inv, uv=1.1, reach=0.005)
 
     # --- sash: a broad red band round the waist, knotted at the front left
-    zc = float(T.p(0, 0, 1.0)[2])
+    # (round the narrow of the waist, close on the suit)
+    zc = float(s.head('sash1').z)
     Sa = Field((-0.4, -0.36, zc - 0.12), (0.4, 0.36, zc + 0.12), 0.0028, reach=0.03)
     sl, x, y, z = Sa._box(Sa.lo, Sa.lo + Sa.n * Sa.v, 0)
     c = core.on(x, y, z)
     # (well clear of the suit: the waist bends under it and a thin band let the body through)
-    band = np.maximum(np.abs(c - 0.02) - 0.015, np.abs(z - zc - 0.004 * np.sin(np.arctan2(x, y) * 3)) - 0.05)
+    band = np.maximum(np.abs(c - 0.013) - 0.011, np.abs(z - zc - 0.004 * np.sin(np.arctan2(x, y) * 3)) - 0.056)
     Sa.d = band.astype(np.float32)
     kp = np.array(s.head('sash1'))
-    Sa.add(Ell(tuple(kp + (0, 0.012, 0)), (0.05, 0.034, 0.042)), 0.012)
+    # (the knot: a turn of the cloth round the band, as tall as the band, standing off the hip)
+    Sa.add(Ell(tuple(kp + (-0.012, -0.005, 0)), (0.038, 0.042, 0.066)), 0.012)
+    Sa.cut(Ell(tuple(kp + (0.03, 0.0, 0.0)), (0.03, 0.06, 0.012)), 0.01)
     Sa.d -= (0.004 * G.ridge(z * 140 + 3 * np.sin(np.arctan2(x, y) * 4), 1.5)).astype(np.float32)
 
     def sash_paint(Pw, n, ao, cav, Q):
@@ -226,33 +245,28 @@ def build_mesh(s, ar, log=print):
     # --- tails of hood and sash: ribbons on the chains
     rm = G.material('ninja_tails', color=C['red'], rough=0.8, double=True)
     L = Locks()
-    for sd, sg in (('L', 1), ('R', -1)):
-        bones = [f'tail{i}.{sd}' for i in (1, 2, 3)]
-        p0, p1, p2, p3 = s.head(bones[0]), s.head(bones[1]), s.head(bones[2]), s.tail(bones[2])
 
-        def w(t, b=bones):
-            u = t * 3
-            i = min(2, int(u))
+    def along(b):
+        """Weights down a chain of bones ``b`` for a ribbon's share t of its length."""
+        def w(t):
+            u = t * len(b)
+            i = min(len(b) - 1, int(u))
             f = u - i
-            out = {b[i]: 1 - f * (i < 2)}
-            if i < 2:
+            out = {b[i]: 1 - f * (i < len(b) - 1)}
+            if i < len(b) - 1:
                 out[b[i + 1]] = f
             return out
-        L.lock(bez(p0, p1 + V(0, 0, 0.02), p2, p3, 14), 0.065, 0.003, V(sg * 0.3, 0.2, 1), w,
-               profile=lambda t: 0.6 + 0.5 * t if t < 0.85 else 1.02 * (1 - (t - 0.85) * 4.5), seed=sg + 3)
-    ks = s.head('sash1')
+        return w
 
-    def ws(t):
-        u = t * 3
-        i = min(2, int(u))
-        f = u - i
-        out = {f'sash{i + 1}': 1 - f * (i < 2)}
-        if i < 2:
-            out[f'sash{i + 2}'] = f
-        return out
-    L.lock(bez(ks, s.head('sash2') + V(0, -0.02, 0), s.head('sash3') + V(0, -0.02, 0), s.tail('sash3'), 14), 0.055, 0.003, V(0, -1, 0.1),
-           ws, profile=lambda t: 0.7 + 0.5 * t if t < 0.88 else 1.14 * (1 - (t - 0.88) * 6), seed=7)
-    # (one end, not two lying through each other: it showed as a ribbon with teeth)
+    def ribbon(b, width, up, seed, lift=V(0, 0, 0)):
+        p0, p3 = s.head(b[0]), s.tail(b[-1])
+        L.lock(bez(p0, s.head(b[1]) + lift, s.head(b[3]) + lift, p3, 22), width, 0.003, up, along(b),
+               profile=lambda t: 0.55 + 0.6 * t if t < 0.85 else 1.06 * (1 - (t - 0.85) * 5.5), seed=seed)
+    for sd, sg in (('L', 1), ('R', -1)):
+        ribbon([f'tail{i}.{sd}' for i in (1, 2, 3, 4)], 0.085, V(sg * 0.3, 0.2, 1), sg + 3, V(0, 0, 0.02))
+    # (aSEQ7_BODY: as broad as the sash itself where they leave the knot)
+    ribbon(['sash1', 'sash2', 'sash3', 'sash4'], 0.095, V(1, -0.2, 0), 7)
+    ribbon(['sashb1', 'sashb2', 'sashb3', 'sashb4'], 0.085, V(1, -0.2, 0), 9)
     tails = L.object('Ninja_tails', rm)
 
     # --- eyes: two red glints in the dark of the mask
@@ -340,7 +354,8 @@ def swords(s, ar, core):
             G.material('ninja_gold', color=C['gold'], rough=0.35, metal=0.9)]
     a, d = sword_line(s, core)
     side = np.cross(d, (0, 1, 0))
-    tsuba = a + d * (SWORD_GRIP + 0.02)
+    # (the guard sits at the top of his shoulder: all of the grip stands up past his head)
+    tsuba = a + d * 0.1
     bm = bmesh.new()
     sword_mesh(bm, tsuba, d, side, grip=True, sheath=True)
     obs = [rigid('Ninja_sword', bm, mats, 'chest', ar)]
@@ -376,7 +391,8 @@ def anims(s):
         """A steady wind that carries the scarf's ends out level, gusting (armature space: x+ his left, y+ behind
         him). In every picture of 1996 they fly to the right of the screen: which side of him that is depends on
         where the camera of the shot stands."""
-        return lambda t: (x * (0.75 + 0.45 * math.sin(TAU * t * 2)), y * (1 + 0.5 * math.sin(TAU * t + 1)), up * (0.6 + 0.9 * math.sin(TAU * t * 3)))
+        # (one slow swell a round, as the tails of 1996 roll: at two and three a round they whipped)
+        return lambda t: (x * (0.8 + 0.35 * math.sin(TAU * t)), y * (1 + 0.5 * math.sin(TAU * t + 1)), up * (0.3 + 1.1 * math.sin(TAU * t + 2.2)))
 
     # --- standing on the rock above the city (aSEQ1_NINJA, 15 pictures in a loop)
     TALL = P(loc=(0, 0.0, -0.01), hips=(0, 0, 4), spine=(-2, 0, 0), chest=(-4, 0, -2), head=(-4, 0, -6),
@@ -388,11 +404,21 @@ def anims(s):
     ROCK = M(P(loc=(0.03, 0.0, -0.02), hips=(0, 0, 10), spine=(-2, -3, 0), chest=(-4, -3, -6), head=(-4, 0, 14),
                ikL=(-0.1, -0.08, 0, 0, 6), ikR=(-0.12, 0.14, 0, 0, 34)),
              H(L=(0.27, 0.0, -0.9), R=(0.27, 0.04, -0.88)), P(elbowL=(1, 0.5, 0), elbowR=(1, 0.5, 0)), G.FIST)
-    add('stand', 'aSEQ1_NINJA', 3.6, layer(lambda t: ROCK, breathe(0.8, 2)), loop=True, title='Stands above the city', wind=windy(-80, 4, 26))
+    # He breathes heavily: the fifteen pictures go round in 1.4 s; in the first ten the body is still (only the
+    # cloth flies), in the last five the chest fills - the shoulders rise and spread 14 pixels, the arms are
+    # pushed out from his sides by five each (six centimetres) - and sinks again.
+    FULL = M(ROCK, P(loc=(0.03, 0.0, -0.005), spine=(-5, -3, 0), chest=(-10, -3, -6), head=(-1, 0, 14), clavL=(0, 0, 11), clavR=(0, 0, 11)),
+             H(L=(0.38, 0.0, -0.85), R=(0.38, 0.04, -0.83)))
+    add('stand', 'aSEQ1_NINJA', 1.4, spline((0, ROCK), (0.62, ROCK), (0.82, FULL), (1.0, ROCK), loop=True), loop=True,
+        title='Stands above the city, breathing hard', wind=windy(-80, 14, 11))
 
     # --- arms crossed on the tower (aSEQ7_BODY / aSEQ7_HEAD)
-    CROSS = M(TALL, P(chest=(-6, 0, 0), head=(4, 0, 0)), H(L=(-0.6, -0.44, -0.3), R=(-0.56, -0.36, -0.38)),
-              P(elbowL=(1.2, -0.2, -1.0), elbowR=(1.2, -0.2, -1.0)), G.FIST)
+    # Folded properly, high on the chest under the scarf (aSEQ7_HEAD): the forearms lie across each other, the
+    # left on top with its fist out over the right upper arm, the right hand tucked in under the left arm
+    CROSS = M(TALL, P(chest=(-6, 0, 0), head=(4, 0, -18)), H(L=(-0.76, -0.46, -0.22), R=(-0.6, -0.38, -0.28)),
+              # (fitted over aSEQ7_HEAD with roto.py: the hands are measured from the shoulders; the elbows out and
+              # forward, so the forearms lie level; he looks away to his right)
+              P(elbowL=(1.0, -1.2, -0.15), elbowR=(1.0, -1.2, -0.15)), G.FIST)
     add('cross', 'aSEQ7_BODY', 2.4, layer(lambda t: CROSS, breathe(1.0, 1)), loop=True, title='Arms crossed', wind=windy(30, 4, 9))
 
     # --- walking (aSEQ6_LEGS walks in, aSEQ22_NINJA walks away into the fog)

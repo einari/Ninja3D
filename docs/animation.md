@@ -192,3 +192,13 @@ aANGRY's camera stands a quarter round to the front of the head, so the stripe a
 - **A bare body is taken from a box deep enough for it** (`bare_body(depth=...)`): the mutant's chest was
   sliced off flat half a metre in front of his hips, a plate with no pecs, and its inside showed through his
   open mouth.
+
+## Eighth pass
+
+- `tumble` (aSEQ11 pictures 24-28, 0.525 s): no turning over. Back to us, the left arm wheels right round
+  behind him (hand scaled up as drawn), the right rocks, the legs pedal; `fall`/`tumble` slant the whole body
+  (`root`). The shot takes the phase from the pictures, keyed at the middle of each.
+- `stand` (aSEQ1, sixteen pictures of five ticks, 1.4 s): still for ten pictures, then one heavy breath -
+  shoulders up and out, arms pushed from the sides. `opening.ts` keeps the clip in step with the pictures.
+- `cross` fitted with `roto.py --pose` over aSEQ7_HEAD: `H` hand positions are measured from the shoulder, so
+  to cross the chest x must be below about -0.55; elbows out and forward lay the forearms level.

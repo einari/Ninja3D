@@ -5,18 +5,18 @@
   "description": "Masked, a red scarf round his face, and very quiet. He walks out of the fog when somebody needs help.",
   "file": "characters/ninja.glb",
   "height": 2.088,
-  "triangles": 28949,
+  "triangles": 29796,
   "animations": [
     {
       "name": "stand",
-      "title": "Stands above the city",
+      "title": "Stands above the city, breathing hard",
       "source": "ninja/aSEQ1_NINJA",
       "loop": true,
       "events": [],
       "props": {
         "sword": "back"
       },
-      "duration": 3.6
+      "duration": 1.4
     },
     {
       "name": "cross",

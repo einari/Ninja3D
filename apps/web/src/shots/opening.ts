@@ -1,9 +1,11 @@
 // The opening: the two silent title cards, the ninja on the wasteland, the NINJA logo flying away.
 import { Vector3 } from '@babylonjs/core';
-import { clamp, drawOf, mix, smooth } from './progress.ts';
+import { clamp, drawOf, mix, pictureOf, smooth } from './progress.ts';
 import { PURPLE, type Shot } from './shot.ts';
 
 const V = (x: number, y: number, z: number): Vector3 => new Vector3(x, y, z);
+/** The tick at which the ninja's standing pictures last began their round */
+let standFrom = 0;
 
 /** gMELONSCOOP and g2035: the cards of 1996, extruded, turning slowly towards the camera out of the dark. */
 const titles: Shot = {
@@ -82,7 +84,18 @@ const intro: Shot = {
     look.y += 100 * Math.tan(0.042);
     c.stage.shoot(pos, look, FOV);
     c.stage.aimRim(V(0, 1.2, 0));
-    c.ninja.show().place(0, 0.02, 0, Math.atan2(330, -1900) + 0.3).pose('stand', c.ticks / 57.1 / 3.6, c.dt);
+    // aSEQ1_NINJA: sixteen pictures, five ticks each, round and round: the clip is as long, and keeps in step with
+    // them (the heavy breath falls on the last six), running on smoothly between
+    const pic = pictureOf(c.frame, 3, 16);
+    let turn = (c.ticks - standFrom) / 80;
+    if (pic >= 0) {
+      const off = (((turn - pic / 16) % 1) + 1.5) % 1 - 0.5;
+      if (Math.abs(off) > 0.1) {
+        standFrom = c.ticks - pic * 5;
+        turn = pic / 16;
+      }
+    }
+    c.ninja.show().place(0, 0.02, 0, Math.atan2(330, -1900) + 0.3).pose('stand', turn, c.dt);
     // the storm: volumetric clouds, the moonlight through the four breaks of the painting
     const storm = c.fx.storm.show();
     storm.time = c.m.time / 1000;

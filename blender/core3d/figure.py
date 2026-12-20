@@ -164,19 +164,21 @@ class Torso:
         return Path([tuple(self.p(*q)) for q in pts], r)
 
 
-def torso_field(T, voxel=0.004, muscle=1.0, belly=None, chest=1.0, lo=None, hi=None):
-    """The bare torso.  ``belly``: (forward, width, height, canonical z) of a paunch"""
+def torso_field(T, voxel=0.004, muscle=1.0, belly=None, chest=1.0, lo=None, hi=None, waist=1.0, lats=1.0):
+    """The bare torso.  ``belly``: (forward, width, height, canonical z) of a paunch; ``waist``: how wide the
+    waist is (the pelvis follows half way); ``lats``: how far the back spreads under the arms"""
+    hipw = (1 + waist) / 2
     F = Field(lo or (-0.42, -0.5, T.base - 0.16), hi or (0.42, 0.34, T.base + T.LEN * T.k + 0.2), voxel, reach=0.08)
     e, c = T.ell, T.cone
     F.add(e((0, 0.012, 1.345), (0.172 * chest, 0.118, 0.155)))
-    F.add(e((0, 0.004, 1.17), (0.138, 0.1, 0.15)), 0.05)
-    F.add(e((0, 0.012, 1.02), (0.146, 0.108, 0.11)), 0.05)
+    F.add(e((0, 0.004, 1.17), (0.138 * waist, 0.1 * (1 + waist) / 2, 0.15)), 0.05)
+    F.add(e((0, 0.012, 1.02), (0.146 * hipw, 0.108, 0.11)), 0.05)
     F.add(c((0.05, 0.016, 1.452), (0.2, 0.01, 1.452), 0.066, 0.056), 0.05, sym=True)
     F.add(c((0.02, 0.026, 1.55), (0.175, 0.022, 1.478), 0.044, 0.038), 0.045, sym=True)
     m = muscle
     soft = 0.022 + 0.03 * (1 - min(1, m))
     F.add(e((0.079, -0.074, 1.392), (0.088 * chest, 0.05, 0.064), (8, 0, -14)), soft, sym=True)
-    F.add(e((0.132, 0.04, 1.315), (0.056, 0.072, 0.14), (0, 14, 0)), 0.04, sym=True)
+    F.add(e((0.132 + 0.05 * (lats - 1), 0.04, 1.315 + 0.02 * (lats - 1)), (0.056 * lats, 0.072, 0.14), (0, 14 + 20 * (lats - 1), 0)), 0.04, sym=True)
     F.add(e((0.085, 0.086, 1.4), (0.075, 0.042, 0.09), (0, 12, 0)), 0.03, sym=True)
     if belly:
         f, w, h, z = belly
@@ -187,7 +189,7 @@ def torso_field(T, voxel=0.004, muscle=1.0, belly=None, chest=1.0, lo=None, hi=N
     else:
         for zz, w in ((1.268, 0.038), (1.208, 0.036), (1.146, 0.034)):
             F.add(e((0.034, -0.088 - 0.004 * (m - 1), zz), (w * 0.86, 0.02, 0.029)), 0.016 / max(0.6, m), sym=True)
-        F.add(e((0.108, -0.045, 1.17), (0.036, 0.05, 0.085), (0, -8, 0)), 0.03, sym=True)
+        F.add(e((0.108 * waist, -0.045, 1.17), (0.036, 0.05, 0.085), (0, -8, 0)), 0.03, sym=True)
         F.cut(c((0, -0.139, 1.43), (0, -0.126, 1.12), 0.014, 0.012), 0.025)
     F.cut(c((0, 0.146, 1.45), (0, 0.122, 1.1), 0.018, 0.014), 0.03)
     return F

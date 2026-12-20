@@ -24,6 +24,7 @@ class Chain:
     front: bool = False        # never swing back into the body (vest fronts)
     collide: bool = True       # stops at the body
     skull: bool = True         # and at the head; broad hair that lies on it anyway would be pinched
+    delay: float = 0.0         # the clip's wind reaches it this share of the clip later (same sway, out of step)
 
 
 def smooth(out, loop, kernel=(0.30, 0.22, 0.10, 0.03)):
@@ -96,7 +97,7 @@ def simulate(solver, frames, chains, dt, anim, sub=10, body=None):
                 if len(tip) <= i:
                     tip.append(goal.copy())
                     vel.append(Vector((0, 0, 0)))
-                a = (goal - tip[i]) * stiff[i] - vel[i] * ch.damping + Vector((0, 0, -ch.gravity)) + Vector(wind(t)) * ch.wind
+                a = (goal - tip[i]) * stiff[i] - vel[i] * ch.damping + Vector((0, 0, -ch.gravity)) + Vector(wind(t - ch.delay)) * ch.wind
                 v = vel[i] + a * dt_
                 x = tip[i] + v * dt_
                 nd = (x - hd).normalized()
