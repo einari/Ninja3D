@@ -82,7 +82,9 @@ function startMusic(timeMs: number, musicStartMs: number): void {
   const offset = (timeMs - musicStartMs) / 1000;
   const length = Number.isFinite(audio.duration) ? audio.duration : Infinity;
   const isFirstPass = offset < length;
-  audio.currentTime = isFirstPass ? offset : offset % length;
+  // (past the end of the tune there is none: it is played once)
+  if (!isFirstPass) return;
+  audio.currentTime = offset;
   audio.play().then(() => {
     if (isFirstPass) {
       clock.musicStartMs = musicStartMs;

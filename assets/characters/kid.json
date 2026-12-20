@@ -4,8 +4,8 @@
   "title": "The kid",
   "description": "Out too late in 2035. Runs fast, but not fast enough.",
   "file": "characters/kid.glb",
-  "height": 1.32,
-  "triangles": 26118,
+  "height": 1.395,
+  "triangles": 22718,
   "animations": [
     {
       "name": "run",

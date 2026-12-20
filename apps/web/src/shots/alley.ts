@@ -163,27 +163,14 @@ const surprise: Shot = {
   update(c) {
     // (the hood is drawn in two clear blues, lit and shaded: lifted, or it sinks into the navy of the vest)
     alley(c, { fog: 0.0, keyPower: 2.4, castAdd: [0, 0.05, 0.13], bloom: 0.1 });
-    const s = runShare(c.m, c.frac);
-    // the close-up of 1996 (aANGRY) shows only his head in profile, turning to us
-    c.mutant.show().place(MUT_DOOR.x, 0, MUT_DOOR.z, 1.75).pose('surprise', s, c.dt);
-    // (roto.py over aANGRY: the head in profile from crown to chin fills the height of the picture)
+    // aANGRY, nine pictures by the clock (2.45 s): he scowls down, jerks his head up at the sound, glares round
+    c.mutant.show().place(MUT_DOOR.x, 0, MUT_DOOR.z, 1.75).pose('surprise', clamp(c.ticks / 57.1 / 2.45), c.dt);
     // aANGRY: his head in profile from crown to chin fills the height of the picture, the collar behind it. He
-    // has heard something and looks over his right shoulder; the camera stands in front of him (from his side
-    // the head is hidden between the shoulders)
-    // The camera is set by the head itself: square to the way the face looks (the bone's z; its y is the crown's
-    // way), so the profile stays a profile while he moves.
-    const hb = c.mutant.bone('head');
-    hb?.computeWorldMatrix(true);
-    const hm = hb?.getWorldMatrix();
-    if (hb && hm) {
-      const face = Vector3.TransformNormal(V(0, 0, 1), hm).normalize();
-      const crown = Vector3.TransformNormal(V(0, 1, 0), hm).normalize();
-      const fwd = Vector3.Cross(face, Vector3.Up()).normalize();
-      const mid = hb.getAbsolutePosition().add(crown.scale(0.1)).subtract(face.scale(0.05));
-      // (a quarter round to the front of him: aANGRY shows the stripe down the face and the near eye, with the
-      // ear's disc in the middle of the picture; dead side-on the face was a sliver)
-      c.stage.shoot(mid.subtract(fwd.scale(1.45)).add(face.scale(0.75)).add(V(0, 0.1, 0)), mid.subtract(face.scale(0.03)), 0.27);
-    }
+    // looks over his right shoulder; the camera stands in front of him, a quarter round to the front of the
+    // face (the stripe down the face and the near eye show, the ear's disc in the middle of the picture).
+    // The camera stands still: it used to be set by the head itself, square to the face, and so followed every
+    // move of the head and showed none of them. (Measured once from the head in the middle of the clip.)
+    c.stage.shoot(V(2.281, 1.74, -5.511), V(0.894, 1.732, -6.043), 0.27);
   },
 };
 
@@ -615,8 +602,8 @@ const fog: Shot = {
     }
     c.fx.pools(pools);
     // the kid at the left, further off than the mutant: on his back, feet towards us, arms out. Dead: quite still,
-    // his eyes shut.
-    c.kid.show().place(1.5, 0, cam.z + 4.3, Math.PI + 0.2).pose('lie', 0, 0).eyesShut();
+    // his eyes shut (the clip `lie` lets the eyelids out).
+    c.kid.show().place(1.5, 0, cam.z + 4.3, Math.PI + 0.2).pose('lie', 0, 0);
   },
 };
 

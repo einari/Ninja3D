@@ -115,8 +115,6 @@ export class Actor {
     // bone sizes asked for by a shot are put on after the clips have posed the skeleton (they key the scale too)
     scene.onAfterAnimationsObservable.add(() => {
       for (const [name, k] of this.sizes) this.bones.get(name)?.scaling.setAll(k);
-      // eyelids (a bone `lids`, the kid's): shrunk to nothing inside the head unless the eyes are shut
-      this.bones.get('lids')?.scaling.setAll(this.shut ? 1 : 0.001);
     });
   }
 
@@ -138,12 +136,6 @@ export class Actor {
   }
   private readonly sizes = new Map<string, number>();
 
-  /** Shut the eyes (a character with eyelids: the kid, dead). `show()` opens them again. */
-  eyesShut(on = true): this {
-    this.shut = on;
-    return this;
-  }
-  private shut = false;
 
   /** Where and which way: `yaw` 0 looks along +z (towards a camera at +z). */
   place(x: number, y: number, z: number, yaw = 0, scale = 1): this {
@@ -161,7 +153,6 @@ export class Actor {
     this.root.setEnabled(on);
     if (this.faded) this.dissolve(1);
     if (this.sizes.size) this.sizes.clear();
-    this.shut = false;
     return this;
   }
 

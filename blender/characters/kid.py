@@ -20,7 +20,7 @@ from core3d.dynamics import Chain
 from core3d.locks import Locks, bez
 from core3d.moves import M, P, arms, lie_back, reach, run
 from core3d.rig import V, add_chain, humanoid
-from core3d.sculpt import Ell, Field, Fn, smax, smoothstep
+from core3d.sculpt import Cone, Ell, Field, Fn, smax, smoothstep
 
 NAME = 'Kid'
 TITLE = 'The kid'
@@ -165,50 +165,33 @@ def build_mesh(s, ar, log=print):
                    hide=lambda Pv, Q: (Q[:, 2] < -0.19) | ((np.abs(Q[:, 0]) < 0.03 * FACE.mouth_w) & (Q[:, 1] > -0.079) & (Q[:, 1] < -0.008) & (np.abs(Q[:, 2] - G.MOUTH_Z) < 0.02)))
 
     # --- the scalp under the hair: a shell over the skull above the hairline, painted as hair
-    Sc = Field((-0.11, -0.13, -0.12), (0.11, 0.15, 0.15), 0.0018, reach=0.02)
+    Sc = Field((-0.17, -0.2, -0.12), (0.17, 0.27, 0.25), 0.0025, reach=0.02)
     sl, x, y, z = Sc._box(Sc.lo, Sc.lo + Sc.n * Sc.v, 0)
     sk_ = np.minimum(Ell((0, 0.02, 0.036), (0.0765, 0.097, 0.088)).sd(x, y, z), HF.on(x, y, z))
     line = z - np.interp(y, [-0.1, -0.06, 0.0, 0.06, 0.13], [0.07, 0.05, -0.01, -0.06, -0.09])      # the hairline
     d = smax(np.abs(sk_ - 0.004) - 0.0045, -line, 0.004)
     Sc.d = d.astype(np.float32)
-    Sc.d -= (0.0015 * G.ridge(np.arctan2(x, -(y - 0.02)) * 14 + z * 30, 1.4)).astype(np.float32)
+    # The shock of hair as the pictures draw it: not strands but a few fat pointed tufts, one piece with the scalp,
+    # swept up and back from the brow (aSEQ3_CHASE, aSEQ5_MKID): a quiff over the forehead, a crown of three,
+    # and the back ones streaming behind.
+    TUFTS = [((0.0, -0.06, 0.088), (0.0, -0.155, 0.17), 0.034, False), ((0.045, -0.05, 0.082), (0.085, -0.125, 0.155), 0.03, True),
+             ((0.0, 0.0, 0.112), (0.0, 0.03, 0.225), 0.037, False), ((0.05, 0.01, 0.098), (0.105, 0.045, 0.19), 0.033, True),
+             ((0.0, 0.07, 0.088), (0.0, 0.205, 0.165), 0.037, False), ((0.05, 0.07, 0.068), (0.105, 0.195, 0.105), 0.033, True),
+             ((0.0, 0.1, 0.02), (0.0, 0.235, 0.045), 0.035, False), ((0.068, 0.05, 0.02), (0.135, 0.16, 0.0), 0.029, True)]
+    for a_, b_, r_, sym_ in TUFTS:
+        Sc.add(Cone(a_, b_, r_, 0.003), 0.012, sym=sym_)
 
     def scalp_paint(Pw, n, ao, cav, Q):
         p = G.cloth(Q, n, ao, cav, C['hair'], '#c08a00', '#fff8a0', 0.5, 0.0, 12)
-        p.lay(0.4 * G.line(np.sin(np.arctan2(Q[:, 0], -(Q[:, 1] - 0.02)) * 60 + Q[:, 2] * 40), 0.3, 0.2), '#d09a10')
+        p.lay(0.55 * smoothstep(0.1, -0.6, n[:, 2]), '#c08a00')                  # two flat tones: the undersides in shadow
         return p
-    scalp = G.Piece('scalp', Sc, scalp_paint, 'head', 2400, out=H.out, inv=H.inv, uv=0.7, reach=0.004)
+    scalp = G.Piece('scalp', Sc, scalp_paint, 'head', 4200, out=H.out, inv=H.inv, uv=0.7, reach=0.004)
 
-    # --- the shock of hair: thick locks swept up and back from the crown
-    hm = G.material('kid_hair', image=G.strand_texture('kid_hair', '#c89000', '#ffe040', '#fffab0', 0.5), rough=0.5, double=True)
-    L = Locks()
-    r = np.random.default_rng(11)
-    hp = lambda *a: H.pt(*a)
-
-    def quiff_w(t):
-        a = float(smoothstep(0.15, 0.5, t)) * 0.7
-        b = float(smoothstep(0.5, 0.9, t))
-        return {'head': 1 - a, 'quiff1': a * (1 - b), 'quiff2': a * b}
-    for i in range(60):
-        u, v = r.uniform(-1, 1), r.uniform(0, 1)
-        a = np.array((u * 0.065, -0.07 + v * 0.17, 0.095 - 0.05 * v - 0.035 * u * u))
-        d = np.array((u * 0.6 + r.normal() * 0.25, 0.5 + v * 0.8 + r.normal() * 0.2, 0.9 - 0.4 * v + r.normal() * 0.2))
-        d /= np.linalg.norm(d)
-        ln = r.uniform(0.07, 0.13) * (1.2 - 0.3 * abs(u))
-        pts = bez(hp(*a), hp(*(a + d * ln * 0.3 + (0, 0, 0.02))), hp(*(a + d * ln * 0.7 + (0, 0.01, 0.012))), hp(*(a + d * ln + (0, 0.02, -0.01))), 6)
-        L.lock(pts, 0.022 * r.uniform(0.8, 1.2), 0.008, V(0, -0.2, 1), quiff_w, profile=lambda t: min(1, 0.5 + 2 * t) * max(0.0, 1 - t ** 1.6), seed=i)
-    for i in range(20):                                                   # round the back and over the ears
-        a = math.radians(-100 + 200 * i / 19)
-        p0 = (math.sin(a) * 0.08, 0.02 + math.cos(a) * 0.095, 0.03)
-        p1 = (math.sin(a) * 0.084, 0.02 + math.cos(a) * 0.1, -0.05 - 0.01 * (i % 3))
-        L.lock(bez(hp(*p0), hp(p0[0] * 1.08, p0[1] * 1.06, 0.0), hp(p1[0] * 1.1, p1[1] * 1.05, -0.03), hp(*p1), 5), 0.024, 0.008,
-               V(math.sin(a), math.cos(a), 0.2), lambda t: {'head': 1.0}, profile=lambda t: max(0.0, 1 - t ** 2.5), seed=60 + i)
-    hair = L.object('Kid_hair', hm)
     # the open mouth as drawn in aSEQ5_MKID: a big dark hole, nearly black-blue inside, a dark red tongue low in
     # it, the upper teeth only a sliver under the lip
     em = G.material('kid_eyes', image=G.eye_texture('kid_eyes', '#3a5a7a', '#8ab0d0', '#f4f0ec', '#f0ece0', pupil=0.2, size=0.36,
                                                     mouth=('#04070e', '#141a2a'), tongue=('#3a0610', '#8a1a28')), rough=0.15)
-    parts = [hair] + [o for o in G.eyes_and_mouth(NAME, H, FACE, em, teeth='upper', tongue=True) if 'eye' not in o.name]
+    parts = [o for o in G.eyes_and_mouth(NAME, H, FACE, em, teeth='upper', tongue=True) if 'eye' not in o.name]
     parts += eyelids(H)
     proxy = G.proxy_field(s, T, H, 0.8, 0.8, 0.72, 0.7)
     return G.build(NAME, ar, [head, scalp, shirt, hands, jeans, shoes], proxy, parts, log=log)
@@ -221,8 +204,8 @@ def eyelids(H):
     import bpy
     from core3d import sculpt as K
     out = []
-    for name, colour, rad, dz in (('lid', C['skin'], (EYE_W * 1.14, 0.0165, EYE_H * 1.14), 0.0),
-                                  ('lash', '#201010', (EYE_W * 1.0, 0.0185, 0.0024), -0.009)):
+    for name, colour, rad, dz in (('lid', C['skin'], (EYE_W * 1.16, 0.026, EYE_H * 1.16), 0.0),
+                                  ('lash', '#201010', (EYE_W * 1.0, 0.029, 0.0024), -0.009)):
         bm = bmesh.new()
         for sx in (-1, 1):
             vs = bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=1.0)['verts']
@@ -250,6 +233,10 @@ def anims(s):
 
     def add(name, src, dur, fn, loop=False, title='', events=(), wind=(0, 0, 0), blend=None, floor=True):
         base = fn if callable(fn) else (lambda t: fn)
+        # his eyes are open in every clip but the last: the eyelids' bone is shrunk to nothing inside the head
+        # (keyed in every clip, shut ones too: a bone not keyed keeps what the clip before left on it)
+        lids = 1.0 if name == 'lie' else 0.001
+        base = layer(base, lambda t: P(scale={'lids': lids}))
         a.append(Anim(name, f'kid/{src}', dur, base, loop, title, list(events), wind, blend, floor))
 
     # running for his life, leaning far forward, fists pumping (aSEQ3_CHASE, aSEQ4_CHASE)

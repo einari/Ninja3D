@@ -50,7 +50,9 @@ const credits: Shot = {
     l.fade(/credit_text/, clamp(cr.text));
     // the logo comes with the first notes of the credits and goes out with the last
     c.stage.brightness = clamp(cr.logo);
-    c.stage.shoot(new Vector3(0, 0.0, 7.47), new Vector3(0, 0.0, 0), 0.62);
+    // (the whole 640 x 512 page: from 7.47 m the bottom 30 rows were off the picture, and with them the last
+    // names of the story page and the last line of the last page)
+    c.stage.shoot(new Vector3(0, 0.0, 8.15), new Vector3(0, 0.0, 0), 0.62);
     c.stage.lamp.position.set(mix(-5, 5, (Math.sin(t * 0.3) + 1) / 2), 3.5, 3);
     c.stage.lamp.diffuse.set(0.8, 0.85, 1);
     c.stage.lamp.intensity = 6;

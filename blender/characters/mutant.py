@@ -169,7 +169,11 @@ def build_mesh(s, ar, log=print):
     # --- trousers and boots
     F = Field((-0.6, -0.5, an[2] + 0.06), (0.6, 0.45, T.p(0, 0, 1.06)[2]), 0.0045, reach=0.06)
     sl, x, y, z = F._box(F.lo, F.lo + F.n * F.v, 0)
-    F.d = np.where(z > s.params['hip_h'] - 0.1, core.on(x, y, z) - 0.014, 1.0).astype(np.float32)
+    # the seat of the trousers: the trunk where it lies within a round of the hips. (Taken as all of the trunk
+    # above a level, its underside was a flat shelf sticking out between and behind the legs.)
+    hp = np.array(s.head('hips'))
+    seat = (np.sqrt(((x - hp[0]) / 0.46) ** 2 + ((y - hp[1]) / 0.3) ** 2 + ((z - hp[2] - 0.04) / 0.3) ** 2) - 1.0) * 0.3
+    F.d = smax(core.on(x, y, z) - 0.014, seat, 0.04).astype(np.float32)
     G.legs(F, s, 1.9, 1.7, 0.0)
     F.add(Ell(on('thigh.L', 0.5), (0.17, 0.17, 0.25)), 0.06, sym=True)
     G.apart(F, s, s.params['hip_h'] - 0.13)
@@ -309,7 +313,14 @@ def anims(s):
     # (he looks over his right shoulder: aANGRY has the head in profile facing the left of the picture with the
     # collar behind it, so the camera is in front of him and the head turned to his right)
     LOOK = M(UPRIGHT, P(head=(6, 0, -78), chest=(-6, 0, -24), hips=(10, 0, -10), jaw=(-4, 0, 0)))
-    add('surprise', 'aANGRY', 1.2, spline((0, M(LOOK, P(head=(10, 0, -70)))), (0.35, M(LOOK, P(head=(8, 0, -72)))), (0.6, LOOK), (1.0, LOOK)), title='Hears something', blend=0.02)
+    # aANGRY, nine pictures: he is scowling down at the kid, the head low and half turned (picture 0, 0.3 s);
+    # he hears it: the head jerks up into full profile, the mouth falls open (1-3, in a tenth of a second each,
+    # the last held 0.6 s); then it comes down and round again, the jaw set (4-8, held to the cut).
+    SCOWL = M(LOOK, P(head=(15, 0, -62), jaw=(-4, 0, 0)))
+    START = M(LOOK, P(head=(-9, 0, -84), chest=(-11, 0, -24), jaw=(13, 0, 0)))
+    GLARE = M(LOOK, P(head=(16, 0, -58), chest=(-3, 0, -22), jaw=(-4, 0, 0)))
+    add('surprise', 'aANGRY', 2.45, spline((0, SCOWL), (0.12, SCOWL), (0.19, M(START, P(head=(-13, 0, -86)))), (0.25, START), (0.47, START),
+                                           (0.56, M(GLARE, P(head=(4, 0, -70)))), (0.65, GLARE), (1.0, GLARE)), title='Hears something', blend=0.02)
     add('turn', 'aSEQ8', 1.0, spline((0, LOOK), (0.6, M(LOOK, P(hips=(10, 0, -50), chest=(-6, 0, -40), head=(-30, 0, -20)))), (1.0, M(LOOK, P(hips=(10, 0, -70), chest=(-6, 0, -30), head=(-26, 0, 0))))),
         title='Turns round')
 

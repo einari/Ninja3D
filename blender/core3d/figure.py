@@ -875,7 +875,7 @@ def eyes_and_mouth(name, space: HeadSpace, f: Face, mat, teeth=True, tongue=Fals
     # ``roomy``: for a mouth cut square and wide into a face (a skull's): the cavity is a box with round
     # corners, wider, higher and deeper than the hole, or one looks past it through the corners of a roar
     if roomy:
-        rad = V(0.0305 * f.mouth_w, 0.05, 0.03 + f.open * 0.5)
+        rad = V(0.0265 * f.mouth_w, 0.05, 0.03 + f.open * 0.5)       # (narrower than the hole: wider, it came out through the cheeks)
     bm = bmesh.new()
     bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=16, radius=1.0)
     for v in bm.verts:
