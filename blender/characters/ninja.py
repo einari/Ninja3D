@@ -431,11 +431,11 @@ def anims(s):
     # Folded properly, high on the chest under the scarf (aSEQ7_HEAD and the user's two references): the forearms
     # lie level across each other and BOTH fists show - the left on the right arm, the right one out in front of
     # the left forearm (it was tucked away under it)
-    CROSS = M(TALL, P(chest=(-6, 0, 0), head=(4, 0, -2)), H(L=(-0.56, -0.44, -0.4), R=(-0.44, -0.38, -0.5)),
+    CROSS = M(TALL, P(chest=(-6, 0, 0), head=(4, 0, -2)), H(L=(-0.56, -0.44, -0.31), R=(-0.46, -0.38, -0.4)),
               # (fitted over aSEQ7_HEAD with roto.py: the hands are measured from the shoulders; the elbows out and
               # forward, so the forearms lie level; he looks away to his right)
-              # (sweep 3: the elbows had stood out forward and the forearms rose in an X; 1996 has them folded flat on the
-              # chest, the elbows down by his sides)
+              # (sweep 3: seen from the front the fitted pose was an X of forearms with the fists standing out; folded now -
+              # the elbows down and out, the forearms level one over the other, each hand at the other arm)
               P(elbowL=(1.0, -0.2, -0.9), elbowR=(1.0, -0.2, -0.9)), G.FIST)
     add('cross', 'aSEQ7_BODY', 2.4, layer(lambda t: CROSS, breathe(1.0, 1)), loop=True, title='Arms crossed', wind=windy(30, 4, 9))
 

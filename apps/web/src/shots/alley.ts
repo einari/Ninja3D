@@ -120,6 +120,9 @@ const caught: Shot = {
   scenes: ['caught'],
   update(c) {
     alley(c, { keyPower: 1.6, key: [-0.6, -0.6, -0.5], ambientPower: 1.2 });
+    // (aSEQ5's ground is the grey-blue of the night: the door lamp's yellow does not reach the fence)
+    c.stage.spot.intensity = 0;
+    c.stage.lamp.intensity = 0.4;
     const s = animShare(c.m, c.frac);
     const k = KID_FENCE;
     // the camera first, looking down at the kid; the mutant beside it, facing the way it looks, so that

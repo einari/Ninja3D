@@ -65,7 +65,7 @@ def build(E):
     T2.flat(E, 'unlit_pool_y', '#c7b700', unlit=True, double=True)
     T2.flat(E, 'unlit_pool_y2', '#baa400', unlit=True, double=True)
     for mat, k, z in (('unlit_pool_y2', 1.0, 0.012), ('unlit_pool_y', 0.82, 0.02)):
-        pts = [(0.35 + 2.1 * k * math.cos(math.tau * i / 28), BACK - 1.55 + 1.05 * k * math.sin(math.tau * i / 28), z) for i in range(28)]
+        pts = [(0.3 + 1.45 * k * math.cos(math.tau * i / 28), BACK - 1.3 + 0.8 * k * math.sin(math.tau * i / 28), z) for i in range(28)]
         for i in range(1, 27):
             E.quad([pts[0], pts[i], pts[i + 1], pts[i + 1]], mat)
     # vents, grating, pipes, a junction box

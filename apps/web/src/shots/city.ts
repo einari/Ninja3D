@@ -242,7 +242,8 @@ const tower: Shot = {
     c.ninja.show().place(at.x, at.y, at.z, 0).pose('cross', c.ticks / 57.1 / 2.4, c.dt);
     // from in front of him and round to his left, level: his left shoulder near and big at the right of the
     // picture, the head turned away to the left (aSEQ7_HEAD)
-    const a = 0.5;
+    // (0.5 until sweep 3: beside aSEQ7_HEAD he was turned too far away; his chest is nearly square to us)
+    const a = 0.3;
     const d = seen / (2 * Math.tan(0.374 / 2));
     // (he stands left of the middle of the picture: the camera and its aim are a fifth of the view to his left)
     const off = seen * mix(0.02, 0.2, smooth(150, 330, row + 128));        // (at the top he is in the middle)
