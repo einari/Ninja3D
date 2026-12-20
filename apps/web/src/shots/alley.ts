@@ -36,6 +36,15 @@ function alley(c: Ctx, extra: Partial<Parameters<Ctx['stage']['look']>[0]> = {},
   spot.specular.set(0, 0, 0);
   spot.intensity = 26;
   spot.range = 9;
+  lampCone(c, true);
+}
+
+/**
+ * The cone of light in the air under the door lamp, on or off. The close pictures of 1996 (aANGRY, aSEQ13, 15,
+ * 17) are drawn on plain dark: no lamp, no cone behind him.
+ */
+function lampCone(c: Ctx, on: boolean): void {
+  for (const m of c.stage.scene.meshes) if (m.material?.name.startsWith('cone:')) m.setEnabled(on);
 }
 
 /** One of the cameras of the paintings, by its name in the set. */
@@ -168,13 +177,23 @@ const surprise: Shot = {
     // (the hood is drawn in two clear blues, lit and shaded: lifted, or it sinks into the navy of the vest)
     alley(c, { fog: 0.0, keyPower: 2.4, castAdd: [0, 0.05, 0.13], bloom: 0.1 });
     // aANGRY, nine pictures by the clock (2.45 s): he scowls down, jerks his head up at the sound, glares round
-    c.mutant.show().place(MUT_DOOR.x, 0, MUT_DOOR.z, 1.75).pose('surprise', clamp(c.ticks / 57.1 / 2.45), c.dt);
+    // (turned the other way for this picture alone: 1996 draws him facing left, and from that side of him here
+    // the camera would stand inside the wall)
+    c.mutant.show().place(MUT_DOOR.x - 2.6, 0, MUT_DOOR.z, 0.345).pose('surprise', clamp(c.ticks / 57.1 / 2.45), c.dt);
+    // (on plain black: the lamp all but out, no cone)
+    lampCone(c, false);
+    c.stage.lamp.intensity = 0;
+    c.stage.spot.intensity = 0;
     // aANGRY: his head in profile from crown to chin fills the height of the picture, the collar behind it. He
     // looks over his right shoulder; the camera stands in front of him, a quarter round to the front of the
     // face (the stripe down the face and the near eye show, the ear's disc in the middle of the picture).
     // The camera stands still: it used to be set by the head itself, square to the face, and so followed every
     // move of the head and showed none of them. (Measured once from the head in the middle of the clip.)
-    c.stage.shoot(V(2.281, 1.74, -5.511), V(0.894, 1.732, -6.043), 0.27);
+    // (Measured once with the clip half way: his head is at (0.34, 1.62, -5.48) and faces -x, the left of the
+    // picture.) Side on, level, a metre and a half off: the head six tenths of the picture's height, left of the
+    // middle, the shoulder and the collar behind it.
+    // (and stood aside along the wall: behind him it is dark, not the lit door)
+    c.stage.shoot(V(0.56 - 2.6, 1.62, -4.38), V(0.54 - 2.6, 1.6, -5.478), 0.45);
   },
 };
 
@@ -285,6 +304,7 @@ const fight: Shot = {
         alley(c, { cast: [1.2, 1.2, 1.3], castAdd: [0.03, 0.045, 0.09], bloom: 0.1 });
         c.stage.lamp.intensity = 1.2;
         c.stage.spot.intensity = 3;
+        lampCone(c, false);
         // (the four pictures change at 0.3, 0.8 and 1.6 s of the scene's 1.9: the clip's keys are set to that)
         c.mutant.pose('stance', clamp(c.ticks / 57.1 / 1.9), c.dt);
         c.ninja.show(false);
@@ -304,6 +324,7 @@ const fight: Shot = {
         // aSEQ15: head and chest, the head high in the picture; aSEQ17: the face, filling it
         // (aSEQ15: his head a fifth of the picture wide, a quarter down from the top, the bare chest two thirds
         // of the picture wide under it)
+        lampCone(c, false);
         if (scene === 'mutant-up') faceCam(c, 1.4, 0.0, 0.62, -0.15, 0.0);
         else faceCam(c, 0.75, 0.0, 0.62, 0.05, 0.1);
         break;
@@ -314,7 +335,8 @@ const fight: Shot = {
         // shards of it flying past (the six pictures each have other shards). He is bent far forward, the head
         // low between the shoulders, looking into the lens, and his fists swing right up to it.
         c.sets.use(null);
-        c.stage.look({ ...blue, sky: '#07144f', fog: 0, grain: 0, fill: 1.8, ...PURPLE, castAdd: [0.105, 0.05, 0.085], blur: 0.6, near: 0.05,
+        // (aSEQ14: his body is a lit purple, #3f2353 and #57336b, not near black)
+        c.stage.look({ ...blue, sky: '#07144f', fog: 0, grain: 0, fill: 2.2, ...PURPLE, castAdd: [0.2, 0.1, 0.2], blur: 0.6, near: 0.05,
           key: [0.25, -0.55, -1], keyPower: 2.6 });
         c.mutant.show(false);
         const close = scene !== 'ninja-up';
@@ -328,7 +350,7 @@ const fight: Shot = {
         const hb = c.ninja.bone('chest');
         hb?.computeWorldMatrix(true);
         const ch = hb?.getAbsolutePosition().clone() ?? V(at.x, at.y + 1.3, at.z);
-        const d = close ? 0.7 : 1.05;
+        const d = close ? 0.75 : 1.15;
         c.stage.shoot(V(ch.x, ch.y + (close ? 0.3 : 0.36), ch.z + d), V(ch.x, ch.y + (close ? 0.0 : -0.1), ch.z), close ? 1.2 : 1.15);
         break;
       }

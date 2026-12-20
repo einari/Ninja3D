@@ -209,3 +209,18 @@ Marks: `[ ]` open · `[~]` a version is in, only checked in stills · `[x]` done
   them); no white speed lines; blur 0.45. Still off: wraps too dark/brown (pink-tan in 1996); scarf tails turn
   bright pink in this light; the wheeling hand's fingers curl; 1996's cloud is one lit mountain with a broad
   shaft of light on flat navy, ours an even grey cloud sea.
+- **landing, 92.6..102 s**: timing right (empty alley till 96.8, down at 97, up at 98.4). Ours is still in the air
+  at 97.0 (0.2 s late); ready stance: 1996 holds both open hands close before chest and face, compact and
+  upright; ours reaches far forward and leans back.
+- **face-off, 102.4..104.2 (aSEQ13)**: 1996 stands UPRIGHT, squared, level camera at chest height, the same
+  all through; ours leans hard from 103.0 on with a low camera (the fitted FIGHT pose over-leans). Lamp cone
+  hidden now (`lampCone(c, false)` in the close pictures).
+- **charge, 104.2..106.2 and 108.2..110.4 (aSEQ14/16)**: seen from in front and a little above, torso and thighs;
+  body now lit purple (castAdd 0.2/0.1/0.2). The scarf in 1996 is a RED RING round his whole head (a cowl
+  framing the face); ours is a thick collar under the chin - model the cowl. Shards: 1996 has big dark-blue
+  jagged shapes from the edges, ours faint.
+- **mutant from below, 106.4..108.2 (aSEQ15)**: chest lacks the drawn muscle shapes (pecs, ribs in lighter
+  olive on darker); bloom halo on the yellow; plain dark behind in 1996 (we show the wall's vents and lamp).
+- **roar, 110.4..112 (aSEQ17)**: 1996 mouth wide open, red inside, tongue; ours shows rows of teeth like a grill;
+  eye sockets black holes. Yellow stripe matches.
+- **startled (aANGRY) REDONE**: side on, facing left, on dark; stood aside from the door.
