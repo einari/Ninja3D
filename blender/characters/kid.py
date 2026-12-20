@@ -177,9 +177,9 @@ def build_mesh(s, ar, log=print):
     # out to each side of them. No strands, no crown of spikes: the shapes melt into each other.
     Sc.add(Ell((0, 0.03, 0.1), (0.084, 0.108, 0.062)), 0.02)
     FLAME = [((0.0, -0.045, 0.1), (0.0, -0.118, 0.172), 0.05, False), ((0.04, -0.035, 0.095), (0.07, -0.095, 0.15), 0.04, True),
-             ((0.0, 0.07, 0.115), (0.0, 0.2, 0.185), 0.056, False), ((0.0, 0.1, 0.065), (0.0, 0.25, 0.085), 0.056, False),
-             ((0.0, 0.1, 0.02), (0.0, 0.215, -0.02), 0.05, False),
-             ((0.05, 0.07, 0.085), (0.11, 0.195, 0.125), 0.044, True), ((0.055, 0.07, 0.03), (0.118, 0.175, 0.012), 0.04, True)]
+             ((0.0, 0.07, 0.115), (0.0, 0.175, 0.185), 0.056, False), ((0.0, 0.1, 0.065), (0.0, 0.205, 0.09), 0.056, False),
+             ((0.0, 0.1, 0.02), (0.0, 0.18, -0.015), 0.05, False),
+             ((0.05, 0.07, 0.085), (0.105, 0.17, 0.125), 0.044, True), ((0.055, 0.07, 0.03), (0.11, 0.15, 0.015), 0.04, True)]
     for a_, b_, r_, sym_ in FLAME:
         Sc.add(Cone(a_, b_, r_, 0.004), 0.028, sym=sym_)
 
@@ -281,7 +281,9 @@ def anims(s):
     # (at eight times its size: the soles of both shoes to us, the feet fallen apart, the knees a little up; the
     # arms thrown up beside his head, elbows bent, the hands lying open by his ears, palms up; the head rolled to
     # his left, flat on the ground)
-    LIE = M(lie_back(s, hands=((0.62, 0.25, 0.52), (0.64, 0.25, 0.46)), head=(2, 0, 28), knees=0.2, spread=0.34), G.OPEN)
+    # (the head is propped forward, chin to chest, so we see his face over his knees and the hair stands up
+    # behind it instead of going into the ground; the forearms stand up from the elbows, the hands curled)
+    LIE = M(lie_back(s, hands=((0.6, -0.28, 0.3), (0.62, -0.28, 0.24)), head=(34, 0, 16), knees=0.25, spread=0.1), G.CLAW)
     add('lie', 'gSEQ22_BACK', 2.0, lambda t: LIE, loop=True, title='Lies dead')
 
     # standing, afraid (the chase begins)

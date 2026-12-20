@@ -125,7 +125,9 @@ class ToonPlugin extends MaterialPluginBase {
         {
           float tL = dot(diffuseBase, vec3(0.299, 0.587, 0.114));
           vec3 tC = tL > 1e-4 ? diffuseBase / tL : vec3(1.0);
-          float w = toonA.z;
+          // (the people are cels with hard edges between their tones; a place is shaded smoothly: the same three
+          // tones, but run into each other, so a wall turns from lit to dark as a wall does)
+          float w = toonC.w > 0.5 ? toonA.z : max(toonA.z, 0.2);
           float q = toonA.w
             + (toonB.x - toonA.w) * smoothstep(toonA.x - w, toonA.x + w, tL)
             + (toonB.y - toonB.x) * smoothstep(toonA.y - w, toonA.y + w, tL);

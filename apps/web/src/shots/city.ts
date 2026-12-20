@@ -175,8 +175,11 @@ const chase: Shot = {
     // (85 rows tall at six metres, half as big again as he is; drawn turned a little towards us as he runs across)
     const near = smooth(0.48, 0.56, s);
     if (kp) c.kid.show().place(kp.x, kp.y + up, kp.z, kp.yaw - 0.45 * near, mix(1.35, 1.45, near)).pose(up > 0.22 ? 'hop' : 'run', c.ticks / 57.1 / (up > 0.22 ? 0.6 : 0.42), c.dt);
+    // (the sprites of 1996 carry their shadows: a black oval on the ground under each of them)
+    if (kp) c.kid.shadow(kp.y);
     const mp = follow(mutPath, s);
     if (mp) c.mutant.show().place(mp.x, mp.y, mp.z, mp.yaw - 0.35 * smooth(0.66, 0.72, s), mix(1.3, 1.7, smooth(0.66, 0.74, s))).pose('run', c.ticks / 57.1 / 0.62, c.dt);
+    if (mp) c.mutant.shadow(mp.y, 0.8);
   },
 };
 

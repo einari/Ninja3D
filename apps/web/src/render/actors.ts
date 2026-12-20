@@ -1,6 +1,10 @@
 import {
+  DynamicTexture,
   Material,
+  MeshBuilder,
   Plane,
+  StandardMaterial,
+  type Mesh,
   AnimationGroup,
   AssetContainer,
   LoadAssetContainerAsync,
@@ -112,6 +116,13 @@ export class Actor {
     this.swordBack = this.meshes.filter((m) => has(m, /_sword\b/));
     this.swordHand = this.meshes.filter((m) => has(m, /_(sheath|blade)\b/));
     this.root.setEnabled(false);
+    // Everyone who stands on the ground has his shadow under him (see `shadow`), unless a shot placed it itself;
+    // not in the air, not lying down, not where there is no ground
+    scene.onBeforeRenderObservable.add(() => {
+      const on = this.root.isEnabled();
+      if (on && !this.blobOn && Actor.shadows && !Actor.NO_SHADOW.has(this.cur?.clip.name ?? '')) this.shadow(this.root.position.y);
+      this.blob?.setEnabled(on && this.blobOn);
+    });
     // bone sizes asked for by a shot are put on after the clips have posed the skeleton (they key the scale too)
     scene.onAfterAnimationsObservable.add(() => {
       for (const [name, k] of this.sizes) this.bones.get(name)?.scaling.setAll(k);
@@ -149,7 +160,54 @@ export class Actor {
     return this.root.position;
   }
 
+  private blob?: Mesh;
+  private blobOn = false;
+  /** Shadows under the people (a shot without a ground switches them off for its frame; the stage's look puts them back) */
+  static shadows = true;
+  static readonly NO_SHADOW = new Set(['lie', 'dead', 'tuck', 'fall', 'tumble', 'charge', 'leap', 'cut', 'slash']);
+
+  /**
+   * The shadow under his feet, as the sprites of 1996 have it: a dark soft-edged oval on the ground at
+   * `groundY`, under where he is, smaller and paler the higher he is above it (a leap). Asked for every frame
+   * by the shots that draw one; `show()` takes it away again.
+   */
+  shadow(groundY: number, size = 1): this {
+    const scene = this.root.getScene();
+    if (!this.blob) {
+      const tex = new DynamicTexture(`${this.root.name}:blob`, 128, scene, true);
+      const g = tex.getContext();
+      const grad = g.createRadialGradient(64, 64, 20, 64, 64, 62);
+      grad.addColorStop(0, 'rgba(0,0,0,1)');
+      grad.addColorStop(0.55, 'rgba(0,0,0,0.9)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 128, 128);
+      tex.update();
+      tex.hasAlpha = true;
+      const m = new StandardMaterial(`${this.root.name}:blob`, scene);
+      m.disableLighting = true;
+      m.emissiveColor.set(0, 0, 0.02);
+      m.diffuseColor.set(0, 0, 0);
+      m.opacityTexture = tex;
+      m.fogEnabled = false;
+      m.zOffset = -4;
+      m.metadata = { noGlow: true };
+      this.blob = MeshBuilder.CreateGround(`${this.root.name}:blob`, { width: 1, height: 1 }, scene);
+      this.blob.material = m;
+      this.blob.isPickable = false;
+    }
+    const up = Math.max(0, this.root.position.y - groundY);
+    const k = size * this.root.scaling.x * this.ch.info.height * (1 - 0.35 * Math.min(1, up / 1.5));
+    this.blob.position.set(this.root.position.x, groundY + 0.03, this.root.position.z);
+    this.blob.scaling.set(k * 0.85, 1, k * 0.38);
+    this.blob.rotation.y = 0;
+    this.blob.visibility = 0.62 * (1 - 0.4 * Math.min(1, up / 1.5));
+    this.blobOn = true;
+    return this;
+  }
+
   show(on = true): this {
+    this.blobOn = false;
     this.root.setEnabled(on);
     if (this.faded) this.dissolve(1);
     if (this.sizes.size) this.sizes.clear();
