@@ -173,3 +173,14 @@ Read again from aSEQ1_NINJA, aSEQ7_BODY/HEAD, aSEQ11, aSEQ12 and gSEQ20:
   a round (`windy`).
 - The sash is a band high on the waist; the knot is on his left side, a little behind, where the sheath
   crosses the hip; the tails leave it straight out behind him so a side wind cannot carry them through him.
+
+## Kid, ninth pass (redrawn from aSEQ5_MKID)
+
+Colours counted on the close picture and written through `tools/look/paint.py --exposure 1.1` (a texture's
+colour is squared twice on its way to the screen). Hair: a smooth yellow mop over the whole top of the head
+(sculpted with the scalp), plus a second mesh, the **flame**, on its own bone - the chase sprites draw his hair
+flying back in points; `run`, `hop` and `afraid` let it out, a shot can switch it off with
+`actor.size('flame', 0.001)`. Head 1.9, wide; big whites with small pupils rolled up; button nose; hands and
+shoes bigger. `Actor.night(k)` sinks a figure into the dark (the dead kid and the remains at the end).
+Mutant: colours through paint.py too; new clip `lunge`; `stance` is square to the camera.
+Ninja: head 1.14; `cross` folded level.

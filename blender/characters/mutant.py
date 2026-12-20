@@ -33,7 +33,7 @@ EXPORT = dict(export_image_format='WEBP', export_image_quality=86, export_optimi
 # (written through tools/look/paint.py --exposure 1.1, as the kid's: painted as counted they came out a dark
 # green-olive, navy and charcoal beside 1996's pale olive, clear blue and light grey)
 C = dict(bare=True, skin='#bfc48b', dark='#9ea474', hi='#cfd49e', red='#aaaf6b', lip='#6a5a30', brow='#404018', hair='#404018',
-         vest='#605a81', vest_d='#534b74', vest_hi='#746b8f', band='#660070', blue='#009bbf', blue_d='#0088aa', blue_hi='#20a8c8',
+         vest='#605a81', vest_d='#534b74', vest_hi='#746b8f', band='#660070', blue='#007ea8', blue_d='#006690', blue_hi='#0a8cb4',
          yellow='#ffff00', yellow_d='#d8c400', glove='#8b929b', glove_d='#747b88', glove_hi='#9ea4ac',
          pants='#005a79', pants_d='#004b6b', pants_hi='#0a6484', boot='#ac8b00', boot_d='#927400', boot_hi='#c09a10')
 TEX = 3072

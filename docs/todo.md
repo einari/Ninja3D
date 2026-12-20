@@ -325,3 +325,33 @@ through, environments/shading/lighting first, then poses; findings logged below 
   door narrower with dark frame; rags on the line; lamp head a capsule, pennant a triangle. STILL OFF: sky is
   flat (1996: dark cloud texture); the far city in the arch is plain silhouettes (1996: light shafts, towers
   in haze); road in front lacks the purple mounds' shapes; the door is too pale.
+- **chase (street)**: kid's hair a flame where he runs (own mesh on the bone `flame`, let out by `run`/`hop`/
+  `afraid`, off in the alley with `Actor.size('flame', 0.001)`), head 1.9; he comes up from behind the mounds
+  (only hair showing at picture 23), leaps in full stride not tucked; mutant comes up facing us, then lunges
+  bent double (new clip `lunge`, pictures 38-40). STILL OFF: kid's flame is yellow-gold, 1996's orange with a
+  brown underside; his face turns to us too much; the mutant in the lunge is flatter and longer than drawn
+  (1996: a hump of back, the helmet between the shoulders); neither casts the long shadow of the sprites.
+- **alley**: door standing open with its leaf, crate, barrel, a yellow pool on the ground; vent rings dark;
+  legs shot 5.5 m nearer the door. STILL OFF: the walls are plain where 1996 has heavy stone blocks with deep
+  joints and pipes; our end wall is too tall/bare above the vents; the lamp's cone is brighter and wider.
+- **caught**: drawn askew (camera rolled 0.28), kid standing backed to the planks, no lamp yellow on the ground.
+  STILL OFF: the mutant's arm is a smooth sleeve with no vest edge/neck; 1996 has the junk heap (machine, sign)
+  where we have two barrels; the kid's legs should come towards us (he is seen from above).
+- **tower**: ninja's head 1.14 (was small against 1996), arms folded level one over the other, camera less far
+  round (0.3). STILL OFF: 1996's forearms are thicker and the hands lie flat on the upper arms; the scarf's
+  tails stream up to the right from behind his head, ours lower; hilt should stand up over the left shoulder.
+- **startled**: turned a fifth to us so the yellow shows down the profile. STILL OFF: 1996 is a true profile
+  with a yellow band from brow to chin and a blue ear disc in the middle; our helmet's paint (stripe down the
+  middle only) cannot give that - the head's paint must be redone from aANGRY + aSEQ15/17 together.
+- **turn (aSEQ8)**: camera redone - end wall with vents above, lit door at its foot, mutant and kid small
+  before it, ninja big at the left facing us. STILL OFF: 1996's mutant stands upright over the kid.
+- **air**: head bowed between the shoulders, camera in front and a little above. STILL OFF: he should hang
+  left of the middle; the legs trail up-left behind him in 1996 (seen more from above); cloud mountain.
+- **face-off**: mutant square to us, fists out, on the dark of gSEQ13_BACK. STILL OFF: 1996's fists are far
+  bigger (nearer the lens) and the shoulders rounder; chest muscles drawn.
+- **mutant colours** repainted through paint.py (pale olive, blue, light grey gloves, tan boots).
+- **laugh/cut** on the same dark; **head** in profile facing left; remains sunk in the night.
+- **Bugs found by the sweep and fixed**: a pale square in the street's sky (far plane cut a hole in the sky
+  dome: `far: 8000`); the road ran on up the picture over the far city; light shafts' tops showed as a patch.
+- **Not looked through in the new book**: sheets from 94 s on (landing, charge, attack, slash, stand, laugh,
+  cut, end, credits) - these were checked only as single stills after their changes.

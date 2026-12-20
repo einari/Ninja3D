@@ -106,3 +106,13 @@ shoulders; on it a raked glasshouse, a roof, pillars, bumpers, lamps, wheel arch
 `wreck` sits down on its rims, has a wheel gone and the bonnet up. Each set gives it its own materials (the
 names are parameters). The car park under the tower has all three in three paints; the street has a wrecked
 saloon on the far hill; the street by the alley a wrecked patrol car.
+
+## Ninth pass
+
+- **Wasteland**: the sky is the painting's own (`StormSky.painted`, the azimuth of LAYER1's left edge, so it
+  scrolls as LAYER1 does); plain/city colours through paint.py; skull in profile; rocks along the bottom only.
+- **Street**: where things stand follows from how the three layers scroll during the crane down (house 315
+  rows, bridge 256, far city 94): bridge 13.4 m off; the far city is not tilted to but turned under the camera
+  (`Sets.tiltFar`). The bar's wall is flat and dark with the lamp's dome painted on in three lilacs
+  (`wall_lit_a/b/c`), lamps add to it. Camera far plane 8000 in the street (the sky dome is 3000 m).
+- **Alley**: door open with its leaf, crate, barrel, pool of yellow.

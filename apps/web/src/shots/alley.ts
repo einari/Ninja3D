@@ -227,10 +227,14 @@ const turn: Shot = {
   scenes: ['turn'],
   update(c) {
     alley(c);
-    camera(c, 'above', 0.6);
+    // (aSEQ8 again, sweep 3: the end wall with its two vents fills the upper half of the picture, the lit door
+    // stands at its foot; the mutant and the kid are small before the door, seen from above, and the ninja stands
+    // at the left as tall as half the picture - drawn bigger than the rest, nearer to us)
+    const q = [3.2, 5.5, 3.0, -0.5, 1.8, -6.6, 0.7, -1.9, -3.2, 1.6, 0.7];
+    c.stage.shoot(V(q[0], q[1], q[2]), V(q[3], q[4], q[5]), q[6]);
     const s = runShare(c.m, c.frac);
     // (roto.py over aSEQ8: he stands near the camera at the left, half the picture tall, arms at his sides)
-    c.ninja.show().place(-1.9, 0, -4.6, Math.PI * 0.75).pose('stand', s * 0.3, c.dt);
+    c.ninja.show().place(q[7], 0, q[8], q[10] ?? 0.9, q[9]).pose('stand', s * 0.3, c.dt);
     c.mutant.show().place(MUT_DOOR.x, 0, MUT_DOOR.z, 1.75).pose('turn', s, c.dt);
     c.kid.show().place(KID_DOWN.x, 0, KID_DOWN.z, -0.9).pose('cower', s * 2, c.dt);
   },
