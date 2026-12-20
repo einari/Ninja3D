@@ -12,7 +12,7 @@ function street(c: Ctx): void {
   // a cold moon from behind the ruins, the pink of the neon on the tenement's corner
   // (the sky and the haze of gSEQ3_LAYER3, #071f43; the far towers are painted for 300 m of this fog)
   c.stage.look({ sky: '#082142', fog: 0.0016, fogColor: '#12305a', key: [0.35, -0.5, 0.8], keyColor: '#8a9cff', keyPower: 1.0,
-    rimColor: '#9ab0ff', rimPower: 1.2, ambient: '#4a4c90', ambientPower: 0.8, exposure: 1.15, bloom: 0.45, grain: 0, far: 3000,
+    rimColor: '#9ab0ff', rimPower: 1.2, ambient: '#4a4c90', ambientPower: 0.8, exposure: 1.15, bloom: 0.45, grain: 0, far: 8000,
     // the people drawn lit against the dark street, as the sprites are
     fill: 1.8 });
   const neon = c.sets.mark('street', 'lamp_neon', [5, 5, -9]);

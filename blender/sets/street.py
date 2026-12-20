@@ -112,13 +112,14 @@ def build(E):
 
     # --- the ground: the road up the middle, cobbles, the mounds in front
     xs = [-70 + 1.5 * i for i in range(75)]
-    ys = [-10 + 1.5 * i for i in range(35)] + [46 + 6 * i for i in range(27)]
+    # (to 64 m: beyond, the land falls away to the far city - a road going on up the picture hid it)
+    ys = [-10 + 1.5 * i for i in range(35)] + [46 + 6 * i for i in range(4)]
     for i in range(len(xs) - 1):
         for j in range(len(ys) - 1):
             x0, x1, y0, y1 = xs[i], xs[i + 1], ys[j], ys[j + 1]
             # (from 60 m on it lies in the haze: 1996 has dark ground only along the very foot of the picture)
             E.quad([(x0, y0, ground(x0, y0)), (x1, y0, ground(x1, y0)), (x1, y1, ground(x1, y1)), (x0, y1, ground(x0, y1))],
-                   'road' if y0 < 58 else 'haze_near', uv='box')
+                   'road', uv='box')
     for k in range(60):
         x, y = rnd.uniform(-9, 9), rnd.uniform(-1, 9)
         if abs(x - 2.2) < 1.8 and y > 7:
@@ -445,4 +446,5 @@ def ruins(E, rnd):
         x = -200 + k * 18 + rnd.uniform(-3, 3)
         y = 372 + rnd.uniform(-6, 6)
         w = rnd.uniform(4, 9)
-        E.quad([(x - w, y, 120), (x + w, y, 120), (x + w * 1.6 + 80, y + 4, -24), (x - w * 1.6 + 80, y + 4, -24)], 'shaft', double=True)
+        # (their tops far out of every picture: a top in sight is a pale patch with a hard edge in the sky)
+        E.quad([(x - w - 300, y, 760), (x + w - 300, y, 760), (x + w * 1.6 + 80, y + 4, -24), (x - w * 1.6 + 80, y + 4, -24)], 'shaft', double=True)
