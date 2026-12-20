@@ -91,15 +91,39 @@
       "duration": 0.983
     },
     {
-      "name": "fall",
-      "title": "Falls",
+      "name": "tuck",
+      "title": "Shoots up",
       "source": "ninja/aSEQ11_NINJA",
       "loop": true,
       "events": [],
       "props": {
         "sword": "back"
       },
-      "duration": 1.6
+      "duration": 0.9
+    },
+    {
+      "name": "fall",
+      "title": "Opens his arms",
+      "source": "ninja/aSEQ11_NINJA",
+      "loop": false,
+      "events": [],
+      "blend": 0.08,
+      "props": {
+        "sword": "back"
+      },
+      "duration": 2.5
+    },
+    {
+      "name": "tumble",
+      "title": "Tumbles",
+      "source": "ninja/aSEQ11_NINJA",
+      "loop": true,
+      "events": [],
+      "blend": 0.08,
+      "props": {
+        "sword": "back"
+      },
+      "duration": 0.5
     },
     {
       "name": "land",

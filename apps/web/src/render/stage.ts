@@ -8,6 +8,7 @@ import {
   HemisphericLight,
   ImageProcessingConfiguration,
   PointLight,
+  SpotLight,
   Scene,
   ShadowGenerator,
   MotionBlurPostProcess,
@@ -85,6 +86,8 @@ export class Stage {
   readonly ambient: HemisphericLight;
   /** A light a shot may put anywhere (a lamp, the kiosk, lightning) */
   readonly lamp: PointLight;
+  /** A lamp that throws a cone, soft at its edge (the alley's door lamp). Off after every `look()`. */
+  readonly spot: SpotLight;
   /** The light on the people only (`Look.fill`), from the camera's side */
   readonly fill: DirectionalLight;
   readonly shadows: ShadowGenerator;
@@ -129,6 +132,8 @@ export class Stage {
     this.lamp = new PointLight('lamp', new Vector3(0, 3, 0), scene);
     this.lamp.intensity = 0;
     this.lamp.range = 30;
+    this.spot = new SpotLight('spot', new Vector3(0, 3, 0), new Vector3(0, -1, 0), 1.2, 1, scene);
+    this.spot.intensity = 0;
     this.fill = new DirectionalLight('fill', new Vector3(0, -0.3, -1), scene);
     this.fill.intensity = 0;
     this.fill.includedOnlyMeshes = [];
@@ -190,6 +195,7 @@ export class Stage {
 
   /** Set the look of a shot: everything not given goes back to the default. */
   look(l: Partial<Look>): void {
+    this.spot.intensity = 0;
     const o = (this.current = { ...DEFAULT, ...l });
     const sky = Color3.FromHexString(o.sky);
     this.scene.clearColor = new Color4(sky.r, sky.g, sky.b, 1);

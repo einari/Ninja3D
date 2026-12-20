@@ -105,8 +105,15 @@ const city: Shot = {
 
 type Key = [number, number, number];
 
+/** Height of the street's ground at set metres (x right, y away): the same function as `ground` in blender/sets/street.py. */
+function streetGround(x: number, y: number): number {
+  const sm = (a: number, b: number, v: number): number => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+  const t = -(x + 0.8) * 0.92 + (y - 6.3) * 0.39;
+  return -6.0 * sm(0, 5, t) + 4.6 * Math.exp(-((x + 8.5) ** 2 + (y - 20.5) ** 2) / (2 * 3.4 ** 2)) * sm(3, 7, t);
+}
+
 /** A point on a path of [share, x, y] keys (set metres, Blender ground axes), in Babylon's axes with its heading. */
-function follow(keys: Key[], s: number): { x: number; z: number; yaw: number } | undefined {
+function follow(keys: Key[], s: number): { x: number; y: number; z: number; yaw: number } | undefined {
   if (s < keys[0]![0] || s > keys[keys.length - 1]![0]) return undefined;
   const at = (q: number): [number, number] => {
     let i = 0;
@@ -119,7 +126,7 @@ function follow(keys: Key[], s: number): { x: number; z: number; yaw: number } |
   const [x, y] = at(s);
   const [x2, y2] = at(Math.min(keys[keys.length - 1]![0], s + 0.01));
   const [x1, y1] = at(Math.max(keys[0]![0], s - 0.01));
-  return { x, z: -y, yaw: Math.atan2(x2 - x1, -(y2 - y1)) };
+  return { x, y: streetGround(x, y), z: -y, yaw: Math.atan2(x2 - x1, -(y2 - y1)) };
 }
 
 /** aSEQ3_CHASE (45 pictures, 7 ticks each): far up the street the kid runs towards us, the mutant after him. */
@@ -132,16 +139,21 @@ const chase: Shot = {
     const pic = Math.max(0, pictureOf(c.frame, 31, 45));
     // (how far into its picture too: counted by pictures alone the two of them moved eight times a second, in jerks)
     const s = clamp((pic + clamp((c.m.aSub + c.frac) / Math.max(1, c.m.aTicksPer))) / 45);
-    // as in the pictures (ground positions in the set's metres, x right, y away from the camera): the kid
-    // comes from far up the street on the left, over the mounds, past the camera and out at the right; the
-    // mutant shows far behind him once, then lunges in after him close to the camera
-    const kidPath: Key[] = [[0.1, -12, 32], [0.36, -5, 16], [0.53, -1.2, 8.0], [0.66, -0.4, 4.6], [0.8, 1.3, 4.2], [0.9, 3.4, 3.9], [0.96, 6, 3.8]];
-    // (put on the sprites with tools/blender/roto.py; he is drawn a third bigger than he is)
-    const mutPath: Key[] = [[0.3, -10, 26], [0.42, -8, 20], [0.7, -4.4, 6.0], [0.8, -1.1, 4.4], [0.91, 1.6, 4.0], [1.0, 4.5, 3.9]];
+    // Read from the 45 pictures (where the sprites are and how big; set metres, x right, y away): the kid comes
+    // down the far ground from the left, a speck (0-10); over the far hill and into the hollow, where the near
+    // hill hides him (14-22); his head comes up over the edge of the near hill (23), he is up on it (27) and
+    // runs past us to the right (31-41). The mutant shows whole on the far hill (11-15), sinks into the hollow
+    // (16-21), comes up over the edge behind the kid (32-36) and after him. The ground hides them, nothing else.
+    const kidPath: Key[] = [[0, -31, 80], [0.22, -15, 32], [0.29, -9.5, 22], [0.33, -8, 19], [0.42, -5, 13], [0.5, -2.5, 9.2], [0.55, -0.9, 6.2],
+      [0.6, -0.5, 4.8], [0.69, 0.1, 4.6], [0.78, 1.1, 4.6], [0.84, 2.8, 4.6], [0.92, 5.0, 4.6], [1.0, 8, 4.6]];
+    // (he is drawn a third bigger than he is)
+    const mutPath: Key[] = [[0.2, -13, 30], [0.28, -10, 24], [0.32, -8.5, 20], [0.47, -5.5, 14], [0.7, -3.2, 11], [0.78, -0.8, 6.3],
+      [0.81, -0.3, 4.6], [0.89, 0.3, 4.0], [0.96, 1.6, 3.9], [1.0, 2.6, 3.9]];
     const kp = follow(kidPath, s);
-    if (kp) c.kid.show().place(kp.x, 0, kp.z, kp.yaw).pose('run', c.ticks / 57.1 / 0.42, c.dt);
-    const mp = s < 0.42 || s > 0.7 ? follow(mutPath, s) : undefined;
-    if (mp) c.mutant.show().place(mp.x, 0, mp.z, mp.yaw, 1.3).pose('run', c.ticks / 57.1 / 0.62, c.dt);
+    // (the boy is drawn a third bigger than his 1.3 m beside the lamp post and the door)
+    if (kp) c.kid.show().place(kp.x, kp.y, kp.z, kp.yaw, 1.35).pose('run', c.ticks / 57.1 / 0.42, c.dt);
+    const mp = follow(mutPath, s);
+    if (mp) c.mutant.show().place(mp.x, mp.y, mp.z, mp.yaw, 1.3).pose('run', c.ticks / 57.1 / 0.62, c.dt);
   },
 };
 
@@ -179,23 +191,34 @@ const air: Shot = {
   update(c) {
     c.sets.use('sky');
     c.stage.look({ blur: 1.6, sky: '#0a1448', fog: 0.0, key: [0.0, -1, 0.15], keyColor: '#c0d0ff', keyPower: 2.2, rimColor: '#e0e8ff', rimPower: 3.0,
-      ambient: '#3a5ab0', ground: '#0a1030', ambientPower: 0.9, bloom: 0.5, exposure: 1.1, grain: 0 });
+      ambient: '#3a5ab0', ground: '#0a1030', ambientPower: 0.9, bloom: 0.5, exposure: 1.1, grain: 0,
+      // (he is drawn in his full colours against the streaks and the clouds, not as a shadow)
+      fill: 1.8, cast: [1.5, 1.5, 1.7], castAdd: [0, 0.04, 0.13] });
     const pic = Math.max(0, pictureOf(c.frame, aSEQ11_NINJA, 30));
     const t = c.ticks / 57.1;
     // 1996: while gSEQ11_MBLURR scrolls (its rows count down) he shoots up through the streaks; then he is
     // out above the cloud sea, slows, turns and begins to fall
     const blur = drawOf(c.frame, 174);
-    const turning = clamp((pic - 23) / 6);
     const out = smooth(5.0, 6.5, t);
     const y = mix(-100 + t * 14, 8 + 4 * Math.sin(Math.min(1, Math.max(0, t - 5.5) / 4) * Math.PI * 0.5), out);
-    c.ninja.show().place(0, y, 0, Math.PI + turning * Math.PI * 0.7).pose('fall', t / 1.6, c.dt);
+    // 1996 plays the 30 pictures like this: 0-2 over and over for 4.3 s (drawn in on himself, shooting up), then
+    // 3 to 27 once (he opens his arms, holds them out, begins to tumble), then 24-27 over and over (tumbling
+    // right round, twice a second). Three clips, each as long as its pictures; the tumble turns with them.
+    const into = c.m.aFrame === pic ? clamp((c.m.aSub + c.frac) / Math.max(1, c.m.aTicksPer)) : 0;
+    const pin = Math.min(27.99, pic + into);
+    c.ninja.show();
+    if (t < 4.35) c.ninja.place(0, y, 0, Math.PI).pose('tuck', t / 0.9, c.dt);
+    else if (pin < 24) c.ninja.place(0, y, 0, Math.PI).pose('fall', clamp((pin - 3) / 21), c.dt);
+    else c.ninja.place(0, y, 0, Math.PI + ((pin - 24) / 4) * Math.PI * 2).pose('tumble', (pin - 24) / 4, c.dt);
+    const turning = clamp((pin - 23) / 4);
     // from in front and a little below, he rising towards the top of the picture
     const chest = c.ninja.bone('chest');
     chest?.computeWorldMatrix(true);
     const at = chest?.getAbsolutePosition().clone() ?? V(0, y + 1.4, 0);
     // close behind him, as aSEQ11 draws him: big, his back and the sword to us, a little left of the middle.
     // While rising: from a little below; out above the clouds: from a little above, the cloud sea below him
-    c.stage.shoot(at.add(V(0.5, mix(-0.9, 0.9, out), 2.9)), at.add(V(0.35, mix(0.1, 0.25, out), 0)), 0.85);
+    // (the pictures show all of him, crown to toes, in seven tenths of the picture's height)
+    c.stage.shoot(at.add(V(0.5, mix(-0.9, 0.9, out) - 0.35, 3.5)), at.add(V(0.3, mix(0.1, 0.25, out) - 0.45, 0)), 0.85);
     // the streaks rush down past him
     const st = c.stage.scene.getMaterialByName('streaks') as StandardMaterial | null;
     const tex = st?.emissiveTexture as Texture | null;

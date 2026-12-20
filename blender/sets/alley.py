@@ -197,7 +197,9 @@ def cone(E, top, radius, h):
     from sets import toonkit as T
     T.flat(E, 'shaft_lamp', '#ffd040', unlit=True, double=True)
     x, y, z = top
-    E.cyl((x, y, z), (x, y + 0.2, z - h), 0.12, 'shaft_lamp', r2=radius, segs=24, cap=False, solid=False)
+    # (round and smooth: the page fades it out towards its outline by its normals, see render/sets.ts)
+    E.cyl((x, y, z), (x, y + 0.2, z - h), 0.12, 'shaft_lamp', r2=radius, segs=64, cap=False, solid=False)
+    E.smooth('shaft_lamp', False)
 
 
 def car(E, c, rnd):

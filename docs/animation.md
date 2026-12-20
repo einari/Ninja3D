@@ -165,3 +165,13 @@ aANGRY's camera stands a quarter round to the front of the head, so the stripe a
 - The kid's head is `HEAD_K` 1.7 (was 2.4), legs and trunk a little longer.
 - The mutant has no hood: a low padded roll behind the neck, the vest thicker, and no neck (the head sits on
   the chest).
+
+### Sixth pass
+
+- **In the air (aSEQ11_NINJA)** is three clips, played as 1996 plays the pictures: `tuck` (pictures 0-2 over
+  and over for 4.3 s: drawn in on himself, one knee up, shooting up), `fall` (3-23 once: he opens his arms and
+  holds them out level, legs trailing), `tumble` (24-27 over and over: he turns right round twice a second).
+  Scarf and sash trail down behind him. He is lit in his full colours and the camera shows all of him.
+- The sash's flying end is half as wide.
+- The mutant's collar is only behind the neck (a quarter turn each side, tapering), and the vest is hollowed
+  out where the head is and where it goes when he thrusts it forward: it lay through his jaw.

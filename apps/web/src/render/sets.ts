@@ -1,7 +1,38 @@
-import { Constants, LoadAssetContainerAsync, Scene, TransformNode, Vector3, type AbstractMesh, type AssetContainer } from '@babylonjs/core';
+import { Constants, LoadAssetContainerAsync, Scene, ShaderMaterial, StandardMaterial, TransformNode, Vector3, type AbstractMesh, type AssetContainer } from '@babylonjs/core';
 import '@babylonjs/loaders/glTF';
 import { asset } from '../shared/asset.ts';
 import { toonMeshes } from './toon.ts';
+
+const CONE_VS = `
+precision highp float;
+attribute vec3 position;
+attribute vec3 normal;
+uniform mat4 world;
+uniform mat4 viewProjection;
+varying vec3 vP;
+varying vec3 vN;
+void main() {
+  vec4 p = world * vec4(position, 1.0);
+  vP = p.xyz;
+  vN = normalize(mat3(world) * normal);
+  gl_Position = viewProjection * p;
+}`;
+
+// span: top (y), bottom (y), strength
+const CONE_FS = `
+precision highp float;
+uniform vec3 eye;
+uniform vec3 tint;
+uniform vec3 span;
+varying vec3 vP;
+varying vec3 vN;
+void main() {
+  float through = abs(dot(normalize(vN), normalize(eye - vP)));      // 0 at the outline, 1 looking straight through
+  float edge = smoothstep(0.0, 0.85, through);
+  float h = clamp((vP.y - span.y) / max(0.001, span.x - span.y), 0.0, 1.0);      // 0 at the ground, 1 at the lamp
+  float fall = smoothstep(0.0, 0.3, h) * mix(0.35, 1.0, h * h);
+  gl_FragColor = vec4(tint * edge * edge * fall * span.z, 1.0);
+}`;
 
 /** What Blender writes next to a set's GLB: named points (in game metres) and its lamps. */
 export interface SetJson {
@@ -44,6 +75,25 @@ export class Sets {
         mat.alpha = /lamp/.test(mat.name) ? 0.12 : 0.22;
         mat.alphaMode = Constants.ALPHA_ADD;
         m.isPickable = false;
+        // (a material from a glTF file is marked opaque, and then its alpha is not used at all: the cone was a
+        // solid yellow hat)
+        if (/lamp/.test(mat.name)) (mat as StandardMaterial).transparencyMode = 2;
+        // A lamp's cone has no skin: it is light in the air, brightest where we look through the most of it,
+        // fading to nothing at its outline and thinning out towards the ground. Its own small shader.
+        if (/lamp/.test(mat.name) && mat instanceof StandardMaterial) {
+          m.computeWorldMatrix(true);
+          const bb = m.getBoundingInfo().boundingBox;
+          const cone = new ShaderMaterial(`cone:${m.name}`, this.scene, { vertexSource: CONE_VS, fragmentSource: CONE_FS }, {
+            attributes: ['position', 'normal'], uniforms: ['world', 'viewProjection', 'eye', 'tint', 'span'], needAlphaBlending: true });
+          cone.setColor3('tint', mat.emissiveColor);
+          cone.setVector3('span', new Vector3(bb.maximumWorld.y, bb.minimumWorld.y, 0.5));
+          cone.alphaMode = Constants.ALPHA_ADD;
+          cone.backFaceCulling = false;
+          cone.disableDepthWrite = true;
+          cone.metadata = { noGlow: true };
+          cone.onBindObservable.add(() => cone.setVector3('eye', this.scene.activeCamera?.globalPosition ?? Vector3.Zero()));
+          m.material = cone;
+        }
       }
     }
     // fog banks and the farthest ruins are painted pale already: the scene's fog would darken them twice

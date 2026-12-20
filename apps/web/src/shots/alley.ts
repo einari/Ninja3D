@@ -18,10 +18,23 @@ function alley(c: Ctx, extra: Partial<Parameters<Ctx['stage']['look']>[0]> = {},
   c.sets.use('alley', ...only);
   c.stage.look({ ...NIGHT, ...extra });
   const lamp = c.sets.mark('alley', 'door_lamp', [0, 3.08, -7.35]);
+  // The door lamp is a real lamp throwing a cone: full inside, falling off softly to nothing at its edge, so
+  // the pool on the ground and the light on whoever stands in it have no hard rim. A little of it goes
+  // round as well (the point light), on the wall and the door.
   c.stage.lamp.position.copyFrom(lamp);
   c.stage.lamp.diffuse.set(1, 0.78, 0.3);
-  c.stage.lamp.intensity = 12;
+  c.stage.lamp.intensity = 3;
   c.stage.lamp.range = 4.5;
+  const spot = c.stage.spot;
+  spot.position.copyFrom(lamp);
+  spot.direction.set(0, -1, 0.07).normalize();
+  spot.angle = 1.5;            // the whole cone, out to where the light is gone
+  spot.innerAngle = 0.75;      // the part of it at full strength
+  spot.exponent = 1.2;
+  spot.diffuse.set(1, 0.8, 0.34);
+  spot.specular.set(0, 0, 0);
+  spot.intensity = 26;
+  spot.range = 9;
 }
 
 /** One of the cameras of the paintings, by its name in the set. */
@@ -279,6 +292,7 @@ const fight: Shot = {
         // full colour against it)
         alley(c, { cast: [1.2, 1.2, 1.3], castAdd: [0.03, 0.045, 0.09], bloom: 0.1 });
         c.stage.lamp.intensity = 1.2;
+        c.stage.spot.intensity = 3;
         // (the four pictures change at 0.3, 0.8 and 1.6 s of the scene's 1.9: the clip's keys are set to that)
         c.mutant.pose('stance', clamp(c.ticks / 57.1 / 1.9), c.dt);
         c.ninja.show(false);

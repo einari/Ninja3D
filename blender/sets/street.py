@@ -33,6 +33,22 @@ FRONT = 10.0      # the tenement's front wall (with the neon) is at y = FRONT, i
 CORNER = 2.5
 
 
+def smooth01(a, b, x):
+    t = min(1.0, max(0.0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+
+def ground(x, y):
+    """Height of the street's ground. The bar stands on the top of a hill: to the left and beyond, the ground falls
+    six metres into a hollow, with a second, lower hill in it 20 m off. Read from aSEQ3_CHASE: the kid comes down
+    the far ground a speck, the mutant shows whole on the far hill, both are gone in the hollow, and they come up
+    over the edge of the near hill head first. (The same function is in apps/web/src/shots/city.ts.)"""
+    t = -(x + 0.8) * 0.92 + (y - 6.3) * 0.39          # metres beyond the edge of the hill top
+    h = -6.0 * smooth01(0.0, 5.0, t)
+    h += 4.6 * math.exp(-((x + 8.5) ** 2 + (y - 20.5) ** 2) / (2 * 3.4 ** 2)) * smooth01(3.0, 7.0, t)
+    return h
+
+
 def materials(E):
     # The colours are the paintings', counted (gSEQ3_LAYER1: the tenement #000b1b and #00000b, its lit foot
     # #372f4b and #2f2343, the mounds #27132f; LAYER2: one navy #000b2f with #001337 on its edges; LAYER3: the sky
@@ -81,21 +97,29 @@ def build(E):
     T.sky_dome(E, 'sky', [(0.0, '#416f91'), (0.12, '#35658a'), (1.0, '#2f5d84')], radius=3000)     # shows as #071f43: one flat navy, as painted
 
     # --- the ground: the road up the middle, cobbles, the mounds in front
-    E.quad([(-40, -10, 0), (40, -10, 0), (40, 200, 0), (-40, 200, 0)], 'road', uv='box')
+    xs = [-70 + 1.5 * i for i in range(75)]
+    ys = [-10 + 1.5 * i for i in range(35)] + [46 + 6 * i for i in range(27)]
+    for i in range(len(xs) - 1):
+        for j in range(len(ys) - 1):
+            x0, x1, y0, y1 = xs[i], xs[i + 1], ys[j], ys[j + 1]
+            E.quad([(x0, y0, ground(x0, y0)), (x1, y0, ground(x1, y0)), (x1, y1, ground(x1, y1)), (x0, y1, ground(x0, y1))], 'road', uv='box')
     for k in range(60):
         x, y = rnd.uniform(-9, 9), rnd.uniform(-1, 9)
         if abs(x - 2.2) < 1.8 and y > 7:
             continue
         s = rnd.uniform(0.5, 1.6) * (1.4 if y < 3 else 1.0)
-        B.boulder(E, (x, y, -0.25), (s * 1.4, s, s * 0.32), 'cobble', rnd, n=12)
+        B.boulder(E, (x, y, ground(x, y) - 0.25), (s * 1.4, s, s * 0.32), 'cobble', rnd, n=12)
     # the pool of the lamp's light round its foot
-    pool = []
-    for i in range(24):
-        a = 2 * math.pi * i / 24
-        pool.append((1.2 + 4.6 * math.cos(a), 8.6 + 2.2 * math.sin(a), 0.03))        # wide: half the street is in it
+    # (it lies on the ground: over the edge of the hill it follows the slope down)
     bm = bmesh.new()
-    vs = [bm.verts.new(p) for p in pool]
-    bm.faces.new(vs)
+    c = 0.5
+    for i in range(-10, 10):
+        for j in range(-5, 5):
+            x0, y0 = 1.2 + i * c, 8.6 + j * c
+            if ((x0 + c / 2 - 1.2) / 4.6) ** 2 + ((y0 + c / 2 - 8.6) / 2.2) ** 2 > 1:
+                continue
+            bm.faces.new([bm.verts.new((x, y, ground(x, y) + 0.04)) for x, y in ((x0, y0), (x0 + c, y0), (x0 + c, y0 + c), (x0, y0 + c))])
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.001)
     T.obj(E, 'pool', bm, 'pool', smooth=False)
 
     tenement(E, rnd)
@@ -277,7 +301,7 @@ def overpass(E, rnd):
     y = 14.0
     E.box((-6.0, y, 10.3), (16.0, 3.2, 1.4), 'concrete')
     E.box((-6.0, y - 1.7, 11.2), (16.0, 0.3, 0.5), 'concrete')
-    E.cyl((-13.0, y, 0), (-13.0, y, 10.0), 1.5, 'concrete', r2=1.2, segs=16)
+    E.cyl((-13.0, y, -6.5), (-13.0, y, 10.0), 1.5, 'concrete', r2=1.2, segs=16)
     E.box((-13.0, y, 9.7), (3.6, 3.4, 0.8), 'concrete')
     # the right end, broken, rests on the ruin behind the tenement
     E.box((2.6, y + 1.0, 10.0), (2.0, 2.6, 1.0), 'concrete', rot=(0, 8, 0))
@@ -297,14 +321,16 @@ def overpass(E, rnd):
 
 def middle(E, rnd):
     """The street beyond: a lamp, the wrecked red car, rubble; the ruined block behind the overpass."""
-    lamp(E, (-4.6, 26.0, 0), 6.3)
-    lamp(E, (-1.0, 34.0, 0), 5.0)
-    lamp(E, (1.5, 30.0, 0), 4.0)
-    car(E, (-6.6, 22.5, 0))
+    # (all of it down in the hollow, on the ground as it lies there; the lamps tall enough to stand up out of it)
+    lamp(E, (-4.6, 26.0, ground(-4.6, 26.0)), 6.3 + 5.0)
+    lamp(E, (-1.0, 34.0, ground(-1.0, 34.0)), 5.0 + 5.0)
+    lamp(E, (1.5, 30.0, ground(1.5, 30.0)), 4.0 + 5.0)
+    car(E, (-8.2, 20.0, ground(-8.2, 20.0)))             # the wreck lies on the far hill
     for k in range(20):
-        B.boulder(E, (rnd.uniform(-10, 4), rnd.uniform(18, 34), -0.1), (rnd.uniform(0.4, 1.2),) * 2 + (0.4,), 'concrete', rnd, n=10)
+        bx, by = rnd.uniform(-10, 4), rnd.uniform(18, 34)
+        B.boulder(E, (bx, by, ground(bx, by) - 0.1), (rnd.uniform(0.4, 1.2),) * 2 + (0.4,), 'concrete', rnd, n=10)
     # the ruined block on the left, behind the overpass (LAYER2): broken floors, an empty frame, a dish on top
-    E.box((-18.0, 18.0, 9.0), (10.0, 6.0, 18.0), 'ruin')
+    E.box((-18.0, 18.0, 5.5), (10.0, 6.0, 25.0), 'ruin')
     E.box((-14.5, 17.0, 19.0), (3.0, 4.0, 3.0), 'ruin')
     dish(E, (-17.0, 15.5, 20.5), 1.4)
     for fl in range(5):
@@ -336,7 +362,7 @@ def ruins(E, rnd):
     distance, gantries between them; moonlight falls through the clouds in shafts from the upper left."""
     # LAYER3: far off and low, a skyline of works and chimneys in the haze, paler with distance; over it a great
     # plume of lit cloud, a mountain of it, brightest at its heart; a pale flat ground from there to the street
-    E.quad([(-400, 36, 0.05), (400, 36, 0.05), (400, 700, 0.05), (-400, 700, 0.05)], 'haze_ground')
+    E.quad([(-400, 60, -5.9), (400, 60, -5.9), (400, 700, -5.9), (-400, 700, -5.9)], 'haze_ground')
     for k in range(70):
         y = rnd.uniform(170, 330)
         x = rnd.uniform(-170, 120)

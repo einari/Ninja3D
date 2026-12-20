@@ -101,8 +101,15 @@ def build_mesh(s, ar, log=print):
     nk = np.array(s.head('neck'))
     # No hood and no high collar: in every picture the vest lies over the shoulders as a yoke and its collar is a
     # low padded roll round the back of the neck, ending at the front in two short points beside the jaw.
-    ring = [(0.2 * math.sin(a), 0.03 + 0.17 * math.cos(a), 0.035 + 0.05 * abs(math.sin(a / 2)) ** 3) for a in np.linspace(-2.5, 2.5, 13)]
-    F.add(Path([tuple(nk + q) for q in ring], [0.03 + 0.022 * math.cos(a / 2) for a in np.linspace(-2.5, 2.5, 13)]), 0.03)
+    # (only behind the neck, a quarter turn to each side, tapering out: round to the front it lay through his
+    # jaw whenever the head came forward or turned)
+    AR = np.linspace(-1.15, 1.15, 11)
+    ring = [(0.21 * math.sin(a), 0.1 + 0.15 * math.cos(a), 0.03) for a in AR]
+    F.add(Path([tuple(nk + q) for q in ring], [0.012 + 0.034 * math.cos(a / 1.15 * 1.4) ** 2 for a in AR]), 0.03)
+    # and the vest keeps clear of the head: a hollow round where the head is and where it goes when he thrusts
+    # it forward and down
+    F.cut(Cone(tuple(nk + (0, 0.02, 0.02)), tuple(nk + (0, -0.3, -0.1)), 0.2, 0.22), 0.03)
+    F.cut(Ell(tuple(nk + (0, -0.02, 0.14)), (0.19, 0.2, 0.2)), 0.03)
     F.d -= (0.006 * G.ridge(cz * 30 + 2 * np.sin(np.arctan2(cx, cy) * 3), 1.5)).astype(np.float32)
 
     def vest_weights(Pv, Q, skin):

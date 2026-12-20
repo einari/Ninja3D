@@ -250,7 +250,7 @@ def build_mesh(s, ar, log=print):
         if i < 2:
             out[f'sash{i + 2}'] = f
         return out
-    L.lock(bez(ks, s.head('sash2') + V(0, -0.02, 0), s.head('sash3') + V(0, -0.02, 0), s.tail('sash3'), 14), 0.11, 0.003, V(0, -1, 0.1),
+    L.lock(bez(ks, s.head('sash2') + V(0, -0.02, 0), s.head('sash3') + V(0, -0.02, 0), s.tail('sash3'), 14), 0.055, 0.003, V(0, -1, 0.1),
            ws, profile=lambda t: 0.7 + 0.5 * t if t < 0.88 else 1.14 * (1 - (t - 0.88) * 6), seed=7)
     # (one end, not two lying through each other: it showed as a ribbon with teeth)
     tails = L.object('Ninja_tails', rm)
@@ -447,13 +447,32 @@ def anims(s):
                                             (0.53, M(SHOT, P(loc=(0, 0, 2.6)))), (0.6, GONE, 'stop'), (1.0, GONE)),
         title='Leaps', events=[(0.45, 'jump')], wind=(0, 0, -30), floor=False, blend=0.05)
 
-    # --- falling through the clouds, arms spread (aSEQ11_NINJA, 30 pictures)
-    SPREAD = M(P(loc=(0, 0, 0), hips=(-10, 0, 0), spine=(-8, 0, 0), chest=(-10, 0, 0), head=(-20, 0, 0),
-                 ikL=(0.18, 0.06, 0.12, 40, 10), ikR=(0.04, -0.12, 0.3, 20, 10)),
-               H(L=(0.9, -0.1, 0.2), R=(0.92, 0.0, 0.1)), G.OPEN)
-    add('fall', 'aSEQ11_NINJA', 1.6, layer(lambda t: SPREAD, lambda t: P(hips=(0, 3 * math.sin(TAU * t), 0), chest=(2 * math.sin(TAU * t * 2), 0, 0),
-                                                                       **{'forearm.L': (-6 * math.sin(TAU * t), 0, 0)})),
-        loop=True, title='Falls', wind=(0, 0, 34), floor=False)
+    # --- in the air (aSEQ11_NINJA, 30 pictures), as 1996 plays them: pictures 0-2 over and over for four seconds
+    # while he shoots up (upright, drawn in on himself: one fist at his chest, the other hand out beside it, one
+    # knee bent with the foot at the other knee, head bowed); 3-9 he opens out; 10-23 arms straight out level,
+    # the body tilted, the legs trailing together; 24-27, then over and over: he tumbles, turning right round.
+    # Everything loose trails down behind him: he is going up.
+    TUCK = M(P(loc=(0, 0, 0), hips=(4, 0, 0), spine=(6, 0, 0), chest=(8, 0, 0), head=(20, 0, 0),
+               ikL=(-0.03, -0.16, 0.5, 30, -20), ikR=(0.0, 0.06, 0.0, 44, 0), kneeL=(1, -0.5, 0)),
+             H(L=(0.34, -0.36, -0.2), R=(-0.16, -0.4, -0.22)), P(elbowL=(1, 0.3, -0.6), elbowR=(1, 0.4, -0.5)),
+             G.fingers('L', (10, 14, 8), (0, 8, 8)), G.fingers('R', (70, 80, 60), (30, 0, 0)))
+    SPREAD = M(P(loc=(0, 0, 0), hips=(-8, 16, 0), spine=(-6, 4, 0), chest=(-8, 0, 0), head=(-10, -10, 0),
+                 ikL=(-0.02, 0.1, 0.03, 36, 6), ikR=(0.0, 0.02, 0.1, 30, 6)),
+               H(L=(0.98, -0.06, 0.12), R=(0.98, -0.04, 0.04)), G.OPEN)
+    updraft = lambda t: (-9 + 5 * math.sin(TAU * t * 3), 4, -34 - 8 * math.sin(TAU * t * 5))      # noqa: E731
+    flutter = lambda n: (lambda t: P(hips=(0, 2 * math.sin(TAU * t * n), 0), chest=(1.5 * math.sin(TAU * t * 2 * n), 0, 0),  # noqa: E731
+                                     **{'forearm.L': (-4 * math.sin(TAU * t * n), 0, 0)}))
+    add('tuck', 'aSEQ11_NINJA', 0.9, layer(lambda t: TUCK, flutter(1)), loop=True, title='Shoots up', wind=updraft, floor=False)
+    add('fall', 'aSEQ11_NINJA', 2.5, layer(spline((0, TUCK), (0.3, SPREAD), (1.0, SPREAD)), flutter(2)),
+        title='Opens his arms', wind=updraft, floor=False, blend=0.08)
+    CURL = M(P(loc=(0, 0, 0), hips=(34, 0, 0), spine=(22, 0, 0), chest=(20, 0, 0), head=(24, 0, 0),
+               ikL=(0.04, -0.3, 0.5, 20, 0), ikR=(0.04, -0.16, 0.34, 26, 0)),
+             H(L=(0.36, -0.5, 0.1), R=(0.3, -0.52, -0.12)), G.OPEN)
+    FLAIL = M(P(loc=(0, 0, 0), hips=(-10, 10, 0), spine=(-8, 0, 0), chest=(-10, 0, 0), head=(-8, 0, 0),
+                ikL=(0.1, 0.3, 0.22, 44, 8), ikR=(0.08, -0.26, 0.3, 10, 8)),
+              H(L=(0.84, -0.1, 0.5), R=(0.94, -0.02, -0.06)), G.OPEN)
+    add('tumble', 'aSEQ11_NINJA', 0.5, spline((0, FLAIL), (0.5, CURL), (1.0, FLAIL), loop=True), loop=True, title='Tumbles',
+        wind=lambda t: (0, 0, 30), floor=False, blend=0.08)
 
     # --- landing (aSEQ12_NINJA, 35 pictures), read picture by picture at four times their size:
     #   0-6    he is above the picture, only his shadow grows on the ground

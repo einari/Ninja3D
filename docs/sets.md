@@ -84,3 +84,16 @@ the lamps', and a dull `specularIntensity` keeps old render from looking wet.
 - **Neon**: besides the bad length, the whole sign drops to gSEQ3_NEON1 (tubes dull red, wall dim) for a
   moment every six seconds: 1996 has exactly those two pictures of it.
 - **Alley**: walls, ground, dressed stone and fence in the colours counted in gSEQ4/6/8/9.
+
+## Sixth pass
+
+- **The street has two hills.** The bar stands on the top of one; to the left and beyond, the ground falls
+  six metres into a hollow with a second, lower hill 20 m off (the wreck lies on it). `ground(x, y)` in
+  `blender/sets/street.py` and `streetGround` in `shots/city.ts` are the same function: the set is built on it
+  and the kid and the mutant run on it, so the near hill hides them in the hollow and they come up over its
+  edge head first, as aSEQ3_CHASE draws it. Nothing else hides them.
+- **The alley's door lamp is a real spot light** (`Stage.spot`): full inside a 43 degree cone, falling off
+  softly to nothing at 86, so the pool on the ground has no rim. The cone of light in the air is its own small
+  shader (`render/sets.ts`): brightest where one looks through the most of it, nothing at its outline,
+  thinning towards the ground. (A material from a glTF file is marked opaque and ignores its alpha: that is
+  why the cone was a solid yellow hat before.)
