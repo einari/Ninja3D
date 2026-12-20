@@ -89,3 +89,9 @@ to show), the running demo is searched for the moment each picture is first on s
 the 1996 monitor at those moments, cropped to the box every picture of the sprite covers; bottom row: the 3D
 picture at the same moments, the same crop. Pose, body, timing and place read off column by column, as CORE
 3D compares its clips to the sprite sheets of DiMaga.
+
+## The pictures of 1996, playing
+
+The viewer plays the pictures a clip is modelled on, ten a second, beside the clip. The strips are made by
+`uv run -q --with pillow python tools/raw/strips.py` into `assets/strips/` (one grid per group and
+`index.json`).

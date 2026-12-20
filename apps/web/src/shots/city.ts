@@ -165,7 +165,7 @@ const tower: Shot = {
   scenes: ['tower'],
   update(c) {
     c.sets.use('tower');
-    c.stage.look({ sky: '#141232', fog: 0.008, fogColor: '#4a4880', key: [-0.3, -0.5, -0.8], keyColor: '#9a9aff', keyPower: 1.4, rimColor: '#c0c8ff', rimPower: 2.8,
+    c.stage.look({ sky: '#141232', fog: 0.011, fogColor: '#4a4880', key: [-0.3, -0.5, -0.8], keyColor: '#9a9aff', keyPower: 1.4, rimColor: '#c0c8ff', rimPower: 2.8,
       ambient: '#3a3870', ambientPower: 0.8, bloom: 0.4, grain: 0, ...PURPLE });
     const row = drawOf(c.frame, 147)?.y ?? 532;
     // rows of the 800-row picture: the centre of the screen is row + 128; he is 2.09 m from sole to crown
@@ -179,6 +179,9 @@ const tower: Shot = {
     // picture, the head turned away to the left (aSEQ7_HEAD)
     const a = 0.5;
     c.stage.shoot(V(at.x + Math.sin(a) * 2.3, h - 0.05, at.z + Math.cos(a) * 2.3), V(at.x, h, at.z), 0.374);
+    // gSEQ7_BACK: the town stands in mist, as the ruins at the end do: banks of it between the rows of houses,
+    // drifting, the far rows pale in it
+    c.fx.fogBank.show(V(at.x - 10, -4, at.z - 52), c.m.time / 1000, 0.8, true, 1.0);
   },
 };
 

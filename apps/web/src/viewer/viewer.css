@@ -9,7 +9,8 @@ li { cursor: pointer; padding: 2px 0; }
 li.on { color: #fff; }
 li small { opacity: 0.55; }
 figure { margin: 12px 0 0; }
-figure img { width: 100%; image-rendering: pixelated; background: #222; }
+figure img, figure canvas { width: 100%; image-rendering: pixelated; background: #222; }
+figure img { margin-top: 8px; opacity: 0.8; }
 figcaption { opacity: 0.5; font-size: 11px; }
 
 #panel a { color: #9ab0ff; }

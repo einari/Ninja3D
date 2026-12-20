@@ -29,6 +29,13 @@ export class Ink {
   /** Beyond this distance (metres) the lines fade out, so far cities do not turn to scribble */
   far = 40;
   color = Color3.FromHexString('#0a0612');
+  /**
+   * Shade 0..1: depth by light and shadow on everything in the picture, from the same depths and normals: corners
+   * and the feet of things darken (occlusion over half a metre), and a face is lighter or darker by which way
+   * it looks (tops and what faces the upper left lighter, undersides and the right darker). The sets are painted
+   * in flat tones; this is what tells a wall from the ground it stands on.
+   */
+  shade = 0.6;
 
   /**
    * The geometry buffer is the scene's, made before the motion blur's would be; the motion blur takes its velocities
@@ -43,7 +50,7 @@ export class Ink {
   /** Draw the lines after the camera's other effects. */
   attach(camera: Camera): void {
     const g = this.gbuffer;
-    this.post = new PostProcess('ink', 'ink', ['texel', 'inkColor', 'far', 'strength'], ['depthSampler', 'normalSampler'], 1.0, camera);
+    this.post = new PostProcess('ink', 'ink', ['texel', 'inkColor', 'far', 'strength', 'shade', 'reach'], ['depthSampler', 'normalSampler'], 1.0, camera);
     this.post.onApply = (e) => {
       // (the indices move when the motion blur adds its velocities)
       const t = g.getGBuffer().textures;
@@ -54,6 +61,10 @@ export class Ink {
       e.setColor3('inkColor', this.color);
       e.setFloat('far', this.far);
       e.setFloat('strength', this.strength);
+      e.setFloat('shade', this.shade);
+      // half a metre at one metre off, in the picture's own measure (uv)
+      const p = camera.getProjectionMatrix().m;
+      e.setFloat2('reach', 0.25 * Math.abs(p[0]!) * 0.5, 0.25 * Math.abs(p[5]!) * 0.5);
     };
   }
 
@@ -78,6 +89,8 @@ uniform sampler2D normalSampler;
 uniform vec2 texel;
 uniform vec3 inkColor;
 uniform float far;
+uniform float shade;
+uniform vec2 reach;
 uniform float strength;
 
 // inverse depth is linear across a flat surface on the screen: its second difference is zero on a plane and
@@ -112,6 +125,27 @@ void main(void) {
     k = max(k, 1.0 - dot(n0, texture2D(normalSampler, vUV - dy).xyz));
     k = max(k, 1.0 - dot(n0, texture2D(normalSampler, vUV + dy).xyz));
     crease = 0.6 * smoothstep(0.3, 0.55, k);
+  }
+  // depth by shade (see Ink.shade): occlusion from how the surface bends towards us round this point - on a flat
+  // plane 1/z runs straight across the picture, so two opposite neighbours average to the middle; where they are
+  // nearer than that the point lies in a hollow
+  if (shade > 0.0 && z0 > 0.0) {
+    float occ = 0.0;
+    for (int i = 0; i < 6; i++) {
+      float an = 0.5236 * float(i) + 0.3;
+      for (int r = 1; r <= 2; r++) {
+        vec2 o = vec2(cos(an), sin(an)) * reach * (0.5 * float(r)) / z0;
+        float za = depth(vUV + o), zb = depth(vUV - o);
+        // (something far in front is not a hollow: a person before a wall throws no halo on it)
+        if (za <= 0.0 || zb <= 0.0 || z0 - za > 0.9 || z0 - zb > 0.9) continue;
+        occ += clamp((1.0 / za + 1.0 / zb - 2.0 * w0) / w0 * 6.0, 0.0, 1.0);
+      }
+    }
+    occ = clamp(occ / 7.0, 0.0, 1.0);
+    float form = 0.16 * n0.y - 0.09 * n0.x;
+    float k = (1.0 - 0.6 * shade * occ) * (1.0 + shade * form);
+    k = mix(1.0, k, smoothstep(160.0, 60.0, z0));
+    c.rgb *= k;
   }
   float a = max(outline, crease) * strength * smoothstep(far, far * 0.55, zn);
   // the lines of 1996 are not black: each is a darker tone of the colour it borders (the olive of the mutant's

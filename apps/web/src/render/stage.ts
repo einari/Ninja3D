@@ -57,6 +57,8 @@ export interface Look {
   ink?: number;
   /** Beyond this distance (metres) nothing is inked: 40 by default */
   inkFar?: number;
+  /** Depth by shade over the whole picture (render/ink.ts `shade`), 0.6 by default; 0 for flat cards */
+  shade?: number;
   /**
    * The people's colours times this (they are cels with colours of their own, render/toon.ts): the purple-black
    * the ninja is drawn in against the storm and the charged blue, where the alley's pictures have him navy.
@@ -219,6 +221,7 @@ export class Stage {
     if (this.ink) {
       this.ink.strength = o.ink ?? 1;
       this.ink.far = o.inkFar ?? 40;
+      this.ink.shade = o.shade ?? 0.6;
     }
     Toon.tint.set(...(o.cast ?? [1, 1, 1]));
     Toon.add.set(...(o.castAdd ?? [0, 0, 0]));

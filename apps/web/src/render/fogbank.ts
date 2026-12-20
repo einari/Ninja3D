@@ -45,10 +45,13 @@ export class FogBank {
   }
 
   /** Show the bank with its back card at `at` (its foot on the ground), drifted to time `t` seconds. */
-  show(at: Vector3 | null, t = 0, opacity = 1): void {
+  show(at: Vector3 | null, t = 0, opacity = 1, turned = false, scale = 1): void {
     this.root.setEnabled(at !== null);
     if (!at) return;
     this.root.position.copyFrom(at);
+    // (`turned`: for a camera that looks the other way, towards -z; `scale`: a bigger bank, further off)
+    this.root.rotation.y = turned ? Math.PI : 0;
+    this.root.scaling.setAll(scale);
     for (const l of this.layers) {
       l.tex.uOffset = (t * l.speed) / 170;
       l.mesh.visibility = opacity;

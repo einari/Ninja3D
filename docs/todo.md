@@ -4,6 +4,11 @@ What is still off against the pictures of 1996, as asked for. Ticked when done a
 
 ## Asked for, open
 
+- [ ] The ninja's tumble in the air (aSEQ11, pictures 24-27): in 1996 he wheels his arms round; ours is wrong.
+- [ ] Sets: the shade is a first step (occlusion and form over the whole picture); the street's far city and
+      hollow still read flat.
+- [ ] Kid's hair: tufts in one piece now; sweep them further back as drawn. His eyelids need his skin's colour
+      checked on the page.
 - [ ] Frame by frame over every clip for pose and timing: sword draw (gSEQ18), guard, walk; mutant run, reach,
       loom; kid run.
 - [ ] Ninja coming on (aSEQ14/16): he is still drawn darker and slimmer than the pictures (the lit tone of the
@@ -35,3 +40,9 @@ What is still off against the pictures of 1996, as asked for. Ticked when done a
 - [x] End: the ninja walks into the fog at a walk; the kid dead on his back, feet to us, eyes shut, still.
 - [x] Cars (`blender/sets/cars.py`): saloon, patrol car, van; the car park under the tower, the wreck on the
       street's far hill, the patrol wreck by the alley.
+- [x] Mutant startled (aANGRY): scowl, head jerks up, glare, by the clock from a camera that stands still (it
+      used to follow the head and so showed none of it). The shelf between his legs is gone.
+- [x] The bar's house goes down into the hill; mist between the houses behind the tower shot.
+- [x] Depth by shade (`Ink.shade`, `Look.shade`).
+- [x] Credits: the whole page shows (the last line of the last page was off the picture).
+- [x] Viewer: the pictures of 1996 play beside the clip (`tools/raw/strips.py`, `assets/strips`).

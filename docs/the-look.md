@@ -117,3 +117,11 @@ The big dark shapes of the sets are unlit and painted with it, from colours coun
 street's tenement, overpass, ruins, road and sky (gSEQ3), the wasteland's plain, roads and city (gSEQ1), the
 alley's far city (gSEQ9). A silhouette of 1996 is one flat tone whatever light is near it; lit, they came out
 near black or took the lamp's colour. `T.painted(..., unlit=True)` and `T.flat(..., unlit=True)`.
+
+## Depth by shade
+
+The sets are painted in flat tones, which left walls and ground as one. The ink pass (`render/ink.ts`) now
+also shades the whole picture from the same depths and normals: occlusion (a point is in a hollow where its
+opposite neighbours' 1/z average nearer than its own - on a flat plane 1/z is straight across the picture, so
+floors seen at a slant stay clean) and form (a face is lighter or darker by which way it looks). `Look.shade`
+sets it per shot, 0.6 by default.

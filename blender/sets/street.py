@@ -166,6 +166,14 @@ def tenement(E, rnd):
     E.box((x0 + r / 2, (y0 + r + y1) / 2, G / 2), (r, y1 - y0 - r, G), 'pink_wall')
     E.cyl((x0 + r, y0 + r, 0), (x0 + r, y0 + r, G), r, 'pink_wall', segs=24)
     E.box(((x0 + x1) / 2, y0 - 0.15, G + 0.1), (x1 - x0 + 0.3, 0.6, 0.3), 'concrete')        # a ledge
+    # The house stands on the hill top, and the hill falls away along its side: it goes on down into the ground
+    # as a footing of the same wall, to below the hollow. (It stopped at the level of its door and hung in the
+    # air over the slope.)
+    D = 8.0
+    E.box(((x0 + r + x1) / 2, (y0 + y1) / 2, -D / 2), (x1 - x0 - r, y1 - y0, D), 'pink_wall')
+    E.box((x0 + r / 2, (y0 + r + y1) / 2, -D / 2), (r, y1 - y0 - r, D), 'pink_wall')
+    E.cyl((x0 + r, y0 + r, -D), (x0 + r, y0 + r, 0), r, 'pink_wall', segs=24)
+    E.box((x0 - 0.1, (y0 + r + y1) / 2, 0.0), (0.25, y1 - y0 - r, 0.5), 'concrete')          # a course where the floor is
     E.box(((x0 + x1) / 2, y0 - 0.05, 0.35), (x1 - x0, 0.3, 0.7), 'concrete')                 # the plinth
     # the door of the bar (gSEQ3_NEON1/2): a lift door. A heavy metal frame with rounded shoulders stands out
     # of the wall; in it two sliding leaves that meet at a seam down the middle, a rail across each, a small

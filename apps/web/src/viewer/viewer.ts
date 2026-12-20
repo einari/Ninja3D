@@ -118,7 +118,39 @@ function play(name: string, src: string, li: HTMLElement): void {
   clip = name;
   t = 0;
   for (const el of clips.children) el.classList.toggle('on', el === li);
-  source.src = asset(`sheets/${src.split('/')[1]}.png`);
+  const group = src.split('/')[1]!;
+  source.src = asset(`sheets/${group}.png`);
+  filmOf(group);
+}
+
+// The pictures of 1996 the clip is modelled on, played as 1996 played them (ten a second), beside the clip:
+// a film strip per group (tools/raw/strips.py).
+const film = document.getElementById('film') as HTMLCanvasElement;
+const filmCap = document.getElementById('filmcap') as HTMLElement;
+const filmCtx = film.getContext('2d')!;
+const strip = new Image();
+let strips: Record<string, { frames: number; cols: number; w: number; h: number }> | undefined;
+let reel: { frames: number; cols: number; w: number; h: number } | undefined;
+let reelName = '';
+void fetch(asset('strips/index.json')).then((r) => r.json()).then((j) => {
+  strips = j as typeof strips;
+  if (reelName) filmOf(reelName);
+});
+function filmOf(group: string): void {
+  reelName = group;
+  reel = strips?.[group];
+  film.hidden = !reel;
+  if (!reel) return;
+  film.width = reel.w;
+  film.height = reel.h;
+  strip.src = asset(`strips/${group}.png`);
+}
+function filmFrame(seconds: number): void {
+  if (!reel || !strip.complete || !strip.naturalWidth) return;
+  const k = Math.floor(seconds * 10) % reel.frames;
+  filmCtx.clearRect(0, 0, reel.w, reel.h);
+  filmCtx.drawImage(strip, (k % reel.cols) * reel.w, Math.floor(k / reel.cols) * reel.h, reel.w, reel.h, 0, 0, reel.w, reel.h);
+  filmCap.textContent = `1996 · ${reelName} · picture ${k + 1} of ${reel.frames}`;
 }
 
 for (const id of ['ninja', 'kid', 'mutant']) who.add(new Option(id, id));
@@ -147,6 +179,7 @@ let fixed = false;
 engine.runRenderLoop(() => {
   const dt = engine.getDeltaTime() / 1000;
   t += dt;
+  filmFrame(t);
   if (frozen !== undefined && actor) {
     actor.pose(clip, frozen, 1);
     if (hView && views[hView] && !fixed) {
