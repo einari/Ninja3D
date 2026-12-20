@@ -11,7 +11,7 @@ of the shirt, his size next to the mutant.
 import math
 
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 from core3d import figure as G
 from core3d import sean_sculpt as SS
@@ -38,7 +38,7 @@ C = dict(skin='#ecaa74', dark='#b78841', hi='#ffd19b', red='#ecaa74', lip='#ecaa
          shoe='#9e6000', shoe_d='#740000', shoe_hi='#aa6c10', sole='#740000', sole_d='#500000')
 # A cartoon boy, as drawn: the head nearly as wide as his shoulders, big round eyes, a button nose
 # (measured on aSEQ3_CHASE and aSEQ5_MKID: the head with its hair is 45 percent of his height, the legs short)
-HEAD_K = 1.7             # (was 2.4: a head half his height; asked for a more normal boy)
+HEAD_K = 1.9        # (2.4 was half his height and was asked down to "normal"; 1.7 read too small against aSEQ5_MKID and the chase, where head and hair are nearly two fifths of him: between the two)
 FACE = G.Face(jaw=0.55, chin=0.5, brow=0.3, cheek=0.0, jowl=0.4, nose=0.55, nose_w=1.05, lips=0.3, lid=0.004, scowl=-1.2, neck=0.62, mouth_w=1.45)
 # the eyes are drawn on bulges of the face, big ovals, white with a blue iris (the eyeballs of the kit are too
 # small for a cartoon face)
@@ -57,6 +57,7 @@ def skeleton():
     # the eyelids hang on a bone of their own inside the head: at its rest size they are shut over the eyes; the
     # page keeps it shrunk to nothing (render/actors.ts) until a shot shuts his eyes (the end: he is dead)
     s.add('lids', Vector(hc) + Vector((0, -0.03, 0.008)) * HEAD_K, Vector(hc) + Vector((0, -0.06, 0.008)) * HEAD_K, 'head')
+    s.add('flame', Vector(hc) + Vector((0, 0.02, 0.08)) * HEAD_K, Vector(hc) + Vector((0, 0.02, 0.14)) * HEAD_K, 'head')
     k = hc + V(0, 0.05, 0.12)
     add_chain(s, 'quiff', 'head', [k, k + V(0, 0.07, 0.05), k + V(0, 0.15, 0.06)])
     return s
@@ -202,8 +203,43 @@ def build_mesh(s, ar, log=print):
                                                     mouth=('#04070e', '#141a2a'), tongue=('#3a0610', '#8a1a28')), rough=0.15)
     parts = [o for o in G.eyes_and_mouth(NAME, H, FACE, em, teeth='upper', tongue=True) if 'eye' not in o.name]
     parts += eyelids(H)
+    parts += flame(H)
     proxy = G.proxy_field(s, T, H, 0.8, 0.8, 0.72, 0.7)
     return G.build(NAME, ar, [head, scalp, shirt, hands, jeans, shoes], proxy, parts, log=log)
+
+
+def flame(H):
+    """His hair as the chase draws it (aSEQ3_CHASE, aSEQ4_CHASE - not the mop of aSEQ5): orange, #ff9f00, flying
+    back off his head in a flame of big pointed locks, one lock forward over the brow. A cap over the mop and
+    the locks on it, on the bone `flame`: the clips of the chase let it out, in the others it is shrunk to
+    nothing inside the mop."""
+    import bmesh
+    import bpy
+    from core3d import sculpt as K
+    bm = bmesh.new()
+    vs = bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=14, radius=1.0)['verts']
+    for v in vs:
+        v.co = Vector((v.co.x * 0.124, 0.014 + v.co.y * 0.137, 0.06 + v.co.z * 0.108))
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < 0.04 - 0.62 * max(0.0, v.co.y + 0.02) - 0.1 * abs(v.co.x)], context='VERTS')
+    # (a compact mass, no bigger than his face, its points all flying back and a little up; one lock over the brow)
+    for a_, b_, r_ in (((0.0, -0.02, 0.135), (0.0, 0.06, 0.212), 0.05), ((0.03, 0.04, 0.125), (0.045, 0.165, 0.195), 0.055),
+                       ((-0.03, 0.06, 0.105), (-0.045, 0.195, 0.15), 0.055), ((0.0, 0.09, 0.065), (0.0, 0.22, 0.09), 0.055),
+                       ((0.02, 0.1, 0.02), (0.03, 0.195, 0.0), 0.045), ((0.03, -0.1, 0.1), (0.05, -0.162, 0.132), 0.034)):
+        a_, b_ = Vector(a_), Vector(b_)
+        d = b_ - a_
+        M = Matrix.Translation((a_ + b_) / 2) @ Vector((0, 0, 1)).rotation_difference(d.normalized()).to_matrix().to_4x4()
+        bmesh.ops.create_cone(bm, cap_ends=False, segments=12, radius1=r_, radius2=0.002, depth=d.length, matrix=M)
+    for v in bm.verts:
+        v.co = Vector(H.out(np.array([v.co]))[0])
+    me = bpy.data.meshes.new(f'{NAME}_flame')
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(G.material('kid_flame', color='#ffbe00', rough=0.8))
+    ob = bpy.data.objects.new(f'{NAME}_flame', me)
+    bpy.context.scene.collection.objects.link(ob)
+    K.shade(ob)
+    K.set_weights(ob, {'flame': np.ones(len(me.vertices))})
+    return [ob]
 
 
 def eyelids(H):
@@ -247,7 +283,9 @@ def anims(s):
         # his eyes are open in every clip but the last: the eyelids' bone is shrunk to nothing inside the head
         # (keyed in every clip, shut ones too: a bone not keyed keeps what the clip before left on it)
         lids = 1.0 if name == 'lie' else 0.001
-        base = layer(base, lambda t: P(scale={'lids': lids}))
+        # (and his hair flies in a flame where he runs: the chase draws it so, the close picture a mop)
+        fl = 1.0 if name in ('run', 'hop', 'afraid') else 0.001
+        base = layer(base, lambda t: P(scale={'lids': lids, 'flame': fl}))
         a.append(Anim(name, f'kid/{src}', dur, base, loop, title, list(events), wind, blend, floor))
 
     # running for his life, leaning far forward, fists pumping (aSEQ3_CHASE, aSEQ4_CHASE)

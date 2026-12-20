@@ -34,6 +34,23 @@
       "duration": 0.617
     },
     {
+      "name": "lunge",
+      "title": "Lunges for the kid",
+      "source": "mutant/aSEQ3_CHASE",
+      "loop": true,
+      "events": [
+        {
+          "time": 0.0,
+          "name": "step"
+        },
+        {
+          "time": 0.5,
+          "name": "step"
+        }
+      ],
+      "duration": 0.617
+    },
+    {
       "name": "reach",
       "title": "Reaches for the kid",
       "source": "mutant/aSEQ5_MKID",

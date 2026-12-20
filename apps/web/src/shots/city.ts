@@ -182,11 +182,26 @@ const chase: Shot = {
     }
     // (85 rows tall at six metres, half as big again as he is; drawn turned a little towards us as he runs across)
     const near = smooth(0.48, 0.56, s);
-    if (kp) c.kid.show().place(kp.x, kp.y + up, kp.z, kp.yaw - 0.45 * near, mix(1.35, 1.45, near)).pose(up > 0.22 ? 'hop' : 'run', c.ticks / 57.1 / (up > 0.22 ? 0.6 : 0.42), c.dt);
+    // (picture 23 shows only his hair over the dark mounds in front; he is whole by 26: he comes up from 1.7 m
+    // under where our hill has him. And the leaps measured 0.8 m were measured on a boy drawn half as big again:
+    // against the pictures he flew 40 rows too high.)
+    const sink = -1.7 * (1 - smooth(22.6, 25.6, at));
+    up *= 0.3;
+    // (tucked up only in the first leap over the edge; after that he is off the ground in full stride, as drawn.
+    // Against the pictures: 110 rows tall, his feet 20 rows over the lamp's pool at the most.)
+    const tucked = up > 0.15 && at < 30;
+    if (kp) c.kid.show().place(kp.x, kp.y + up + sink, kp.z, kp.yaw - 0.45 * near, mix(1.35, 1.5, near)).pose(tucked ? 'hop' : 'run', c.ticks / 57.1 / (tucked ? 0.6 : 0.42), c.dt);
     // (the sprites of 1996 carry their shadows: a black oval on the ground under each of them)
     if (kp) c.kid.shadow(kp.y);
     const mp = follow(mutPath, s);
-    if (mp) c.mutant.show().place(mp.x, mp.y, mp.z, mp.yaw - 0.35 * smooth(0.66, 0.72, s), mix(1.3, 1.7, smooth(0.66, 0.74, s))).pose('run', c.ticks / 57.1 / 0.62, c.dt);
+    // (pictures 39-41: he lunges, bent double)
+    const lunge = at >= 38 && at < 40.5;
+    // (pictures 32-35: he comes up over the edge facing us, chest first, as the kid did - from 1.6 m under where
+    // our hill has him - and turns after the kid)
+    const rise = 1 - smooth(32, 34, at);
+    const towards = mp ? Math.atan2(-mp.x, -mp.z) : 0;
+    if (mp) c.mutant.show().place(mp.x, mp.y - (at > 30 ? 1.6 * rise : 0), mp.z, mix(mp.yaw - 0.35 * smooth(0.66, 0.72, s), towards, at > 30 ? smooth(0, 0.6, rise) : 0),
+      mix(1.3, 1.5, smooth(0.66, 0.74, s))).pose(lunge ? 'lunge' : 'run', c.ticks / 57.1 / 0.62, c.dt);
     if (mp) c.mutant.shadow(mp.y, 0.8);
   },
 };

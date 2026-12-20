@@ -300,6 +300,16 @@ def anims(s):
     add('run', 'aSEQ4_CHASE', 0.62, lambda t: M(lumber(t), grab(t), P(elbowL=(1, 0.2, -0.5), elbowR=(1, 0.2, -0.5)), G.CLAW, P(jaw=(14, 0, 0))),
         loop=True, title='Chases', events=[(0.0, 'step'), (0.5, 'step')])
 
+    # aSEQ3_CHASE 39-41: he lunges for the kid - bent double as he runs, the back a hump higher than his head,
+    # the helmet down between the shoulders, both gloves stretched out low in front of him, fingers spread
+    lope = run(P(chest=(8, 0, 0), head=(-18, 0, 0)), stride=1.3, lift=0.3, stance=0.4, bounce=0.06, drop=0.34, lean=48, twist=8,
+               reach=reach(s), pump=0.5, arm_out=0.18, width=0.06, toe_off=45, heel=-14)
+    # (the arms are told in the chest's own frame, and the chest lies level: forward in the street is up along it)
+    grasp = lambda t: H(L=(0.3, -0.42, 0.8 + 0.05 * math.sin(TAU * t)), R=(0.34, -0.6, 0.66 - 0.05 * math.sin(TAU * t)))    # noqa: E731
+    add('lunge', 'aSEQ3_CHASE', 0.62, lambda t: M(lope(t), P(spine=(12, 0, 0), chest=(14, 0, 0), head=(-50, 0, 0)), grasp(t),
+                                                 P(elbowL=(1, 0.2, -0.5), elbowR=(1, 0.2, -0.5)), G.CLAW, P(jaw=(14, 0, 0))),
+        loop=True, title='Lunges for the kid', events=[(0.0, 'step'), (0.5, 'step')])
+
     # reaching for the kid at the fence (aSEQ5_MKID): leaning in, the right arm out low, the gloved hand open
     REACH = M(LEGS, P(hips=(14, 0, 6), spine=(8, 0, 0), chest=(14, 0, 10), head=(-18, 0, 8)),
               H(R=(0.0, -0.9, -0.3), L=(0.3, -0.3, -0.72)), P(elbowR=(1, 0.3, -0.2)), G.CLAW)
