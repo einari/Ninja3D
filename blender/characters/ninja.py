@@ -44,7 +44,7 @@ C = dict(suit='#0a2468', suit_d='#06164a', suit_hi='#102c78', mask='#12226a', ma
          red='#8a0c0c', red_d='#5a0404', red_hi='#a41410', wrap='#9a5a4c', wrap_d='#6a3424', wrap_hi='#aa6a5a',
          lacquer='#06060c', steel='#b8c4d4', hilt='#14143a', gold='#c8682a',
          skin='#b47a60', dark='#4a2418', hi='#e8b090', lip='#2a1c44', brow='#2a1c44', hair='#2a1c44')
-HEAD_K = 0.96
+HEAD_K = 1.14        # (0.96: beside 1996 his head was a fifth of his shoulders' width; it is drawn over a quarter)
 FACE = G.Face(jaw=1.12, chin=1.05, brow=1.25, cheek=0.9, nose=0.8, nose_w=0.9, lips=0.6, scowl=1.2, neck=1.45, brows=False)
 STILLS = [('stand', 0.0, (-30, 6, 7.0, (0, 0, 1.1))), ('raise', 0.6, (-40, 4, 7.6, (0, 0, 1.2)))]
 # the ends of the scarf and the sash are light cloth: the wind carries them out level (aSEQ1_NINJA), and the
@@ -431,10 +431,12 @@ def anims(s):
     # Folded properly, high on the chest under the scarf (aSEQ7_HEAD and the user's two references): the forearms
     # lie level across each other and BOTH fists show - the left on the right arm, the right one out in front of
     # the left forearm (it was tucked away under it)
-    CROSS = M(TALL, P(chest=(-6, 0, 0), head=(4, 0, -2)), H(L=(-0.78, -0.4, -0.13), R=(-0.62, -0.5, -0.23)),
+    CROSS = M(TALL, P(chest=(-6, 0, 0), head=(4, 0, -2)), H(L=(-0.56, -0.44, -0.4), R=(-0.44, -0.38, -0.5)),
               # (fitted over aSEQ7_HEAD with roto.py: the hands are measured from the shoulders; the elbows out and
               # forward, so the forearms lie level; he looks away to his right)
-              P(elbowL=(0.6, -1.0, 0.25), elbowR=(0.6, -1.0, 0.25)), G.FIST)
+              # (sweep 3: the elbows had stood out forward and the forearms rose in an X; 1996 has them folded flat on the
+              # chest, the elbows down by his sides)
+              P(elbowL=(1.0, -0.2, -0.9), elbowR=(1.0, -0.2, -0.9)), G.FIST)
     add('cross', 'aSEQ7_BODY', 2.4, layer(lambda t: CROSS, breathe(1.0, 1)), loop=True, title='Arms crossed', wind=windy(30, 4, 9))
 
     # --- walking (aSEQ6_LEGS walks in, aSEQ22_NINJA walks away into the fog)

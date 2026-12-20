@@ -204,7 +204,7 @@ const surprise: Shot = {
     // picture.) Side on, level, a metre and a half off: the head six tenths of the picture's height, left of the
     // middle, the shoulder and the collar behind it.
     // (and stood aside along the wall: behind him it is dark, not the lit door)
-    c.stage.shoot(V(0.56 - 2.6, 1.62, -4.38), V(0.54 - 2.6, 1.6, -5.478), 0.45);
+    c.stage.shoot(V(0.66 - 2.6, 1.66, -4.38), V(0.64 - 2.6, 1.64, -5.478), 0.45);
   },
 };
 

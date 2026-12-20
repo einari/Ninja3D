@@ -330,10 +330,12 @@ def anims(s):
     # aANGRY, nine pictures: he is scowling down at the kid, the head low and half turned (picture 0, 0.3 s);
     # he hears it: the head jerks up into full profile, the mouth falls open (1-3, in a tenth of a second each,
     # the last held 0.6 s); then it comes down and round again, the jaw set (4-8, held to the cut).
-    SCOWL = M(LOOK, P(head=(15, 0, -62), jaw=(-4, 0, 0)))
-    START = M(LOOK, P(head=(-9, 0, -84), chest=(-11, 0, -24), jaw=(13, 0, 0)))
-    GLARE = M(LOOK, P(head=(16, 0, -58), chest=(-3, 0, -22), jaw=(-4, 0, 0)))
-    add('surprise', 'aANGRY', 2.45, spline((0, SCOWL), (0.12, SCOWL), (0.19, M(START, P(head=(-13, 0, -86)))), (0.25, START), (0.47, START),
+    # (not quite side on: turned a fifth towards us, so the yellow of his face shows as the band 1996 draws down
+    # the front of the profile)
+    SCOWL = M(LOOK, P(head=(15, 0, -24), jaw=(-4, 0, 0)))
+    START = M(LOOK, P(head=(-9, 0, -40), chest=(-11, 0, -24), jaw=(13, 0, 0)))
+    GLARE = M(LOOK, P(head=(16, 0, -20), chest=(-3, 0, -22), jaw=(-4, 0, 0)))
+    add('surprise', 'aANGRY', 2.45, spline((0, SCOWL), (0.12, SCOWL), (0.19, M(START, P(head=(-13, 0, -42)))), (0.25, START), (0.47, START),
                                            (0.56, M(GLARE, P(head=(4, 0, -70)))), (0.65, GLARE), (1.0, GLARE)), title='Hears something', blend=0.02)
     add('turn', 'aSEQ8', 1.0, spline((0, LOOK), (0.6, M(LOOK, P(hips=(10, 0, -50), chest=(-6, 0, -40), head=(-30, 0, -20)))), (1.0, M(LOOK, P(hips=(10, 0, -70), chest=(-6, 0, -30), head=(-26, 0, 0))))),
         title='Turns round')
