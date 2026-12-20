@@ -318,7 +318,7 @@ const fight: Shot = {
         lampCone(c, false);
         // (gSEQ13_BACK: a dark wall, nothing lit in it - the doorway's yellow is not behind him here)
         c.sets.use(null);
-        c.stage.look({ sky: '#060209', fog: 0, cast: [1.2, 1.2, 1.3], castAdd: [0.03, 0.045, 0.09], bloom: 0.1, fill: 3.2, keyPower: 3.2, key: [0.2, -0.5, -1], ambient: '#b0b0d0', ambientPower: 1.6, exposure: 1.45 });
+        c.stage.look({ sky: '#060209', fog: 0, cast: [1.2, 1.2, 1.3], castAdd: [0.03, 0.045, 0.09], bloom: 0.1, fill: 3.2, keyPower: 3.2, key: [0.2, -0.5, -1], ambient: '#b0b0d0', ambientPower: 1.6 });
         // (the four pictures change at 0.3, 0.8 and 1.6 s of the scene's 1.9: the clip's keys are set to that)
         c.mutant.pose('stance', clamp(c.ticks / 57.1 / 1.9), c.dt);
         c.ninja.show(false);
@@ -334,7 +334,7 @@ const fight: Shot = {
         c.stage.look({ ...NIGHT, sky: '#0a0820', keyColor: '#e8e4ff', keyPower: 2.2, key: [-0.25, -0.9, -0.35], ambient: '#5a5890', ambientPower: 1.0,
           // (lit steeply from above: the pictures draw a hard shadow under the brow, the jaw and each muscle of the chest)
           cast: [1.2, 1.2, 1.3], castAdd: [0.03, 0.045, 0.09],
-          rimColor: '#a0a8ff', rimPower: 2.5, grain: 0 });
+          rimColor: '#a0a8ff', rimPower: 2.5, grain: 0, bloom: 0 });
         // aSEQ15: head and chest, the head high in the picture; aSEQ17: the face, filling it
         // (aSEQ15: his head a fifth of the picture wide, a quarter down from the top, the bare chest two thirds
         // of the picture wide under it)
@@ -364,8 +364,11 @@ const fight: Shot = {
         const hb = c.ninja.bone('chest');
         hb?.computeWorldMatrix(true);
         const ch = hb?.getAbsolutePosition().clone() ?? V(at.x, at.y + 1.3, at.z);
-        const d = close ? 0.75 : 1.15;
-        c.stage.shoot(V(ch.x, ch.y + (close ? 0.3 : 0.36), ch.z + d), V(ch.x, ch.y + (close ? 0.0 : -0.1), ch.z), close ? 1.2 : 1.15);
+        // (aSEQ14: shoulders from edge to edge of the picture, the fists at its foot, nothing of him under the sash;
+        // aSEQ16: nearer still, the shoulders out of the picture. A longer lens from further off than before: the
+        // wide one made a small body behind two big hands.)
+        const d = close ? 1.25 : 1.75;
+        c.stage.shoot(V(ch.x, ch.y + (close ? 0.2 : 0.25), ch.z + d), V(ch.x, ch.y + (close ? 0.08 : -0.1), ch.z), close ? 0.62 : 0.72);
         break;
       }
       case 'attack': {

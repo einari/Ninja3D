@@ -30,10 +30,12 @@ EXPORT = dict(export_image_format='WEBP', export_image_quality=86, export_optimi
 # The colours of the pictures (aSEQ13, aSEQ17): he is a cel, lit tone = albedo (render/toon.ts). Skin #8b9343,
 # the hood #00578b, the stripe of the face #e3e300, the vest #1b1737 with a #1f0027 stripe, the gauntlets
 # #434b57, trousers #00172f, boots #6f4300.
-C = dict(bare=True, skin='#98a04a', dark='#6a5a10', hi='#a4ac56', red='#8a7a30', lip='#3a2a10', brow='#202008', hair='#202008',
-         vest='#38326e', vest_d='#262250', vest_hi='#443e80', band='#5a2070', blue='#00629c', blue_d='#003866', blue_hi='#0a70aa',
-         yellow='#f0f000', yellow_d='#b08400', glove='#5c6078', glove_d='#3c3c58', glove_hi='#6c7088',
-         pants='#0a1e3a', pants_d='#06122a', pants_hi='#12284a', boot='#80500a', boot_d='#4a2a00', boot_hi='#b47a10')
+# (written through tools/look/paint.py --exposure 1.1, as the kid's: painted as counted they came out a dark
+# green-olive, navy and charcoal beside 1996's pale olive, clear blue and light grey)
+C = dict(bare=True, skin='#bfc48b', dark='#9ea474', hi='#cfd49e', red='#aaaf6b', lip='#6a5a30', brow='#404018', hair='#404018',
+         vest='#605a81', vest_d='#534b74', vest_hi='#746b8f', band='#660070', blue='#009bbf', blue_d='#0088aa', blue_hi='#20a8c8',
+         yellow='#ffff00', yellow_d='#d8c400', glove='#8b929b', glove_d='#747b88', glove_hi='#9ea4ac',
+         pants='#005a79', pants_d='#004b6b', pants_hi='#0a6484', boot='#ac8b00', boot_d='#927400', boot_hi='#c09a10')
 TEX = 3072
 # the head is small on him: in aSEQ13 it is a ninth of the width of his shoulders
 HEAD_K = 1.12
