@@ -134,6 +134,7 @@ export class Stage {
     this.lamp.range = 30;
     this.spot = new SpotLight('spot', new Vector3(0, 3, 0), new Vector3(0, -1, 0), 1.2, 1, scene);
     this.spot.intensity = 0;
+    Toon.cut.radius = 0;
     this.fill = new DirectionalLight('fill', new Vector3(0, -0.3, -1), scene);
     this.fill.intensity = 0;
     this.fill.includedOnlyMeshes = [];

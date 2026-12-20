@@ -102,7 +102,7 @@
       "source": "mutant/aSEQ21_LAUGH",
       "loop": true,
       "events": [],
-      "duration": 0.7
+      "duration": 1.0
     },
     {
       "name": "cut",

@@ -2,10 +2,11 @@
 // Babylon coordinates: the door is at z = -8, the open end at z = +26; actors with yaw 0 face +z.
 import { Matrix, Quaternion, StandardMaterial, Texture, Vector3 } from '@babylonjs/core';
 import {
-  aSEQ12_NINJA, aSEQ21_CUT, aSEQ4_CHASE, aSEQ9_NINJA,
+  aSEQ12_NINJA, aSEQ4_CHASE, aSEQ9_NINJA,
 } from '../demo/files.ts';
 import { animShare, clamp, mix, pictureOf, runShare, smooth } from './progress.ts';
 import { PURPLE, type Ctx, type Shot } from './shot.ts';
+import { Toon } from '../render/toon.ts';
 
 const V = (x: number, y: number, z: number): Vector3 => new Vector3(x, y, z);
 const NIGHT = { sky: '#05061a', fog: 0.012, fogColor: '#2a3262', key: [0.35, -0.75, -0.55] as [number, number, number], keyColor: '#9aa8ff', keyPower: 1.5,
@@ -361,37 +362,34 @@ const fight: Shot = {
         // smear with a blue rim: across the top, close past the lower right, back across the top right. Here
         // the blade alone in the dark, swung on arcs past the camera; the motion blur makes the smears.
         c.sets.use(null);
-        c.stage.look({ sky: '#000000', fog: 0, keyPower: 0, rimPower: 0, ambientPower: 0, grain: 0, blur: 2.5, exposure: 1, ink: 0 });
+        c.stage.look({ sky: '#000000', fog: 0, keyPower: 0, rimPower: 0, ambientPower: 0, grain: 0, blur: 1.2, exposure: 1, ink: 0, bloom: 0.25 });
         c.mutant.show(false);
         c.ninja.show(false);
         const eye = V(0, 60, 0);
         c.stage.shoot(eye, eye.add(V(0, 0, -1)), 0.9);
-        // three white smears in 1996 (at 0.17, 0.5 and 0.84 of the scene): one across the upper middle out to
-        // the right, a wide one across the bottom rising to the right, one curving down the right half; blue
-        // glints of the blade between them. Pivots (the hands) are off the picture, 2 m in front of the camera.
-        const swings: { from: number; to: number; at: Vector3; a0: number; a1: number; tilt: number; r: number }[] = [
-          { from: 0.02, to: 0.1, at: V(-2.0, -0.9, -2.2), a0: -0.9, a1: -0.55, tilt: 0.2, r: 1.0 },          // a glint, low left
-          { from: 0.1, to: 0.25, at: V(-2.6, 0.94, -2), a0: -0.05, a1: -0.5, tilt: 0.1, r: 4.1 },             // across the top
-          { from: 0.3, to: 0.4, at: V(-0.4, 1.6, -2.4), a0: -0.25, a1: 0.0, tilt: 0.2, r: 1.0 },              // a glint at the top
-          { from: 0.42, to: 0.58, at: V(2.6, 0.2, -2), a0: Math.PI - 0.05, a1: Math.PI + 0.45, tilt: -0.1, r: 4.2 }, // the wide one, low
-          { from: 0.62, to: 0.72, at: V(0.2, 1.2, -2.4), a0: 0.1, a1: -0.1, tilt: 0.2, r: 1.0 },              // a glint
-          { from: 0.75, to: 0.92, at: V(2.0, 1.4, -2), a0: Math.PI + 0.45, a1: Math.PI + 1.15, tilt: 0.15, r: 2.7 }, // down the right half
-        ];
-        const bl = c.fx.blade;
-        const sw = swings.find((w) => s >= w.from && s < w.to);
-        bl.setEnabled(!!sw);
+        // Four swings in the seventeen pictures, each a crescent on black: a navy glint where the blade comes
+        // into the light, growing white with a pale blue rim as it whips past, navy again as it leaves. Measured
+        // in the pictures (320 x 200, y down): the circle each tip runs on, from which angle to which, and how
+        // wide the smear gets.
+        const D = Math.PI / 180;
+        const swings = [
+          { from: 0.0, to: 0.35, c: [300, -200], r: 337, a0: 152 * D, a1: 78 * D, w: 22 },      // from the top left down across to the right
+          { from: 0.35, to: 0.59, c: [100, -300], r: 500, a0: 58 * D, a1: 97 * D, w: 46 },      // back along the bottom, right to left
+          { from: 0.59, to: 0.76, c: [120, 900], r: 775, a0: -78 * D, a1: -101 * D, w: 20 },    // level across the middle to the left
+          { from: 0.76, to: 1.0, c: [50, -50], r: 285, a0: 80 * D, a1: 8 * D, w: 64 },          // up from the bottom and out to the right
+        ] as const;
+        c.fx.blade.setEnabled(false);
+        c.fx.smear(false);
+        // (by the clock: seventeen pictures in the scene's 0.9 s)
+        const now = clamp(c.ticks / 57.1 / 0.88);
+        const sw = swings.find((w) => now >= w.from && now < w.to);
         if (sw) {
-          const u = (s - sw.from) / (sw.to - sw.from);
-          const ease = (x: number): number => x * x * (3 - 2 * x);
-          const a = mix(sw.a0, sw.a1, ease(u));
-          // the smear: where the blade was a twentieth of a second ago
-          const back = mix(sw.a0, sw.a1, ease(Math.max(0, u - 0.18)));
-          for (const m of [bl, c.fx.smear(true, back, a, sw.r)]) {
-            m.position.copyFrom(eye.add(sw.at));
-            m.rotation.set(sw.tilt, 0, m === bl ? a : 0);
-            if (m === bl) m.scaling.set(sw.r, 1.4, 1);
-          }
-        } else c.fx.smear(false);
+          const u = (now - sw.from) / (sw.to - sw.from);
+          // the head runs ahead, the tail follows half the swing behind
+          const head = mix(sw.a0, sw.a1, smooth(0, 0.55, u));
+          const tail = mix(sw.a0, sw.a1, smooth(0.45, 1.0, u));
+          c.fx.swipe(true, [sw.c[0], sw.c[1]], sw.r, tail, head, sw.w * (0.35 + 0.65 * Math.sin(Math.PI * u)), Math.sin(Math.PI * Math.min(1, u * 1.15)));
+        } else c.fx.swipe(false);
         break;
       }
       case 'flash': {
@@ -414,15 +412,23 @@ const fight: Shot = {
  * the side): his left shoulder and arm a mountain filling the right, the vest over it, the belly in profile
  * in the middle, the head thrown back small at the top, left of the middle.
  */
-function cutCam(c: Ctx, at: Vector3): void {
+// the three cuts' planes, measured from the chest bone (metres): the height of the first, the offsets of the others
+const CUT_A = -0.1;
+const CUT_B = -0.42;
+const CUT_C = 0.6;
+
+function cutCam(c: Ctx, at: Vector3, front = 0): void {
   const yaw = 0.1;
   const left = V(Math.cos(yaw), 0, -Math.sin(yaw));
   const fwd = V(Math.sin(yaw), 0, Math.cos(yaw));
   // (in front of him, a third of the way round to his left, below his chest and looking up: the face and the
   // belly are seen, the left shoulder is the mountain at the right, the right fist comes in at the lower left.
   // From further round, as it was, the arm hid all of him.)
-  const eye = at.add(left.scale(0.95)).add(fwd.scale(2.2)).add(V(0, 0.95, 0));
-  c.stage.shoot(eye, at.add(left.scale(0.25)).add(V(0, 1.55, 0)), 0.95);
+  // (closer and further round: the pictures have his left shoulder a third of the picture wide, the belly in
+  // three-quarter profile, the head small at the top left)
+  // (`front`: aSEQ21_CUT is drawn from more in front of him and a step further off than the laugh)
+  const eye = at.add(left.scale(mix(1.35, 1.15, front))).add(fwd.scale(mix(1.55, 1.8, front))).add(V(0, mix(1.15, 1.25, front), 0));
+  c.stage.shoot(eye, at.add(left.scale(0.3)).add(V(0, mix(1.55, 1.45, front), 0)), 0.95);
 }
 
 const laugh: Shot = {
@@ -432,48 +438,53 @@ const laugh: Shot = {
     const cutting = c.frame.scene === 'cut';
     const at = V(2.6, 0, -5.6);
     c.mutant.show().place(at.x, 0, at.z, 0.1);
+    const secs = c.ticks / 57.1;
     if (!cutting) {
-      c.mutant.pose('laugh', animShare(c.m, c.frac), c.dt);
-      // aSEQ21_LAUGH is drawn from where the cut is: low and close at his left, the head thrown back at the
-      // top left, the huge shoulder and arm filling the right
+      // (the two pictures change five times a second in 1996, a shudder; in the round he laughs twice a second)
+      c.mutant.pose('laugh', secs, c.dt);
       cutCam(c, at);
       return;
     }
-    const pic = Math.max(0, pictureOf(c.frame, aSEQ21_CUT, 11));
-    // 1996, eleven pictures, the last held: he stands hunched in his laugh; a thin red line is drawn across him
-    // (pictures 1-8, 1.4 s), from his right arm under the chest and up over his left shoulder; at picture 9
-    // blood bursts out all along it, his hands fly open, and it gushes until the cut to his head (gSEQ21_HEAD).
-    // He does not come apart here: that is the next picture's.
-    const p = pic + clamp((c.m.aSub + c.frac) / Math.max(1, c.m.aTicksPer));
-    const s = clamp(p / 11);
-    c.mutant.pose('cut', s, c.dt);
-    // the camera of aSEQ21_CUT: low, close, a little to his left; the big left shoulder fills the right
-    // (fitted with compare.ts OVERLAY=1 to the shoulders, the head and the belt)
-    cutCam(c, at);
+    // 1996, eleven pictures 0.165 s apart, then the last two turn about: he stops laughing and sinks forward
+    // while thin red lines are drawn on him (pictures 1-8): one across both arms and the chest, one up across the
+    // belly, one over his left shoulder; at picture 9 blood bursts out all along them and his hands fly open,
+    // and it gushes until the cut to his head (gSEQ21_HEAD). He does not come apart here.
+    // (by the clock, not by the picture: the last two pictures turning about made him jump)
+    const p = Math.min(secs / 0.165, 10.5);
+    c.mutant.pose('cut', clamp(secs / 2.6), c.dt);
+    cutCam(c, at, 1);
     const chest = c.mutant.bone('chest');
     chest?.computeWorldMatrix(true);
     const centre = chest?.getAbsolutePosition().clone() ?? at.add(V(0, 1.4, 0));
-    centre.y -= 0.3;
-    // the line lies in a plane through his chest, tilted: higher at his left (screen right from the front)
     const yaw = 0.1;
     const across = V(Math.cos(yaw), 0, -Math.sin(yaw));             // his right to left
     const fwd = V(Math.sin(yaw), 0, Math.cos(yaw));                 // where he faces
-    const normal = V(0, 1, 0).add(across.scale(-0.75)).add(fwd.scale(-0.3)).normalize();
-    // the line: the front half of an ellipse round his arms and chest, in the plane
-    const front = Vector3.Cross(across, normal).normalize();            // in the plane, towards his front
+    const up = V(0, 1, 0);
+    // The lines are drawn on his skin: each is where a plane meets him (render/toon.ts), growing along him.
+    const burst = smooth(8.6, 9.2, p);
+    const k = Toon.cut;
+    k.origin.copyFrom(centre);
+    k.radius = 2.2;
+    k.width = mix(0.005, 0.014, burst);
+    const plane = (i: number, n: Vector3, d: number, along: Vector3, lo: number, hi: number): void => {
+      n.normalize();
+      k.planes[i].set(n.x, n.y, n.z, d);
+      k.sweeps[i].set(along.x, along.y, along.z, hi);
+      k.lows[i] = lo;
+    };
+    // across the arms and the chest, sagging a little to his left: from his right arm over to the left
+    plane(0, up.add(across.scale(0.1)), CUT_A, across, -2, mix(-1.3, 1.3, smooth(1, 6, p)));
+    // up across the belly, from his right hip towards the left ribs
+    plane(1, up.subtract(across.scale(0.55)), CUT_B, across, -0.28, mix(-0.28, 0.3, smooth(3, 8, p)));
+    // over the left shoulder, from the first line up and over
+    plane(2, across.add(up.scale(0.25)), CUT_C, up, CUT_A - 0.02, mix(CUT_A, 1.2, smooth(4, 8.5, p)));
+    // the burst: spurts out along the first line, then a steady gush
     const path: Vector3[] = [];
-    for (let i = 0; i <= 48; i++) {
-      const a = Math.PI * (i / 48);
-      path.push(centre.add(across.scale(0.95 * Math.cos(a))).add(front.scale(0.55 * Math.sin(a))));
+    for (let i = 0; i <= 24; i++) {
+      const a = Math.PI * (i / 24);
+      path.push(centre.add(up.scale(CUT_A)).add(across.scale(-0.9 * Math.cos(a))).add(fwd.scale(0.5 * Math.sin(a))));
     }
-    path.reverse();
-    // drawn over pictures 1-8, in steps as the pictures show it, smoothed between them; at the burst it opens
-    // into a wound with spatter round it
-    const drawn = smooth(1, 8.2, p);
-    const burst = smooth(8, 8.6, p);
-    c.fx.cutLine(path, drawn, mix(0.007, 0.016, burst), burst, normal, front);
-    // the burst: spurts out along the whole line, then a steady gush
-    c.fx.bloodAlong(path, burst > 0 ? mix(900, 160, smooth(8.6, 10.5, p)) : 0, 0.02, fwd);
+    c.fx.bloodAlong(path, burst > 0 ? mix(900, 160, smooth(9.2, 10.5, p)) : 0, 0.02, fwd);
   },
 };
 

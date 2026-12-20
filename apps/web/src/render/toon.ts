@@ -4,6 +4,8 @@ import {
   MaterialPluginBase,
   PBRMaterial,
   StandardMaterial,
+  Vector3,
+  Vector4,
   type AbstractMesh,
   type Material,
   type Scene,
@@ -44,6 +46,18 @@ export const Toon = {
   tint: new Color3(1, 1, 1),
   /** Added to the people's colours after the tint (`Look.castAdd`) */
   add: new Color3(0, 0, 0),
+  /**
+   * Cuts drawn on the people (the mutant's, aSEQ21_CUT): up to three thin red lines, each where a plane meets
+   * the skin, within `radius` of `origin`. A plane is (normal, distance from the origin); a line is drawn where
+   * `lows[i] < dot(p - origin, sweep.xyz) < sweep.w`, so it can grow along the body and stay on one part of
+   * it. `radius` 0: none. Reset by every `Stage.look()`.
+   */
+  cut: {
+    origin: new Vector3(), radius: 0, width: 0.006,
+    planes: [new Vector4(), new Vector4(), new Vector4()],
+    sweeps: [new Vector4(), new Vector4(), new Vector4()],
+    lows: [0, 0, 0],
+  },
 };
 
 class ToonPlugin extends MaterialPluginBase {
@@ -66,8 +80,17 @@ class ToonPlugin extends MaterialPluginBase {
         { name: 'toonB', size: 4, type: 'vec4' },
         { name: 'toonC', size: 4, type: 'vec4' },
         { name: 'toonD', size: 4, type: 'vec4' },
+        { name: 'toonCutO', size: 4, type: 'vec4' },
+        { name: 'toonCutW', size: 4, type: 'vec4' },
+        { name: 'toonCutP0', size: 4, type: 'vec4' },
+        { name: 'toonCutS0', size: 4, type: 'vec4' },
+        { name: 'toonCutP1', size: 4, type: 'vec4' },
+        { name: 'toonCutS1', size: 4, type: 'vec4' },
+        { name: 'toonCutP2', size: 4, type: 'vec4' },
+        { name: 'toonCutS2', size: 4, type: 'vec4' },
       ],
-      fragment: 'uniform vec4 toonA; uniform vec4 toonB; uniform vec4 toonC; uniform vec4 toonD;',
+      fragment: 'uniform vec4 toonA; uniform vec4 toonB; uniform vec4 toonC; uniform vec4 toonD; uniform vec4 toonCutO; uniform vec4 toonCutW;'
+        + ' uniform vec4 toonCutP0; uniform vec4 toonCutS0; uniform vec4 toonCutP1; uniform vec4 toonCutS1; uniform vec4 toonCutP2; uniform vec4 toonCutS2;',
     };
   }
 
@@ -82,6 +105,13 @@ class ToonPlugin extends MaterialPluginBase {
     }
     ubo.updateFloat4('toonC', Toon.tint.r, Toon.tint.g, Toon.tint.b, this.cel ? 1 : 0);
     ubo.updateFloat4('toonD', Toon.add.r, Toon.add.g, Toon.add.b, 0);
+    const k = Toon.cut;
+    ubo.updateFloat4('toonCutO', k.origin.x, k.origin.y, k.origin.z, this.cel ? k.radius : 0);
+    ubo.updateFloat4('toonCutW', k.width, k.lows[0], k.lows[1], k.lows[2]);
+    for (let i = 0; i < 3; i++) {
+      ubo.updateVector4(`toonCutP${i}`, k.planes[i]);
+      ubo.updateVector4(`toonCutS${i}`, k.sweeps[i]);
+    }
   }
 
   override getCustomCode(shaderType: string): Record<string, string> | null {
@@ -103,7 +133,22 @@ class ToonPlugin extends MaterialPluginBase {
 #endif
         }
         aggShadow=aggShadow/numLights;`,
-      CUSTOM_FRAGMENT_BEFORE_FOG: 'if (toonC.w > 0.5) color.rgb += toonD.rgb;',
+      CUSTOM_FRAGMENT_DEFINITIONS: `
+        float toonCutLine(vec3 q, vec4 P, vec4 S, float lo, float w) {
+          float d = abs(dot(q, P.xyz) - P.w);
+          float a = max(fwidth(d), 1e-5);
+          float t = dot(q, S.xyz);
+          return (1.0 - smoothstep(w - a, w + a, d)) * step(lo, t) * step(t, S.w);
+        }`,
+      CUSTOM_FRAGMENT_BEFORE_FOG: `if (toonC.w > 0.5) color.rgb += toonD.rgb;
+        if (toonCutO.w > 0.0) {
+          vec3 cq = vPositionW - toonCutO.xyz;
+          if (dot(cq, cq) < toonCutO.w * toonCutO.w) {
+            float cm = max(toonCutLine(cq, toonCutP0, toonCutS0, toonCutW.y, toonCutW.x),
+              max(toonCutLine(cq, toonCutP1, toonCutS1, toonCutW.z, toonCutW.x), toonCutLine(cq, toonCutP2, toonCutS2, toonCutW.w, toonCutW.x)));
+            color.rgb = mix(color.rgb, vec3(0.62, 0.0, 0.01), cm);
+          }
+        }`,
     };
   }
 }

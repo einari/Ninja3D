@@ -7,15 +7,58 @@ import {
   Quaternion,
   RawTexture,
   Scene,
+  ShaderMaterial,
   StandardMaterial,
   Texture,
   TransformNode,
   Vector3,
+  Vector4,
   VertexData,
 } from '@babylonjs/core';
 import type { Ctx } from '../shots/shot.ts';
 import { FogBank } from './fogbank.ts';
 import { StormSky } from './stormsky.ts';
+
+// The smear of a blade swung past the camera (aSEQ19), drawn as 1996 drew it: a crescent on black, in the
+// picture's own 320 x 200 measure. arc: centre x, y, radius, greatest width. ang: the angle of its tail and of
+// its head (radians, y down), and its heat (0 a navy glint, 1 white with a pale blue rim).
+const SWIPE_VS = `
+precision highp float;
+attribute vec3 position;
+attribute vec2 uv;
+uniform mat4 worldViewProjection;
+varying vec2 vUv;
+void main() { vUv = uv; gl_Position = worldViewProjection * vec4(position, 1.0); }`;
+
+const SWIPE_FS = `
+precision highp float;
+uniform vec4 arc;
+uniform vec4 ang;
+varying vec2 vUv;
+void main() {
+  vec2 p = vec2(vUv.x * 320.0, (1.0 - vUv.y) * 200.0);
+  vec2 q = p - arc.xy;
+  float a = atan(q.y, q.x);
+  float span = ang.y - ang.x;
+  // (the angle, brought to within half a turn of the middle of the arc)
+  float mid = 0.5 * (ang.x + ang.y);
+  a = mid + mod(a - mid + 3.14159265, 6.2831853) - 3.14159265;
+  float u = (a - ang.x) / span;                     // 0 at the tail, 1 at the head
+  // a crescent: nothing at the tail, widest two thirds of the way to the head, a point at the head
+  float shape = pow(clamp(u, 0.0, 1.0), 0.8) * pow(clamp(1.0 - u, 0.0, 1.0), 0.45) * 1.9;
+  float wide = arc.w * shape;
+  float d = arc.z - length(q);                      // inwards from the edge the tip of the blade draws
+  // the blur of its speed: sharp at the outer edge and the head, melting away inwards and towards the tail
+  float soft = 1.2 + 0.25 * wide;
+  float body = smoothstep(-1.0, 1.0, d) * (1.0 - smoothstep(wide - soft, wide + 0.5, d));
+  body *= step(0.0, u) * step(u, 1.0) * step(0.2, wide);
+  // white inside, a pale blue rim towards where it came from, navy where it is thin and cold
+  float core = smoothstep(0.25, 0.6, 1.0 - d / max(wide, 0.001)) * smoothstep(0.12, 0.35, u);
+  vec3 navy = vec3(0.0, 0.03, 0.2), pale = vec3(0.12, 0.2, 0.62), white = vec3(1.0);
+  vec3 col = mix(navy, pale, smoothstep(0.0, 0.5, ang.z));
+  col = mix(col, white, core * smoothstep(0.45, 0.9, ang.z));
+  gl_FragColor = vec4(col, body);
+}`;
 
 /** A flat, self-lit material for backdrops and effects. */
 export function flat(scene: Scene, name: string, tex?: Texture, color = '#ffffff', alpha = 1): StandardMaterial {
@@ -205,6 +248,44 @@ export class Effects {
    * share left out.
    * The newest edge is white, the oldest a cold blue fading out. Placed like the blade (same parent space).
    */
+  swipe(on: boolean, centre: [number, number] = [0, 0], radius = 1, tail = 0, head = 0, width = 10, heat = 1): void {
+    if (!this.swipeMesh) {
+      if (!on) return;
+      const m = MeshBuilder.CreatePlane('swipe', { size: 1 }, this.scene);
+      const mat = new ShaderMaterial('swipe', this.scene, { vertexSource: SWIPE_VS, fragmentSource: SWIPE_FS }, {
+        attributes: ['position', 'uv'], uniforms: ['worldViewProjection', 'arc', 'ang'], needAlphaBlending: true });
+      mat.backFaceCulling = false;
+      mat.disableDepthWrite = true;
+      mat.metadata = { noGlow: true };
+      m.material = mat;
+      m.isPickable = false;
+      m.renderingGroupId = 1;
+      m.alwaysSelectAsActiveMesh = true;
+      this.swipeMesh = m;
+    }
+    const m = this.swipeMesh;
+    m.setEnabled(on);
+    if (!on) return;
+    const cam = this.scene.activeCamera;
+    if (cam) {
+      // a pane over the whole picture, one metre in front of the camera
+      const h = 2 * Math.tan(cam.fov / 2), w = h * this.scene.getEngine().getAspectRatio(cam);
+      // (placed by the view itself: the camera of the shots is aimed by its view matrix, a child of it does
+      // not follow)
+      const inv = cam.getViewMatrix(true).clone().invert();
+      const rot = m.rotationQuaternion ?? (m.rotationQuaternion = new Quaternion());
+      const at = new Vector3();
+      inv.decompose(undefined, rot, at);
+      m.position.copyFrom(at).addInPlace(Vector3.TransformNormal(new Vector3(0, 0, this.scene.useRightHandedSystem ? -1 : 1), inv));
+      m.scaling.set(w, h, 1);
+    }
+    const mat = m.material as ShaderMaterial;
+    mat.setVector4('arc', new Vector4(centre[0], centre[1], radius, width));
+    mat.setVector4('ang', new Vector4(tail, head, heat, 0));
+  }
+  private swipeMesh?: Mesh;
+
+
   smear(on: boolean, from = 0, to = 0, length = 1, inner = 0.3): Mesh {
     if (!this.smearMesh) {
       const m = new Mesh('smear', this.scene);
@@ -500,6 +581,7 @@ export class Effects {
     this.slash.setEnabled(false);
     this.blade.setEnabled(false);
     this.smearMesh?.setEnabled(false);
+    this.swipeMesh?.setEnabled(false);
     this.fogBank.show(null);
     this.blood.emitRate = 0;
     this.bloodOn = false;

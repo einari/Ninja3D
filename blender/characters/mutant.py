@@ -331,18 +331,25 @@ def anims(s):
     ROAR = M(TALL, P(head=(8, 0, 0), chest=(-8, 0, 0), jaw=(27, 0, 0)), H(L=(0.85, -0.2, -0.2), R=(0.86, -0.2, -0.18)), G.CLAW)
     # (aSEQ17 is two pictures, both roaring: the mouth is wide open from the first)
     add('roar', 'aSEQ17', 1.0, layer(spline((0, M(TALL, P(jaw=(24, 0, 0)))), (0.12, ROAR), (1.0, ROAR)), shake(0.6, 9)), title='Roars', events=[(0.1, 'roar')])
-    # laughing as in aSEQ21_LAUGH and aSEQ21_CUT: hunched, the small head low between the shoulders and tipped
-    # back, the arms hanging heavy at his sides
-    LAUGH = M(LEGS, P(spine=(14, 0, 0), chest=(22, 0, 0), head=(28, 0, 0), jaw=(30, 0, 0)), H(L=(0.4, -0.22, -0.88), R=(0.42, -0.2, -0.88)),
-              P(elbowL=(1, 0.2, 0), elbowR=(1, 0.2, 0)), G.RELAX)
-    add('laugh', 'aSEQ21_LAUGH', 0.7, layer(lambda t: LAUGH, lambda t: P(chest=(-4 * abs(math.sin(TAU * t * 2)), 0, 0), jaw=(8 * abs(math.sin(TAU * t * 2)), 0, 0),
-                                                                    loc=(0, 0, 0.02 * abs(math.sin(TAU * t * 2))))), loop=True, title='Laughs')
+    # aSEQ21_LAUGH (two pictures, turn about): he stands up straight, the chest out, the head thrown back and
+    # the mouth open at the sky, the arms hanging heavy at his sides. A slow, heavy laugh: twice a second.
+    UPRIGHT = P(loc=(0, 0, 0), hips=(0, 0, 0), spine=(-5, 0, 0), chest=(-7, 0, 0), ikL=(0.08, 0.0, 0, 0, 12), ikR=(0.08, 0.02, 0, 0, 14))
+    HANG = M(H(L=(0.42, -0.12, -0.86), R=(0.44, -0.12, -0.86)), P(elbowL=(1, 0.3, 0), elbowR=(1, 0.3, 0)), G.FIST)
+    LAUGH = M(UPRIGHT, P(head=(-30, 0, 0), jaw=(24, 0, 0)), HANG)
+    ha = lambda t: 0.5 - 0.5 * math.cos(TAU * t * 2)
+    add('laugh', 'aSEQ21_LAUGH', 1.0, layer(lambda t: LAUGH, lambda t: P(head=(-7 * ha(t), 0, 0), chest=(-3 * ha(t), 0, 0), jaw=(8 * ha(t), 0, 0),
+                                                                    loc=(0, 0, 0.015 * ha(t)))), loop=True, title='Laughs')
 
-    # cut through (aSEQ21_CUT): the laugh stops, the cut goes through him, he sags; he never falls in 1996 (gSEQ22 shows him in pieces)
-    # aSEQ21_CUT: he stands in the laugh while the line is drawn; at the burst the hands fly open, out to the sides
-    HIT = M(LAUGH, P(head=(-38, 0, 0), jaw=(34, 0, 0)), H(L=(0.6, -0.4, -0.65), R=(0.62, -0.38, -0.65)), G.OPEN)
+    # aSEQ21_CUT, eleven pictures: the laugh stops, he looks down at us; while the lines are drawn on him he
+    # hunches forward, the head sinking between the shoulders (pictures 0-8); at 9 the blood bursts out and his
+    # hands fly up open. He does not fall in 1996 (gSEQ22 shows him in pieces).
+    STOP = M(UPRIGHT, P(spine=(2, 0, 0), chest=(4, 0, 0), head=(10, 0, 0), jaw=(6, 0, 0)), HANG)
+    SINK = M(UPRIGHT, P(loc=(0, 0.02, -0.04), hips=(3, 0, 0), spine=(8, 0, 0), chest=(11, 0, 0), head=(0, 0, 0), jaw=(4, 0, 0)), HANG)
+    # (the hands come up open in front of him, low at the sides of the picture)
+    HIT = M(SINK, P(head=(-12, 0, 0), jaw=(30, 0, 0)), H(L=(0.5, -0.8, -0.45), R=(0.52, -0.8, -0.45)), G.CLAW)
     DOWN = M(lie_back(s, hands=((0.8, 0.2, 0.4), (0.7, 0.2, -0.2)), head=(20, 0, 30), knees=0.2, spread=0.2), G.OPEN)
-    add('cut', 'aSEQ21_CUT', 2.6, spline((0, LAUGH), (0.7, M(LAUGH, P(jaw=(20, 0, 0)))), (0.8, HIT), (1.0, M(HIT, P(loc=(0, 0.04, -0.06), hips=(14, 0, 0))))),
+    add('cut', 'aSEQ21_CUT', 2.6, layer(spline((0, STOP), (0.12, STOP), (0.5, SINK), (0.63, SINK), (0.7, HIT), (1.0, HIT)),
+                                         lambda t: P(chest=(1.2 * math.sin(TAU * t * 9) * smoothstep(0.66, 0.72, t), 0, 0))),
         title='Cut through', events=[(0.1, 'cut')], blend=0.03)
     add('dead', 'gSEQ22_BACK', 2.0, lambda t: DOWN, loop=True, title='Lies dead')
     return a
