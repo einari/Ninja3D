@@ -57,10 +57,10 @@ STILLS = [('stand', 0.0, (-30, 6, 7.0, (0, 0, 1.1))), ('raise', 0.6, (-40, 4, 7.
 # so they are never in step.
 SWAY = dict(stiffness=(60, 30, 18, 12), damping=4.5, gravity=4.5, max_angle=1.0, wind=1.0, skull=False)
 CHAINS = [Chain(['tail1.L', 'tail2.L', 'tail3.L', 'tail4.L'], collide=False, **SWAY),
-          Chain(['tail1.R', 'tail2.R', 'tail3.R', 'tail4.R'], collide=False, delay=0.14, **SWAY),
+          Chain(['tail1.R', 'tail2.R', 'tail3.R', 'tail4.R'], collide=False, delay=0.2, **SWAY),
           # (the knot is at his left hip, behind: the tails leave it straight out behind him, see skeleton())
-          Chain(['sash1', 'sash2', 'sash3', 'sash4'], collide=False, delay=0.3, **SWAY),
-          Chain(['sashb1', 'sashb2', 'sashb3', 'sashb4'], collide=False, delay=0.44, **SWAY)]
+          Chain(['sash1', 'sash2', 'sash3', 'sash4'], collide=False, delay=0.42, **SWAY),
+          Chain(['sashb1', 'sashb2', 'sashb3', 'sashb4'], collide=False, delay=0.62, **SWAY)]
 TEX = 3072             # the close-ups fill the screen with his chest and face
 # (drawn long and broad: in gSEQ20_STAND the blade is as long as his trunk and legs to the knee, and five
 # pixels wide; at its true size it was a hair on the screen)
@@ -263,10 +263,10 @@ def build_mesh(s, ar, log=print):
         L.lock(bez(p0, s.head(b[1]) + lift, s.head(b[3]) + lift, p3, 22), width, 0.003, up, along(b),
                profile=lambda t: 0.55 + 0.6 * t if t < 0.85 else 1.06 * (1 - (t - 0.85) * 5.5), seed=seed)
     for sd, sg in (('L', 1), ('R', -1)):
-        ribbon([f'tail{i}.{sd}' for i in (1, 2, 3, 4)], 0.085, V(sg * 0.3, 0.2, 1), sg + 3, V(0, 0, 0.02))
-    # (aSEQ7_BODY: as broad as the sash itself where they leave the knot)
-    ribbon(['sash1', 'sash2', 'sash3', 'sash4'], 0.095, V(1, -0.2, 0), 7)
-    ribbon(['sashb1', 'sashb2', 'sashb3', 'sashb4'], 0.085, V(1, -0.2, 0), 9)
+        ribbon([f'tail{i}.{sd}' for i in (1, 2, 3, 4)], 0.06, V(sg * 0.3, 0.2, 1), sg + 3, V(0, 0, 0.02))
+    # (thin: asked for twice. Narrow strips of cloth, narrower than the scarf's)
+    ribbon(['sash1', 'sash2', 'sash3', 'sash4'], 0.05, V(1, -0.2, 0), 7)
+    ribbon(['sashb1', 'sashb2', 'sashb3', 'sashb4'], 0.044, V(1, -0.2, 0), 9)
     tails = L.object('Ninja_tails', rm)
 
     # --- eyes: two red glints in the dark of the mask
@@ -385,14 +385,27 @@ def anims(s):
 
     def add(name, src, dur, fn, loop=False, title='', events=(), wind=(0, 0, 0), blend=None, sword='back', floor=True):
         base = fn if callable(fn) else (lambda t: fn)
+        if hasattr(wind, 'make'):
+            wind = wind.make(dur, loop)
         a.append(Anim(name, f'ninja/{src}', dur, base, loop, title, list(events), wind, blend, floor, {'sword': sword}))
 
+    SWELL = 1.4      # seconds: one slow roll of the tails, as aSEQ1_NINJA's sixteen pictures go round
+
     def windy(x, y=5.0, up=10.0):
-        """A steady wind that carries the scarf's ends out level, gusting (armature space: x+ his left, y+ behind
-        him). In every picture of 1996 they fly to the right of the screen: which side of him that is depends on
-        where the camera of the shot stands."""
-        # (one slow swell a round, as the tails of 1996 roll: at two and three a round they whipped)
-        return lambda t: (x * (0.8 + 0.35 * math.sin(TAU * t)), y * (1 + 0.5 * math.sin(TAU * t + 1)), up * (0.3 + 1.1 * math.sin(TAU * t + 2.2)))
+        """A steady wind that carries the scarf's and the sash's ends out level, swelling slowly (armature space:
+        x+ his left, y+ behind him). In every picture of 1996 they fly to the right of the screen: which side of
+        him that is depends on where the camera of the shot stands. The swell takes SWELL seconds in every clip,
+        whatever its length, so the cloth waves at one speed all through the demo: `add` makes the wind for the
+        clip's length (a looping clip gets a whole number of swells; one shorter than a swell gets a steady wind -
+        a swell squeezed into half a second was a flutter)."""
+        def make(dur, loop):
+            n = round(dur / SWELL) if loop else dur / SWELL
+            if n < 0.75:
+                return lambda t: (x * 0.85, y, up * 0.4)
+            return lambda t: (x * (0.8 + 0.35 * math.sin(TAU * t * n)), y * (1 + 0.5 * math.sin(TAU * t * n + 1)), up * (0.3 + 1.1 * math.sin(TAU * t * n + 2.2)))
+        f = make(SWELL, True)
+        f.make = make
+        return f
 
     # --- standing on the rock above the city (aSEQ1_NINJA, 15 pictures in a loop)
     TALL = P(loc=(0, 0.0, -0.01), hips=(0, 0, 4), spine=(-2, 0, 0), chest=(-4, 0, -2), head=(-4, 0, -6),
@@ -413,9 +426,10 @@ def anims(s):
         title='Stands above the city, breathing hard', wind=windy(-80, 14, 11))
 
     # --- arms crossed on the tower (aSEQ7_BODY / aSEQ7_HEAD)
-    # Folded properly, high on the chest under the scarf (aSEQ7_HEAD): the forearms lie across each other, the
-    # left on top with its fist out over the right upper arm, the right hand tucked in under the left arm
-    CROSS = M(TALL, P(chest=(-6, 0, 0), head=(4, 0, -18)), H(L=(-0.76, -0.46, -0.22), R=(-0.6, -0.38, -0.28)),
+    # Folded properly, high on the chest under the scarf (aSEQ7_HEAD and the user's two references): the forearms
+    # lie level across each other and BOTH fists show - the left on the right arm, the right one out in front of
+    # the left forearm (it was tucked away under it)
+    CROSS = M(TALL, P(chest=(-6, 0, 0), head=(4, 0, -18)), H(L=(-0.64, -0.44, -0.2), R=(-0.46, -0.52, -0.31)),
               # (fitted over aSEQ7_HEAD with roto.py: the hands are measured from the shoulders; the elbows out and
               # forward, so the forearms lie level; he looks away to his right)
               P(elbowL=(1.0, -1.2, -0.15), elbowR=(1.0, -1.2, -0.15)), G.FIST)
@@ -429,18 +443,23 @@ def anims(s):
     # --- aSEQ6_LEGS (16 pictures, seen from the floor, side on): a foot comes down into the picture and plants
     # (0-4), the other leg swings through and plants a long stride on (5-9), and he stands astride, both legs
     # straight (10-15). The clip is made where he ends: he begins a stride and a half behind (+y).
-    def step(y, lift=0.0, pitch=0.0, side=-0.1):        # (both feet on one line: the camera is half a metre from them, and a foot nearer it is twice the size)
-        return (side, y, lift, pitch, 4)
+    def step(y, lift=0.0, pitch=0.0, side=-0.1, yaw=4):        # (both feet on one line: the camera is half a metre from them, and a foot nearer it is twice the size)
+        return (side, y, lift, pitch, yaw)
     # (a foot and a half apart, measured on the pictures; drawn with both legs upright)
     ASTRIDE = M(P(loc=(0, 0.0, -0.03), hips=(2, 0, 0), chest=(-2, 0, 0), ikL=step(0.21), ikR=step(-0.21)),
                 H(L=(0.24, 0.0, -0.9), R=(0.24, 0.0, -0.9)), G.FIST)
+    # He does not only step in: he TURNS to face the mutant down the alley (pictures 5-15). The foot that came
+    # down first swivels on its ball while the other leg swings through, till its heel is to us and its toes
+    # point away into the picture; the hips and shoulders come round with it; the second foot lands still
+    # pointing along his path. (Away from the camera is his left.)
+    FACING = M(ASTRIDE, P(hips=(2, 0, 36), chest=(-2, 0, 22), head=(0, 0, 24), ikL=step(0.21, yaw=78), ikR=step(-0.21, yaw=10)))
     add('stride', 'aSEQ6_LEGS', 1.9, spline(
         (0.0, M(ASTRIDE, P(loc=(0, 0.8, -0.06), ikL=step(0.6, 0.3, 28), ikR=step(1.2, 0.02, -20)))),
         (0.16, M(ASTRIDE, P(loc=(0, 0.6, -0.06), ikL=step(0.32, 0.1, 12), ikR=step(1.1, 0.05, -34)))),
         (0.27, M(ASTRIDE, P(loc=(0, 0.45, -0.06), ikL=step(0.21), ikR=step(0.95, 0.12, -40)))),
-        (0.4, M(ASTRIDE, P(loc=(0, 0.25, -0.04), ikL=step(0.21), ikR=step(0.3, 0.26, -24)))),
-        (0.52, M(ASTRIDE, P(loc=(0, 0.08, -0.04), ikL=step(0.21), ikR=step(-0.12, 0.14, 16)))),
-        (0.62, ASTRIDE), (1.0, ASTRIDE)), title='Steps in and stands astride', wind=windy(-8, 10, 3))
+        (0.4, M(ASTRIDE, P(loc=(0, 0.25, -0.04), hips=(2, 0, 14), chest=(-2, 0, 8), ikL=step(0.21, yaw=34), ikR=step(0.3, 0.26, -24)))),
+        (0.52, M(FACING, P(loc=(0, 0.08, -0.04), ikR=step(-0.12, 0.14, 16, yaw=8)))),
+        (0.62, FACING), (1.0, FACING)), title='Steps in, turns to face him, stands astride', wind=windy(-8, 10, 3))
 
     # --- the end (aSEQ22_NINJA, its first picture held six seconds): he stands over what is left, his back to
     # us, the shoulders turned a little, looking back over his left shoulder; then he walks away
@@ -485,7 +504,7 @@ def anims(s):
     SPREAD = M(P(root=(0, -22, 0)), P(loc=(0, 0, 0), hips=(-8, 16, 0), spine=(-6, 4, 0), chest=(-8, 0, 0), head=(-10, -10, 0),
                  ikL=(-0.02, 0.1, 0.03, 36, 6), ikR=(0.0, 0.02, 0.1, 30, 6)),
                H(L=(0.98, -0.06, 0.12), R=(0.98, -0.04, 0.04)), G.OPEN)
-    updraft = lambda t: (-9 + 5 * math.sin(TAU * t * 3), 4, -34 - 8 * math.sin(TAU * t * 5))      # noqa: E731
+    updraft = lambda t: (-9, 4, -34)      # noqa: E731  (steady: the rush of air; the tails stream, they do not flutter)
     flutter = lambda n: (lambda t: P(hips=(0, 2 * math.sin(TAU * t * n), 0), chest=(1.5 * math.sin(TAU * t * 2 * n), 0, 0),  # noqa: E731
                                      **{'forearm.L': (-4 * math.sin(TAU * t * n), 0, 0)}))
     add('tuck', 'aSEQ11_NINJA', 0.9, layer(lambda t: TUCK, flutter(1)), loop=True, title='Shoots up', wind=updraft, floor=False)
@@ -550,7 +569,7 @@ def anims(s):
     add('land', 'aSEQ12_NINJA', 4.9, spline((0, DIVE), (k(8.4), DIVE), (k(9.2), CRUMPLE), (k(10), FLAT), (k(11), BOUNCE), (k(12.5), FLAT),
                                             (k(24.6), FLAT), (k(26), UP1), (k(27), HUNCH), (k(28), READY2), (1.0, READY2)),
         title='Lands', events=[(k(9.4), 'impact')], blend=0.05, floor=False,
-        wind=lambda t: (62 * (0.8 + 0.3 * math.sin(TAU * t * 9)), -8, 8 + 8 * math.sin(TAU * t * 13)) if t > k(26.5) else (0, 0, 0))
+        wind=lambda t: (62 * (0.8 + 0.3 * math.sin(TAU * t * 4.9 / SWELL)), -8, 8 + 8 * math.sin(TAU * t * 4.9 / SWELL + 2.2)) if t > k(26.5) else (0, 0, 0))
 
     # --- the fight: he comes on, fists ready (aSEQ14, aSEQ16)
     GUARD = M(P(loc=(0, 0.02, -0.12), hips=(8, 0, 12), spine=(6, 0, -4), chest=(6, 0, -8), head=(-10, 0, 0),

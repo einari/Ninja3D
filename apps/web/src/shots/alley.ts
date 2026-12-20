@@ -134,7 +134,8 @@ const legs: Shot = {
   scenes: ['legs', 'stand'],
   update(c) {
     const standing = c.frame.scene === 'stand';
-    alley(c, standing ? { keyPower: 2.0 } : {});
+    // (aSEQ6_LEGS draws his legs in the purple-black of the intro, #3b1f3f, not in navy)
+    alley(c, standing ? { keyPower: 2.0 } : { ...PURPLE });
     camera(c, 'legs', 1.0);
     // (after the 16 pictures the scene runs a fade of 20 steps through the same counters: he has arrived)
     const s = standing || c.m.aWrap !== 16 ? 1 : runShare(c.m, c.frac);
@@ -149,9 +150,12 @@ const legs: Shot = {
     } else {
       // (the clip `stride` is the sixteen pictures: he is placed where he ends)
       // (drawn nearly twice his size: the feet are 75 pixels long)
-      c.ninja.show().place(0.6, 0, 4.95, Math.PI / 2, 1.9).pose('stride', s, c.dt);
+      c.ninja.show().place(0.35, 0, 4.95, Math.PI / 2, 1.9).pose('stride', s, c.dt);
       // far off in the lamplight the mutant bends over the kid, cowering at his feet
-      c.mutant.show().place(MUT_DOOR.x, 0, MUT_DOOR.z, 1.75).pose('loom', s, c.dt);
+      // aSEQ6_LEGS, between his legs: the mutant bent over the kid - and when the ninja has turned to face him
+      // (from picture 11) he straightens up and turns his head and then all of himself round towards us
+      const hears = smooth(0.7, 0.96, s);
+      c.mutant.show().place(MUT_DOOR.x, 0, MUT_DOOR.z, mix(1.75, 0.25, hears)).pose(hears > 0.35 ? 'beaten' : 'loom', s, c.dt);
       c.kid.show().place(KID_DOWN.x, 0, KID_DOWN.z, -0.9).pose('cower', s * 3, c.dt);
     }
   },

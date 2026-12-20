@@ -42,7 +42,7 @@
     },
     {
       "name": "stride",
-      "title": "Steps in and stands astride",
+      "title": "Steps in, turns to face him, stands astride",
       "source": "ninja/aSEQ6_LEGS",
       "loop": false,
       "events": [],
