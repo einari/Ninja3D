@@ -137,7 +137,8 @@ const caught: Shot = {
     const w = [0.75, 1.4, -0.35, 0.3];
     const m = cam.add(d.scale(w[0])).add(screenLeft.scale(w[1]));
     c.mutant.show().place(m.x, w[3], m.z, yaw + w[2]).pose('reach', s, c.dt);
-    c.kid.show().place(k.x, 0, k.z, Math.atan2(cam.x - k.x, cam.z - k.z) * 0.6).pose('cornered', s, c.dt);
+    // (aSEQ5: he is 135 rows of the 256 from hair to shoes, right of the middle)
+    c.kid.show().place(k.x - 0.35, 0, k.z + 0.25, Math.atan2(cam.x - k.x, cam.z - k.z) * 0.8, 1.25).pose('cornered', s, c.dt);
     c.stage.shoot(cam, V(k.x - 1.21, 1.04, k.z - 0.42), 0.66);
   },
 };

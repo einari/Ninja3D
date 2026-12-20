@@ -293,3 +293,10 @@ framing), kid's hair, mutant's chest/face detail in the close-ups.
   left, the glove at the bottom, the kid at the right. Still off: 1996's kid is seen from higher up, tipped
   back against the fence with his legs towards us and bigger; ours stands upright; the junk heap behind
   (dark machine parts, a yellow sign) is missing from our fence corner. Checked in stills at 59.3, 61, 62.8.
+
+## Round 4 - user: "Its getting better, but look through the frame by frame and get it accurate. Focus on the
+environments, shading, lighting and also the poses for every character and how they look. The Kid is way off
+still. Full sweep"
+
+Order: (1) the kid - model and every pose against the pictures; (2) full book remade, every sheet looked
+through, environments/shading/lighting first, then poses; findings logged below as they are found.

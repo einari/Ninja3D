@@ -29,13 +29,17 @@ FPS = 60
 EXPORT = dict(export_image_format='WEBP', export_image_quality=86, export_optimize_animation_size=True,
               export_optimize_animation_keep_anim_armature=True)
 # lip: drawn faces have no lips, only the dark rim of the mouth
-C = dict(skin='#f8c4a0', dark='#c88060', hi='#ffe6d0', red='#f8a090', lip='#b0603c', brow='#e0a020', hair='#ffe040',
-         shirt='#c02a52', shirt_d='#4a0a22', shirt_hi='#f06a8a', jeans='#2c4a80', jeans_d='#0c1a38', jeans_hi='#5a7ab8',
-         shoe='#7a4a1a', shoe_d='#2a1406', shoe_hi='#b07a3a', sole='#3a2410', sole_d='#140a04')
+# The colours are 1996's own, counted on aSEQ5_MKID (the one close picture of him): hair #ffd700 / #bf8300, skin
+# an orange tan #cb6b2b / #f3a757 / #7f3f0b, sweater #730037 / #470027 / #971757, jeans a grey blue #334f6b /
+# #2b3f5b / #002b4b, shoes #5b1b00 / #2b0000, the whites of the eyes #f3ffcb. Written through tools/look/paint.py
+# --exposure 1.1 (what to paint for a colour to show so: a texture's colour is squared twice on its way).
+C = dict(skin='#ecaa74', dark='#b78841', hi='#ffd19b', red='#ecaa74', lip='#ecaa74', brow='#b78841', hair='#ffee00',
+         shirt='#af0081', shirt_d='#8f0070', shirt_hi='#c75a9b', jeans='#7990a4', jeans_d='#007492', jeans_hi='#7990a4',
+         shoe='#9e6000', shoe_d='#740000', shoe_hi='#aa6c10', sole='#740000', sole_d='#500000')
 # A cartoon boy, as drawn: the head nearly as wide as his shoulders, big round eyes, a button nose
 # (measured on aSEQ3_CHASE and aSEQ5_MKID: the head with its hair is 45 percent of his height, the legs short)
 HEAD_K = 1.7             # (was 2.4: a head half his height; asked for a more normal boy)
-FACE = G.Face(jaw=0.8, chin=0.7, brow=0.3, cheek=0.0, jowl=0.4, nose=0.55, nose_w=1.05, lips=0.3, lid=0.004, scowl=-1.2, neck=0.62, mouth_w=1.45)
+FACE = G.Face(jaw=0.55, chin=0.5, brow=0.3, cheek=0.0, jowl=0.4, nose=0.55, nose_w=1.05, lips=0.3, lid=0.004, scowl=-1.2, neck=0.62, mouth_w=1.45)
 # the eyes are drawn on bulges of the face, big ovals, white with a blue iris (the eyeballs of the kit are too
 # small for a cartoon face)
 EYE_C = (0.031, -0.081, 0.008)
@@ -47,7 +51,7 @@ CHAINS = [Chain(['quiff1', 'quiff2'], 260, 10, 2.0, 0.7)]
 def skeleton():
     s = humanoid(hip_h=0.47, torso=0.36, neck=0.05, head=0.23, shoulder_w=0.15, shoulder_drop=0.035, upper_arm=0.17, forearm=0.16,
                  hand=0.15, arm_down=55, foot=0.2, pelvis_w=0.07, stance=0.03, ankle_h=0.06)
-    G.add_fingers(s, 0.78)
+    G.add_fingers(s, 0.95)       # (big cartoon hands, as drawn)
     hc = s.at('head', 0.4)
     G.add_jaw(s, hc, HEAD_K)
     # the eyelids hang on a bone of their own inside the head: at its rest size they are shut over the eyes; the
@@ -60,7 +64,7 @@ def skeleton():
 
 def build_mesh(s, ar, log=print):
     T = G.Torso(s, 0.74, 0.8)
-    H = G.HeadSpace(s.at('head', 0.4), HEAD_K, 1.08, 1.0, -0.1)
+    H = G.HeadSpace(s.at('head', 0.4), HEAD_K, 1.24, 1.0, -0.1)        # (a wide round head, as drawn)
     core = G.torso_field(T, 0.003, 0.3, lo=(-0.3, -0.3, T.base - 0.12), hi=(0.3, 0.25, T.base + 0.6))
     sh, el, wr = (np.array(s.head(b)) for b in ('upperarm.L', 'forearm.L', 'hand.L'))
     kn, an = np.array(s.head('shin.L')), np.array(s.head('foot.L'))
@@ -94,7 +98,7 @@ def build_mesh(s, ar, log=print):
     F.warp(folds, F.lo, F.lo + F.n * F.v)
 
     def shirt_paint(Pw, n, ao, cav, Q):
-        p = G.cloth(Pw, n, ao, cav, C['shirt'], C['shirt_d'], C['shirt_hi'], 0.88, 0.18, 2)
+        p = G.cloth(Pw, n, ao, cav, C['shirt'], C['shirt_d'], C['shirt_hi'], 0.88, 0.04, 2)
         cx, cy, cz = T.inv(*Pw.T)
         t, _, _ = G.axis_coords(sh, el, np.abs(Pw[:, 0]), Pw[:, 1], Pw[:, 2])
         p.lay(0.6 * G.line(np.hypot(cx, cy - 0.006) - 0.07, 0.003) * (cz > 1.45), C['shirt_d'])      # ribbed collar
@@ -119,20 +123,18 @@ def build_mesh(s, ar, log=print):
     F.cut(Fn(lambda x, y, z: z - an[2] - 0.035 + 0 * x, (-0.3, -0.2, 0), (0.3, 0.2, an[2] + 0.035)), 0.008)
 
     def jeans_paint(Pw, n, ao, cav, Q):
-        p = G.cloth(Pw, n, ao, cav, C['jeans'], C['jeans_d'], C['jeans_hi'], 0.9, 0.3, 4)
+        p = G.cloth(Pw, n, ao, cav, C['jeans'], C['jeans_d'], C['jeans_hi'], 0.9, 0.06, 4)
         side = n[:, 0] * np.sign(Pw[:, 0]) > 0.5
         p.lay(0.5 * G.line(Pw[:, 1] - 0.002, 0.0012) * side, C['jeans_d'])
-        p.lay(0.35 * G.line(Pw[:, 1] - 0.008, 0.0008) * G.dashes(Pw[:, 2], 0.006) * side, '#c8a060')
-        p.lay(0.4 * smoothstep(0.2, 0.9, G.noise3(Pw, 40, 3)) * (Pw[:, 1] < 0), C['jeans_hi'])        # worn at the knees
         return p
     jeans = G.Piece('jeans', F, jeans_paint, G.LEGS, 3600, quads=True, blur=1, reach=0.008, uv=0.85,
                     hide=lambda Pv, Q: (Pv[:, 2] > wz - 0.02) & (core.sample(Pv) < 0.004))
 
     # --- chunky shoes (Sean's high-tops, short and wide)
-    SF, so, si = G.scaled_shoe(SS, s, 0.215, 1.25, 1.05)
+    SF, so, si = G.scaled_shoe(SS, s, 0.235, 1.45, 1.15)      # (big round brown shoes)
 
     def shoe_paint(Pw, n, ao, cav, q):
-        p = G.cloth(q, n, ao, cav, C['shoe'], C['shoe_d'], C['shoe_hi'], 0.55, 0.2, 8)
+        p = G.cloth(q, n, ao, cav, C['shoe'], C['shoe_d'], C['shoe_hi'], 0.55, 0.05, 8)
         ol = SS.shoe_outline(q[:, 0], q[:, 1], 0.118, -0.0005)
         sole = (q[:, 2] < 0.035) & ((ol > 0) | (q[:, 2] < 0.03))
         p.lay(sole, C['sole'], 0.7)
@@ -148,50 +150,48 @@ def build_mesh(s, ar, log=print):
         ax = np.abs(Q[:, 0])
         front = Q[:, 1] < -0.06
         e = np.hypot((ax - EYE_C[0]) / EYE_W, (Q[:, 2] - EYE_C[2]) / EYE_H)
-        p.lay(smoothstep(1.08, 0.98, e) * front, '#201010')                       # the ink round the eye
-        p.lay(smoothstep(0.98, 0.9, e) * front, '#f8f4f0')                        # the white
-        # iris and pupil, looking a little inwards and up (afraid: at the mutant)
-        ir = np.hypot(ax - EYE_C[0] + 0.003, Q[:, 2] - EYE_C[2] - 0.002)
-        p.lay(smoothstep(0.0115, 0.0105, ir) * front, '#2a5a9a')
-        p.lay(smoothstep(0.0062, 0.0055, ir) * front, '#080810')
-        p.lay(smoothstep(0.0028, 0.0022, np.hypot(ax - EYE_C[0] + 0.0005, Q[:, 2] - EYE_C[2] - 0.0055)) * front, '#ffffff')
-        # brows: thick strokes, lifted in the middle
-        bz = EYE_C[2] + EYE_H + 0.009 + 0.006 * smoothstep(0.045, 0.015, ax)
-        p.lay(smoothstep(0.0035, 0.002, np.abs(Q[:, 2] - bz)) * (ax > 0.012) * (ax < 0.05) * front, '#c07a10')
+        p.lay(smoothstep(1.1, 0.98, e) * front, '#003840')                        # the ink round the eye
+        p.lay(smoothstep(0.98, 0.9, e) * front, '#f4f4dc')                        # the white
+        # a small black pupil high in the white: he looks up at the mutant (aSEQ5_MKID; no coloured iris)
+        ir = np.hypot(ax - EYE_C[0] + 0.004, Q[:, 2] - EYE_C[2] - 0.011)
+        p.lay(smoothstep(0.0085, 0.0075, ir) * front, '#003840')
+        # brows: thin dark strokes high over the eyes, lifted in the middle (afraid)
+        bz = EYE_C[2] + EYE_H + 0.008 + 0.008 * smoothstep(0.045, 0.015, ax)
+        p.lay(smoothstep(0.003, 0.0018, np.abs(Q[:, 2] - bz)) * (ax > 0.012) * (ax < 0.048) * front, '#b78841')
         return p
     HF = G.head_sculpt(FACE, extra=bulges)
     head = G.Piece('head', HF, head_paint,
                    lambda Pv, Q, sk: G.head_weights(Q, FACE), 6800, out=H.out, inv=H.inv, sym=True, uv=2.0, reach=0.005,
                    hide=lambda Pv, Q: (Q[:, 2] < -0.19) | ((np.abs(Q[:, 0]) < 0.03 * FACE.mouth_w) & (Q[:, 1] > -0.079) & (Q[:, 1] < -0.008) & (np.abs(Q[:, 2] - G.MOUTH_Z) < 0.02)))
 
-    # --- the scalp under the hair: a shell over the skull above the hairline, painted as hair
-    Sc = Field((-0.17, -0.2, -0.12), (0.17, 0.27, 0.25), 0.0025, reach=0.02)
+    # --- the hair, as aSEQ5_MKID draws it (the one close picture): a thick smooth MOP of plain bright yellow, a
+    # bowl over the whole top of the head and bigger than it - down over the forehead in a fringe that sweeps
+    # across to his left, down to the ears at the sides, to the nape behind, its lower rim round and heavy - and
+    # just a few short tufts sticking up from the crown. No spikes, no flame.
+    Sc = Field((-0.17, -0.2, -0.12), (0.17, 0.2, 0.25), 0.0025, reach=0.02)
     sl, x, y, z = Sc._box(Sc.lo, Sc.lo + Sc.n * Sc.v, 0)
-    sk_ = np.minimum(Ell((0, 0.02, 0.036), (0.0765, 0.097, 0.088)).sd(x, y, z), HF.on(x, y, z))
-    line = z - np.interp(y, [-0.1, -0.06, 0.0, 0.06, 0.13], [0.07, 0.05, -0.01, -0.06, -0.09])      # the hairline
-    d = smax(np.abs(sk_ - 0.004) - 0.0045, -line, 0.004)
+    mop = Ell((0, 0.012, 0.058), (0.118, 0.13, 0.102)).sd(x, y, z)
+    # the rim: over the brows in front (lower on his left: the sweep), at the top of the ears, low on the nape
+    rim = np.interp(y, [-0.12, -0.07, -0.02, 0.03, 0.09, 0.14], [0.05, 0.047, 0.03, 0.022, -0.035, -0.06]) \
+        - 0.16 * x * smoothstep(-0.02, -0.07, y) + 0.007 * np.sin(np.arctan2(x, -y) * 11)      # a ragged edge
+    d = smax(mop, rim - z, 0.014)
+    # (never into the face: in front it stays outside the skull's own surface)
+    d = smax(d, 0.004 - HF.on(x, y, z), 0.006)
     Sc.d = d.astype(np.float32)
-    # The hair as aSEQ3_CHASE and aSEQ5_MKID draw it, read at eight times their size: ONE thick mass, a flame
-    # swept up from the brow and back over the head - a quiff standing up-forward over the forehead, a heavy
-    # top, and at the back three fat points streaming out behind (up-back, back, back-down), with a smaller one
-    # out to each side of them. No strands, no crown of spikes: the shapes melt into each other.
-    Sc.add(Ell((0, 0.03, 0.1), (0.084, 0.108, 0.062)), 0.02)
-    FLAME = [((0.0, -0.045, 0.1), (0.0, -0.118, 0.172), 0.05, False), ((0.04, -0.035, 0.095), (0.07, -0.095, 0.15), 0.04, True),
-             ((0.0, 0.07, 0.115), (0.0, 0.175, 0.185), 0.056, False), ((0.0, 0.1, 0.065), (0.0, 0.205, 0.09), 0.056, False),
-             # (none of it below the nape: lying on his back, points going down his neck came out under his body)
-             ((0.0, 0.1, 0.035), (0.0, 0.185, 0.04), 0.05, False),
-             ((0.05, 0.07, 0.085), (0.105, 0.17, 0.125), 0.044, True), ((0.055, 0.07, 0.04), (0.11, 0.15, 0.045), 0.04, True)]
-    for a_, b_, r_, sym_ in FLAME:
-        # (soft, rounded ends: a mop swept back, as the end picture draws it, not a crown of spikes)
-        Sc.add(Cone(a_, b_, r_ * 0.8, 0.009), 0.03, sym=sym_)
+    for a_, b_, r_ in (((0.0, -0.01, 0.15), (0.005, -0.03, 0.196), 0.014), ((0.03, 0.0, 0.147), (0.05, -0.012, 0.187), 0.012),
+                       ((-0.03, 0.0, 0.147), (-0.052, -0.006, 0.185), 0.012), ((0.012, 0.03, 0.15), (0.022, 0.05, 0.192), 0.012),
+                       ((-0.015, 0.03, 0.15), (-0.03, 0.055, 0.188), 0.011)):
+        Sc.add(Cone(a_, b_, r_, 0.003), 0.008)
 
     def scalp_paint(Pw, n, ao, cav, Q):
-        # orange-yellow, flat; what faces down and back is the darker orange of the pictures' shadow tone
-        # (not brighter than the rest of him: it shone on in the dark after everything else had faded)
-        p = G.cloth(Q, n, ao, cav, '#d8b448', '#a07c28', '#e4c460', 0.3, 0.0, 12)
-        p.lay(0.6 * smoothstep(0.15, -0.5, n[:, 2]), '#987428')
+        # plain yellow; the darker gold only under the rim and down the back, as the picture shades it
+        p = G.Paint(len(Q), C['hair'], 0.6)
+        p.lay(0.85 * smoothstep(-0.25, -0.7, n[:, 2]), '#e3ba00')
+        p.lay(0.5 * smoothstep(0.05, 0.11, Q[:, 1]) * smoothstep(0.06, -0.02, Q[:, 2]), '#e3ba00')
+        # a few strands combed from the crown
+        p.lay(0.3 * G.ridge(np.arctan2(Q[:, 0], -Q[:, 1] + 0.02) * 9, 3.0) * smoothstep(0.14, 0.08, Q[:, 2]), '#e3ba00')
         return p
-    scalp = G.Piece('scalp', Sc, scalp_paint, 'head', 4200, out=H.out, inv=H.inv, uv=0.7, reach=0.004)
+    scalp = G.Piece('scalp', Sc, scalp_paint, 'head', 3600, out=H.out, inv=H.inv, uv=0.7, reach=0.004)
 
     # the open mouth as drawn in aSEQ5_MKID: a big dark hole, nearly black-blue inside, a dark red tongue low in
     # it, the upper teeth only a sliver under the lip
@@ -212,8 +212,8 @@ def eyelids(H):
     out = []
     # (the lid in the face's own tone as the page shows it: in the skin's paint colour it stood out white, and
     # from a few metres off read as an open eye)
-    for name, colour, rad, dz in (('lid', '#dfae90', (EYE_W * 1.16, 0.026, EYE_H * 1.16), 0.0),
-                                  ('lash', '#3a1c14', (EYE_W * 1.0, 0.029, 0.0024), -0.009)):
+    for name, colour, rad, dz in (('lid', '#ecaa74', (EYE_W * 1.16, 0.026, EYE_H * 1.16), 0.0),
+                                  ('lash', '#3a1c08', (EYE_W * 1.0, 0.029, 0.0024), -0.009)):
         bm = bmesh.new()
         for sx in (-1, 1):
             vs = bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=1.0)['verts']
@@ -265,10 +265,13 @@ def anims(s):
     # out against the planks, the head tipped back to look up at the mutant, screaming; squirming
     # (over the pictures with tools/blender/roto.py: he leans back on the planks, his feet out in front of him,
     # knees bent; the arms out level, the right hand open towards the mutant)
-    CORNER = M(P(loc=(0, 0.12, -0.07), hips=(-20, 0, 0), spine=(-4, 0, 0), chest=(-2, 0, 0), head=(-14, 0, 14),
-                 ikL=(0.06, -0.16, 0, 0, 8), ikR=(0.06, -0.2, 0, 0, 10)),
-               H(L=(0.92, 0.1, -0.06), R=(0.9, -0.22, -0.02)), G.OPEN, P(jaw=(30, 0, 0)))
-    SQUIRM = M(CORNER, P(head=(-10, 0, 6), hips=(-20, 0, 5), ikL=(0.08, -0.2, 0.03, 10, 8)), H(L=(0.92, 0.06, 0.02), R=(0.88, -0.28, -0.08)))
+    # (aSEQ5_MKID again, at four times its size: he has slid down the planks - the trunk tipped far back, the legs
+    # out in front of him towards us, the big shoes nearest; the arms flung wide and a little up, the mouth a
+    # great black hole, the eyes rolled up)
+    CORNER = M(P(loc=(0, 0.24, -0.2), hips=(-36, 0, 0), spine=(8, 0, 0), chest=(12, 0, 0), head=(-10, 0, 12),
+                 ikL=(0.07, -0.36, 0, -25, 10), ikR=(0.1, -0.44, 0, -25, 14)),
+               H(L=(0.9, 0.1, 0.12), R=(0.88, -0.18, 0.16)), G.OPEN, P(jaw=(38, 0, 0)))
+    SQUIRM = M(CORNER, P(head=(-6, 0, 4), hips=(-36, 0, 5), ikL=(0.09, -0.4, 0.03, -15, 10)), H(L=(0.92, 0.06, 0.02), R=(0.88, -0.28, -0.08)))
     add('cornered', 'aSEQ5_MKID', 0.6, spline((0, CORNER), (0.5, SQUIRM), (1.0, CORNER), loop=True), loop=True, title='Cornered at the fence',
         events=[(0.2, 'scream')])
     # cowering on the ground at the mutant's feet (aSEQ6_LEGS, aSEQ8): down on his heels, the arms over his head
