@@ -18,8 +18,13 @@ function street(c: Ctx): void {
   const neon = c.sets.mark('street', 'lamp_neon', [5, 5, -9]);
   c.stage.lamp.position.copyFrom(neon);
   c.stage.lamp.diffuse.set(1, 0.3, 0.6);
-  c.stage.lamp.intensity = 2 * (0.1 + 0.9 * neonFlicker(c));
-  c.stage.lamp.range = 14;
+  c.stage.lamp.intensity = 1.3 * (0.1 + 0.9 * neonFlicker(c));
+  c.stage.lamp.range = 7;
+  // the street lamp on its post by the door: white, steady, on the wall, the door and the ground under it
+  c.stage.lamp2.position.copyFrom(c.sets.mark('street', 'lamp_street', [1.6, 4.4, -9.4]));
+  c.stage.lamp2.diffuse.set(0.88, 0.91, 1);
+  c.stage.lamp2.intensity = 1.05;
+  c.stage.lamp2.range = 9;
 }
 
 /**
@@ -144,16 +149,34 @@ const chase: Shot = {
     // hill hides him (14-22); his head comes up over the edge of the near hill (23), he is up on it (27) and
     // runs past us to the right (31-41). The mutant shows whole on the far hill (11-15), sinks into the hollow
     // (16-21), comes up over the edge behind the kid (32-36) and after him. The ground hides them, nothing else.
-    const kidPath: Key[] = [[0, -31, 80], [0.22, -15, 32], [0.29, -9.5, 22], [0.33, -8, 19], [0.42, -5, 13], [0.5, -2.5, 9.2], [0.55, -0.9, 6.2],
-      [0.6, -0.5, 4.8], [0.69, 0.1, 4.6], [0.78, 1.1, 4.6], [0.84, 2.8, 4.6], [0.92, 5.0, 4.6], [1.0, 8, 4.6]];
-    // (he is drawn a third bigger than he is)
-    const mutPath: Key[] = [[0.2, -13, 30], [0.28, -10, 24], [0.32, -8.5, 20], [0.47, -5.5, 14], [0.7, -3.2, 11], [0.78, -0.8, 6.3],
-      [0.81, -0.3, 4.6], [0.89, 0.3, 4.0], [0.96, 1.6, 3.9], [1.0, 2.6, 3.9]];
+    // Near the camera both are measured on the pictures, one by one (hair and sweater of the kid, the olive of
+    // the mutant: where on the screen, how tall): they run across the hill top six metres from the camera, left
+    // to right - the kid comes up over the edge at the left (23-26), is across by 39; the mutant comes up behind
+    // him (32-33) and is across by 43.
+    const P = (pic: number, x: number, y: number): Key => [pic / 45, x, y];
+    const kidPath: Key[] = [[0, -31, 80], [0.22, -15, 32], [0.29, -9.5, 22], [0.33, -8, 19], [0.42, -5, 13], P(22.5, -2.2, 8.6), P(24, -0.75, 5.6),
+      P(26, -0.7, 5.5), P(27, -0.58, 5.5), P(28, -0.43, 5.5), P(29, -0.18, 5.5), P(30, 0.35, 5.5), P(32, 0.66, 5.5), P(33, 1.2, 5.5), P(35, 1.85, 5.5),
+      P(37, 2.73, 5.5), P(39, 4.0, 5.5), P(41, 5.4, 5.5), P(45, 8.5, 5.5)];
+    const mutPath: Key[] = [[0.2, -13, 30], [0.28, -10, 24], [0.32, -8.5, 20], [0.47, -5.5, 14], P(31, -3.0, 9.5), P(32.5, -1.6, 6.6), P(34, -2.6, 6.2),
+      P(36, -2.0, 6.0), P(38, -1.0, 6.0), P(40, -0.2, 6.0), P(41, 1.2, 6.0), P(42, 2.2, 6.0), P(45, 5.5, 6.0)];
     const kp = follow(kidPath, s);
     // (the boy is drawn a third bigger than his 1.3 m beside the lamp post and the door)
-    if (kp) c.kid.show().place(kp.x, kp.y, kp.z, kp.yaw, 1.35).pose('run', c.ticks / 57.1 / 0.42, c.dt);
+    // He does not only run: he leaps up over the edge of the hill (pictures 24-29) and goes on in bounds (32-35,
+    // 38-): measured on the pictures, the top of his sweater is up to 35 rows (0.8 m) above where it is when he
+    // runs on the ground. In the air he is in the clip `hop`.
+    const HOPS: [number, number][] = [[24, 0], [25, 0.35], [26, 0.62], [27, 0.8], [28, 0.8], [29, 0.6], [30, 0], [31, 0.05], [32, 0.45], [33, 0.8],
+      [34, 0.78], [35, 0.4], [36, 0.03], [37, 0.15], [38, 0.5], [39, 0.6], [40, 0.3]];
+    const at = s * 45;
+    let up = 0;
+    for (let i = 0; i + 1 < HOPS.length; i++) {
+      const [p0, h0] = HOPS[i]!, [p1, h1] = HOPS[i + 1]!;
+      if (at >= p0 && at < p1) up = mix(h0, h1, (at - p0) / (p1 - p0));
+    }
+    // (85 rows tall at six metres, half as big again as he is; drawn turned a little towards us as he runs across)
+    const near = smooth(0.48, 0.56, s);
+    if (kp) c.kid.show().place(kp.x, kp.y + up, kp.z, kp.yaw - 0.45 * near, mix(1.35, 1.45, near)).pose(up > 0.22 ? 'hop' : 'run', c.ticks / 57.1 / (up > 0.22 ? 0.6 : 0.42), c.dt);
     const mp = follow(mutPath, s);
-    if (mp) c.mutant.show().place(mp.x, mp.y, mp.z, mp.yaw, 1.3).pose('run', c.ticks / 57.1 / 0.62, c.dt);
+    if (mp) c.mutant.show().place(mp.x, mp.y, mp.z, mp.yaw - 0.35 * smooth(0.66, 0.72, s), mix(1.3, 1.7, smooth(0.66, 0.74, s))).pose('run', c.ticks / 57.1 / 0.62, c.dt);
   },
 };
 

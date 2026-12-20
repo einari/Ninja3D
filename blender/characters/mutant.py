@@ -292,9 +292,13 @@ def anims(s):
 
     # the lumbering chase, reaching for the kid (aSEQ3_CHASE, aSEQ4_CHASE)
     # a heavy run: long strides, the body low and far forward, the claws reaching out in front
-    lumber = run(P(chest=(14, 0, 0), head=(-34, 0, 0)), stride=1.6, lift=0.36, stance=0.36, bounce=0.08, drop=0.14, lean=20, twist=10,
+    # (aSEQ3_CHASE 32-42, where he is near: the trunk nearly upright, long strides, and both huge gloves held out
+    # in front of him, reaching for the kid, one higher than the other, swaying with the stride)
+    lumber = run(P(chest=(8, 0, 0), head=(-18, 0, 0)), stride=1.6, lift=0.36, stance=0.36, bounce=0.08, drop=0.1, lean=9, twist=10,
                  reach=reach(s), pump=0.7, arm_out=0.18, width=0.06, toe_off=45, heel=-14)
-    add('run', 'aSEQ4_CHASE', 0.62, lambda t: M(lumber(t), G.CLAW, P(jaw=(14, 0, 0))), loop=True, title='Chases', events=[(0.0, 'step'), (0.5, 'step')])
+    grab = lambda t: H(L=(0.34, -0.82, -0.12 + 0.07 * math.sin(TAU * t)), R=(0.38, -0.78, -0.3 - 0.07 * math.sin(TAU * t)))    # noqa: E731
+    add('run', 'aSEQ4_CHASE', 0.62, lambda t: M(lumber(t), grab(t), P(elbowL=(1, 0.2, -0.5), elbowR=(1, 0.2, -0.5)), G.CLAW, P(jaw=(14, 0, 0))),
+        loop=True, title='Chases', events=[(0.0, 'step'), (0.5, 'step')])
 
     # reaching for the kid at the fence (aSEQ5_MKID): leaning in, the right arm out low, the gloved hand open
     REACH = M(LEGS, P(hips=(14, 0, 6), spine=(8, 0, 0), chest=(14, 0, 10), head=(-18, 0, 8)),

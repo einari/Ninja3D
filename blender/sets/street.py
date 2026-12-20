@@ -125,7 +125,7 @@ def build(E):
     for i in range(-10, 10):
         for j in range(-5, 5):
             x0, y0 = 1.2 + i * c, 8.6 + j * c
-            if ((x0 + c / 2 - 1.2) / 4.6) ** 2 + ((y0 + c / 2 - 8.6) / 2.2) ** 2 > 1:
+            if ((x0 + c / 2 - 1.5) / 2.7) ** 2 + ((y0 + c / 2 - 8.9) / 1.2) ** 2 > 1:
                 continue
             bm.faces.new([bm.verts.new((x, y, ground(x, y) + 0.04)) for x, y in ((x0, y0), (x0 + c, y0), (x0 + c, y0 + c), (x0, y0 + c))])
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.001)
@@ -144,7 +144,9 @@ def build(E):
 
     # --- lights (the shots switch the lamp; the neon is pink, the street lamp white)
     E.light((CORNER + 3.5, FRONT - 1.5, 5.0), color='#ff3a8a', intensity=30.0, range_=12.0, name='lamp_neon')
-    E.light((1.6, 9.4, 4.4), color='#e0e8ff', intensity=40.0, range_=10.0, name='lamp_street')
+    # (where the street lamp's light is: out in front of the wall beside the post, so its dome falls on the wall
+    # round the corner and the door, and its pool on the ground at the post's foot)
+    E.light((CORNER + 0.6, FRONT - 2.2, 4.4), color='#e0e8ff', intensity=40.0, range_=9.0, name='lamp_street')
 
     # --- marks: the crane from the roofs to the street, the path of the chase
     E.marker('cam_top', (0.0, 0.0, 14.0), 55)

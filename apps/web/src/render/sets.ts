@@ -40,7 +40,7 @@ export interface SetJson {
   title: string;
   /** Named points: where people stand, where cameras look from */
   marks: Record<string, [number, number, number]>;
-  lamps: { name: string; pos: [number, number, number]; color: string; power: number }[];
+  lamps: { name: string; pos: [number, number, number]; color: string; power: number; range?: number }[];
 }
 
 export interface LoadedSet {
@@ -59,7 +59,11 @@ export class Sets {
   private readonly all = new Map<string, LoadedSet>();
   current?: LoadedSet;
 
-  constructor(readonly scene: Scene) {}
+  /**
+   * `shade`: given the meshes of a set that are solid and near (they throw shadows) and those that are painted
+   * (the rim light from behind the people is not for them).
+   */
+  constructor(readonly scene: Scene, private readonly shade?: (casters: AbstractMesh[], painted: AbstractMesh[]) => void) {}
 
   async load(id: string): Promise<LoadedSet> {
     const info = (await (await fetch(asset(`sets/${id}.json`))).json()) as SetJson;
@@ -67,7 +71,14 @@ export class Sets {
     const root = new TransformNode(`set:${id}`, this.scene);
     container.addAllToScene();
     for (const n of container.rootNodes) n.parent = root;
-    toonMeshes(container.meshes, this.scene, (n) => ({ unlit: n.startsWith('unlit_'), glow: /^cloud_sea|^cloud_lit/.test(n) ? 0.4 : /^cloud/.test(n) ? 1.0 : /^fog/.test(n) ? 0.75 : /^ruin_far/.test(n) ? 0.5 : 0 }));
+    // `unlit_` materials: the far and the airy (sky, haze, plumes, far ruins, lamps, neon, windows, light in the
+    // air, thin cables) glow by themselves; the near and solid (walls, road, doors) are painted and shaded
+    const airy = /^unlit_(unlit_|sky|cloud|fog|haze|plume|pool|shaft|lamp|neon|ruin_far|ruin_mid|ruin_near|win|aura|streaks|tower|cable)/;
+    // What a lamp of the place lights (gSEQ3_LAYER1: the bar's wall is navy-black but for a dome of light round
+    // the street lamp, the door stands in it): nearly dark by itself, its painted colour where the lamp reaches
+    const lamplit = /pink_wall|door_frame|door_leaf/;
+    toonMeshes(container.meshes, this.scene, (n) => ({ unlit: n.startsWith('unlit_') && airy.test(n),
+      painted: n.startsWith('unlit_') && !airy.test(n) && (lamplit.test(n) ? { own: 0.13, lit: 1.3 } : true), glow: /^cloud_sea|^cloud_lit/.test(n) ? 0.4 : /^cloud/.test(n) ? 1.0 : /^fog/.test(n) ? 0.75 : /^ruin_far/.test(n) ? 0.5 : 0 }));
     // light falling through the clouds: added to what is behind it, fading towards the ground
     for (const m of root.getChildMeshes(false)) {
       const mat = m.material;
@@ -99,10 +110,22 @@ export class Sets {
     // fog banks and the farthest ruins are painted pale already: the scene's fog would darken them twice
     for (const m of root.getChildMeshes(false)) if (m.material && /^(fog|ruin_far|sky)/.test(m.material.name)) m.material.fogEnabled = false;
     const meshes = root.getChildMeshes(false);
+    const casters: AbstractMesh[] = [];
+    const painted: AbstractMesh[] = [];
     for (const mesh of meshes) {
       mesh.receiveShadows = true;
+      mesh.computeWorldMatrix(true);
       mesh.freezeWorldMatrix();
+      const mat = mesh.material as StandardMaterial | null;
+      if (mat?.metadata?.painted) painted.push(mesh);
+      // What throws a shadow: the solid things near where the shots play (walls, posts, cars, the overpass).
+      // Not the lights and the air, nothing see-through, and nothing far or huge: the shadow map is fitted
+      // round all that casts, and a skyline three kilometres off would leave a metre of street one texel.
+      const b = mesh.getBoundingInfo().boundingSphere;
+      const solid = mat && !mat.disableLighting && mat.alpha >= 1 && !/shaft|cone|glass|void|noshadow/.test(`${mat.name} ${mesh.name}`);
+      if (solid && b.radiusWorld < 45 && b.centerWorld.length() < 70) casters.push(mesh);
     }
+    this.shade?.(casters, painted);
     root.setEnabled(false);
     const set = { id, info, root, meshes };
     this.all.set(id, set);

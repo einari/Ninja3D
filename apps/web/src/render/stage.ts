@@ -88,6 +88,8 @@ export class Stage {
   readonly ambient: HemisphericLight;
   /** A light a shot may put anywhere (a lamp, the kiosk, lightning) */
   readonly lamp: PointLight;
+  /** A second lamp for a shot (the street lamp beside the neon). Off after every `look()`. */
+  readonly lamp2: PointLight;
   /** A lamp that throws a cone, soft at its edge (the alley's door lamp). Off after every `look()`. */
   readonly spot: SpotLight;
   /** The light on the people only (`Look.fill`), from the camera's side */
@@ -134,6 +136,8 @@ export class Stage {
     this.lamp = new PointLight('lamp', new Vector3(0, 3, 0), scene);
     this.lamp.intensity = 0;
     this.lamp.range = 30;
+    this.lamp2 = new PointLight('lamp2', new Vector3(0, 3, 0), scene);
+    this.lamp2.intensity = 0;
     this.spot = new SpotLight('spot', new Vector3(0, 3, 0), new Vector3(0, -1, 0), 1.2, 1, scene);
     this.spot.intensity = 0;
     Toon.cut.radius = 0;
@@ -199,6 +203,7 @@ export class Stage {
   /** Set the look of a shot: everything not given goes back to the default. */
   look(l: Partial<Look>): void {
     this.spot.intensity = 0;
+    this.lamp2.intensity = 0;
     const o = (this.current = { ...DEFAULT, ...l });
     const sky = Color3.FromHexString(o.sky);
     this.scene.clearColor = new Color4(sky.r, sky.g, sky.b, 1);

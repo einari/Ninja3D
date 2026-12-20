@@ -171,19 +171,22 @@ def build_mesh(s, ar, log=print):
     line = z - np.interp(y, [-0.1, -0.06, 0.0, 0.06, 0.13], [0.07, 0.05, -0.01, -0.06, -0.09])      # the hairline
     d = smax(np.abs(sk_ - 0.004) - 0.0045, -line, 0.004)
     Sc.d = d.astype(np.float32)
-    # The shock of hair as the pictures draw it: not strands but a few fat pointed tufts, one piece with the scalp,
-    # swept up and back from the brow (aSEQ3_CHASE, aSEQ5_MKID): a quiff over the forehead, a crown of three,
-    # and the back ones streaming behind.
-    TUFTS = [((0.0, -0.06, 0.088), (0.0, -0.155, 0.17), 0.034, False), ((0.045, -0.05, 0.082), (0.085, -0.125, 0.155), 0.03, True),
-             ((0.0, 0.0, 0.112), (0.0, 0.03, 0.225), 0.037, False), ((0.05, 0.01, 0.098), (0.105, 0.045, 0.19), 0.033, True),
-             ((0.0, 0.07, 0.088), (0.0, 0.205, 0.165), 0.037, False), ((0.05, 0.07, 0.068), (0.105, 0.195, 0.105), 0.033, True),
-             ((0.0, 0.1, 0.02), (0.0, 0.235, 0.045), 0.035, False), ((0.068, 0.05, 0.02), (0.135, 0.16, 0.0), 0.029, True)]
-    for a_, b_, r_, sym_ in TUFTS:
-        Sc.add(Cone(a_, b_, r_, 0.003), 0.012, sym=sym_)
+    # The hair as aSEQ3_CHASE and aSEQ5_MKID draw it, read at eight times their size: ONE thick mass, a flame
+    # swept up from the brow and back over the head - a quiff standing up-forward over the forehead, a heavy
+    # top, and at the back three fat points streaming out behind (up-back, back, back-down), with a smaller one
+    # out to each side of them. No strands, no crown of spikes: the shapes melt into each other.
+    Sc.add(Ell((0, 0.03, 0.1), (0.084, 0.108, 0.062)), 0.02)
+    FLAME = [((0.0, -0.045, 0.1), (0.0, -0.118, 0.172), 0.05, False), ((0.04, -0.035, 0.095), (0.07, -0.095, 0.15), 0.04, True),
+             ((0.0, 0.07, 0.115), (0.0, 0.2, 0.185), 0.056, False), ((0.0, 0.1, 0.065), (0.0, 0.25, 0.085), 0.056, False),
+             ((0.0, 0.1, 0.02), (0.0, 0.215, -0.02), 0.05, False),
+             ((0.05, 0.07, 0.085), (0.11, 0.195, 0.125), 0.044, True), ((0.055, 0.07, 0.03), (0.118, 0.175, 0.012), 0.04, True)]
+    for a_, b_, r_, sym_ in FLAME:
+        Sc.add(Cone(a_, b_, r_, 0.004), 0.028, sym=sym_)
 
     def scalp_paint(Pw, n, ao, cav, Q):
-        p = G.cloth(Q, n, ao, cav, C['hair'], '#c08a00', '#fff8a0', 0.5, 0.0, 12)
-        p.lay(0.55 * smoothstep(0.1, -0.6, n[:, 2]), '#c08a00')                  # two flat tones: the undersides in shadow
+        # orange-yellow, flat; what faces down and back is the darker orange of the pictures' shadow tone
+        p = G.cloth(Q, n, ao, cav, '#ffc830', '#e09410', '#ffd858', 0.3, 0.0, 12)
+        p.lay(0.6 * smoothstep(0.15, -0.5, n[:, 2]), '#e08c10')
         return p
     scalp = G.Piece('scalp', Sc, scalp_paint, 'head', 4200, out=H.out, inv=H.inv, uv=0.7, reach=0.004)
 
@@ -204,8 +207,10 @@ def eyelids(H):
     import bpy
     from core3d import sculpt as K
     out = []
-    for name, colour, rad, dz in (('lid', C['skin'], (EYE_W * 1.16, 0.026, EYE_H * 1.16), 0.0),
-                                  ('lash', '#201010', (EYE_W * 1.0, 0.029, 0.0024), -0.009)):
+    # (the lid in the face's own tone as the page shows it: in the skin's paint colour it stood out white, and
+    # from a few metres off read as an open eye)
+    for name, colour, rad, dz in (('lid', '#dfae90', (EYE_W * 1.16, 0.026, EYE_H * 1.16), 0.0),
+                                  ('lash', '#3a1c14', (EYE_W * 1.0, 0.029, 0.0024), -0.009)):
         bm = bmesh.new()
         for sx in (-1, 1):
             vs = bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=1.0)['verts']
@@ -244,6 +249,15 @@ def anims(s):
                  reach=reach(s), pump=1.1, arm_out=0.1, width=0.02, toe_off=55, heel=-14)
     add('run', 'aSEQ3_CHASE', 0.42, lambda t: M(sprint(t), G.FIST), loop=True, title='Runs', wind=(0, 6, 0))
 
+    # aSEQ3_CHASE pictures 24-29 and again 32-35: he does not only run, he LEAPS - up over the edge of the hill
+    # and on in bounds, 0.8 m off the ground: the trunk upright and forward, both fists up in front of his chest,
+    # the knees drawn up under him (one ahead, one trailing), the mouth open
+    HOP = M(P(loc=(0, 0, 0), hips=(14, 0, 0), spine=(8, 0, 0), chest=(8, 0, 0), head=(-16, 0, 0),
+              ikL=(0.04, -0.24, 0.3, 10, 0), ikR=(0.04, 0.2, 0.36, 60, 0)),
+            H(L=(0.2, -0.6, -0.22), R=(0.2, -0.55, -0.34)), G.FIST, P(jaw=(20, 0, 0)))
+    HOP2 = M(HOP, P(ikL=(0.04, -0.14, 0.36, 20, 0), ikR=(0.04, 0.26, 0.3, 70, 0), chest=(12, 0, 0)), H(L=(0.2, -0.56, -0.3), R=(0.2, -0.6, -0.24)))
+    add('hop', 'aSEQ3_CHASE', 0.6, spline((0, HOP), (0.5, HOP2), (1.0, HOP), loop=True), loop=True, title='Leaps', wind=(0, 6, 0), floor=False, blend=0.07)
+
     # cornered (aSEQ5_MKID, 6 pictures in a loop): his back flat to the fence, up on his toes, the arms spread
     # out against the planks, the head tipped back to look up at the mutant, screaming; squirming
     # (over the pictures with tools/blender/roto.py: he leans back on the planks, his feet out in front of him,
@@ -264,7 +278,10 @@ def anims(s):
     # lying where he fell (gSEQ22_BACK)
     # gSEQ22_LAYER1: flat on his back, the feet towards us (we see the soles), the legs a little apart, both arms
     # thrown out to the sides with the hands open, palms up, the head back. He is dead: nothing moves.
-    LIE = M(lie_back(s, hands=((0.95, 0.2, 0.2), (0.95, 0.2, 0.25)), head=(-8, 0, 6), knees=0.12, spread=0.22), G.OPEN)
+    # (at eight times its size: the soles of both shoes to us, the feet fallen apart, the knees a little up; the
+    # arms thrown up beside his head, elbows bent, the hands lying open by his ears, palms up; the head rolled to
+    # his left, flat on the ground)
+    LIE = M(lie_back(s, hands=((0.62, 0.25, 0.52), (0.64, 0.25, 0.46)), head=(2, 0, 28), knees=0.2, spread=0.34), G.OPEN)
     add('lie', 'gSEQ22_BACK', 2.0, lambda t: LIE, loop=True, title='Lies dead')
 
     # standing, afraid (the chase begins)

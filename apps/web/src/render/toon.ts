@@ -21,6 +21,9 @@ import {
  * night darker or brighter without the bands collapsing.
  */
 export const Toon = {
+  /** Painted set materials: the share of the paint shown with no light, and how much of the light adds to it */
+  paintOwn: 0.62,
+  paintLit: 0.6,
   /** Light of a fully lit surface (set by the stage from the look every frame) */
   ref: 1,
   /** Edges between shadow / mid and mid / lit, as shares of `ref`, and the softness of an edge */
@@ -159,6 +162,13 @@ RegisterClass('BABYLON.ToonPlugin', ToonPlugin);
 export interface ToonOptions {
   /** Glows by itself, no light */
   unlit?: boolean;
+  /**
+   * Painted, and shaded: the paint's own colours are what it shows in no light at all (`Toon.paintOwn` of them),
+   * and light adds to that smoothly - the moon on what faces it, a lamp's colour on what is near it - and
+   * shadows take it away. For the near, solid parts of a place that are painted in the counted colours of 1996:
+   * purely unlit they were flat cut-outs, no wall told from the ground it stands on.
+   */
+  painted?: boolean | { own: number; lit: number };
   /** Strength of a hard highlight (0: none) */
   shine?: number;
   /** Shows its own colours this much even unlit (clouds, painted skies) */
@@ -186,7 +196,14 @@ export function toonify(src: Material, scene: Scene, o: ToonOptions = {}): Stand
       m.alphaCutOff = src.alphaCutOff;
     }
   }
-  if (o.unlit) {
+  if (o.painted) {
+    const c = m.diffuseTexture ? new Color3(1, 1, 1) : m.diffuseColor;
+    const share = typeof o.painted === 'object' ? o.painted : { own: Toon.paintOwn, lit: Toon.paintLit };
+    m.emissiveColor = c.scale(share.own);
+    m.diffuseColor = c.scale(share.lit);
+    m.emissiveTexture = null;
+    m.metadata = { noGlow: true, painted: true };
+  } else if (o.unlit) {
     m.disableLighting = true;
     m.emissiveColor = m.diffuseColor.clone();
     m.emissiveTexture = m.diffuseTexture;

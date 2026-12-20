@@ -1,63 +1,138 @@
-# To do
+# To do — the list we iterate on
 
-What is still off against the pictures of 1996, as asked for. Ticked when done and checked side by side.
+Everything asked for and everything found, with enough detail to pick up after a break. The rule: **true to 1996,
+100%**, checked **frame by frame against the original**, and **watched playing** before anything is called done.
 
-## Asked for, open
+Marks: `[ ]` open · `[~]` a version is in, only checked in stills · `[x]` done, compared side by side and watched.
 
-(`[~]`: a first version is in, compared with 1996 in stills only; not yet signed off)
+## How we work (so it is not lost)
 
-- [ ] Ninja after the rebuild: the tower pan is some rows ahead of 1996 at the thighs; crossed arms sit a little low;
-      wraps read tan where the intro draws them dark; legs want to be thinner still; tumble's legs pedal too little.
-- [ ] Ninja `stride` (aSEQ12 end / landing shot): in 1996 he strides AND turns to face the mutant, and from that
-      view the mutant turns his head towards the ninja, the kid in the picture as well. Ours misses all three.
-- [~] Ninja `stand`: he breathes heavily - the chest fills and the arms go out to the sides with it.
-- [~] Ninja's sash, everywhere: the part that flies is TWO tails, not one, longer, with more waves in them.
-- [~] Ninja `cross` (aSEQ7_BODY): arms properly folded - forearms laid across each other over the chest, one hand
-      tucked under the other upper arm, the other hand out over the biceps (user's reference drawing). Redo from the pictures.
-- [~] Ninja's sash: tighten the band round the now slimmer waist; the waves in sash and scarf tails run slower, as in
-      1996; the tails must not pass through the body.
-- [~] Sash and scarf tails: the same animation, only out of step with each other.
-- [~] Ninja's sword is longer in 1996 (see the stand pictures, aSEQ1_NINJA).
-- [ ] Ninja's anatomy: the waist is much thinner in 1996. Revise his whole look against the pictures.
-- [~] The ninja's tumble in the air (aSEQ11, pictures 24-27): in 1996 he wheels his arms round; ours is wrong.
-- [ ] Sets: the shade is a first step (occlusion and form over the whole picture); the street's far city and
-      hollow still read flat.
-- [ ] Kid's hair: tufts in one piece now; sweep them further back as drawn. His eyelids need his skin's colour
-      checked on the page.
-- [ ] Frame by frame over every clip for pose and timing: sword draw (gSEQ18), guard, walk; mutant run, reach,
-      loom; kid run.
-- [ ] Ninja coming on (aSEQ14/16): he is still drawn darker and slimmer than the pictures (the lit tone of the
-      purple is missing, the shoulders are not as broad).
-- [ ] The cut (aSEQ21_CUT): the spatter of the burst is thin; the camera a little further round than drawn.
-- [ ] The sword's swings: the second swing's hook at the right edge is left out; half a picture early.
-- [ ] Mutant: the vest's lower edge is ragged; the fighting stance's legs and fists against aSEQ13.
-- [ ] Ninja landing: open palms flat to the camera; one leg straight up in the crumple.
-- [ ] Intro: the sash streams with the scarf.
-- [ ] In the air: the open-armed pose is seen too much from behind; the tumble's poses.
-- [ ] Street: the hollow's far side is a hard dark slope; the wreck sits too high.
-- [ ] Kid in the colours of the pictures (sweater #730037).
-- [ ] Sets: more depth by light and shade; alley's far city; street's far city.
-- [ ] The dissolving ninja keeps a faint outline for a second (the transparent skin over itself).
+- The frame-by-frame book: `docs/frames/README.md`, made by `tools/compare/book.ts` — every 0.2 s (5 a second)
+  of the whole demo, 1996 beside the remake, one sheet per second-range. Regenerate a scene after changing it,
+  look at every sheet, write what is off into this list, fix, repeat.
+- Single moments: `W=480 node tools/compare/compare.ts /tmp/n3d/x.png <seconds>...` (left 1996, right ours).
+- Poses by numbers: `tools/blender/roto.py <who> out.png <seconds> --pose "<expr>"` (Blender open, add-on on).
+  `H(L=(x, y, z))` is measured **from the shoulder**; x below about -0.55 crosses the chest.
+- Builds: `tools/build-models.sh characters <id> [--generate | --anims --force [--only=a,b]]`,
+  `tools/build-models.sh sets <id>`. Check `uptime` first, `nice -n 10`, one heavy job at a time.
+- Order asked for this round: **environments first** (shade, shadows, smoother, lights that really light), then
+  the characters, then the sweep through the book.
+- Blender MCP: the built-in MCP extension was switched off in `~/.pi/agent/settings.json`; fixed; needs a pi
+  restart before the tools show. Until then `tools/blender/live.py` (socket 9876).
 
-## Done in this pass
+## A. Environments (first)
 
-- [x] Mutant close-ups (aSEQ15, aSEQ17, aANGRY): framing; the chest is whole (it was sliced off flat by the
-      box it was taken from), the mouth has an inside, the ear discs read, a low crest.
-- [x] Mutant's laugh (aSEQ21_LAUGH): upright, head thrown back, twice a second.
-- [x] The cut: three red lines drawn on his skin where planes meet it (`Toon.cut`), growing as the pictures
-      draw them, widening at the burst; by the clock, so he no longer jumps between the last two pictures.
-- [x] The sword's swings (aSEQ19): four crescents on black, navy to white to navy, soft with speed
-      (`Effects.swipe`).
-- [x] Ninja coming on: wide lens close in front, fists up to it, the place a rush of blue shards
-      (`Effects.rush`).
-- [x] Credits: told once in the music's last 48 s; every page fades right in and right out, by the clock;
-      rounder, heavier letters; no bloom; the tune ends with them.
-- [x] End: the ninja walks into the fog at a walk; the kid dead on his back, feet to us, eyes shut, still.
-- [x] Cars (`blender/sets/cars.py`): saloon, patrol car, van; the car park under the tower, the wreck on the
-      street's far hill, the patrol wreck by the alley.
-- [x] Mutant startled (aANGRY): scowl, head jerks up, glare, by the clock from a camera that stands still (it
-      used to follow the head and so showed none of it). The shelf between his legs is gone.
-- [x] The bar's house goes down into the hill; mist between the houses behind the tower shot.
-- [x] Depth by shade (`Ink.shade`, `Look.shade`).
-- [x] Credits: the whole page shows (the last line of the last page was off the picture).
-- [x] Viewer: the pictures of 1996 play beside the clip (`tools/raw/strips.py`, `assets/strips`).
+- [ ] A1 **Shading and depth everywhere**: things must read as solid — walls against ground, near against far.
+      The first pass (`Ink.shade`: occlusion and facing, in the ink pass) is subtle; street's far city and hollow,
+      alley's far city, the tower's town still read as flat cards.
+- [ ] A2 **Shadows from things**: figures, cars, lamp posts, the overpass, the cables must throw shadows on the
+      ground and walls. (The key light has a shadow generator; the sets do not all receive/cast.)
+- [ ] A3 **Lights that light**: the lamps hanging on the buildings (street lamp by the bar, the neon sign, the
+      alley door lamp, lit windows) must light what is near them — wall, ground, figures — with their colour.
+      The neon's pink must be on the wall, the door and the ground and flicker with the sign.
+- [ ] A4 **Smoother**: faceted/blocky shapes (boulders, walls' edges, the hills' grid, far skyline steps), hard
+      bands in painted textures, the pixelated look of blown-up paintings.
+- [ ] A5 Street: the bar's house founded in the hill `[~]`; the hollow's far side is a hard dark slope; the wreck
+      sits too high; the road's two hills (`ground()` in `blender/sets/street.py` == `streetGround` in `city.ts`).
+- [ ] A6 Street: the bar door is a lift door `[~]`; the Wildhorse sign is neon, flickers like a broken tube, with
+      glow round the letters `[~]` — check playing.
+- [ ] A7 Tower shot: mist/fog banks behind him as in the end `[~]`; the pan is some rows ahead of 1996 at the
+      thighs (at 70.5 s we show the sash, 1996 the thighs).
+- [ ] A8 Alley: the lamp's cone shows behind the mutant in the look-up/roar shots (1996: plain dark); the far
+      city behind the alley is flat.
+- [ ] A9 Intro: clouds free of the dotted pattern `[~]`; the non-logo text readable `[~]`.
+- [ ] A10 Cars are cars `[~]` (saloon, patrol, van in `blender/sets/cars.py`) — check each against the pictures.
+- [ ] A11 **Nothing pokes through anything**: hidden triangles showing, seeing through things, Z-fighting where
+      faces lie on each other, limbs/cloth/hair through bodies, bodies through sets (feet in the ground, the
+      sword through the back), cards cutting figures. Look for it in every sheet of the book; lift apart, cull,
+      or give depth bias. Applies to characters as much as sets.
+
+## B. Ninja
+
+- [ ] B1 **Arms crossed (`cross`, aSEQ7_HEAD)**: the classic fold, as the user's two references: both forearms
+      level across the chest, stacked; his left hand lies flat on top of the right upper arm, fingers showing;
+      **the right hand shows too**, gripping the left upper arm (not tucked away). With his proportions: the
+      huge shoulders above, forearms high under the scarf. Current: level but low, fists, right hand hidden.
+- [ ] B2 **Sash tails too thick**: the flying part must be thinner (now 0.095/0.085 wide ribbons with a tube
+      section). Thin cloth, as the scarf's.
+- [ ] B3 **One speed of waving, throughout**: scarf and sash wave at the same, slow speed in every clip and
+      shot (now the gust is "one swell per clip", so a 0.5 s clip waves five times as fast as a 2.4 s one).
+      Make the wind's clock seconds, not clip share; same in all clips; sash = scarf, out of step `[~]`.
+- [ ] B4 Tails must not pass through the body (no collision on them now; they leave the knot behind him).
+- [~] B5 Anatomy: wedge back, narrow waist (`torso_field(waist=0.7, lats=1.35)`), arms 1.8/1.9. Legs thinner
+      still; check every shot for the new bulk (charge, landing, end).
+- [~] B6 Sword longer (`SWORD_BLADE` 1.55, grip 0.4).
+- [~] B7 Sash: band high on the waist, knot at his LEFT hip a little behind, two tails. "Analyze the belt and the
+      knot much more": re-read aSEQ1, aSEQ7_BODY, aSEQ11, aSEQ12, gSEQ20, aSEQ22 at four times size; the knot's
+      shape (a turn of cloth round the band), the band's folds.
+- [~] B8 `stand`: heavy breath in the last six of sixteen pictures; in step with the pictures.
+- [~] B9 `tumble`: wheels the left arm, pedals; legs pedal too little; right arm.
+- [ ] B10 **`stride` (landing scene's end)**: he strides AND turns to face the mutant; from that view the mutant
+      turns his head towards the ninja; the kid is in the picture too. Ours has none of the three.
+- [ ] B11 Wraps read tan where the intro draws them dark purple; coming on (aSEQ14/16) darker and slimmer than
+      drawn.
+- [ ] B12 Landing: palms flat to the camera; one leg straight up in the crumple; ready-to-fight, no beckon `[~]`.
+- [ ] B13 Tower close-up: scarf tails and hilt in the picture as drawn.
+- [ ] B14 Sword draw (gSEQ18), guard, walk: frame by frame.
+- [ ] B15 The dissolving ninja keeps a faint outline for a second in the fog.
+
+## C. Kid
+
+- [ ] C1 **Dead pose looks weird**: redo `lie` from the pictures of the end (gSEQ22_BACK/LAYER1): how he lies,
+      limbs, head; 100% still.
+- [ ] C2 **Eyes still open when dead**: the lids are in the `lie` clip (`lids` bone scale 1) but do not show
+      shut on the page — find out why (bone not in the export? lids inside the head? another clip's scale left
+      on?) and fix; verify in the end scene close up.
+- [ ] C3 **Hair looks weirder than ever**: the sculpted tufts stand like a crown. Redo from aSEQ3_CHASE /
+      aSEQ5_MKID: big flat yellow spikes swept back, a few of them, flat-shaded with a darker under tone.
+- [ ] C4 Whole kid closer to the original animations: head size, face, sweater `#730037`, proportions, the run.
+- [ ] C5 Small and dark in the end scene.
+- [ ] C6 **The kid runs slower than the animation says**: his legs' cadence and his speed over the ground must be
+      the pictures' (aSEQ3_CHASE / aSEQ4_CHASE): count the pictures per stride and the ticks per picture.
+- [ ] C7 **He has another animation where he jumps up over the hill** at the start of the chase (aSEQ3_CHASE):
+      a clip of its own (`hop`/`vault`), not the run. Find the pictures, make the clip, use it there.
+
+## D. Mutant
+
+- [ ] D0 **Mutant `run` near the camera (aSEQ3_CHASE 32-42)**: 1996 has him upright, striding, both huge gloves
+      reaching forward for the kid; ours is a hunched gorilla with the head down. Drawn 1.7 times his size there.
+- [~] D1 Startled (aANGRY): by the clock, fixed camera; shows less of the red eye than drawn.
+- [~] D2 Nothing between the legs (trousers' seat).
+- [ ] D3 Vest's lower edge ragged; fighting stance's legs and fists against aSEQ13 after the chest change.
+- [ ] D4 run, reach, loom frame by frame; the head turn towards the ninja (see B10).
+- [~] D5 Laugh upright, head back, slower; cut drawn on the body; check playing.
+- [ ] D6 The cut: spatter thin; camera a little too far round.
+
+## E. Shots, effects, timing
+
+- [~] E1 (2nd try: in Chrome with the tune playing all eight pages show, 190 s the last; the only leap in the code
+      was at the tune's `ended`, to the file's claimed length - now it goes on from where the tune stopped. If it
+      still ends on page 7 for the user: ask which browser, and log `audio.currentTime`/`duration` at `ended`.)
+      **Credits end on "Kim M. Jensen"; the last pages (Norsk Ninjautleie…, "Thanks to everybody at
+      Funcom!") never come.** Frozen frames show them, playing does not: the clock that drives the pages
+      (`c.m.time - c.m.credits.start`) or the music's end stops the demo early. Reproduce playing with sound,
+      fix so all eight pages show, each the same length, the last one standing as the music ends, then fade.
+- [ ] E2 Sword swings: second swing's hook at the right edge; half a picture early.
+- [ ] E3 In the air: open-armed pose seen too much from behind; framing bigger and further left.
+- [ ] E4 End: ninja looks at the camera, turns, walks slowly into the fog `[~]`; remains stay.
+- [ ] E5 Charge: surroundings blurred, camera on the torso, eyes into the lens, hands close `[~]`.
+- [ ] E6 2035 card.
+
+## F. Tools, viewer, docs
+
+- [~] F1 Viewer: characters, clips, places; 1996's pictures play beside the clip. Reachable from the start screen.
+- [ ] F2 Frame-by-frame book at 5 a second (`docs/frames/`), kept up to date.
+- [ ] F3 Docs updated at the end of each pass (`animation.md`, `sets.md`, `characters.md`, `the-look.md`,
+      `checking.md`, this file).
+
+## Log of the sweep (what each look through the book found)
+
+(appended as we go: date/commit, scene, what is off, what was done)
+
+## Done earlier (checked side by side)
+
+- Mutant close-ups whole (chest, mouth inside, ear discs, crest); laugh upright; cut lines on the skin
+  (`Toon.cut`); sword swings as crescents on black (`Effects.swipe`); charge with rushing shards
+  (`Effects.rush`); cars; the bar's house founded; depth by shade first pass; credits page fits the picture;
+  viewer plays 1996's pictures; two hills on the street; alley door lamp a real softened spot; air clips;
+  `.blend` as the character source; ink at a third of its width in the colour's darker tone; cel characters.

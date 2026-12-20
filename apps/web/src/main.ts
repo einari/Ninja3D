@@ -68,7 +68,10 @@ const clock = {
 
 const stage = new Stage(canvas, LOW);
 const cast = new Cast(stage.scene);
-const sets = new Sets(stage.scene);
+const sets = new Sets(stage.scene, (casters, painted) => {
+  stage.castShadows(casters);
+  stage.rim.excludedMeshes.push(...painted);
+});
 let graphics: Uint8Array;
 let runner: ReturnType<typeof createRunner>;
 let director: Director;
@@ -102,8 +105,17 @@ function startMusic(timeMs: number, musicStartMs: number): void {
  * note - shots/credits.ts - so the tune ends there too.) The clock runs on by itself after it.
  */
 audio.addEventListener('ended', () => {
-  clock.restartAt(clock.musicStartMs + audio.duration * 1000);
+  // On from where the tune really stopped, not from the length the file claims: a browser that reads the length
+  // of the Ogg longer than what it plays ended the tune some seconds early, and the clock then leapt over those
+  // seconds - the last page of the credits among them.
+  clock.restartAt(clock.followsMusic ? clock.musicStartMs + audio.currentTime * 1000 : clock.now());
 });
+// (and should the tune stall or fail on the way, the clock goes on by itself from where it was)
+for (const ev of ['error', 'stalled', 'abort'] as const) {
+  audio.addEventListener(ev, () => {
+    if (clock.followsMusic && (audio.error || audio.networkState === HTMLMediaElement.NETWORK_NO_SOURCE)) clock.restartAt(clock.now());
+  });
+}
 
 /** Scenes are deterministic, so seeking is replaying the demo from zero without showing it. */
 function seek(timeMs: number): void {
