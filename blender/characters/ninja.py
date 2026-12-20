@@ -592,6 +592,9 @@ def anims(s):
     # aSEQ14 and aSEQ16 (6 pictures each, a cycle): he runs at us, hunched, the fists pumping one after the
     # other in front of the chest, the shoulders rolling
     # (bent over, the shoulders up round the ears, the face lifted to look straight at us from between them)
+    # (sweep 3 tried him bent much further, seen from above, to bring the face inside the scarf's ring as 1996 draws
+    # it: the ring stayed a bib and the sheath lay across the picture. 1996's body is as upright as this; what
+    # differs is the scarf, drawn there as a hood round the face - a matter of the model, on the list.)
     charge = run(P(hips=(8, 0, 0), chest=(16, 0, 0), head=(-20, 0, 0), clavL=(0, 0, 22), clavR=(0, 0, 22)), stride=1.05, lift=0.3, stance=0.34,
                  lean=28, twist=18, reach=reach(s), pump=1.2, arm_out=-0.06, width=0.05)
 
@@ -607,10 +610,14 @@ def anims(s):
     # gSEQ18_ATTACK is one picture, seen from above and in front: he leaps at us bent far forward, the face
     # turned up; the right fist over his right shoulder holds the sword level above his head, the blade
     # pointing across to his left; the left hand thrown out at us, open, the fingers spread wide
-    HOLD = M(P(loc=(0, -0.1, -0.2), hips=(16, 0, -8), spine=(8, 0, -4), chest=(6, 0, -10), head=(-30, 0, 6),
+    # (sweep 3, fitted by numbers with roto.py --pose at 112.6 s: the trunk turned so the sword arm comes across,
+    # the fist with the hilt above and in front of his head, the blade level and towards us to his left - short
+    # in the picture -, the open hand up beside it nearer the lens. Before, the fist was out of the picture at the
+    # left, the blade a bar across the whole of it and the open hand below its edge.)
+    HOLD = M(P(loc=(0, -0.1, -0.2), hips=(16, 0, 0), spine=(8, 0, 8), chest=(6, 0, 16), head=(-30, 0, -10),
                ikL=(0.2, -0.5, 0.25, 30, 10), ikR=(0.14, 0.5, 0.1, 40, 20)),
-             H(L=(0.36, -0.46, 0.9), R=(0.3, 0.15, 0.7)), P(elbowL=(1, -0.2, 0.2), elbowR=(1, 0.3, 0.6)),
-             G.fingers('L', (0, 4, 2), (-16, 0, 0), 1.0), G.fingers('R', (58, 72, 42), (26, 30, 34)), BL((1, -0.12, 0.06), (0, -0.3, 1)))
+             H(L=(0.05, -0.6, 1.0), R=(-0.45, -0.25, 1.0)), P(elbowL=(1, -0.2, -0.4), elbowR=(1, -0.5, 0.6)),
+             G.fingers('L', (0, 4, 2), (-16, 0, 0), 1.0), G.fingers('R', (58, 72, 42), (26, 30, 34)), BL((1, 0.15, 0.0), (0, -0.3, 1)))
     add('draw', 'gSEQ18_ATTACK', 1.1, layer(lambda t: HOLD, lambda t: P(chest=(1.5 * math.sin(TAU * t * 2), 0, 0))),
         title='Leaps with the sword', sword='hand', blend=0.05, floor=False, wind=windy(-20, 22, 10))
 

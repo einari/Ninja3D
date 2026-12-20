@@ -68,6 +68,8 @@ export interface Look {
   castAdd?: [number, number, number];
   /** How much warm paint (skin, wraps, scarf) is spared the cast: default 1 */
   castWarm?: number;
+  /** Added to skin and wraps alone, linear light (the pale fists of the charge) */
+  skinAdd?: [number, number, number];
 }
 
 const DEFAULT: Look = {
@@ -234,6 +236,7 @@ export class Stage {
     Toon.tint.set(...(o.cast ?? [1, 1, 1]));
     Toon.add.set(...(o.castAdd ?? [0, 0, 0]));
     Toon.warm = o.castWarm ?? 1;
+    Toon.skin.set(...(o.skinAdd ?? [0, 0, 0]));
     this.fill.diffuse = Color3.FromHexString(o.keyColor).add(new Color3(0.25, 0.25, 0.25));
     this.pipeline.bloomThreshold = 0.7;
     const ip = this.pipeline.imageProcessing;

@@ -155,7 +155,7 @@ function filmFrame(seconds: number): void {
 
 for (const id of ['ninja', 'kid', 'mutant']) who.add(new Option(id, id));
 who.onchange = () => void show(who.value);
-// #id[/clip[/share[/view]]]: a frozen pose from a camera preset (front, side, back, head, face3q), for checks
+// #id[/clip[/share[/view]]]: a frozen pose from a camera preset (front, side, back, head, face3q, headside, headrear), for checks
 const [hStart, hClip, hShare, hView] = location.hash.slice(1).split('/');
 // (an empty hash splits into one empty string, which is not a character: the page the start screen links to
 // came up empty)
@@ -174,6 +174,8 @@ const views: Record<string, [number, number, number, number]> = {
   // alpha, beta, radius (heights), target height (share of height)
   front: [Math.PI / 2, 1.45, 2.2, 0.55], side: [0, 1.45, 2.2, 0.55], back: [-Math.PI / 2, 1.45, 2.2, 0.55],
   head: [Math.PI / 2, 1.75, 0.5, 0.9], up: [Math.PI / 2, 1.95, 0.7, 0.9], face3q: [Math.PI / 2 + 0.6, 1.45, 0.5, 0.9], bust: [Math.PI / 2 + 0.3, 1.5, 0.9, 0.8],
+  // the head from the side and from behind the ear (where a mouth that is too roomy shows through the cheek)
+  mouth: [Math.PI / 2 + 1.0, 1.5, 0.2, 0.9], mouthb: [Math.PI / 2 + 1.5, 1.6, 0.2, 0.9], headside: [Math.PI, 1.5, 0.4, 0.9], headrear: [Math.PI + 0.7, 1.5, 0.4, 0.9], headside2: [0, 1.5, 0.4, 0.9],
 };
 let fixed = false;
 engine.runRenderLoop(() => {

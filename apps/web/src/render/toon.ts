@@ -52,6 +52,9 @@ export const Toon = {
   /** How much of the cast warm paint (skin, wraps, scarf) is spared: 1 all of it, 0 none (the intro: he is one
    * purple-black shape, wraps and all) */
   warm: 1,
+  /** Added to the skin and wraps alone (linear light): the close pictures of the charge draw the wrapped fists a
+   *  pale tan, far lighter than the same wraps in the long shots. */
+  skin: new Color3(0, 0, 0),
   /**
    * Cuts drawn on the people (the mutant's, aSEQ21_CUT): up to three thin red lines, each where a plane meets
    * the skin, within `radius` of `origin`. A plane is (normal, distance from the origin); a line is drawn where
@@ -89,6 +92,7 @@ class ToonPlugin extends MaterialPluginBase {
         { name: 'toonB', size: 4, type: 'vec4' },
         { name: 'toonC', size: 4, type: 'vec4' },
         { name: 'toonD', size: 4, type: 'vec4' },
+        { name: 'toonE', size: 4, type: 'vec4' },
         { name: 'toonCutO', size: 4, type: 'vec4' },
         { name: 'toonCutW', size: 4, type: 'vec4' },
         { name: 'toonCutP0', size: 4, type: 'vec4' },
@@ -98,7 +102,7 @@ class ToonPlugin extends MaterialPluginBase {
         { name: 'toonCutP2', size: 4, type: 'vec4' },
         { name: 'toonCutS2', size: 4, type: 'vec4' },
       ],
-      fragment: 'uniform vec4 toonA; uniform vec4 toonB; uniform vec4 toonC; uniform vec4 toonD; uniform vec4 toonCutO; uniform vec4 toonCutW;'
+      fragment: 'uniform vec4 toonA; uniform vec4 toonB; uniform vec4 toonC; uniform vec4 toonD; uniform vec4 toonE; uniform vec4 toonCutO; uniform vec4 toonCutW;'
         + ' uniform vec4 toonCutP0; uniform vec4 toonCutS0; uniform vec4 toonCutP1; uniform vec4 toonCutS1; uniform vec4 toonCutP2; uniform vec4 toonCutS2;',
     };
   }
@@ -114,6 +118,7 @@ class ToonPlugin extends MaterialPluginBase {
     }
     ubo.updateFloat4('toonC', Toon.tint.r, Toon.tint.g, Toon.tint.b, this.cel ? 1 + Toon.warm : 0);
     ubo.updateFloat4('toonD', Toon.add.r, Toon.add.g, Toon.add.b, this.night);
+    ubo.updateFloat4('toonE', Toon.skin.r, Toon.skin.g, Toon.skin.b, 0);
     const k = Toon.cut;
     ubo.updateFloat4('toonCutO', k.origin.x, k.origin.y, k.origin.z, this.cel ? k.radius : 0);
     ubo.updateFloat4('toonCutW', k.width, k.lows[0], k.lows[1], k.lows[2]);
@@ -156,6 +161,7 @@ class ToonPlugin extends MaterialPluginBase {
           return (1.0 - smoothstep(w - a, w + a, d)) * step(lo, t) * step(t, S.w);
         }`,
       CUSTOM_FRAGMENT_BEFORE_FOG: `if (toonC.w > 0.5) color.rgb += toonD.rgb * (1.0 - (toonC.w - 1.0) * max(smoothstep(0.02, 0.12, baseColor.r - baseColor.b), smoothstep(0.5, 0.7, baseColor.g)));
+        if (toonC.w > 0.5) color.rgb += toonE.rgb * smoothstep(0.02, 0.12, baseColor.r - baseColor.b) * smoothstep(0.02, 0.06, baseColor.g);
         if (toonD.w > 0.0) color.rgb = mix(color.rgb, vec3(0.5, 0.52, 0.8) * dot(color.rgb, vec3(0.3, 0.59, 0.11)), toonD.w);
         if (toonCutO.w > 0.0) {
           vec3 cq = vPositionW - toonCutO.xyz;

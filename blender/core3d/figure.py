@@ -386,6 +386,7 @@ class Face:
     scowl: float = 1.0
     neck: float = 1.0         # girth
     brows: bool = True
+    rigid: bool = False       # the whole head, under the chin too, turns with the head bone alone (a head that is cut off whole)
 
 
 def head_sculpt(f: Face, extra=None, voxel=0.0013, lo=(-0.11, -0.15, -0.2), hi=(0.11, 0.14, 0.15)):
@@ -493,9 +494,13 @@ def head_weights(q, f: Face):
     mz = MOUTH_Z - 0.0003
     ln = np.interp(q[:, 1], [-0.1, -0.06, 0.005], [mz, mz, -0.028])
     near = smoothstep(0.009, 0.034, np.abs(q[:, 0]) / f.mouth_w) * 0.022 + 0.0007 + f.open * 0.2
+    if f.rigid:
+        # (a mouth that roars: the lips part cleanly right out to the corners; blended there, the upper lip was drawn
+        # down and the lower up as the jaw fell, and they hung across the corners of the mouth as a ragged curtain)
+        near = smoothstep(0.029, 0.045, np.abs(q[:, 0]) / f.mouth_w) * 0.022 + 0.0007 + f.open * 0.2
     near = np.maximum(near, smoothstep(-0.055, -0.02, q[:, 1]) * 0.02)
     jw = smoothstep(near, -near, q[:, 2] - ln) * smoothstep(0.02, -0.01, q[:, 1]) * smoothstep(-0.16, -0.112, q[:, 2] - 0.35 * np.clip(q[:, 1] + 0.05, -0.1, 0.1))
-    nk = nk * (1 - jw)
+    nk = nk * (1 - jw) * (0.0 if f.rigid else 1.0)
     return {'jaw': jw, 'neck': nk * (1 - ch), 'chest': nk * ch, 'head': np.clip(1 - jw - nk, 0, 1)}
 
 
@@ -877,7 +882,7 @@ def eyes_and_mouth(name, space: HeadSpace, f: Face, mat, teeth=True, tongue=Fals
     # ``roomy``: for a mouth cut square and wide into a face (a skull's): the cavity is a box with round
     # corners, wider, higher and deeper than the hole, or one looks past it through the corners of a roar
     if roomy:
-        rad = V(0.0265 * f.mouth_w, 0.05, 0.03 + f.open * 0.5)       # (narrower than the hole: wider, it came out through the cheeks)
+        rad = V(0.021 * f.mouth_w, 0.05, 0.03 + f.open * 0.5)       # (narrower than the hole: wider, it came out through the cheeks)
     bm = bmesh.new()
     bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=16, radius=1.0)
     for v in bm.verts:

@@ -162,14 +162,16 @@ const legs: Shot = {
     const s = standing || c.m.aWrap !== 16 ? 1 : runShare(c.m, c.frac);
     // aSEQ6_LEGS: his feet and legs huge in front of the camera on the floor, the mutant far off between them
     if (standing) {
-      c.ninja.show().place(-0.6, 0, -1.5, Math.PI).pose('raise', c.ticks / 57.1 / 2, c.dt);
+      // (sweep 3: 1.3 m nearer the camera through a wider lens - the mutant behind him came out more than half his
+      // height and the doorway twice the picture's; 1996 draws the mutant two fifths of him)
+      c.ninja.show().place(-0.55, 0, 0.1, Math.PI).pose('raise', c.ticks / 57.1 / 2, c.dt);
       // the mutant stands where he stood, upright, his arms hanging: he does not know yet
       c.mutant.show().place(0.45, 0, -4.4, 0).pose('beaten', c.ticks / 57.1 / 2, c.dt);
       // gSEQ20_STAND: behind the ninja, he fills the height of the picture at the left, the sword up and its
       // blade down across the mutant, who is half his size behind at the right
       // (gSEQ20_STAND: all of him is in the picture - crown at a seventh of its height, soles at three quarters,
       // left of the middle - and the mutant's feet stand level with his; the ground fills the bottom quarter)
-      c.stage.shoot(V(0.25, 1.75, 2.9), V(0.15, 0.95, -3.5), 0.8);
+      c.stage.shoot(V(0.25, 1.75, 2.9), V(0.15, 0.95, -3.5), 1.1);
     } else {
       // (the clip `stride` is the sixteen pictures: he is placed where he ends)
       // (drawn nearly twice his size: the feet are 75 pixels long)
@@ -329,7 +331,7 @@ const fight: Shot = {
         // (the four pictures change at 0.3, 0.8 and 1.6 s of the scene's 1.9: the clip's keys are set to that)
         c.mutant.pose('stance', clamp(c.ticks / 57.1 / 1.9), c.dt);
         c.ninja.show(false);
-        c.stage.shoot(V(mutantAt.x + 0.1, 0.8, mutantAt.z + 2.45), V(mutantAt.x + 0.1, 1.12, mutantAt.z), 0.95);
+        c.stage.shoot(V(mutantAt.x + 0.1, 0.45, mutantAt.z + 2.2), V(mutantAt.x - 0.15, 1.31, mutantAt.z), 0.95);
         break;
       }
       case 'mutant-up':
@@ -338,16 +340,20 @@ const fight: Shot = {
         c.mutant.pose(scene === 'mutant-up' ? 'rise' : 'roar', s, c.dt);
         c.ninja.show(false);
         // aSEQ15: head and chest, head on, snarling; aSEQ17: closer, roaring
-        c.stage.look({ ...NIGHT, sky: '#0a0820', keyColor: '#e8e4ff', keyPower: 2.2, key: [-0.25, -0.9, -0.35], ambient: '#5a5890', ambientPower: 1.0,
+        c.stage.look({ ...NIGHT, sky: '#03020a', fog: 0, keyColor: '#e8e4ff', keyPower: 2.2, key: [-0.25, -0.9, -0.35], ambient: '#5a5890', ambientPower: 1.0,
           // (lit steeply from above: the pictures draw a hard shadow under the brow, the jaw and each muscle of the chest)
-          cast: [1.2, 1.2, 1.3], castAdd: [0.03, 0.045, 0.09],
+          // (the lift was 0.03/0.045/0.09: it turned the dark behind him to a pale violet and his shadows blue,
+          // where 1996 has a deep navy and olive-brown shadows)
+          cast: [1.2, 1.2, 1.3], castAdd: [0.012, 0.011, 0.04],
           rimColor: '#a0a8ff', rimPower: 2.5, grain: 0, bloom: 0 });
         // aSEQ15: head and chest, the head high in the picture; aSEQ17: the face, filling it
         // (aSEQ15: his head a fifth of the picture wide, a quarter down from the top, the bare chest two thirds
         // of the picture wide under it)
         lampCone(c, false);
+        // (nothing of the alley behind him: 1996 fills the picture with the dark of his collar)
+        c.sets.use(null);
         if (scene === 'mutant-up') faceCam(c, 1.4, 0.0, 0.62, -0.15, 0.0);
-        else faceCam(c, 0.75, 0.0, 0.62, 0.05, 0.1);
+        else faceCam(c, 0.6, 0.0, 0.62, 0.1, 0.08);
         break;
       }
       case 'ninja-up':
@@ -357,7 +363,7 @@ const fight: Shot = {
         // low between the shoulders, looking into the lens, and his fists swing right up to it.
         c.sets.use(null);
         // (aSEQ14: his body is a lit purple, #3f2353 and #57336b, not near black)
-        c.stage.look({ ...blue, sky: '#07144f', fog: 0, grain: 0, fill: 2.2, ...PURPLE, castAdd: [0.2, 0.1, 0.2], blur: 0.6, near: 0.05,
+        c.stage.look({ ...blue, sky: '#07144f', fog: 0, grain: 0, fill: 2.2, ...PURPLE, castAdd: [0.2, 0.1, 0.2], skinAdd: [0.2, 0.19, 0.16], blur: 0.6, near: 0.05,
           key: [0.25, -0.55, -1], keyPower: 2.6 });
         c.mutant.show(false);
         const close = scene !== 'ninja-up';
@@ -374,14 +380,15 @@ const fight: Shot = {
         // (aSEQ14: shoulders from edge to edge of the picture, the fists at its foot, nothing of him under the sash;
         // aSEQ16: nearer still, the shoulders out of the picture. A longer lens from further off than before: the
         // wide one made a small body behind two big hands.)
-        const d = close ? 1.25 : 1.75;
-        c.stage.shoot(V(ch.x, ch.y + (close ? 0.2 : 0.25), ch.z + d), V(ch.x, ch.y + (close ? 0.08 : -0.1), ch.z), close ? 0.62 : 0.72);
+        const cq = close ? [0.2, 0.08, 1.25, 0.62] : [0.25, -0.1, 1.75, 0.72];
+        c.stage.shoot(V(ch.x, ch.y + cq[0], ch.z + cq[2]), V(ch.x, ch.y + cq[1], ch.z), cq[3]);
         break;
       }
       case 'attack': {
         // gSEQ18_ATTACK over gSEQ11_MBLURR: he draws the sword, the blue streaks rushing past behind him
         c.sets.use('sky');
-        c.stage.look({ ...blue, fog: 0, grain: 0, keyPower: 2.0, ...PURPLE });
+        // (lit as the charge is: gSEQ18_ATTACK draws him a clear purple, #3b2757, not a black shape)
+        c.stage.look({ ...blue, fog: 0, grain: 0, fill: 2.2, ...PURPLE, castAdd: [0.2, 0.1, 0.2], skinAdd: [0.2, 0.19, 0.16], key: [0.25, -0.55, -1], keyPower: 2.6 });
         c.mutant.show(false);
         const at = c.sets.mark('sky', 'at_rise');
         c.ninja.place(at.x, at.y, at.z, 0).pose('draw', s, c.dt);
@@ -389,7 +396,8 @@ const fight: Shot = {
         const hb = c.ninja.bone('head');
         hb?.computeWorldMatrix(true);
         const hd = hb?.getAbsolutePosition().clone() ?? V(at.x, at.y + 1.6, at.z);
-        c.stage.shoot(V(hd.x - 0.1, hd.y + 0.8, hd.z + 0.9), V(hd.x + 0.05, hd.y - 0.2, hd.z), 1.0);
+        const aq = [0.3, 0.6, 1.1, 0.33, 0.15, 0, 0.85];
+        c.stage.shoot(V(hd.x + aq[0], hd.y + aq[1], hd.z + aq[2]), V(hd.x + aq[3], hd.y + aq[4], hd.z + aq[5]), aq[6]);
         const st = c.stage.scene.getMaterialByName('unlit_streaks') as StandardMaterial | null;
         const tex = st?.emissiveTexture as Texture | null;
         const blur = c.frame.draws.find((d) => d.pic === 174);
@@ -583,7 +591,10 @@ const head: Shot = {
     // (gSEQ21_HEAD: the yellow face three quarters to us at the left, mouth wide, the ear in the middle of the
     // picture, the helmet's dome away to the right; the cut shows right of it)
     // (sweep 3: in profile, facing left, as drawn - the first fitting showed the top of the helmet)
-    const q = [-0.9, 0.3, -0.8, 0.2, 0.8, 0.7, 1.05, 0.0, -0.01];
+    // (sweep 3, after the face was repainted: three quarters to us, the face at the left looking down past us, the
+    // crown up and to the left, the ear disc up at the right, as gSEQ21_HEAD has it. q: face right/up/away,
+    // crown up/right/away, size, up, right)
+    const q = [-0.3, -0.5, -0.8, 0.7, -0.7, 0.1, 0.9, 0.0, -0.06];
     const face = camR.scale(q[0]).add(camU.scale(q[1])).add(camF.scale(q[2])).normalize();
     const crown = camU.scale(q[3]).add(camR.scale(q[4])).add(camF.scale(q[5])).normalize();
     const frame = (f: Vector3, u: Vector3): Matrix => {

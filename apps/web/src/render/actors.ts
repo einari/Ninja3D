@@ -140,8 +140,8 @@ export class Actor {
     this.sizes.clear();
     if (which === 'body') this.sizes.set('head', 0.001);
     if (which === 'head') {
-      this.sizes.set('hips', 0.001);
-      this.sizes.set('head', 1000);
+      this.sizes.set('hips', 0.00002);
+      this.sizes.set('head', 50000);
     }
     return this;
   }

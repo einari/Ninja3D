@@ -42,7 +42,7 @@ HEAD_K = 1.12
 # the face of aSEQ17 and aSEQ21_LAUGH: a big square jaw and chin, a heavy brow knotted down into a V over
 # narrow eyes, the forehead furrowed up from it, a small flat nose, and a mouth as wide as the face that
 # opens on both rows of teeth when he roars
-FACE = G.Face(jaw=1.5, chin=1.35, brow=2.0, cheek=1.2, nose=0.45, nose_w=1.3, lips=0.7, scowl=3.0, neck=1.15, open=0.004, brows=True, mouth_w=1.85,
+FACE = G.Face(jaw=1.5, chin=1.35, brow=2.0, cheek=1.2, nose=0.45, nose_w=1.3, lips=0.7, scowl=3.0, neck=1.15, open=0.004, brows=True, rigid=True, mouth_w=1.85,
               lid=-0.0012)
 STILLS = [('stance', 0.0, (-30, 4, 9.0, (0, -0.2, 1.3))), ('roar', 0.5, (-20, 2, 7.0, (0, -0.3, 1.6)))]
 CHAINS = []
@@ -227,13 +227,15 @@ def build_mesh(s, ar, log=print):
         # aSEQ17: a broad yellow stripe runs from the crown down the middle of the face, over the furrowed brow,
         # between the eyes, the nose and the mouth, to the lower lip; everything beside it is the blue hood:
         # temples, cheeks, the jaw, and the chin piece under the mouth
-        wide = 0.04 + 0.012 * smoothstep(0.02, 0.1, Q[:, 2]) - 0.006 * smoothstep(-0.02, -0.08, Q[:, 2])
-        face = smoothstep(wide + 0.003, wide - 0.003, ax) * smoothstep(-0.112, -0.1, Q[:, 2]) * (Q[:, 1] < 0.09)
+        # (sweep 3, the book at 106-112 s and 124-128 s: the stripe is broadest over the cheekbones, ends at the
+        # upper lip - the jaw is blue - and the eyes are slanting slits in it, not black hollows across it)
+        wide = 0.04 + 0.004 * smoothstep(0.02, 0.1, Q[:, 2]) + 0.016 * np.exp(-((Q[:, 2] + 0.028) / 0.028) ** 2)
+        face = smoothstep(wide + 0.003, wide - 0.003, ax) * smoothstep(G.MOUTH_Z - 0.012, G.MOUTH_Z - 0.004, Q[:, 2]) * (Q[:, 1] < 0.09)
         crest = face * 0
         y = G.cloth(Q, n, ao, cav, C['yellow'], C['yellow_d'], '#ffff40', 0.4, 0.03, 3)
         p.put(np.maximum(face, crest) > 0.5, y)
         # the sockets: black under the knotted brow, out to the temples (the red eyes glow in them)
-        sock = np.hypot((ax - 0.031) / 0.027, (Q[:, 2] + 0.006 - 0.2 * (ax - 0.03)) / 0.014)
+        sock = np.hypot((ax - 0.031) / 0.021, (Q[:, 2] + 0.004 - 0.45 * (ax - 0.03)) / 0.0085)
         p.lay(1.0 * smoothstep(1.15, 0.85, sock) * (Q[:, 1] < -0.04), '#08040c')
         # the lips: a dark line round the mouth, the chin piece blue below it
         p.lay(0.85 * smoothstep(0.012, 0.004, np.abs(np.abs(Q[:, 2] - G.MOUTH_Z) - 0.02)) * (ax < 0.05) * (Q[:, 1] < -0.05), '#2a1400')
@@ -251,7 +253,8 @@ def build_mesh(s, ar, log=print):
         p.lay(0.9 * smoothstep(0.58, 0.42, cav) * (face > 0.5), '#3a2a00')      # and the deepest ones inked
         return p
     head = G.Piece('head', HF, head_paint, lambda Pv, Q, k: G.head_weights(Q, FACE), 6000, out=H.out, inv=H.inv, sym=True, uv=1.4, reach=0.006,
-                   hide=lambda Pv, Q: (Q[:, 2] < -0.145) | ((np.abs(Q[:, 0]) < 0.03) & (Q[:, 1] > -0.079) & (Q[:, 1] < -0.008) & (np.abs(Q[:, 2] - G.MOUTH_Z) < 0.018 + FACE.open)),
+                   hide=lambda Pv, Q: (Q[:, 2] < -0.145) | ((np.abs(Q[:, 0]) < 0.03) & (Q[:, 1] > -0.079) & (Q[:, 1] < -0.008) & (np.abs(Q[:, 2] - G.MOUTH_Z) < 0.018 + FACE.open))
+                   | ((np.hypot(Q[:, 0] / (0.03 * FACE.mouth_w), (Q[:, 2] - G.MOUTH_Z) / (0.016 + FACE.open)) < 1) & (Q[:, 1] > -0.079) & (Q[:, 1] < -0.008)),
                    # the lips part all along the mouth: every face touching the line between them goes
                    cut=lambda Pv, Q: ((np.abs(Q[:, 0]) < 0.031 * FACE.mouth_w) & (Q[:, 1] < -0.008) & (np.abs(Q[:, 2] - G.MOUTH_Z) < 0.02), Q[:, 2] - G.MOUTH_Z - 0.001))
     em = G.material('mutant_eyes', image=G.eye_texture('mutant_eyes', '#ff1010', '#ff9050', '#0a0204', '#f0ecd0', glow=True, pupil=0.12, mouth=('#3a0206', '#c01828'),
@@ -289,9 +292,11 @@ def anims(s):
     # sunk in the knees with the feet wide, the trunk a little forward, the head up in the middle of the picture
     # between the two great shoulders, and both fists held out in front of him low and wide, as big as his chest.
     # The four pictures only rock him: no change of pose.
-    FIGHT = M(P(loc=(0, 0.05, -0.2), hips=(12, 0, 0), spine=(6, 0, 0), chest=(6, 0, 0), head=(-20, 0, 0),
-                ikL=(0.5, -0.05, 0, 0, 28), ikR=(0.5, -0.05, 0, 0, 28)),
-              H(L=(0.04, -0.6, -0.3), R=(0.04, -0.6, -0.4)), P(elbowL=(1, 0.3, -0.2), elbowR=(1, 0.3, -0.2)), G.FIST)
+    # (that reading was wrong: laid over aSEQ13 by roto.py at 103 s the square pose misses every joint, and the
+    # first fitting - the trunk swung to his right, his left shoulder and fist at us - falls on the picture's
+    # head, near shoulder and far fist. Back to it, the near fist a little higher.)
+    FIGHT = M(P(loc=(0, 0.1, -0.12), hips=(22, 5, -24), spine=(8, 0, -8), chest=(8, 0, -10), head=(-26, 18, 42), ikL=(0.8, -0.4, 0, 0, 20), ikR=(0.8, 0.3, 0, 0, 50)),
+              H(L=(0.3, -0.22, -0.18), R=(-0.55, -0.65, -0.15)), P(elbowL=(1, 0.4, 0.7), elbowR=(1, 0.4, 0.7)), G.FIST)
     add('stance', 'aSEQ13', 1.6, layer(lambda t: FIGHT,
                                        lambda t: P(loc=(0, 0, -0.02 * (1 - math.cos(TAU * t * 2))), chest=(2 * math.sin(TAU * t * 2), 0, 0))),
         title='Squares up', blend=0.05)
@@ -338,9 +343,9 @@ def anims(s):
     # the last held 0.6 s); then it comes down and round again, the jaw set (4-8, held to the cut).
     # (not quite side on: turned a fifth towards us, so the yellow of his face shows as the band 1996 draws down
     # the front of the profile)
-    SCOWL = M(LOOK, P(head=(15, 0, -24), jaw=(-4, 0, 0)))
-    START = M(LOOK, P(head=(-9, 0, -40), chest=(-11, 0, -24), jaw=(13, 0, 0)))
-    GLARE = M(LOOK, P(head=(16, 0, -20), chest=(-3, 0, -22), jaw=(-4, 0, 0)))
+    SCOWL = M(LOOK, P(head=(15, 0, -10), jaw=(-4, 0, 0)))
+    START = M(LOOK, P(head=(-9, 0, -24), chest=(-11, 0, -24), jaw=(13, 0, 0)))
+    GLARE = M(LOOK, P(head=(16, 0, -8), chest=(-3, 0, -22), jaw=(-4, 0, 0)))
     add('surprise', 'aANGRY', 2.45, spline((0, SCOWL), (0.12, SCOWL), (0.19, M(START, P(head=(-13, 0, -42)))), (0.25, START), (0.47, START),
                                            (0.56, M(GLARE, P(head=(4, 0, -70)))), (0.65, GLARE), (1.0, GLARE)), title='Hears something', blend=0.02)
     add('turn', 'aSEQ8', 1.0, spline((0, LOOK), (0.6, M(LOOK, P(hips=(10, 0, -50), chest=(-6, 0, -40), head=(-30, 0, -20)))), (1.0, M(LOOK, P(hips=(10, 0, -70), chest=(-6, 0, -30), head=(-26, 0, 0))))),
@@ -359,9 +364,10 @@ def anims(s):
     # the back in its vest rising behind and above it; only the chest heaves
     GROWL = M(P(loc=(0, 0, -0.04), hips=(3, 0, 0), spine=(8, 0, 0), chest=(10, 0, 0), head=(-18, 0, 0), jaw=(8, 0, 0),
                 ikL=(0.2, -0.16, 0, 0, 20), ikR=(0.2, 0.18, 0, 0, 24)),
-              H(L=(0.7, -0.4, -0.45), R=(0.72, -0.4, -0.4)), P(elbowL=(1, 0.5, -0.2), elbowR=(1, 0.5, -0.2)), G.FIST)
+              # (the arms hang: aSEQ15 shows no arm at all, only the chest widening down out of the collar)
+              H(L=(0.4, -0.05, -0.86), R=(0.42, -0.05, -0.86)), P(elbowL=(1, 0.5, -0.2), elbowR=(1, 0.5, -0.2)), G.FIST)
     add('rise', 'aSEQ15', 1.2, layer(lambda t: GROWL, lambda t: P(chest=(1.5 * math.sin(TAU * t), 0, 0), jaw=(3 * math.sin(TAU * 2 * t), 0, 0))), title='Looms, growling', blend=0.1)
-    ROAR = M(TALL, P(head=(8, 0, 0), chest=(-8, 0, 0), jaw=(27, 0, 0)), H(L=(0.85, -0.2, -0.2), R=(0.86, -0.2, -0.18)), G.CLAW)
+    ROAR = M(TALL, P(head=(8, 0, 0), chest=(-8, 0, 0), jaw=(36, 0, 0)), H(L=(0.45, -0.1, -0.8), R=(0.46, -0.1, -0.8)), G.CLAW)
     # (aSEQ17 is two pictures, both roaring: the mouth is wide open from the first)
     add('roar', 'aSEQ17', 1.0, layer(spline((0, M(TALL, P(jaw=(24, 0, 0)))), (0.12, ROAR), (1.0, ROAR)), shake(0.6, 9)), title='Roars', events=[(0.1, 'roar')])
     # aSEQ21_LAUGH (two pictures, turn about): he stands up straight, the chest out, the head thrown back and
