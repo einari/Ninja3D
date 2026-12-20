@@ -501,12 +501,15 @@ def anims(s):
     # knee bent with the foot at the other knee, head bowed); 3-9 he opens out; 10-23 arms straight out level,
     # the body tilted, the legs trailing together; then 24-28 over and over: he wheels his arms and pedals.
     # Everything loose trails down behind him: he is going up.
-    TUCK = M(P(loc=(0, 0, 0), hips=(4, 0, 0), spine=(6, 0, 0), chest=(8, 0, 0), head=(20, 0, 0),
-               ikL=(-0.03, -0.16, 0.5, 30, -20), ikR=(0.0, 0.06, 0.0, 44, 0), kneeL=(1, -0.5, 0)),
+    # (aSEQ11 3-12: his head is bowed right down between the hunched shoulders - we see none of his face, only the
+    # shoulders' line with the hilt standing over it - and the body hangs long and straight under them)
+    TUCK = M(P(loc=(0, 0, 0), hips=(0, 0, 0), spine=(8, 0, 0), chest=(16, 0, 0), head=(58, 0, 0), clavL=(0, 0, 16), clavR=(0, 0, 16),
+               ikL=(-0.03, -0.1, 0.22, 30, -20), ikR=(0.0, 0.06, 0.0, 44, 0), kneeL=(1, -0.5, 0)),
              # (seen from in front and above: his right hand hangs open out from his hip, the left is held out
              # open at chest height, fingers spread)
              H(L=(0.55, -0.4, -0.08), R=(0.42, -0.3, -0.5)), P(elbowL=(1, 0.3, -0.6), elbowR=(1, 0.4, -0.5)), G.OPEN)
-    SPREAD = M(P(root=(0, 14, 0)), P(loc=(0, 0, 0), hips=(-8, -16, 0), spine=(-6, -4, 0), chest=(-8, 0, 0), head=(-10, 10, 0),
+    # (13-23: the arms straight out, the head still down - the back of the hood, the hilt over it)
+    SPREAD = M(P(root=(0, 14, 0)), P(loc=(0, 0, 0), hips=(-8, -16, 0), spine=(-2, -4, 0), chest=(6, 0, 0), head=(46, 10, 0),
                  ikL=(-0.02, 0.1, 0.03, 36, 6), ikR=(0.0, 0.02, 0.1, 30, 6)),
                H(L=(0.98, -0.06, 0.12), R=(0.98, -0.04, 0.04)), G.OPEN)
     updraft = lambda t: (-9, 4, -34)      # noqa: E731  (steady: the rush of air; the tails stream, they do not flutter)

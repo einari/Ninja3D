@@ -291,7 +291,9 @@ const air: Shot = {
     chest?.computeWorldMatrix(true);
     const at = chest?.getAbsolutePosition().clone() ?? V(0, y + 1.4, 0);
     // from in front and above, close: he is two thirds of the picture tall, left of the middle, coming up at us
-    c.stage.shoot(at.add(V(0.3, 1.7, 2.2)), at.add(V(0.42, 0.0, 0)), 0.85);
+    // (aSEQ11: from in front and only a little above - the body hangs long under the shoulders, his feet near the
+    // foot of the picture)
+    c.stage.shoot(at.add(V(0.3, 1.0, 3.1)), at.add(V(0.42, -0.45, 0)), 0.85);
     // the streaks rush down past him
     const st = c.stage.scene.getMaterialByName('unlit_streaks') as StandardMaterial | null;
     const tex = st?.emissiveTexture as Texture | null;
