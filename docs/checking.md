@@ -95,3 +95,12 @@ picture at the same moments, the same crop. Pose, body, timing and place read of
 The viewer plays the pictures a clip is modelled on, ten a second, beside the clip. The strips are made by
 `uv run -q --with pillow python tools/raw/strips.py` into `assets/strips/` (one grid per group and
 `index.json`).
+
+## The frame-by-frame book
+
+`docs/frames/README.md`: the whole demo at five frames a second, 1996 beside the remake, a sheet for every two
+seconds. Made by `node tools/compare/book.ts` (all, or `book.ts 83 93` for seconds, or `book.ts air landing`
+for scenes). It takes about 25 minutes for everything; to keep working meanwhile, freeze the app first with
+`tools/compare/snapshot.sh` (a build served on port 5191) and run `URL=http://localhost:5191/ node
+tools/compare/book.ts`. Look through the sheets of a scene, write what is off into `docs/todo.md` under
+"Log of the sweep", fix, make that scene's sheets again.

@@ -178,15 +178,17 @@ def build_mesh(s, ar, log=print):
     Sc.add(Ell((0, 0.03, 0.1), (0.084, 0.108, 0.062)), 0.02)
     FLAME = [((0.0, -0.045, 0.1), (0.0, -0.118, 0.172), 0.05, False), ((0.04, -0.035, 0.095), (0.07, -0.095, 0.15), 0.04, True),
              ((0.0, 0.07, 0.115), (0.0, 0.175, 0.185), 0.056, False), ((0.0, 0.1, 0.065), (0.0, 0.205, 0.09), 0.056, False),
-             ((0.0, 0.1, 0.02), (0.0, 0.18, -0.015), 0.05, False),
-             ((0.05, 0.07, 0.085), (0.105, 0.17, 0.125), 0.044, True), ((0.055, 0.07, 0.03), (0.11, 0.15, 0.015), 0.04, True)]
+             # (none of it below the nape: lying on his back, points going down his neck came out under his body)
+             ((0.0, 0.1, 0.035), (0.0, 0.185, 0.04), 0.05, False),
+             ((0.05, 0.07, 0.085), (0.105, 0.17, 0.125), 0.044, True), ((0.055, 0.07, 0.04), (0.11, 0.15, 0.045), 0.04, True)]
     for a_, b_, r_, sym_ in FLAME:
-        Sc.add(Cone(a_, b_, r_, 0.004), 0.028, sym=sym_)
+        # (soft, rounded ends: a mop swept back, as the end picture draws it, not a crown of spikes)
+        Sc.add(Cone(a_, b_, r_ * 0.8, 0.009), 0.03, sym=sym_)
 
     def scalp_paint(Pw, n, ao, cav, Q):
         # orange-yellow, flat; what faces down and back is the darker orange of the pictures' shadow tone
-        p = G.cloth(Q, n, ao, cav, '#ffc830', '#e09410', '#ffd858', 0.3, 0.0, 12)
-        p.lay(0.6 * smoothstep(0.15, -0.5, n[:, 2]), '#e08c10')
+        p = G.cloth(Q, n, ao, cav, '#f4d868', '#c09a38', '#fce488', 0.3, 0.0, 12)
+        p.lay(0.6 * smoothstep(0.15, -0.5, n[:, 2]), '#b88c30')
         return p
     scalp = G.Piece('scalp', Sc, scalp_paint, 'head', 4200, out=H.out, inv=H.inv, uv=0.7, reach=0.004)
 
@@ -281,9 +283,11 @@ def anims(s):
     # (at eight times its size: the soles of both shoes to us, the feet fallen apart, the knees a little up; the
     # arms thrown up beside his head, elbows bent, the hands lying open by his ears, palms up; the head rolled to
     # his left, flat on the ground)
-    # (the head is propped forward, chin to chest, so we see his face over his knees and the hair stands up
-    # behind it instead of going into the ground; the forearms stand up from the elbows, the hands curled)
-    LIE = M(lie_back(s, hands=((0.6, -0.28, 0.3), (0.62, -0.28, 0.24)), head=(34, 0, 16), knees=0.25, spread=0.1), G.CLAW)
+    # gSEQ22_LAYER1 at six times its size: FLAT on his back, feet to us (the soles of both shoes), the legs
+    # apart and straight, the head back on the ground at the far end, rolled to his left; his right arm bent up
+    # with the hand beside his head, the left arm thrown straight out to the side, hand open on the ground.
+    # (Propped up with his knees and hands raised he sat there like a doll.)
+    LIE = M(lie_back(s, hands=((0.95, 0.16, -0.05), (0.55, 0.16, 0.7)), head=(8, 0, 24), knees=0.05, spread=0.13), G.OPEN)
     add('lie', 'gSEQ22_BACK', 2.0, lambda t: LIE, loop=True, title='Lies dead')
 
     # standing, afraid (the chase begins)

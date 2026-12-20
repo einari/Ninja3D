@@ -155,7 +155,9 @@ const legs: Shot = {
       c.mutant.show().place(0.45, 0, -4.4, 0).pose('beaten', c.ticks / 57.1 / 2, c.dt);
       // gSEQ20_STAND: behind the ninja, he fills the height of the picture at the left, the sword up and its
       // blade down across the mutant, who is half his size behind at the right
-      c.stage.shoot(V(0.2, 1.1, 1.9), V(0.05, 1.2, -3.5), 0.8);
+      // (gSEQ20_STAND: all of him is in the picture - crown at a seventh of its height, soles at three quarters,
+      // left of the middle - and the mutant's feet stand level with his; the ground fills the bottom quarter)
+      c.stage.shoot(V(0.25, 1.75, 2.9), V(0.15, 0.95, -3.5), 0.8);
     } else {
       // (the clip `stride` is the sixteen pictures: he is placed where he ends)
       // (drawn nearly twice his size: the feet are 75 pixels long)
@@ -629,7 +631,8 @@ const fog: Shot = {
     c.fx.pools(pools);
     // the kid at the left, further off than the mutant: on his back, feet towards us, arms out. Dead: quite still,
     // his eyes shut (the clip `lie` lets the eyelids out).
-    c.kid.show().place(1.5, 0, cam.z + 4.3, Math.PI + 0.2).pose('lie', 0, 0);
+    // (gSEQ22_LAYER1: near the camera at the lower left, at the edge of the blood)
+    c.kid.show().place(1.3, 0, cam.z + 2.7, Math.PI + 0.3).pose('lie', 0, 0);
   },
 };
 

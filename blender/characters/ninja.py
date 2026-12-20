@@ -336,7 +336,8 @@ def sword_mesh(bm, base, d, side, grip=True, sheath=False, blade=False):
     if blade:
         n = 18
         pts = [pt(SWORD_BLADE * i / (n - 1), 0.026 * ((i / (n - 1)) ** 2)) for i in range(n)]
-        tube(bm, 2, pts, [0.03 * (1 - 0.25 * i / (n - 1)) for i in range(n - 1)] + [0.003], segs=8, ellipse=(0.3, 1.0))
+        # (gSEQ20_STAND, gSEQ18: a broad blade, a hand's breadth, bright along its whole length)
+        tube(bm, 2, pts, [0.05 * (1 - 0.25 * i / (n - 1)) for i in range(n - 1)] + [0.004], segs=8, ellipse=(0.22, 1.0))
 
 
 def rigid(name, bm, mats, bone, ar):
@@ -623,6 +624,7 @@ def anims(s):
     # low to his left, the hand open; scarf and sash flying to his left
     RAISE = M(TALL, P(loc=(0, 0, 0), hips=(-2, 6, 0), spine=(-2, 6, 0), chest=(-4, 8, 6), head=(6, 0, -8), ikL=(0.04, -0.02, 0, 0, 8), ikR=(0.04, 0.06, 0, 0, 12)),
               H(L=(0.86, 0.1, -0.42), R=(0.12, -0.2, 0.86)), G.OPEN, G.fingers('R', (58, 72, 42), (26, 30, 34)),
-              P(elbowR=(1, 0.2, 0.3), elbowL=(1, 0.4, -0.2)), BL((-0.78, -0.16, -0.62), (0.6, 0, -0.8)))
+              P(elbowR=(1, 0.2, 0.3), elbowL=(1, 0.4, -0.2)), # (the blade hangs down to his right, its flat to us: it ends by the mutant's feet in the picture)
+              BL((-0.52, -0.05, -0.85), (0.0, 1.0, 0.0)))
     add('raise', 'gSEQ20_STAND', 2.0, layer(lambda t: RAISE, breathe(1.2, 1)), loop=True, title='Raises the sword', sword='hand', wind=windy(30, 5, 8))
     return a

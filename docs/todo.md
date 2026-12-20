@@ -25,9 +25,12 @@ Marks: `[ ]` open · `[~]` a version is in, only checked in stills · `[x]` done
 - [ ] A1 **Shading and depth everywhere**: things must read as solid — walls against ground, near against far.
       The first pass (`Ink.shade`: occlusion and facing, in the ink pass) is subtle; street's far city and hollow,
       alley's far city, the tower's town still read as flat cards.
-- [ ] A2 **Shadows from things**: figures, cars, lamp posts, the overpass, the cables must throw shadows on the
+- [~] A2 (people have their sprite shadows: `Actor.shadow`, automatic on the ground; sets cast into the key's
+      shadow map - weak in the night looks; lamp posts/cars do not visibly cast yet) **Shadows from things**: figures, cars, lamp posts, the overpass, the cables must throw shadows on the
       ground and walls. (The key light has a shadow generator; the sets do not all receive/cast.)
-- [ ] A3 **Lights that light**: the lamps hanging on the buildings (street lamp by the bar, the neon sign, the
+- [~] A3 (painted walls take light now: `painted` materials, own 0.62 + lit 0.6; the bar's wall and door are dark
+      but for the street lamp's dome (`Stage.lamp2`) and the neon's pink (`Stage.lamp`, flickers); alley door
+      lamp was already a spot. Tower windows, wasteland: nothing yet) **Lights that light**: the lamps hanging on the buildings (street lamp by the bar, the neon sign, the
       alley door lamp, lit windows) must light what is near them — wall, ground, figures — with their colour.
       The neon's pink must be on the wall, the door and the ground and flicker with the sign.
 - [ ] A4 **Smoother**: faceted/blocky shapes (boulders, walls' edges, the hills' grid, far skyline steps), hard
@@ -49,13 +52,13 @@ Marks: `[ ]` open · `[~]` a version is in, only checked in stills · `[x]` done
 
 ## B. Ninja
 
-- [ ] B1 **Arms crossed (`cross`, aSEQ7_HEAD)**: the classic fold, as the user's two references: both forearms
+- [~] B1 (fitted by roto over aSEQ7_HEAD: level forearms, both fists showing) **Arms crossed (`cross`, aSEQ7_HEAD)**: the classic fold, as the user's two references: both forearms
       level across the chest, stacked; his left hand lies flat on top of the right upper arm, fingers showing;
       **the right hand shows too**, gripping the left upper arm (not tucked away). With his proportions: the
       huge shoulders above, forearms high under the scarf. Current: level but low, fists, right hand hidden.
-- [ ] B2 **Sash tails too thick**: the flying part must be thinner (now 0.095/0.085 wide ribbons with a tube
+- [~] B2 (0.05/0.044 now) **Sash tails too thick**: the flying part must be thinner (now 0.095/0.085 wide ribbons with a tube
       section). Thin cloth, as the scarf's.
-- [ ] B3 **One speed of waving, throughout**: scarf and sash wave at the same, slow speed in every clip and
+- [~] B3 (`SWELL` = 1.4 s in every clip, `windy().make(dur, loop)`; delays in seconds) **One speed of waving, throughout**: scarf and sash wave at the same, slow speed in every clip and
       shot (now the gust is "one swell per clip", so a 0.5 s clip waves five times as fast as a 2.4 s one).
       Make the wind's clock seconds, not clip share; same in all clips; sash = scarf, out of step `[~]`.
 - [ ] B4 Tails must not pass through the body (no collision on them now; they leave the knot behind him).
@@ -67,7 +70,8 @@ Marks: `[ ]` open · `[~]` a version is in, only checked in stills · `[x]` done
       shape (a turn of cloth round the band), the band's folds.
 - [~] B8 `stand`: heavy breath in the last six of sixteen pictures; in step with the pictures.
 - [~] B9 `tumble`: wheels the left arm, pedals; legs pedal too little; right arm.
-- [ ] B10 **`stride` (landing scene's end)**: he strides AND turns to face the mutant; from that view the mutant
+- [~] B10 (he turns: foot swivels, hips and shoulders come round; the mutant straightens and turns; kid cowers.
+      Legs now purple. Check playing) **`stride` (landing scene's end)**: he strides AND turns to face the mutant; from that view the mutant
       turns his head towards the ninja; the kid is in the picture too. Ours has none of the three.
 - [ ] B11 Wraps read tan where the intro draws them dark purple; coming on (aSEQ14/16) darker and slimmer than
       drawn.
@@ -78,23 +82,25 @@ Marks: `[ ]` open · `[~]` a version is in, only checked in stills · `[x]` done
 
 ## C. Kid
 
-- [ ] C1 **Dead pose looks weird**: redo `lie` from the pictures of the end (gSEQ22_BACK/LAYER1): how he lies,
+- [~] C1 **Dead pose looks weird**: redo `lie` from the pictures of the end (gSEQ22_BACK/LAYER1): how he lies,
       limbs, head; 100% still.
-- [ ] C2 **Eyes still open when dead**: the lids are in the `lie` clip (`lids` bone scale 1) but do not show
+- [~] C2 (lids shut in `lie`, in the face's tone; seen shut close up from above) **Eyes still open when dead**: the lids are in the `lie` clip (`lids` bone scale 1) but do not show
       shut on the page — find out why (bone not in the export? lids inside the head? another clip's scale left
       on?) and fix; verify in the end scene close up.
-- [ ] C3 **Hair looks weirder than ever**: the sculpted tufts stand like a crown. Redo from aSEQ3_CHASE /
+- [ ] C3 (third try: one sculpted flame; still a crown of spikes from most views. 1996: chase sprites a
+      swept-back flame, end picture a soft pale mop. Needs a proper reference fit, maybe hair cards with alpha)
+      **Hair looks weirder than ever**: the sculpted tufts stand like a crown. Redo from aSEQ3_CHASE /
       aSEQ5_MKID: big flat yellow spikes swept back, a few of them, flat-shaded with a darker under tone.
 - [ ] C4 Whole kid closer to the original animations: head size, face, sweater `#730037`, proportions, the run.
 - [ ] C5 Small and dark in the end scene.
-- [ ] C6 **The kid runs slower than the animation says**: his legs' cadence and his speed over the ground must be
+- [~] C6 (chase paths re-measured from the pictures one by one; check cadence playing) **The kid runs slower than the animation says**: his legs' cadence and his speed over the ground must be
       the pictures' (aSEQ3_CHASE / aSEQ4_CHASE): count the pictures per stride and the ticks per picture.
-- [ ] C7 **He has another animation where he jumps up over the hill** at the start of the chase (aSEQ3_CHASE):
+- [~] C7 (clip `hop`, used where the pictures have him off the ground) **He has another animation where he jumps up over the hill** at the start of the chase (aSEQ3_CHASE):
       a clip of its own (`hop`/`vault`), not the run. Find the pictures, make the clip, use it there.
 
 ## D. Mutant
 
-- [ ] D0 **Mutant `run` near the camera (aSEQ3_CHASE 32-42)**: 1996 has him upright, striding, both huge gloves
+- [~] D0 **Mutant `run` near the camera (aSEQ3_CHASE 32-42)**: 1996 has him upright, striding, both huge gloves
       reaching forward for the kid; ours is a hunched gorilla with the head down. Drawn 1.7 times his size there.
 - [~] D1 Startled (aANGRY): by the clock, fixed camera; shows less of the red eye than drawn.
 - [~] D2 Nothing between the legs (trousers' seat).
@@ -121,7 +127,7 @@ Marks: `[ ]` open · `[~]` a version is in, only checked in stills · `[x]` done
 ## F. Tools, viewer, docs
 
 - [~] F1 Viewer: characters, clips, places; 1996's pictures play beside the clip. Reachable from the start screen.
-- [ ] F2 Frame-by-frame book at 5 a second (`docs/frames/`), kept up to date.
+- [x] F2 Frame-by-frame book at 5 a second (`docs/frames/`), kept up to date.
 - [ ] F3 Docs updated at the end of each pass (`animation.md`, `sets.md`, `characters.md`, `the-look.md`,
       `checking.md`, this file).
 
@@ -224,3 +230,25 @@ Marks: `[ ]` open · `[~]` a version is in, only checked in stills · `[x]` done
 - **roar, 110.4..112 (aSEQ17)**: 1996 mouth wide open, red inside, tongue; ours shows rows of teeth like a grill;
   eye sockets black holes. Yellow stripe matches.
 - **startled (aANGRY) REDONE**: side on, facing left, on dark; stood aside from the door.
+- **draw, 112.2..113.2 (gSEQ18_ATTACK)**: 1996 from above-front: his head low at the left, the right hand drawing
+  the sword up-left (hilt wrapped red-black, level across the top left), the LEFT hand huge and open at the
+  right edge reaching at us. Ours: the long blade is a bar across the whole top, body small and dark. Refit
+  `draw` by roto now the sword is long. (Blade no longer green: bright steel is exempt from the cast.)
+- **swings, 113.2..114.4**: three white crescents in both; ours fire about 0.2 s late and smaller.
+- **stand, 114.6..118.6 (gSEQ20_STAND) - REFRAMED**: all of him in the picture, blade broad and white hanging
+  down to the right with its flat to us. Still: 1996 leans him forward-left with the left hand out low; the
+  mutant is drawn smaller and greyer (in shadow), ours bright olive; our sheath shows as a long black bar
+  across his back.
+- **laugh/cut, 118.7..124.4**: composition close. 1996 blood: fan of thin lines from the shoulder + bright red
+  ring; ours thin lines only, no fan. Camera a little too far round to his front.
+- **head, 124.4..128.6 (gSEQ21_HEAD)**: 1996: the head tips back, mouth wide open screaming, the YELLOW FACE to
+  us at the left, big red cut face at the neck; ours shows the back of the helmet (blue/yellow dome), a small
+  round stump. Turn the head so the face is to the camera; open the jaw; bigger cut disc.
+- **end, 128.6..143.6**: kid REDONE flat on his back, feet to us, arms out, eyes shut (seen close from above
+  too: nothing pokes through); placed lower left by the blood. Hair still reads as a crown of spikes - 1996's
+  is a soft pale mop. Mutant remains: 1996 shows the red cut ring, a big brown boot sole, grey gloves; ours an
+  olive lump. Ninja's tails fly out though 1996 has them hanging (no wind at the end).
+- **NOT LOOKED THROUGH this sweep**: sheets 132..190 s (ninja walking into the fog, credits). Credits were
+  watched playing in Chrome with sound earlier this round: all eight pages came.
+- **The book in `docs/frames/` must be made again after each round** (`tools/compare/snapshot.sh`, then
+  `URL=http://localhost:5191/ node tools/compare/book.ts`).

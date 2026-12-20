@@ -164,7 +164,7 @@ export class Actor {
   private blobOn = false;
   /** Shadows under the people (a shot without a ground switches them off for its frame; the stage's look puts them back) */
   static shadows = true;
-  static readonly NO_SHADOW = new Set(['lie', 'dead', 'tuck', 'fall', 'tumble', 'charge', 'leap', 'cut', 'slash']);
+  static readonly NO_SHADOW = new Set(['lie', 'dead', 'tuck', 'fall', 'tumble', 'charge', 'leap', 'cut', 'slash', 'draw']);
 
   /**
    * The shadow under his feet, as the sprites of 1996 have it: a dark soft-edged oval on the ground at

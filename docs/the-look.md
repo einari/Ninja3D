@@ -125,3 +125,16 @@ also shades the whole picture from the same depths and normals: occlusion (a poi
 opposite neighbours' 1/z average nearer than its own - on a flat plane 1/z is straight across the picture, so
 floors seen at a slant stay clean) and form (a face is lighter or darker by which way it looks). `Look.shade`
 sets it per shot, 0.6 by default.
+
+## Painted and lit; fades; shadows (ninth pass)
+
+- **Painted sets take light**: materials named `unlit_…` that are near and solid (walls, road, doors) are now
+  `painted` (`render/toon.ts`): they show 0.62 of their paint by themselves and light adds to it; the far and
+  the airy stay unlit. What a lamp lights (`pink_wall`, door) is nearly dark by itself (0.13) and comes up in
+  its painted colour only where the lamp reaches. `Stage.lamp2` is a second lamp for a shot.
+- **Fades as 1996**: the palette fade adds to every colour and clamps; `Stage.present` offsets the canvas the
+  same way with CSS filters (x - s for fades, x + s for flashes) instead of scaling.
+- **Shadows under people**: `Actor.shadow(groundY)` - the soft oval the sprites carry; automatic for everyone
+  standing on the ground, not in the air or lying (`Actor.NO_SHADOW`).
+- **Warm paint and bright steel keep their colour under a shot's cast** (wraps, scarf, skin, blade).
+- Set colours go through `tools/look/paint.py` - raw picture colours come out near black.
