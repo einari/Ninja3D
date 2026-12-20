@@ -43,9 +43,9 @@ const F = 160 / Math.tan(Math.atan(Math.tan(FOV / 2) * (4 / 3)));
 /** Metres the camera trucks per pixel of near-layer scroll, and the scroll at which it is level with him */
 const TRUCK = 0.007;
 const NEAR0 = 1280;
-const DIST = 5.21;
+const DIST = 5.55;      // (5.21 until he grew to 2.09 m: his feet were under the picture's edge)
 /** Height over his feet (from the horizon and his feet in 1996) */
-const EYE = 0.98;
+const EYE = 1.03;
 /** The camera's turn when the far layer has scrolled all the way (358 px): it looks straight at the city */
 const END_YAW = Math.atan2(1900, 330);
 
@@ -105,6 +105,10 @@ const intro: Shot = {
     // a heavy, dark deck, as painted: little of the moon gets through it but at the breaks
     storm.moon.set(0.62, 0.72, 1.15);
     storm.cover = 0.74;
+    // (the marched clouds never came to look like the painting: the intro has the painted sky itself)
+    // gSEQ1_LAYER1 scrolls by itself (85 pixels when the city has gone 109): its left edge is that far left of the
+    // picture's, the picture's middle 160 pixels on
+    storm.painted = az + ((drawOf(c.frame, 0)?.x ?? 0) + 160) / F;
   },
 };
 

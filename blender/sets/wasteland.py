@@ -27,7 +27,9 @@ DROP = 110.0       # how far below him the plain lies
 def build(E):
     T.flat(E, 'rock', '#4a1e2a')
     T.flat(E, 'rock_dark', '#24101a')
-    T.flat(E, 'bone', '#6a4446')
+    # (the skull is the rocks' own dark purple-grey, #23131b with #1f070b in its hollows: not bone white, not red)
+    T.flat(E, 'bone', '#68505d', unlit=True)
+    T.flat(E, 'bone_dark', '#63333f', unlit=True)
     E.smooth('bone')
     T.flat(E, 'void', '#05030a')
     T.flat(E, 'post', '#5a2a6a')
@@ -38,10 +40,14 @@ def build(E):
     # painting itself (lit, the plain came out near black with the texture's cells drawn into stripes by the
     # grazing view). Painted well above those colours: the picture's contrast and tone curve take a dark blue
     # down a long way, and not channel by channel: #19488e comes out #00287f, #00 1d 47 near black.
-    T.painted(E, 'plain', '#0c3a6e', dark='#083466', light='#1c4876', tile=1500, scale=4, seed=5, amount=1.7, posterize=4, unlit=True)
-    T.flat(E, 'road', '#042452', unlit=True)
-    T.painted(E, 'tower', '#1a3a70', dark='#0c2458', light='#284a82', tile=160, scale=3, seed=8, amount=0.8, posterize=2, unlit=True)
-    T.flat(E, 'tower_far', '#1c3c70', unlit=True)
+    # (counted again: #001b43 most of it, #001f47 and #0b274b the paler patches, #00173f the darker; through
+    # tools/look/paint.py --exposure 1.1 --contrast 1.15 those are #005d89, #3f6d90, #005786 - the green had been
+    # painted far too low and the plain came out black-navy)
+    T.painted(E, 'plain', '#005d89', dark='#005383', light='#3f6d90', tile=1500, scale=4, seed=5, amount=1.1, posterize=4, unlit=True)
+    T.flat(E, 'road', '#004a7a', unlit=True)
+    # (the city is darker than the plain it stands on: #000b2b, with #000f3b and #001b47 on its lit faces)
+    T.painted(E, 'tower', '#003f71', dark='#003a6a', light='#00548a', tile=160, scale=3, seed=8, amount=0.8, posterize=2, unlit=True)
+    T.flat(E, 'tower_far', '#004877', unlit=True)
     T.flat(E, 'win_y', '#e0d060', unlit=True)
     T.flat(E, 'win_g', '#70d070', unlit=True)
     rnd = random.Random(3)
@@ -72,10 +78,11 @@ def build(E):
             E.box((x, y, 10), (rnd.uniform(30, 90), rnd.uniform(30, 80), rnd.uniform(15, 60)), 'tower_far', rot=(0, 0, math.degrees(a)))
 
     # --- the near ground he stands on: a dark ridge, low rocks with red edges
-    E.quad([(-60, -20, -0.25), (60, -20, -0.25), (60, 3.5, -0.45), (-60, 3.5, -0.45)], 'near', uv='box')
+    # (its far edge 6.4 m from the lens: 1996 has the rocks only along the bottom eighth of the picture)
+    E.quad([(-60, -20, -0.25), (60, -20, -0.25), (60, 1.4, -0.45), (-60, 1.4, -0.45)], 'near', uv='box')
     for k in range(120):
         x = rnd.uniform(-30, 14)
-        y = rnd.uniform(-4, 3)
+        y = rnd.uniform(-4, 1.1)
         if (abs(x) < 1.3 and -1.0 < y < 1.2) or y < -3.2:
             continue
         s = rnd.uniform(0.25, 1.1) * (1.0 if y < 3 else 1.8)
@@ -88,11 +95,13 @@ def build(E):
     # --- the skull on a pole, the broken purple post
     # the skull: as near as he is, big (a mutant's), on a short pole
     sx, sy = -6.1, 0.0
-    E.cyl((sx, sy, -0.4), (sx + 0.04, sy, 0.72), 0.05, 'pole', segs=8)
-    skull(E, (sx + 0.04, sy, 0.9), 1.3)
-    E.cyl((1.1, 1.8, -0.4), (1.12, 1.8, 0.55), 0.07, 'post', segs=10)
-    E.cyl((1.12, 1.8, 0.55), (1.1, 1.8, 0.62), 0.11, 'post', segs=10)
-    E.cyl((-9.5, 3.0, -0.5), (-9.6, 3.0, 1.0), 0.1, 'pole', segs=8)
+    # (a thin crooked stick; the skull in profile, looking to the left of the picture, its jaw hanging)
+    E.cyl((sx, sy, -0.4), (sx + 0.05, sy, 0.3), 0.028, 'pole', segs=8)
+    E.cyl((sx + 0.05, sy, 0.3), (sx + 0.01, sy, 0.74), 0.024, 'pole', segs=8)
+    skull(E, (sx - 0.01, sy, 0.93), 1.55)
+    # the broken purple post: a stump no higher than his shin, waisted (20 pixels of the 256)
+    E.cyl((1.1, 0.9, -0.4), (1.1, 0.9, -0.12), 0.07, 'post', r2=0.04, segs=10)
+    E.cyl((1.1, 0.9, -0.12), (1.1, 0.9, 0.0), 0.04, 'post', r2=0.075, segs=10)
 
     # --- the marks
     E.marker('at_ninja', (0, 0.1, 0.02))
@@ -109,13 +118,13 @@ SHAFTS = (143, 104, 75, 51)
 def city(E, rnd):
     """A crowd of towers on a rise: tall in the middle, spires, lit windows here and there."""
     cx, cy = CITY
-    E.cyl((cx, cy, 0), (cx, cy, 8), 300, 'tower', r2=240, segs=14)
+    E.cyl((cx, cy, 0), (cx, cy, 8), 520, 'tower', r2=440, segs=18)
     for k in range(95):
         a = rnd.uniform(0, 2 * math.pi)
         r = 220 * math.sqrt(rnd.random())
-        x, y = cx + math.cos(a) * r * 1.4, cy + math.sin(a) * r * 0.7
+        x, y = cx + math.cos(a) * r * 2.3, cy + math.sin(a) * r * 0.7      # (a broad low crowd, 300 pixels of the 700 across)
         tall = (1 - r / 240) ** 1.5
-        h = rnd.uniform(70, 130) + tall * rnd.uniform(60, 200)
+        h = rnd.uniform(70, 150) + tall * rnd.uniform(70, 190)       # (it stands 130 rows over the horizon at its tallest)
         w, dpt = rnd.uniform(16, 42), rnd.uniform(16, 42)
         E.box((x, y, h / 2), (w, dpt, h), 'tower')
         if rnd.random() < 0.35:
@@ -124,10 +133,10 @@ def city(E, rnd):
             E.cyl((x, y, h), (x, y, h + rnd.uniform(30, 90)), rnd.uniform(1.5, 4), 'tower', r2=0.5, segs=6)
         # windows on the face towards the camera (-y)
         T.windows(E, 'win_y' if rnd.random() < 0.7 else 'win_g', x - w / 2, x + w / 2, 8, h - 4, y - dpt / 2, rnd,
-                  cols=max(2, int(w / 7)), rows=max(2, int(h / 9)), lit=0.07, w=3.0, h=4.0)
+                  cols=max(2, int(w / 7)), rows=max(2, int(h / 9)), lit=0.03, w=3.0, h=4.0)
     # two needles over everything, as in the painting
-    for (dx, h) in ((-60, 480), (90, 420)):
-        E.cyl((cx + dx, cy + 20, 0), (cx + dx, cy + 20, h), 9, 'tower', r2=3, segs=8)
+    for (dx, h) in ((-190, 400), (-60, 380), (120, 430)):
+        E.cyl((cx + dx, cy + 20, 0), (cx + dx, cy + 20, h), 7, 'tower', r2=5, segs=8)
 
 
 def skull(E, c, k=1.0):
@@ -138,10 +147,11 @@ def skull(E, c, k=1.0):
 
 
 def _skull(E, k):
-    x, y, z = 0, 0, 0
-    E.sphere((x, y + 0.01 * k, z + 0.02 * k), 0.13 * k, 'bone', segs=(16, 12))
-    E.sphere((x, y - 0.06 * k, z - 0.06 * k), 0.09 * k, 'bone', segs=(12, 8))      # face
-    E.box((x, y - 0.06 * k, z - 0.15 * k), (0.12 * k, 0.09 * k, 0.05 * k), 'bone')  # jaw
-    for sx in (-1, 1):
-        E.sphere((x + sx * 0.045 * k, y - 0.125 * k, z - 0.03 * k), 0.035 * k, 'void', segs=(8, 6))
-    E.box((x, y - 0.15 * k, z - 0.09 * k), (0.025 * k, 0.02 * k, 0.03 * k), 'void')
+    """In profile: the face towards -x (the left of the picture as the camera looks along +y)."""
+    E.sphere((0.03 * k, 0, 0.02 * k), 0.13 * k, 'bone', segs=(16, 12))                  # the braincase
+    E.sphere((-0.06 * k, 0, -0.05 * k), 0.09 * k, 'bone', segs=(12, 8))                 # the face
+    E.box((-0.075 * k, 0, -0.185 * k), (0.11 * k, 0.1 * k, 0.04 * k), 'bone', rot=(0, 14, 0))     # the jaw, hanging open
+    E.box((-0.03 * k, 0, -0.13 * k), (0.05 * k, 0.085 * k, 0.07 * k), 'bone_dark')      # the dark under the cheek
+    for sy in (-1, 1):
+        E.sphere((-0.118 * k, sy * 0.05 * k, -0.02 * k), 0.04 * k, 'void', segs=(8, 6))
+    E.box((-0.15 * k, 0, -0.085 * k), (0.02 * k, 0.03 * k, 0.035 * k), 'void')

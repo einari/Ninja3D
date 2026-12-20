@@ -54,6 +54,12 @@ export class StormSky {
    * 0 radius = none. Lights the haze above the clouds in a slanting column, and the tops under it.
    */
   beam = [0, 0, 0];
+  /**
+   * Above 0: not the marched clouds but the sky of gSEQ1_LAYER1 as it is painted - a dark deck over a band of clear
+   * night sky, the deck's edge in billows, four openings in it where the light stands in a lattice. The number
+   * is the azimuth (Blender's, radians) of the painting's left edge. `show()` sets it back to 0.
+   */
+  painted = 0;
 
   constructor(readonly scene: Scene) {
     Effect.ShadersStore['stormSkyVertexShader'] = VERT;
@@ -65,7 +71,7 @@ export class StormSky {
     const m = (new ShaderMaterial('stormSky', scene, { vertex: 'stormSky', fragment: 'stormSky' }, {
       attributes: ['position'],
       uniforms: ['world', 'viewProjection', 'eye', 'time', 'flash', 'moon', 'shade', 'haze', 'moonDir', 'breaks', 'nBreaks',
-        'layer', 'shaftDir', 'beam', 'breakRadius'],
+        'layer', 'shaftDir', 'beam', 'breakRadius', 'painted'],
       samplers: ['noise'],
     }));
     m.disableDepthWrite = true;
@@ -90,12 +96,14 @@ export class StormSky {
       e.setFloat4('shaftDir', this.shaftDir.x, this.shaftDir.y, this.shaftDir.z, this.far);
       e.setFloat3('beam', this.beam[0]!, this.beam[1]!, this.beam[2]!);
       e.setFloat('breakRadius', this.breakRadius);
+      e.setFloat('painted', this.painted);
     });
     this.mesh.material = m;
     this.mesh.setEnabled(false);
   }
 
   show(on = true): this {
+    this.painted = 0;
     this.mesh.setEnabled(on);
     return this;
   }
@@ -188,6 +196,7 @@ uniform float breakRadius;
 uniform vec4 layer;
 uniform vec4 shaftDir;
 uniform vec3 beam;
+uniform float painted;
 uniform sampler3D noise;
 
 float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
@@ -256,8 +265,71 @@ float inBeam(vec3 q) {
   return smoothstep(1.0, 0.15, r) * (0.75 + 0.25 * texture(noise, vec3(at / 40.0, up / 200.0)).r);
 }
 
+/** A colour as the screen is to show it, to linear light */
+vec3 scr(float r, float g, float b) { return pow(vec3(r, g, b) / 255.0, vec3(2.2)); }
+
+/**
+ * gSEQ1_LAYER1 as painted, by azimuth (Blender's: from +x towards +y, radians) and elevation: 700 pixels across
+ * 82 degrees, 490 pixels a radian. Counted colours: the deck #07072b with curls of #070b33, #070f37, #07133f; its
+ * edge in the blues #001747, #0f2753, #1b2f5b; the clear sky under it #2b3b5f; the light in the openings #3b4767
+ * and #4b536b. The openings stand at pixels 130, 290, 480 and 640 of the 700: two tall (0.19 rad), two lower.
+ */
+vec3 paintedSky(vec3 dir) {
+  // (radians along the painting from its left edge: it scrolls by itself in 1996, a little slower than the city)
+  float a = painted - atan(-dir.z, dir.x);
+  float e = asin(clamp(dir.y, -1.0, 1.0));
+  vec3 clear = scr(43.0, 59.0, 95.0);
+  if (e < 0.0) return clear;
+  // curls: the edge of everything is warped by slow noise, so no line is straight
+  vec3 w = texture(noise, vec3(a * 1.3, e * 2.6, 0.21)).rgb - 0.5;
+  vec3 w2 = texture(noise, vec3(a * 4.1, e * 8.0, 0.63)).rgb - 0.5;
+  float aw = a + 0.05 * w.r + 0.012 * w2.g;
+  float ew = e + 0.035 * w.g + 0.012 * w2.r;
+  // the four openings (azimuth, height, half width)
+  float open = 0.0;
+  float inOpen = 0.0;
+  for (int i = 0; i < 4; i++) {
+    vec3 m = i == 0 ? vec3(0.269, 0.19, 0.17) : i == 1 ? vec3(0.612, 0.125, 0.1) : i == 2 ? vec3(0.975, 0.19, 0.17) : vec3(1.313, 0.125, 0.1);
+    float tri = max(0.0, 1.0 - abs(aw - m.x) / m.z);
+    float h = m.y * pow(tri, 0.85);
+    if (h > open) { open = h; inOpen = tri; }
+  }
+  // the deck's underside between them hangs in scallops
+  float edge = max(open, 0.045 + 0.03 * sin(a * 9.0 + 1.3) * sin(a * 5.3) + 0.02 * w.b);
+  float over = ew - edge;
+  vec3 col;
+  if (over > 0.0) {
+    // the deck: darkest at the top, its billows a shade lighter where they turn down to the edge
+    float curl = texture(noise, vec3(a * 2.2 + 0.3, e * 5.0, 0.8)).g;
+    col = scr(7.0, 7.0, 43.0);
+    if (over < 0.11 && curl > 0.52) col = scr(7.0, 11.0, 51.0);
+    if (over < 0.07 && curl > 0.47) col = scr(7.0, 15.0, 55.0);
+    if (over < 0.035) col = scr(7.0, 19.0, 63.0);
+    if (over < 0.014) col = scr(0.0, 23.0, 71.0);
+  } else {
+    col = clear;
+    float under = -over;
+    // the rim of cloud just under the edge, in the blues
+    if (under < 0.022) col = scr(15.0, 39.0, 83.0);
+    else if (under < 0.04 + 0.02 * w2.b) col = scr(27.0, 47.0, 91.0);
+    // strata lying along the horizon
+    float strata = texture(noise, vec3(a * 1.1, e * 14.0, 0.45)).r;
+    if (e < 0.07 && strata > 0.56) col = scr(27.0, 47.0, 91.0);
+    // the light in an opening: a lattice of pale strokes slanting down from its top, densest high up
+    if (inOpen > 0.0 && under > 0.012) {
+      float lat = abs(texture(noise, vec3(a * 6.0 + e * 3.0, e * 9.0 - a * 2.0, 0.12)).r - 0.5);
+      float lat2 = abs(texture(noise, vec3(a * 5.0 - e * 7.0, e * 6.0 + a * 4.0, 0.52)).g - 0.5);
+      float k = smoothstep(0.0, 0.5, inOpen) * smoothstep(0.0, 0.05, e);
+      if (min(lat, lat2) < 0.035 * k) col = scr(59.0, 71.0, 103.0);
+      if (min(lat, lat2) < 0.014 * k && e > 0.05) col = scr(75.0, 83.0, 107.0);
+    }
+  }
+  return col + flash * vec3(0.5, 0.55, 0.8) * (over > 0.0 ? 0.25 : 0.9);
+}
+
 void main() {
   vec3 dir = normalize(vWorld - eye);
+  if (painted > 0.0) { gl_FragColor = vec4(paintedSky(dir), 1.0); return; }
   float FAR = shaftDir.w;
   float el = dir.y;
   vec3 sky = mix(haze, vec3(0.012, 0.014, 0.09), smoothstep(-0.02, 0.35, el));
