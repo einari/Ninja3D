@@ -319,24 +319,26 @@ const fight: Shot = {
       }
       case 'ninja-up':
       case 'ninja-close': {
-        // aSEQ14 and aSEQ16: he comes on, fists ready, against the charged blue of the close-ups
-        c.sets.use('sky');
-        c.stage.look({ ...blue, fog: 0, grain: 0, ...PURPLE });
+        // aSEQ14 and aSEQ16: he comes straight at us, so fast that the place is gone: a flat blue with pale
+        // shards of it flying past (the six pictures each have other shards). He is bent far forward, the head
+        // low between the shoulders, looking into the lens, and his fists swing right up to it.
+        c.sets.use(null);
+        c.stage.look({ ...blue, sky: '#07144f', fog: 0, grain: 0, fill: 1.8, ...PURPLE, castAdd: [0.105, 0.05, 0.085], blur: 0.6, near: 0.05,
+          key: [0.25, -0.55, -1], keyPower: 2.6 });
         c.mutant.show(false);
-        const at = c.sets.mark('sky', 'at_aura');
-        const step = s * (scene === 'ninja-up' ? 1.2 : 0.6);
-        // (six pictures a cycle, as drawn)
-        c.ninja.place(at.x, at.y, at.z + step, 0).pose('charge', animShare(c.m, c.frac), c.dt);
-        // aSEQ14: from below, chest and head, the shoulders filling the width, the hilt over his shoulder;
-        // aSEQ16: closer, the face and the fists coming at us
         const close = scene !== 'ninja-up';
-        // straight in front of him, level with his chest: he runs at us bent forward, the head low between
-        // the shoulders, the fists coming up in front (aSEQ14: thighs to crown; aSEQ16: chest and head)
-        const hb = c.ninja.bone('head');
+        const secs = c.ticks / 57.1;
+        c.fx.rush(true, secs + (close ? 7 : 0), close ? 1.3 : 1);
+        const at = V(0, 60, 0);
+        // (six pictures a cycle, 0.63 s: by the clock)
+        c.ninja.place(at.x, at.y, at.z, 0).pose('charge', secs / 0.63, c.dt);
+        // The camera: a wide lens close in front of his chest, level with his face and aimed at the chest: what is near
+        // (the fists) is big, and the head sits low between the shoulders.
+        const hb = c.ninja.bone('chest');
         hb?.computeWorldMatrix(true);
-        const hd = hb?.getAbsolutePosition().clone() ?? V(at.x, at.y + 1.8, at.z + step);
-        const t = V(hd.x, hd.y - (close ? 0.12 : 0.42), hd.z);
-        c.stage.shoot(V(t.x + 0.05, t.y + (close ? 0.1 : 0.25), t.z + (close ? 1.1 : 1.75)), t, close ? 0.62 : 0.72);
+        const ch = hb?.getAbsolutePosition().clone() ?? V(at.x, at.y + 1.3, at.z);
+        const d = close ? 0.7 : 1.05;
+        c.stage.shoot(V(ch.x, ch.y + (close ? 0.3 : 0.36), ch.z + d), V(ch.x, ch.y + (close ? 0.0 : -0.1), ch.z), close ? 1.2 : 1.15);
         break;
       }
       case 'attack': {

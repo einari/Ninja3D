@@ -525,13 +525,15 @@ def anims(s):
 
     # aSEQ14 and aSEQ16 (6 pictures each, a cycle): he runs at us, hunched, the fists pumping one after the
     # other in front of the chest, the shoulders rolling
-    charge = run(P(hips=(8, 0, 0), chest=(16, 0, 0), head=(-10, 0, 0), clavL=(0, 0, 14), clavR=(0, 0, 14)), stride=1.05, lift=0.3, stance=0.34,
-                 lean=30, twist=18, reach=reach(s), pump=1.2, arm_out=-0.06, width=0.05)
+    # (bent over, the shoulders up round the ears, the face lifted to look straight at us from between them)
+    charge = run(P(hips=(8, 0, 0), chest=(16, 0, 0), head=(-20, 0, 0), clavL=(0, 0, 22), clavR=(0, 0, 22)), stride=1.05, lift=0.3, stance=0.34,
+                 lean=28, twist=18, reach=reach(s), pump=1.2, arm_out=-0.06, width=0.05)
 
     def pump(t):
         # the fists in front of the belly, elbows out, one up and forward as the other drops back
         u = math.sin(TAU * t)
-        return M(charge(t), H(L=(0.02, -0.5 - 0.2 * u, -0.34 + 0.16 * u), R=(0.02, -0.5 + 0.2 * u, -0.34 - 0.16 * u)),
+        # (the fist that comes forward comes right up to the lens: an arm's length in front of the chest)
+        return M(charge(t), H(L=(-0.14, -0.58 - 0.34 * u, 0.1 + 0.14 * u), R=(-0.14, -0.58 + 0.34 * u, 0.1 - 0.14 * u)),
                  P(elbowL=(1, 0.1, 0.1), elbowR=(1, 0.1, 0.1)), G.FIST)
     add('charge', 'aSEQ14', 0.63, pump, loop=True, title='Runs at him', wind=windy(6, 26, 14))
 

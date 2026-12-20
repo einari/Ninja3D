@@ -60,6 +60,40 @@ void main() {
   gl_FragColor = vec4(col, body);
 }`;
 
+const RUSH_FS = `
+precision highp float;
+uniform vec4 clock;
+varying vec2 vUv;
+float h1(float n) { return fract(sin(n * 127.1) * 43758.5453); }
+// one layer of shards: wedges pointing at the middle, each flying outwards and gone
+float shards(vec2 q, float count, float t, float seed) {
+  float a = atan(q.y, q.x) / 6.2831853 + 0.5;
+  float r = length(q);
+  float k = floor(a * count), f = fract(a * count) - 0.5;
+  float id = k + seed * 31.0;
+  float life = fract(t * (0.7 + 0.6 * h1(id)) + h1(id + 7.0));          // 0 born near the middle .. 1 out of the picture
+  float lit = step(0.7, h1(id + floor(t * (0.7 + 0.6 * h1(id)) + h1(id + 7.0)) * 13.0));
+  float inner = mix(0.4, 1.5, life * life);                             // faster the further out
+  float len = mix(0.25, 1.1, life);
+  float along = (r - inner) / len;                                       // 0 its point .. 1 its broad end
+  float half_w = 0.5 * clamp(along, 0.0, 1.0) * (0.55 + 0.45 * h1(id + 3.0));
+  float edge = 0.04 + 0.25 * life;                                       // blurred by its speed
+  float m = smoothstep(half_w + edge * 0.2, half_w - edge * 0.2, abs(f));
+  m *= smoothstep(0.0, 0.08, along) * smoothstep(1.0, 0.75, along);
+  return m * lit;
+}
+void main() {
+  vec2 q = (vUv - vec2(0.5, 0.55)) * vec2(1.3333, 1.0) * 2.0;
+  float t = clock.x * clock.y;
+  vec3 deep = vec3(0.012, 0.045, 0.34), mid = vec3(0.02, 0.07, 0.45), pale = vec3(0.045, 0.085, 0.82);
+  float a = shards(q, 9.0, t * 1.6, 1.0);
+  float b = shards(q * 1.15, 13.0, t * 2.3, 2.0);
+  vec3 c = mix(mid, deep, smoothstep(0.2, 1.6, length(q)) * 0.5);
+  c = mix(c, deep * 0.8, b * 0.6);
+  c = mix(c, pale, a);
+  gl_FragColor = vec4(c, 1.0);
+}`;
+
 /** A flat, self-lit material for backdrops and effects. */
 export function flat(scene: Scene, name: string, tex?: Texture, color = '#ffffff', alpha = 1): StandardMaterial {
   const m = new StandardMaterial(name, scene);
@@ -266,24 +300,53 @@ export class Effects {
     const m = this.swipeMesh;
     m.setEnabled(on);
     if (!on) return;
-    const cam = this.scene.activeCamera;
-    if (cam) {
-      // a pane over the whole picture, one metre in front of the camera
-      const h = 2 * Math.tan(cam.fov / 2), w = h * this.scene.getEngine().getAspectRatio(cam);
-      // (placed by the view itself: the camera of the shots is aimed by its view matrix, a child of it does
-      // not follow)
-      const inv = cam.getViewMatrix(true).clone().invert();
-      const rot = m.rotationQuaternion ?? (m.rotationQuaternion = new Quaternion());
-      const at = new Vector3();
-      inv.decompose(undefined, rot, at);
-      m.position.copyFrom(at).addInPlace(Vector3.TransformNormal(new Vector3(0, 0, this.scene.useRightHandedSystem ? -1 : 1), inv));
-      m.scaling.set(w, h, 1);
-    }
+    this.pane(m, 1);
     const mat = m.material as ShaderMaterial;
     mat.setVector4('arc', new Vector4(centre[0], centre[1], radius, width));
     mat.setVector4('ang', new Vector4(tail, head, heat, 0));
   }
   private swipeMesh?: Mesh;
+
+  /** Put a 1 x 1 plane over the whole picture, `dist` metres in front of the camera. */
+  private pane(m: Mesh, dist: number): void {
+    const cam = this.scene.activeCamera;
+    if (!cam) return;
+    const h = 2 * Math.tan(cam.fov / 2) * dist, w = h * this.scene.getEngine().getAspectRatio(cam);
+    // (placed by the view itself: the camera of the shots is aimed by its view matrix, a child of it does not
+    // follow)
+    const inv = cam.getViewMatrix(true).clone().invert();
+    const rot = m.rotationQuaternion ?? (m.rotationQuaternion = new Quaternion());
+    const at = new Vector3();
+    inv.decompose(undefined, rot, at);
+    m.position.copyFrom(at).addInPlace(Vector3.TransformNormal(new Vector3(0, 0, (this.scene.useRightHandedSystem ? -1 : 1) * dist), inv));
+    m.scaling.set(w, h, 1);
+  }
+
+  /**
+   * The world rushing past behind someone who comes straight at the camera (aSEQ14, aSEQ16): the flat blue of
+   * the pictures, and pale shards of it flying out from the middle, blurred by their speed. `time` in seconds.
+   */
+  rush(on: boolean, time = 0, speed = 1): void {
+    if (!this.rushMesh) {
+      if (!on) return;
+      const m = MeshBuilder.CreatePlane('rush', { size: 1 }, this.scene);
+      const mat = new ShaderMaterial('rush', this.scene, { vertexSource: SWIPE_VS, fragmentSource: RUSH_FS }, {
+        attributes: ['position', 'uv'], uniforms: ['worldViewProjection', 'clock'] });
+      mat.backFaceCulling = false;
+      mat.disableDepthWrite = true;
+      mat.metadata = { noGlow: true };
+      m.material = mat;
+      m.isPickable = false;
+      m.alwaysSelectAsActiveMesh = true;
+      this.rushMesh = m;
+    }
+    const m = this.rushMesh;
+    m.setEnabled(on);
+    if (!on) return;
+    this.pane(m, 60);
+    (m.material as ShaderMaterial).setVector4('clock', new Vector4(time, speed, 0, 0));
+  }
+  private rushMesh?: Mesh;
 
 
   smear(on: boolean, from = 0, to = 0, length = 1, inner = 0.3): Mesh {
@@ -582,6 +645,7 @@ export class Effects {
     this.blade.setEnabled(false);
     this.smearMesh?.setEnabled(false);
     this.swipeMesh?.setEnabled(false);
+    this.rushMesh?.setEnabled(false);
     this.fogBank.show(null);
     this.blood.emitRate = 0;
     this.bloodOn = false;
