@@ -67,15 +67,27 @@ def build_mesh(s, ar, log=print):
     sk = lambda Pw, n, ao, cav, Q: G.skin(Pw, n, ao, cav, C['skin'], C['dark'], C['hi'], C['red'], 0.5)
 
     # --- the bare body: shoulders like boulders
-    B = G.bare_body(s, T, core, 3.3, 2.5, 0.005, box=0.8)
+    B = G.bare_body(s, T, core, 3.3, 2.5, 0.005, box=0.8, depth=(-0.82, 0.6))
     on = lambda b, t, oz=0.0, ox=0.0: tuple(np.array(s.at(b, t)) + np.array(s.rest_matrix(b).col[2]) * oz + np.array(s.rest_matrix(b).col[0]) * ox)
     B.add(Ell(tuple(np.array(on('upperarm.L', 0.1)) + (0, 0, 0.07)), (0.31, 0.3, 0.3)), 0.06, sym=True)                   # deltoid mass: a ball as big as his head twice over
     B.add(Ell(on('clavicle.L', 0.55, 0.03), (0.12, 0.14, 0.1)), 0.07, sym=True)              # trapezius, up round the neck
+
+    # the head sits low in front of the chest: the chest gives way round it and in front of it, down to where
+    # the jaw drops in a roar
+    hc0 = np.array(s.at('head', 0.4))
+    B.cut(Cone(tuple(hc0 + (0, 0.06, 0.0)), tuple(hc0 + (0, -0.6, -0.03)), 0.2, 0.27), 0.04)
 
     def body_paint(Pw, n, ao, cav, Q):
         p = sk(Pw, n, ao, cav, Q)
         p.lay(0.35 * smoothstep(0.3, -0.6, n[:, 2]), C['dark'])                          # drawn with a hard shadow below
         p.lay(0.3 * smoothstep(0.75, 1.0, n[:, 2]), C['hi'])
+        # the chest as aSEQ15 draws it: two slabs, a dark line under each with its shadow below, and the
+        # breastbone's line between them
+        cx, cy, cz = tv(Pw)
+        ax = np.abs(cx)
+        # (the trunk's own measure: the fold under the pecs is at 1.2, the collar bones near 2)
+        p.lay(0.7 * G.line(cx, 0.002) * (cy < 0) * smoothstep(1.2, 1.26, cz) * smoothstep(1.95, 1.7, cz), '#3a2a00')
+        p.lay(0.45 * smoothstep(1.2, 1.32, cz) * smoothstep(1.5, 1.32, cz) * (cy < 0) * (ax < 0.2), C['dark'])      # the slabs' undersides, shaded
         return p
     body = G.Piece('body', B, body_paint, G.BODY_BONES, 9000, blur=1, reach=0.012, uv=1.2,
                    hide=lambda Pv, Q: (G.axis_coords(el, wr, np.abs(Pv[:, 0]), Pv[:, 1], Pv[:, 2])[0] > 0.8) | ((tv(Pv)[2] < 0.97) & (np.abs(Pv[:, 0]) < 0.6)))
@@ -92,7 +104,8 @@ def build_mesh(s, ar, log=print):
     # (cx is in the trunk's own measure, a third of a metre to the unit here: seen in Blender, 0.1 left the vest
     # two rags at the armpits)
     # (a V: a hand wide at the belt, the whole chest between the pecs at the top, as aSEQ15 shows it from below)
-    front = (0.045 + 0.035 * smoothstep(1.1, 1.5, cz)) - np.abs(cx)                       # > 0 inside the opening
+    # (aSEQ15: above the belly it falls wide open, off the pecs)
+    front = (0.045 + 0.055 * smoothstep(1.05, 1.45, cz)) - np.abs(cx)                       # > 0 inside the opening
     d = smax(d, np.where(cy < 0.0, front * 0.6, -1.0), 0.01)
     d = smax(d, (0.88 - cz) * 0.6, 0.01)
     t, _, _ = G.axis_coords(sh, el, np.abs(x), y, z)
@@ -124,7 +137,7 @@ def build_mesh(s, ar, log=print):
     def vest_paint(Pw, n, ao, cav, Q):
         p = G.cloth(Pw, n, ao, cav, C['vest'], C['vest_d'], C['vest_hi'], 0.6, 0.1, 5)
         cx, cy, cz = tv(Pw)
-        p.lay(0.6 * G.line(np.abs(cx) - 0.06 - 0.035 * smoothstep(1.1, 1.5, cz), 0.004) * (cy < 0), C['vest_hi'])         # padded edge
+        p.lay(0.6 * G.line(np.abs(cx) - 0.06 - 0.055 * smoothstep(1.05, 1.45, cz), 0.004) * (cy < 0), C['vest_hi'])         # padded edge
         p.lay(0.9 * smoothstep(0.03, 0.022, np.abs(cz - 1.27)) * (cy < 0.02), C['band'])                                  # the purple band across the chest
         p.lay(0.45 * G.line(cz - 1.2, 0.01) * (cy > 0), '#6a2a5a')                                                     # a stripe across the back
         return p
@@ -182,8 +195,11 @@ def build_mesh(s, ar, log=print):
         # the helmet-hood: a tall skull, a raised crest from the brow over the crown (aSEQ17)
         F.add(Ell((0, 0.03, 0.05), (0.08, 0.108, 0.102)), 0.02)
         F.add(Ell((0, 0.05, -0.04), (0.078, 0.075, 0.07)), 0.03)                                 # down over the back of the neck
-        F.add(Path([(0, -0.072, 0.05), (0, -0.04, 0.128), (0, 0.04, 0.15), (0, 0.11, 0.08)], [0.02, 0.024, 0.024, 0.018]), 0.01)
-        F.add(Cone((0.08, 0.012, -0.002), (0.1, 0.012, -0.002), 0.034, 0.032), 0.006, sym=True)   # discs over the ears
+        # (low and broad: a crest, not a knob on a dome)
+        F.add(Path([(0, -0.072, 0.05), (0, -0.04, 0.12), (0, 0.04, 0.135), (0, 0.11, 0.08)], [0.02, 0.03, 0.03, 0.018]), 0.02)
+        # discs over the ears: aANGRY draws one a quarter of the head high, a rim round a sunk middle
+        F.add(Cone((0.08, 0.012, -0.002), (0.098, 0.012, -0.002), 0.042, 0.039), 0.006, sym=True)
+        F.cut(Cone((0.093, 0.012, -0.002), (0.12, 0.012, -0.002), 0.024, 0.026), 0.004, sym=True)
         F.cut(Ell((0.104, 0.012, -0.002), (0.008, 0.02, 0.02)), 0.004, sym=True)
         # the face of a skull, drawn big so that it reads under flat light: a heavy brow low in the middle,
         # deep sockets under it, high cheekbones, a nose of two holes, a square chin
@@ -236,7 +252,7 @@ def build_mesh(s, ar, log=print):
                                                       tongue=('#5a0410', '#e03040')), rough=0.3, glow=0.8)
     mm = G.material('mutant_mouth', image=G.eye_texture('mutant_mouth', '#ff1010', '#ff9050', '#ff3010', '#f0ecd0', glow=True, pupil=0.12, mouth=('#3a0206', '#c01828'),
                                                         tongue=('#5a0410', '#e03040')), rough=0.4)
-    parts = G.eyes_and_mouth(NAME, H, FACE, em, teeth=True, tongue=True, mouth_mat=mm)
+    parts = G.eyes_and_mouth(NAME, H, FACE, em, teeth=True, tongue=True, mouth_mat=mm, roomy=True)
     proxy = G.proxy_field(s, T, H, 3.2, 2.5, 1.8, 1.6, box=0.8)
     return G.build(NAME, ar, [head, body, vest, hands, bucket, band, pants, boots], proxy, parts, tex=TEX, log=log)
 
@@ -306,8 +322,13 @@ def anims(s):
     TALL = M(P(loc=(0, 0.0, 0.02), hips=(-2, 0, 0), spine=(-14, 0, 0), chest=(-14, 0, 0), head=(4, 0, 0),
                ikL=(0.2, -0.16, 0, 0, 20), ikR=(0.2, 0.18, 0, 0, 24)),
              H(L=(0.7, -0.4, -0.45), R=(0.72, -0.4, -0.4)), P(elbowL=(1, 0.5, -0.2), elbowR=(1, 0.5, -0.2)), G.FIST)
-    add('rise', 'aSEQ15', 1.2, spline((0, FIGHT), (0.6, TALL), (1.0, TALL)), title='Rises', blend=0.1)
-    ROAR = M(TALL, P(head=(8, 0, 0), chest=(-8, 0, 0), jaw=(38, 0, 0)), H(L=(0.85, -0.2, -0.2), R=(0.86, -0.2, -0.18)), G.CLAW)
+    # aSEQ15 (two pictures, all but the same): he looms at us hunched, the head low in front of the chest and
+    # the back in its vest rising behind and above it; only the chest heaves
+    GROWL = M(P(loc=(0, 0, -0.04), hips=(3, 0, 0), spine=(8, 0, 0), chest=(10, 0, 0), head=(-18, 0, 0), jaw=(8, 0, 0),
+                ikL=(0.2, -0.16, 0, 0, 20), ikR=(0.2, 0.18, 0, 0, 24)),
+              H(L=(0.7, -0.4, -0.45), R=(0.72, -0.4, -0.4)), P(elbowL=(1, 0.5, -0.2), elbowR=(1, 0.5, -0.2)), G.FIST)
+    add('rise', 'aSEQ15', 1.2, layer(lambda t: GROWL, lambda t: P(chest=(1.5 * math.sin(TAU * t), 0, 0), jaw=(3 * math.sin(TAU * 2 * t), 0, 0))), title='Looms, growling', blend=0.1)
+    ROAR = M(TALL, P(head=(8, 0, 0), chest=(-8, 0, 0), jaw=(27, 0, 0)), H(L=(0.85, -0.2, -0.2), R=(0.86, -0.2, -0.18)), G.CLAW)
     # (aSEQ17 is two pictures, both roaring: the mouth is wide open from the first)
     add('roar', 'aSEQ17', 1.0, layer(spline((0, M(TALL, P(jaw=(24, 0, 0)))), (0.12, ROAR), (1.0, ROAR)), shake(0.6, 9)), title='Roars', events=[(0.1, 'roar')])
     # laughing as in aSEQ21_LAUGH and aSEQ21_CUT: hunched, the small head low between the shoulders and tipped

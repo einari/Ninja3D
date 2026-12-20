@@ -5,7 +5,7 @@
   "description": "Two and a half metres of muscle under a helmet. Laughs a lot, until he stops.",
   "file": "characters/mutant.glb",
   "height": 2.128,
-  "triangles": 35375,
+  "triangles": 35248,
   "animations": [
     {
       "name": "stance",
@@ -76,7 +76,7 @@
     },
     {
       "name": "rise",
-      "title": "Rises",
+      "title": "Looms, growling",
       "source": "mutant/aSEQ15",
       "loop": false,
       "events": [],

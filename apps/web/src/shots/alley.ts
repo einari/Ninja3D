@@ -305,11 +305,15 @@ const fight: Shot = {
         c.mutant.pose(scene === 'mutant-up' ? 'rise' : 'roar', s, c.dt);
         c.ninja.show(false);
         // aSEQ15: head and chest, head on, snarling; aSEQ17: closer, roaring
-        c.stage.look({ ...NIGHT, sky: '#0a0820', keyColor: '#e8e4ff', keyPower: 1.8, key: [-0.4, -0.5, -0.8], ambient: '#5a5890', ambientPower: 1.0,
+        c.stage.look({ ...NIGHT, sky: '#0a0820', keyColor: '#e8e4ff', keyPower: 2.2, key: [-0.25, -0.9, -0.35], ambient: '#5a5890', ambientPower: 1.0,
+          // (lit steeply from above: the pictures draw a hard shadow under the brow, the jaw and each muscle of the chest)
+          cast: [1.2, 1.2, 1.3], castAdd: [0.03, 0.045, 0.09],
           rimColor: '#a0a8ff', rimPower: 2.5, grain: 0 });
         // aSEQ15: head and chest, the head high in the picture; aSEQ17: the face, filling it
-        if (scene === 'mutant-up') faceCam(c, 1.15, 0.0, 0.85, 0.0, -0.05);
-        else faceCam(c, 0.7, 0.0, 0.62, 0.3, 0.02);
+        // (aSEQ15: his head a fifth of the picture wide, a quarter down from the top, the bare chest two thirds
+        // of the picture wide under it)
+        if (scene === 'mutant-up') faceCam(c, 1.4, 0.0, 0.62, -0.15, 0.0);
+        else faceCam(c, 0.75, 0.0, 0.62, 0.05, 0.1);
         break;
       }
       case 'ninja-up':

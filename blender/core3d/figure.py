@@ -240,13 +240,15 @@ def apart(F, s, zmax, gap=0.0035, k=0.012):
     return F.cut(Fn(lambda x, y, z: np.maximum(np.abs(x) - gap, z - zmax), (-gap, -0.4, -0.1), (gap, 0.4, zmax)), k)
 
 
-def bare_body(s, T, core, g, f, voxel=0.0032, box=0.40):
-    """Torso and arms in one skin.  ``box``: half the width the trunk is taken from (a giant's is wider)"""
+def bare_body(s, T, core, g, f, voxel=0.0032, box=0.40, depth=(-0.5, 0.33)):
+    """Torso and arms in one skin.  ``box``: half the width the trunk is taken from (a giant's is wider);
+    ``depth``: from how far in front to how far behind (a hunched giant's chest is half a metre in front of
+    his hips: taken from too shallow a box it is sliced off flat, a plate with no muscle on it)"""
     top = float(T.p(0, 0, 1.6)[2])
     low = min(T.base, float(s.head('hand.L').z)) - 0.1
     wide = float(s.head('hand.L').x) + 0.12
-    F = Field((-wide, -0.55, low), (wide, 0.4, top), voxel, reach=0.05)
-    sl, x, y, z = F._box((-box, -0.5, T.base - 0.1), (box, 0.33, top), 0)
+    F = Field((-wide, depth[0] - 0.05, low), (wide, depth[1] + 0.07, top), voxel, reach=0.05)
+    sl, x, y, z = F._box((-box, depth[0], T.base - 0.1), (box, depth[1], top), 0)
     F.d[sl] = core.on(x, y, z)
     return arms(F, s, g, f)
 
@@ -823,7 +825,7 @@ def rigid(name, bm, mat, weights):
     return ob
 
 
-def eyes_and_mouth(name, space: HeadSpace, f: Face, mat, teeth=True, tongue=False, mouth_mat=None):
+def eyes_and_mouth(name, space: HeadSpace, f: Face, mat, teeth=True, tongue=False, mouth_mat=None, roomy=False):
     """Eyeballs, teeth and the inside of the mouth (texture: ``eye_texture``). ``teeth``: True both rows,
     'upper' only the upper one (drawn faces show the upper teeth at most); ``tongue``: a tongue on the jaw,
     lying in the floor of the mouth, so an open mouth is modelled all the way in, not painted. ``mouth_mat``:
@@ -870,15 +872,20 @@ def eyes_and_mouth(name, space: HeadSpace, f: Face, mat, teeth=True, tongue=Fals
     # them as the jaw drops (two bowls, one on each bone, open a gap into the head)
     # its front half is a tube as wide as the hole in the face, so no gap shows between lips and cavity
     c, rad = V(0, -0.05, MOUTH_Z - 0.002 - f.open * 0.2), V(0.03 * f.mouth_w, 0.034, 0.022 + f.open * 0.5)
+    # ``roomy``: for a mouth cut square and wide into a face (a skull's): the cavity is a box with round
+    # corners, wider, higher and deeper than the hole, or one looks past it through the corners of a roar
+    if roomy:
+        rad = V(0.0305 * f.mouth_w, 0.05, 0.03 + f.open * 0.5)
     bm = bmesh.new()
     bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=16, radius=1.0)
     for v in bm.verts:
         x, y, z = v.co
         if y < 0:
-            r = math.hypot(x, z)
+            r = (x ** 4 + z ** 4) ** 0.25 if roomy else math.hypot(x, z)
             x, z = (x / r, z / r) if r > 1e-4 else (x, z)
         v.co = c + V(x * rad[0], y * rad[1], z * rad[2])
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y < c.y - 0.031], context='VERTS')
+    # (a wide mouth's corners lie further back on the face than its middle: the tube stops short of them)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y < c.y - (0.012 if roomy else 0.031)], context='VERTS')
     bmesh.ops.reverse_faces(bm, faces=bm.faces)
     uv = bm.loops.layers.uv.new('UVMap')
     for fc in bm.faces:
