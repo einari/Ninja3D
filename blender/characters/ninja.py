@@ -42,7 +42,7 @@ EXPORT = dict(export_image_format='WEBP', export_image_quality=86, export_optimi
 # because the mid tone covers most of him.
 C = dict(suit='#0a2468', suit_d='#06164a', suit_hi='#102c78', mask='#12226a', mask_d='#06164a', mask_hi='#1a2e80',
          red='#8a0c0c', red_d='#5a0404', red_hi='#a41410', wrap='#9a5a4c', wrap_d='#6a3424', wrap_hi='#aa6a5a',
-         lacquer='#06060c', steel='#b8c4d4', hilt='#5a0a0e', gold='#c8682a',
+         lacquer='#06060c', steel='#b8c4d4', hilt='#14143a', gold='#c8682a',
          skin='#b47a60', dark='#4a2418', hi='#e8b090', lip='#2a1c44', brow='#2a1c44', hair='#2a1c44')
 HEAD_K = 0.96
 FACE = G.Face(jaw=1.12, chin=1.05, brow=1.25, cheek=0.9, nose=0.8, nose_w=0.9, lips=0.6, scowl=1.2, neck=1.45, brows=False)
@@ -325,9 +325,10 @@ def sword_mesh(bm, base, d, side, grip=True, sheath=False, blade=False):
     if grip:
         n = 12
         tube(bm, 1, [pt(-SWORD_GRIP + (SWORD_GRIP - 0.012) * i / (n - 1)) for i in range(n)],
-             [0.0155 + 0.0012 * math.sin(i * 2.4) for i in range(n)], segs=10, ellipse=(1.0, 0.8))
-        tube(bm, 3, [pt(-SWORD_GRIP - 0.012), pt(-SWORD_GRIP + 0.004)], [0.017, 0.017], segs=10, ellipse=(1.0, 0.8))
-        tube(bm, 3, [pt(-0.014), pt(-0.002)], [0.044, 0.044], segs=16, ellipse=(1.0, 0.8))      # tsuba
+             [0.024 + 0.0015 * math.sin(i * 2.4) for i in range(n)], segs=12, ellipse=(1.0, 0.8))
+        tube(bm, 3, [pt(-SWORD_GRIP - 0.014), pt(-SWORD_GRIP + 0.004)], [0.026, 0.026], segs=12, ellipse=(1.0, 0.8))
+        # (gSEQ7: the grip as thick as his wrist, navy-black, the guard a broad dark disc)
+        tube(bm, 0, [pt(-0.018), pt(-0.002)], [0.066, 0.066], segs=20, ellipse=(1.0, 0.85))      # tsuba
     if sheath:
         n = 14
         pts = [pt(0.002 + (SWORD_BLADE + 0.03) * i / (n - 1), 0.03 * ((i / (n - 1)) ** 2)) for i in range(n)]
@@ -429,10 +430,10 @@ def anims(s):
     # Folded properly, high on the chest under the scarf (aSEQ7_HEAD and the user's two references): the forearms
     # lie level across each other and BOTH fists show - the left on the right arm, the right one out in front of
     # the left forearm (it was tucked away under it)
-    CROSS = M(TALL, P(chest=(-6, 0, 0), head=(4, 0, -18)), H(L=(-0.64, -0.44, -0.2), R=(-0.46, -0.52, -0.31)),
+    CROSS = M(TALL, P(chest=(-6, 0, 0), head=(4, 0, -2)), H(L=(-0.78, -0.4, -0.13), R=(-0.62, -0.5, -0.23)),
               # (fitted over aSEQ7_HEAD with roto.py: the hands are measured from the shoulders; the elbows out and
               # forward, so the forearms lie level; he looks away to his right)
-              P(elbowL=(1.0, -1.2, -0.15), elbowR=(1.0, -1.2, -0.15)), G.FIST)
+              P(elbowL=(0.6, -1.0, 0.25), elbowR=(0.6, -1.0, 0.25)), G.FIST)
     add('cross', 'aSEQ7_BODY', 2.4, layer(lambda t: CROSS, breathe(1.0, 1)), loop=True, title='Arms crossed', wind=windy(30, 4, 9))
 
     # --- walking (aSEQ6_LEGS walks in, aSEQ22_NINJA walks away into the fog)

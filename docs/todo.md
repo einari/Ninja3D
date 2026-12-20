@@ -166,3 +166,33 @@ Marks: `[ ]` open · `[~]` a version is in, only checked in stills · `[x]` done
 - **city, 34..38 s**: framing of the first pan differs: 1996 shows the dark tenement at the right with its fire
   escape and a string of ragged flags across the whole top; ours has the flags smaller and squarer, a light arch
   shape (the plume) in the middle that 1996 does not show until later.
+- **city pan, 38..48 s**: the pan keeps time (the sign comes in at the bottom at 41 s in both). The LEFT half is
+  built wrong: 1996 has a massive dark overpass/tenement filling the upper left (flags strung across it), with
+  an arch opening low at the left through which the ruins and the light shafts show; only a strip of sky. Ours
+  is open sky above a thin overpass beam, with the pale plume in the middle of the sky. The bar's wall, lamp
+  dome, sign and door sit about right.
+- **chase, 48..58 s**: re-measured this round (paths from the pictures, leaps, shadows, mutant upright reaching);
+  re-make these sheets and check again.
+- **alley chase end, 58 s**: 1996's lit doorway is big - a tall pointed arch of yellow light with the mutant and
+  kid in it; ours is a narrow cone under a small lamp. Alley walls are lighter grey-blue with stone texture in
+  1996; ours dark.
+- **caught, 59..63 s (aSEQ5)**: 1996: the mutant's bare OLIVE shoulder, arm and huge fist fill the left 45% (the
+  yellow helmet top left); behind him dark machinery; the fence only in the upper right; the kid mid-right, his
+  head big, about half the picture tall. Ours: the mutant is a dark navy mass (his vest's back) with a strip of
+  olive; red fence planks fill the whole background; the kid smaller. Move the camera so the bare arm and fist
+  are what we see; darken all but the upper right; kid bigger.
+- **legs, 63..66 s (aSEQ6)**: layout right; our legs thicker and darker than drawn; the doorway (see above).
+- **tower, 66..78 s (gSEQ7)**: (a) our pan LEADS by about a second from 69 s to 75 s (70.0: we show the sash,
+  1996 the thighs; 72: we the folded arms, 1996 the sash; 74: we arms+scarf, 1996 arms). The row-to-height map
+  is one straight line (3.4 mm a row) but he is drawn long in the leg: map by landmarks (soles, knees, sash,
+  folded arms, eyes, crown). (b) At the end 1996 shows his FACE three-quarters to our left, red eyes clear; ours
+  shows a round hood from behind with a speck of eye: turn the head towards the camera. (c) The hilt behind his
+  shoulder: 1996 thick (as his wrist), navy-black, a round dark guard; ours a thin brown stick. (d) Wraps are
+  pink-tan (#b36b5b) in 1996, olive-tan under our purple cast: keep the cast off the wraps. (e) His body shows
+  lighter purple tones on the muscles in 1996; ours is one flat dark tone.
+- **tower FIXED this round**: pan mapped by landmarks of gSEQ7_NINJA (soles 700, knees 510, sash 305, arms 215,
+  eyes 140, crown 120) - legs, sash and arms now come at 1996's times; wraps and scarf keep their own colour
+  under a shot's cast (`tWarm` in toon.ts); hilt thick and navy with a broad dark guard; head turned to us;
+  arms folded level by roto (elbow poles (0.6, -1.0, 0.25), hands L (-0.78, -0.4, -0.13) R (-0.62, -0.5, -0.23)).
+  Still off: 1996's shoulders are far bigger (each as big as his head and a half) and the scarf tails fly up
+  behind the head; our head is a plain ball - no brow ridge/mask opening as drawn.

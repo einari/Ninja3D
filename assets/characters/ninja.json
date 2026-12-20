@@ -5,7 +5,7 @@
   "description": "Masked, a red scarf round his face, and very quiet. He walks out of the fog when somebody needs help.",
   "file": "characters/ninja.glb",
   "height": 2.088,
-  "triangles": 29796,
+  "triangles": 29940,
   "animations": [
     {
       "name": "stand",

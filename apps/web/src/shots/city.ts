@@ -199,12 +199,32 @@ const tower: Shot = {
     // to sash it is 3.9 mm a row, over all 3.2: 3.4 mm a row here; the screen shows 256 rows, its middle at row + 128
     const at = c.sets.mark('tower', 'at_ninja');
     // (and his head is high in the picture at the end)
-    const h = at.y + 2.09 + 0.12 - (row + 128 - 70) * 0.0034;
+    // gSEQ7_NINJA, the drawing the picture pans up (800 rows): where the parts of him are in it, and how high
+    // they are on ours. Soles at row 700, knees 510, sash 305, the folded arms 215, eyes 140, crown 120: about
+    // 3.4 mm a row up to the arms, 5 mm a row over the head (it is drawn small, from below). The screen shows
+    // 256 rows from `row`: the camera looks at the middle of what those rows hold and stands off far enough to
+    // hold just that. (A straight line from a crown at row 70 ran a second ahead of 1996 all the way up.)
+    const MARKS: [number, number][] = [[120, 2.09], [140, 1.95], [215, 1.58], [305, 1.265], [510, 0.56], [700, 0]];
+    const high = (r: number): number => {
+      if (r <= 120) return 2.09 + (120 - r) * 0.005;
+      if (r >= 700) return (700 - r) * 0.0029;
+      let k = 0;
+      while (r > MARKS[k + 1]![0]) k++;
+      const [r0, h0] = MARKS[k]!, [r1, h1] = MARKS[k + 1]!;
+      return mix(h0, h1, (r - r0) / (r1 - r0));
+    };
+    const top = high(row), foot = high(row + 256);
+    const h = at.y + (top + foot) / 2;
+    const seen = top - foot;
     c.ninja.show().place(at.x, at.y, at.z, 0).pose('cross', c.ticks / 57.1 / 2.4, c.dt);
     // from in front of him and round to his left, level: his left shoulder near and big at the right of the
     // picture, the head turned away to the left (aSEQ7_HEAD)
     const a = 0.5;
-    c.stage.shoot(V(at.x + Math.sin(a) * 2.3, h - 0.05, at.z + Math.cos(a) * 2.3), V(at.x, h, at.z), 0.374);
+    const d = seen / (2 * Math.tan(0.374 / 2));
+    // (he stands left of the middle of the picture: the camera and its aim are a fifth of the view to his left)
+    const off = seen * mix(0.02, 0.2, smooth(150, 330, row + 128));        // (at the top he is in the middle)
+    const sx = Math.cos(a) * off, sz = -Math.sin(a) * off;
+    c.stage.shoot(V(at.x + Math.sin(a) * d + sx, h - 0.05, at.z + Math.cos(a) * d + sz), V(at.x + sx, h, at.z + sz), 0.374);
     // gSEQ7_BACK: the town stands in mist, as the ruins at the end do: banks of it between the rows of houses,
     // drifting, the far rows pale in it
     c.fx.fogBank.show(V(at.x - 10, -4, at.z - 52), c.m.time / 1000, 0.8, true, 1.0);

@@ -131,7 +131,10 @@ class ToonPlugin extends MaterialPluginBase {
           float q = toonA.w
             + (toonB.x - toonA.w) * smoothstep(toonA.x - w, toonA.x + w, tL)
             + (toonB.y - toonB.x) * smoothstep(toonA.y - w, toonA.y + w, tL);
-          diffuseBase = toonC.w > 0.5 ? toonC.rgb * q : tC * q;
+          // (the cast of a shot is for cloth and steel; paint that is warm - skin, the wraps of hands and shins,
+          // the red scarf - is never darkened or turned by it: 1996 keeps the wraps pink-tan on the purple ninja)
+          float tWarm = smoothstep(0.02, 0.12, baseColor.r - baseColor.b);
+          diffuseBase = toonC.w > 0.5 ? mix(toonC.rgb, max(toonC.rgb, vec3(1.0)), tWarm) * q : tC * q;
 #ifdef SPECULARTERM
           float sL = dot(specularBase, vec3(0.3333));
           specularBase = vec3(smoothstep(toonB.z - 0.03, toonB.z + 0.03, sL) * toonB.w);
@@ -145,7 +148,7 @@ class ToonPlugin extends MaterialPluginBase {
           float t = dot(q, S.xyz);
           return (1.0 - smoothstep(w - a, w + a, d)) * step(lo, t) * step(t, S.w);
         }`,
-      CUSTOM_FRAGMENT_BEFORE_FOG: `if (toonC.w > 0.5) color.rgb += toonD.rgb;
+      CUSTOM_FRAGMENT_BEFORE_FOG: `if (toonC.w > 0.5) color.rgb += toonD.rgb * (1.0 - smoothstep(0.02, 0.12, baseColor.r - baseColor.b));
         if (toonCutO.w > 0.0) {
           vec3 cq = vPositionW - toonCutO.xyz;
           if (dot(cq, cq) < toonCutO.w * toonCutO.w) {
