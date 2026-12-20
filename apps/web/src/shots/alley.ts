@@ -316,10 +316,13 @@ const fight: Shot = {
         c.stage.lamp.intensity = 1.2;
         c.stage.spot.intensity = 3;
         lampCone(c, false);
+        // (gSEQ13_BACK: a dark wall, nothing lit in it - the doorway's yellow is not behind him here)
+        c.sets.use(null);
+        c.stage.look({ sky: '#060209', fog: 0, cast: [1.2, 1.2, 1.3], castAdd: [0.03, 0.045, 0.09], bloom: 0.1, fill: 3.2, keyPower: 3.2, key: [0.2, -0.5, -1], ambient: '#b0b0d0', ambientPower: 1.6, exposure: 1.45 });
         // (the four pictures change at 0.3, 0.8 and 1.6 s of the scene's 1.9: the clip's keys are set to that)
         c.mutant.pose('stance', clamp(c.ticks / 57.1 / 1.9), c.dt);
         c.ninja.show(false);
-        c.stage.shoot(V(mutantAt.x + 0.1, 0.45, mutantAt.z + 2.2), V(mutantAt.x - 0.15, 1.31, mutantAt.z), 0.95);
+        c.stage.shoot(V(mutantAt.x + 0.1, 0.8, mutantAt.z + 2.45), V(mutantAt.x + 0.1, 1.12, mutantAt.z), 0.95);
         break;
       }
       case 'mutant-up':

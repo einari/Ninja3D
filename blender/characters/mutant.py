@@ -283,11 +283,15 @@ def anims(s):
     # cuff thrust at us, the right fist up beside the chin, the legs in a long stride
     # (fitted by numbers with roto.py --pose: the camera is at his knees, he leans down at it with the trunk
     # swung to his right, so the left shoulder and fist come at us and the head sits below the shoulders)
-    FIGHT = M(P(loc=(0, 0.1, -0.12), hips=(22, 5, -24), spine=(8, 0, -8), chest=(8, 0, -10), head=(-26, 18, 42),
-                ikL=(0.8, -0.4, 0, 0, 20), ikR=(0.8, 0.3, 0, 0, 50)),
-              H(L=(0.3, -0.22, -0.3), R=(-0.55, -0.65, -0.15)), P(elbowL=(1, 0.4, 0.7), elbowR=(1, 0.4, 0.7)), G.FIST)
-    add('stance', 'aSEQ13', 1.6, layer(spline((0, STANCE), (0.12, STANCE), (0.42, FIGHT), (1.0, FIGHT)),
-                                       lambda t: P(loc=(0, 0, -0.015 * (1 - math.cos(TAU * t * 3))), chest=(1.5 * math.sin(TAU * t * 3), 0, 0))),
+    # aSEQ13, looked at again beside ours (sweep 3): he does not turn or lean aside - he stands square to us,
+    # sunk in the knees with the feet wide, the trunk a little forward, the head up in the middle of the picture
+    # between the two great shoulders, and both fists held out in front of him low and wide, as big as his chest.
+    # The four pictures only rock him: no change of pose.
+    FIGHT = M(P(loc=(0, 0.05, -0.2), hips=(12, 0, 0), spine=(6, 0, 0), chest=(6, 0, 0), head=(-20, 0, 0),
+                ikL=(0.5, -0.05, 0, 0, 28), ikR=(0.5, -0.05, 0, 0, 28)),
+              H(L=(0.04, -0.6, -0.3), R=(0.04, -0.6, -0.4)), P(elbowL=(1, 0.3, -0.2), elbowR=(1, 0.3, -0.2)), G.FIST)
+    add('stance', 'aSEQ13', 1.6, layer(lambda t: FIGHT,
+                                       lambda t: P(loc=(0, 0, -0.02 * (1 - math.cos(TAU * t * 2))), chest=(2 * math.sin(TAU * t * 2), 0, 0))),
         title='Squares up', blend=0.05)
 
     # the lumbering chase, reaching for the kid (aSEQ3_CHASE, aSEQ4_CHASE)
