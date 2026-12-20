@@ -57,7 +57,7 @@ export function* Credits(m: Machine): Steps {
 
   enterMode12h(m);
   m.scene = 'Credits';
-  m.credits = { page: -1, text: 0 };
+  m.credits = { page: -1, text: 0, start: m.time };
 
   m.pLayer1.fill(0, 0, 64000);
   DepackILBM(g, file_offsets[gCREDITSLOGO], m.pVspace, 0);

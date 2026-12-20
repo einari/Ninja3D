@@ -95,16 +95,12 @@ function startMusic(timeMs: number, musicStartMs: number): void {
 }
 
 /**
- * The module's last pattern ends in a jump to order 27 (effect B, 27): the credits' tune goes round on its
- * last eight patterns for as long as the credits stand, as MIDAS played it in 1996. The rendered file plays
- * the 35 orders once; from its end the last eight (8 x 64 rows at speed 5, 169 BPM = 37.87 s) are played
- * again. (It used to start the whole module again from the top: the intro's music under the credits.)
+ * The music is played once. (The module's last pattern jumps back to order 27, and MIDAS went round the last
+ * eight patterns for as long as the credits stood; here the credits are told once and end on the tune's last
+ * note - shots/credits.ts - so the tune ends there too.) The clock runs on by itself after it.
  */
-const MUSIC_LOOP_S = 8 * 64 * ((5 * 2.5) / 169);
 audio.addEventListener('ended', () => {
   clock.restartAt(clock.musicStartMs + audio.duration * 1000);
-  audio.currentTime = Math.max(0, audio.duration - MUSIC_LOOP_S);
-  audio.play().catch(() => undefined);
 });
 
 /** Scenes are deterministic, so seeking is replaying the demo from zero without showing it. */

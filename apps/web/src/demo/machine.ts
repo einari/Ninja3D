@@ -120,7 +120,8 @@ export interface Machine {
   /** Called with every frame that is shown. */
   onShow: ((frame: Frame) => void) | null;
   /** Credits: the planar 640x480 mode, with the picture pages shown and the text fade. */
-  credits: { page: number; text: number } | null;
+  /** The credits' page and text level, and the time (ms) they began */
+  credits: { page: number; text: number; start: number } | null;
 }
 
 export function createMachine(pGraphics: Uint8Array): Machine {

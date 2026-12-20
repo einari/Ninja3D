@@ -79,7 +79,7 @@ def to_mesh(ob, material, name):
     return out
 
 
-def text(body, font, material, name, extrude=0.02, bevel=0.004, spacing=1.0, res=4):
+def text(body, font, material, name, extrude=0.02, bevel=0.004, spacing=1.0, res=4, offset=0.0):
     cu = bpy.data.curves.new(name, 'FONT')
     cu.body = body
     cu.font = bpy.data.fonts.load(FONTS[font], check_existing=True)
@@ -89,6 +89,7 @@ def text(body, font, material, name, extrude=0.02, bevel=0.004, spacing=1.0, res
     cu.bevel_resolution = 1 if bevel else 0
     cu.space_character = spacing
     cu.resolution_u = res
+    cu.offset = offset          # fattens the outline (in ems): hairlines that survive a small picture
     ob = bpy.data.objects.new(name, cu)
     bpy.context.scene.collection.objects.link(ob)
     return to_mesh(ob, material, name)
@@ -377,7 +378,9 @@ def build_credit_pages():
     w = mat('credit_text', '#ffffff', unlit=True)
     pages = {}
     for page, body, font, box in CREDITS:
-        ob = text(body, font, w, f'p{page}_{body[:16]}', extrude=0.0, bevel=0.0, res=3)
+        # (round curves and a little weight: at three segments a curve and Times' hairlines, the small lines broke
+        # up into dots on the screen and looked like a bitmap)
+        ob = text(body, font, w, f'p{page}_{body[:16]}', extrude=0.0, bevel=0.0, res=12, offset=0.012 if font == 'serif' else 0.0)
         fit(ob, box, keep=0.12)
         pages.setdefault(page, []).append(ob)
     for (page, body), (x0, x1, y) in UNDERLINE.items():
