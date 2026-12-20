@@ -651,7 +651,10 @@ const fog: Shot = {
     // the kid at the left, further off than the mutant: on his back, feet towards us, arms out. Dead: quite still,
     // his eyes shut (the clip `lie` lets the eyelids out).
     // (gSEQ22_LAYER1: near the camera at the lower left, at the edge of the blood)
-    c.kid.show().place(1.3, 0, cam.z + 2.7, Math.PI + 0.3).pose('lie', 0, 0);
+    // (he is small there, 80 pixels of the 320 across, and in the dark: dull browns and greys, only the hair pale)
+    // (worked out from the camera: 3.4 m off puts him on row 230 of the 256, 0.98 m left of the axis at column 73;
+    // his feet point at the lens)
+    c.kid.show().place(1.28, 0, cam.z + 3.4, Math.PI + 0.28, 0.75).pose('lie', 0, 0).night(0.5);
   },
 };
 

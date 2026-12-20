@@ -64,6 +64,9 @@ export const Toon = {
 };
 
 class ToonPlugin extends MaterialPluginBase {
+  /** How far this one figure is sunk into the night (0..1): dimmed and greyed towards blue, warm paint and all */
+  night = 0;
+
   constructor(material: StandardMaterial, readonly cel = false) {
     super(material, 'Toon', 300, undefined, true, true);
   }
@@ -107,7 +110,7 @@ class ToonPlugin extends MaterialPluginBase {
       ubo.updateFloat4('toonB', Toon.celMid, 1, Toon.specEdge, Toon.specLevel);
     }
     ubo.updateFloat4('toonC', Toon.tint.r, Toon.tint.g, Toon.tint.b, this.cel ? 1 : 0);
-    ubo.updateFloat4('toonD', Toon.add.r, Toon.add.g, Toon.add.b, 0);
+    ubo.updateFloat4('toonD', Toon.add.r, Toon.add.g, Toon.add.b, this.night);
     const k = Toon.cut;
     ubo.updateFloat4('toonCutO', k.origin.x, k.origin.y, k.origin.z, this.cel ? k.radius : 0);
     ubo.updateFloat4('toonCutW', k.width, k.lows[0], k.lows[1], k.lows[2]);
@@ -150,6 +153,7 @@ class ToonPlugin extends MaterialPluginBase {
           return (1.0 - smoothstep(w - a, w + a, d)) * step(lo, t) * step(t, S.w);
         }`,
       CUSTOM_FRAGMENT_BEFORE_FOG: `if (toonC.w > 0.5) color.rgb += toonD.rgb * (1.0 - max(smoothstep(0.02, 0.12, baseColor.r - baseColor.b), smoothstep(0.5, 0.7, baseColor.g)));
+        if (toonD.w > 0.0) color.rgb = mix(color.rgb, vec3(0.5, 0.52, 0.8) * dot(color.rgb, vec3(0.3, 0.59, 0.11)), toonD.w);
         if (toonCutO.w > 0.0) {
           vec3 cq = vPositionW - toonCutO.xyz;
           if (dot(cq, cq) < toonCutO.w * toonCutO.w) {
@@ -283,5 +287,13 @@ export function ink(meshes: AbstractMesh[], width = 0.012, color = '#0a0612'): v
     m.renderOutline = true;
     m.outlineWidth = width;
     m.outlineColor = c;
+  }
+}
+
+/** Sink the figure wearing these materials into the night by `k` (0..1); see `ToonPlugin.night`. */
+export function nightOf(meshes: AbstractMesh[], k: number): void {
+  for (const m of meshes) {
+    const t = m.material?.pluginManager?.getPlugin('Toon') as ToonPlugin | null | undefined;
+    if (t) t.night = k;
   }
 }

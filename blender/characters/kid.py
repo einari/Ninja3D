@@ -168,7 +168,7 @@ def build_mesh(s, ar, log=print):
     # bowl over the whole top of the head and bigger than it - down over the forehead in a fringe that sweeps
     # across to his left, down to the ears at the sides, to the nape behind, its lower rim round and heavy - and
     # just a few short tufts sticking up from the crown. No spikes, no flame.
-    Sc = Field((-0.17, -0.2, -0.12), (0.17, 0.2, 0.25), 0.0025, reach=0.02)
+    Sc = Field((-0.17, -0.2, -0.12), (0.17, 0.24, 0.26), 0.0025, reach=0.02)
     sl, x, y, z = Sc._box(Sc.lo, Sc.lo + Sc.n * Sc.v, 0)
     mop = Ell((0, 0.012, 0.058), (0.118, 0.13, 0.102)).sd(x, y, z)
     # the rim: over the brows in front (lower on his left: the sweep), at the top of the ears, low on the nape
@@ -178,10 +178,13 @@ def build_mesh(s, ar, log=print):
     # (never into the face: in front it stays outside the skull's own surface)
     d = smax(d, 0.004 - HF.on(x, y, z), 0.006)
     Sc.d = d.astype(np.float32)
-    for a_, b_, r_ in (((0.0, -0.01, 0.15), (0.005, -0.03, 0.196), 0.014), ((0.03, 0.0, 0.147), (0.05, -0.012, 0.187), 0.012),
-                       ((-0.03, 0.0, 0.147), (-0.052, -0.006, 0.185), 0.012), ((0.012, 0.03, 0.15), (0.022, 0.05, 0.192), 0.012),
-                       ((-0.015, 0.03, 0.15), (-0.03, 0.055, 0.188), 0.011)):
-        Sc.add(Cone(a_, b_, r_, 0.003), 0.008)
+    # (the chase pictures, aSEQ3/4_CHASE, draw him in profile with the hair standing in points up and back off the
+    # crown: the tufts are long enough to read so from the side, and lean back)
+    for a_, b_, r_ in (((0.0, -0.02, 0.148), (0.0, -0.035, 0.215), 0.02), ((0.035, 0.0, 0.145), (0.062, 0.0, 0.205), 0.017),
+                       ((-0.035, 0.0, 0.145), (-0.065, 0.005, 0.2), 0.017), ((0.0, 0.035, 0.15), (0.0, 0.085, 0.222), 0.021),
+                       ((0.03, 0.07, 0.13), (0.05, 0.135, 0.185), 0.019), ((-0.03, 0.07, 0.13), (-0.05, 0.14, 0.18), 0.019),
+                       ((0.0, 0.1, 0.105), (0.0, 0.185, 0.14), 0.021)):
+        Sc.add(Cone(a_, b_, r_, 0.003), 0.012)
 
     def scalp_paint(Pw, n, ao, cav, Q):
         # plain yellow; the darker gold only under the rim and down the back, as the picture shades it

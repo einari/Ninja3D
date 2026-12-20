@@ -17,7 +17,7 @@ import {
 } from '@babylonjs/core';
 import '@babylonjs/loaders/glTF';
 import { asset } from '../shared/asset.ts';
-import { ownMaterials, toonMeshes } from './toon.ts';
+import { nightOf, ownMaterials, toonMeshes } from './toon.ts';
 
 export interface ClipInfo {
   name: string;
@@ -211,6 +211,16 @@ export class Actor {
     this.root.setEnabled(on);
     if (this.faded) this.dissolve(1);
     if (this.sizes.size) this.sizes.clear();
+    if (this.dimmed) this.night(0);
+    return this;
+  }
+
+  private dimmed = false;
+
+  /** Sunk into the night by `k` (0..1): dimmed and greyed, as 1996 paints what lies in the dark. `show()` undoes it. */
+  night(k: number): this {
+    this.dimmed = k > 0;
+    nightOf(this.meshes, k);
     return this;
   }
 
