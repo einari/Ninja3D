@@ -4,6 +4,14 @@ What is still off against the pictures of 1996, as asked for. Ticked when done a
 
 ## Asked for, open
 
+- [ ] Ninja `stride` (aSEQ12 end / landing shot): in 1996 he strides AND turns to face the mutant, and from that
+      view the mutant turns his head towards the ninja, the kid in the picture as well. Ours misses all three.
+- [ ] Ninja `stand`: he breathes heavily - the chest fills and the arms go out to the sides with it.
+- [ ] Ninja's sash, everywhere: the part that flies is TWO tails, not one, longer, with more waves in them.
+- [ ] Ninja `cross` (aSEQ7_BODY): arms properly folded - forearms laid across each other over the chest, one hand
+      tucked under the other upper arm, the other hand out over the biceps (user's reference drawing). Redo from the pictures.
+- [ ] Ninja's sword is longer in 1996 (see the stand pictures, aSEQ1_NINJA).
+- [ ] Ninja's anatomy: the waist is much thinner in 1996. Revise his whole look against the pictures.
 - [ ] The ninja's tumble in the air (aSEQ11, pictures 24-27): in 1996 he wheels his arms round; ours is wrong.
 - [ ] Sets: the shade is a first step (occlusion and form over the whole picture); the street's far city and
       hollow still read flat.

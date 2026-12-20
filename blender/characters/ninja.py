@@ -450,13 +450,13 @@ def anims(s):
     # --- in the air (aSEQ11_NINJA, 30 pictures), as 1996 plays them: pictures 0-2 over and over for four seconds
     # while he shoots up (upright, drawn in on himself: one fist at his chest, the other hand out beside it, one
     # knee bent with the foot at the other knee, head bowed); 3-9 he opens out; 10-23 arms straight out level,
-    # the body tilted, the legs trailing together; 24-27, then over and over: he tumbles, turning right round.
+    # the body tilted, the legs trailing together; then 24-28 over and over: he wheels his arms and pedals.
     # Everything loose trails down behind him: he is going up.
     TUCK = M(P(loc=(0, 0, 0), hips=(4, 0, 0), spine=(6, 0, 0), chest=(8, 0, 0), head=(20, 0, 0),
                ikL=(-0.03, -0.16, 0.5, 30, -20), ikR=(0.0, 0.06, 0.0, 44, 0), kneeL=(1, -0.5, 0)),
              H(L=(0.34, -0.36, -0.2), R=(-0.16, -0.4, -0.22)), P(elbowL=(1, 0.3, -0.6), elbowR=(1, 0.4, -0.5)),
              G.fingers('L', (10, 14, 8), (0, 8, 8)), G.fingers('R', (70, 80, 60), (30, 0, 0)))
-    SPREAD = M(P(loc=(0, 0, 0), hips=(-8, 16, 0), spine=(-6, 4, 0), chest=(-8, 0, 0), head=(-10, -10, 0),
+    SPREAD = M(P(root=(0, -22, 0)), P(loc=(0, 0, 0), hips=(-8, 16, 0), spine=(-6, 4, 0), chest=(-8, 0, 0), head=(-10, -10, 0),
                  ikL=(-0.02, 0.1, 0.03, 36, 6), ikR=(0.0, 0.02, 0.1, 30, 6)),
                H(L=(0.98, -0.06, 0.12), R=(0.98, -0.04, 0.04)), G.OPEN)
     updraft = lambda t: (-9 + 5 * math.sin(TAU * t * 3), 4, -34 - 8 * math.sin(TAU * t * 5))      # noqa: E731
@@ -465,14 +465,24 @@ def anims(s):
     add('tuck', 'aSEQ11_NINJA', 0.9, layer(lambda t: TUCK, flutter(1)), loop=True, title='Shoots up', wind=updraft, floor=False)
     add('fall', 'aSEQ11_NINJA', 2.5, layer(spline((0, TUCK), (0.3, SPREAD), (1.0, SPREAD)), flutter(2)),
         title='Opens his arms', wind=updraft, floor=False, blend=0.08)
-    CURL = M(P(loc=(0, 0, 0), hips=(34, 0, 0), spine=(22, 0, 0), chest=(20, 0, 0), head=(24, 0, 0),
-               ikL=(0.04, -0.3, 0.5, 20, 0), ikR=(0.04, -0.16, 0.34, 26, 0)),
-             H(L=(0.36, -0.5, 0.1), R=(0.3, -0.52, -0.12)), G.OPEN)
-    FLAIL = M(P(loc=(0, 0, 0), hips=(-10, 10, 0), spine=(-8, 0, 0), chest=(-10, 0, 0), head=(-8, 0, 0),
-                ikL=(0.1, 0.3, 0.22, 44, 8), ikR=(0.08, -0.26, 0.3, 10, 8)),
-              H(L=(0.84, -0.1, 0.5), R=(0.94, -0.02, -0.06)), G.OPEN)
-    add('tumble', 'aSEQ11_NINJA', 0.5, spline((0, FLAIL), (0.5, CURL), (1.0, FLAIL), loop=True), loop=True, title='Tumbles',
-        wind=lambda t: (0, 0, 30), floor=False, blend=0.08)
+    # Pictures 24-28, over and over (half a second round): he does not turn over, he flails to keep his balance.
+    # His back is still to us. The left arm wheels right round behind him, the open hand big towards us: out
+    # level, down to the left, low across behind his hips, up beside his head, high to the left, out again. The
+    # right arm stays up to the right and rocks between high and level. The legs pedal: trailing, one kicked out
+    # with the other straight down, both knees drawn up, both feet up behind, one foot up behind.
+    def wheel(tilt, turn, legL, legR, handL, handR, big):
+        # (the hand that wheels is drawn two to three times the size of his head: thrust back at us)
+        return M(P(root=(0, -22, 0)), P(loc=(0, 0, 0), hips=(-6, tilt, 30), spine=(-5, tilt * 0.3, turn * 0.4 - 12), chest=(-6, 0, turn - 12), head=(-8, -6, -turn * 0.5),
+                   ikL=legL, ikR=legR),
+                 H(L=handL, R=handR), P(elbowL=(1, 0.5, -0.2), elbowR=(1, 0.3, 0.2)), G.OPEN,
+                 P(scale={'hand.L': big, 'hand.R': 1.25}))
+    W0 = wheel(24, 14, (0.2, 0.3, 0.15, 40, 6), (-0.2, 0.15, 0.25, 40, 6), (0.75, 0.5, -0.45), (0.8, 0.0, 0.55), 2.0)
+    W1 = wheel(16, 18, (0.3, -0.55, 0.5, -10, 20), (-0.1, 0.1, 0.0, 40, 0), (0.45, 0.6, -0.6), (0.75, 0.0, 0.6), 2.2)
+    W2 = wheel(10, 8, (0.1, -0.4, 0.5, 20, 0), (-0.1, -0.2, 0.4, 30, 0), (0.4, 0.7, 0.35), (0.8, 0.1, 0.45), 2.3)
+    W3 = wheel(16, -4, (0.2, 0.5, 0.45, 70, 0), (-0.2, 0.35, 0.35, 60, 0), (0.7, 0.6, 0.35), (0.9, 0.1, 0.25), 2.3)
+    W4 = wheel(22, 0, (0.2, 0.55, 0.5, 80, 0), (-0.25, -0.1, 0.1, 30, 0), (0.9, 0.4, 0.1), (0.95, 0.05, 0.2), 1.9)
+    add('tumble', 'aSEQ11_NINJA', 0.525, spline((0, W0), (0.2, W1), (0.4, W2), (0.6, W3), (0.8, W4), (1.0, W0), loop=True), loop=True,
+        title='Wheels his arms', wind=lambda t: (0, 0, 30), floor=False, blend=0.08)
 
     # --- landing (aSEQ12_NINJA, 35 pictures), read picture by picture at four times their size:
     #   0-6    he is above the picture, only his shadow grows on the ground

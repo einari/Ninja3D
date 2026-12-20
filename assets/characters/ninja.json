@@ -115,7 +115,7 @@
     },
     {
       "name": "tumble",
-      "title": "Tumbles",
+      "title": "Wheels his arms",
       "source": "ninja/aSEQ11_NINJA",
       "loop": true,
       "events": [],
@@ -123,7 +123,7 @@
       "props": {
         "sword": "back"
       },
-      "duration": 0.5
+      "duration": 0.533
     },
     {
       "name": "land",

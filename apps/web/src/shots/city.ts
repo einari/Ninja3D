@@ -205,14 +205,15 @@ const air: Shot = {
     const out = smooth(5.0, 6.5, t);
     const y = mix(-100 + t * 14, 8 + 4 * Math.sin(Math.min(1, Math.max(0, t - 5.5) / 4) * Math.PI * 0.5), out);
     // 1996 plays the 30 pictures like this: 0-2 over and over for 4.3 s (drawn in on himself, shooting up), then
-    // 3 to 27 once (he opens his arms, holds them out, begins to tumble), then 24-27 over and over (tumbling
-    // right round, twice a second). Three clips, each as long as its pictures; the tumble turns with them.
+    // 3 to 28 once (he opens his arms, holds them out, begins to flail), then 24-28 over and over (wheeling his
+    // left arm right round, pedalling, twice a second). Three clips, each as long as its pictures.
     const into = c.m.aFrame === pic ? clamp((c.m.aSub + c.frac) / Math.max(1, c.m.aTicksPer)) : 0;
     const pin = Math.min(27.99, pic + into);
     c.ninja.show();
     if (t < 4.35) c.ninja.place(0, y, 0, Math.PI).pose('tuck', t / 0.9, c.dt);
     else if (pin < 24) c.ninja.place(0, y, 0, Math.PI).pose('fall', clamp((pin - 3) / 21), c.dt);
-    else c.ninja.place(0, y, 0, Math.PI + ((pin - 24) / 4) * Math.PI * 2).pose('tumble', (pin - 24) / 4, c.dt);
+    // (his back stays to us: he wheels his arms and pedals, he does not turn over)
+    else c.ninja.place(0, y, 0, Math.PI).pose('tumble', (Math.min(28.99, pic + into) - 24.5) / 5, c.dt);
     const turning = clamp((pin - 23) / 4);
     // from in front and a little below, he rising towards the top of the picture
     const chest = c.ninja.bone('chest');
