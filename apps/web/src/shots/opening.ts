@@ -43,9 +43,9 @@ const F = 160 / Math.tan(Math.atan(Math.tan(FOV / 2) * (4 / 3)));
 /** Metres the camera trucks per pixel of near-layer scroll, and the scroll at which it is level with him */
 const TRUCK = 0.007;
 const NEAR0 = 1280;
-const DIST = 4.88;      // (he is 87 percent of the picture's height at the end, 22 s: head on row 14, feet on row 238)
+const DIST = 5.25;      // (he is 87 percent of the picture's height at the end, 22 s: head on row 14, feet on row 238)
 /** Height over his feet (from the horizon and his feet in 1996) */
-const EYE = 0.86;
+const EYE = 0.9;
 /** The camera's turn when the far layer has scrolled all the way (358 px): it looks straight at the city */
 const END_YAW = Math.atan2(1900, 330);
 
@@ -76,7 +76,7 @@ const intro: Shot = {
       rimColor: '#ff5a8a', rimPower: 1.4 + lightning * 3, ambient: '#2c3878', ambientPower: 0.36 + lightning * 1.5,
       exposure: 1.1, contrast: 1.15, bloom: 0.35, grain: 0, vignette: 1.5, near: 0.2, far: 30000, ...PURPLE,
       // (aSEQ1_NINJA: wraps and all in the purples #1f0023, #270f2b, #3b1f3f; only the scarf and sash red)
-      castWarm: 0.08, castAdd: [0.085, 0.035, 0.05] });
+      castWarm: 0.08, castAdd: [0.075, 0.018, 0.04] });
     // Blender azimuth (from +x towards +y) of the camera's axis: pans right as the far layer scrolls
     const az = END_YAW + (358 - far) / F;
     const dir = (a: number): Vector3 => V(Math.cos(a), 0, -Math.sin(a));
@@ -98,7 +98,7 @@ const intro: Shot = {
       }
     }
     // (he stands turned a little to the left of the picture: we see his back and his right side)
-    c.ninja.show().place(0, 0.02, 0, Math.atan2(330, -1900) - 0.3).pose('stand', turn, c.dt);
+    c.ninja.show().place(-0.25, 0.02, 0, Math.atan2(330, -1900) - 0.3).pose('stand', turn, c.dt);
     // the storm: volumetric clouds, the moonlight through the four breaks of the painting
     const storm = c.fx.storm.show();
     storm.time = c.m.time / 1000;
