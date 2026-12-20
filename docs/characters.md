@@ -184,3 +184,7 @@ flying back in points; `run`, `hop` and `afraid` let it out, a shot can switch i
 shoes bigger. `Actor.night(k)` sinks a figure into the dark (the dead kid and the remains at the end).
 Mutant: colours through paint.py too; new clip `lunge`; `stance` is square to the camera.
 Ninja: head 1.14; `cross` folded level.
+
+Mutant, sweep 3 second half: the face paint is a stripe (crown to upper lip, broadest at the cheekbones), blue
+jaw, slit eyes. `Face(rigid=True)`: the whole head on the head bone alone and lips that part cleanly to the
+corners - use it for a head that roars or is cut off. `Look.skinAdd` lightens skin and wraps alone.

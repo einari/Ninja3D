@@ -353,5 +353,55 @@ through, environments/shading/lighting first, then poses; findings logged below 
 - **laugh/cut** on the same dark; **head** in profile facing left; remains sunk in the night.
 - **Bugs found by the sweep and fixed**: a pale square in the street's sky (far plane cut a hole in the sky
   dome: `far: 8000`); the road ran on up the picture over the far city; light shafts' tops showed as a patch.
-- **Not looked through in the new book**: sheets from 94 s on (landing, charge, attack, slash, stand, laugh,
-  cut, end, credits) - these were checked only as single stills after their changes.
+
+### Sweep 3, second half: 92 s to the end (book remade for 76-144 s and looked through)
+
+Fixed from the sheets:
+- **Mutant's face** (106-112, 124-128, 78-80): the yellow is a stripe from the crown down the face, broadest
+  over the cheekbones, ending at the upper lip; the jaw is blue; the eyes are slanting slits in it (they were
+  black hollows right across, with blue between eyes and mouth). `head_paint` in `mutant.py`.
+- **Poke-through at the mouth** (seen in the roar, the startled shot and the severed head as black spikes at
+  the mouth's corners): the lips were weighted half to the jaw out at the corners and hung across the open
+  mouth as a ragged curtain. `Face.rigid` (figure.py): the lips part cleanly out to the corners, and nothing of
+  the head is weighted to the neck (he has none; and the cut-off head no longer drags points towards the
+  shrunk body). The hole in the face is an oval as wide as the mouth. Cavity narrower (0.021).
+- **Severed head** (124.4-128.6): three quarters to us, face at the left, crown up-left, ear disc upper right,
+  as gSEQ21_HEAD. `q` in the `head` shot is face right/up/away, crown **up/right**/away (the order matters:
+  a first try with them swapped stood it on its head).
+- **Face-off** (102.2-104.1): sweep 3's "square to us" stance was wrong - laid over aSEQ13 with roto.py it
+  missed every joint. Back to the stance fitted by numbers (trunk swung to his right, left shoulder and fist at
+  us) and its low camera.
+- **Close faces** (106.5-108, 110.5-112.1): nothing of the alley behind him, a deep navy (the clear colour is
+  linear: `#03020a` shows as 1996's #1b1737), no fog, less blue lift (shadows stay olive); arms hang (aSEQ15
+  shows none); jaw 36 in the roar; camera nearer in the roar.
+- **Sword draw** (112.1-113.2): refitted by roto.py --pose: fist with the hilt above and in front of the head
+  at the upper left, blade level to the right, open hand beside it; camera puts his head lower left; lit
+  purple as the charge (he was a black shape with the blade as a bar across the whole picture).
+- **Pale fists** in charge and draw: new `Look.skinAdd` / `Toon.skin` (added to skin and wraps alone).
+- **Stand** (114.6-118.7): ninja 1.3 m nearer through a wider lens: the mutant is two fifths of him as drawn
+  (was more than half) and the doorway smaller.
+- Tried and taken back: the charge bent far over and seen from above, to get the face inside the scarf's ring.
+
+STILL OFF after this half (in order of how much it shows):
+- [ ] **Charge**: 1996 draws the scarf as a hood round the whole face with the knot standing up over the
+  head; ours is a bib under the chin. The hilt stands straight up behind his head there; ours lies slanting.
+  Needs a wider ring of scarf (model) - not a pose matter.
+- [ ] **Face-off**: 1996's near shoulder is a great ball under the vest and the fist with its blue cuff hangs
+  below it; ours is a long forearm pointing right. The vest should cover both shoulders (ours leaves the
+  deltoids bare - also seen in mutant-up as olive lumps at both sides).
+- [ ] **Mutant chest**: no drawn pectorals/abs lines in the close shot, a straight dark seam down the middle.
+- [ ] **Roar**: 1996's mouth is a tall oval narrower than the yellow; ours a wide box. Head could be bigger.
+- [ ] **Sword draw**: 1996's open hand is far bigger, palm to us with the fingers up, and hides the blade; the
+  hilt is wrapped red-black with an orange guard. Ours: hand flat, pointing right, plain black hilt.
+- [ ] **Laugh/cut**: 1996's vest covers the trunk (only the abs show in its opening) and the cut is a red ring
+  round the shoulder with a fan of blood; ours has a small vest and a thin red line.
+- [ ] **Severed head**: looks down past us where 1996's looks up-left; hollow under the jaw shows; a small
+  dark spike is left at the mouth corner.
+- [ ] **Landing**: lying flat he is half as big again as drawn.
+- [ ] **End**: remains in the foreground are pale lumps where 1996 has a big red pool; ninja a little bigger.
+- [ ] **Stand**: a blue pipe lies bright in the foreground (1996: a drain mouth at the left edge, dark).
+
+Watched playing: the whole demo once from the start screen in headless Chrome with music (`/tmp/n3d/full.mjs`):
+no page errors, scenes and credits pages arrive in time, the last page stands after the tune. That run checks
+that it plays, not how the motion looks - cloth, the stride's turn and the kid's leaps are still judged from
+the 5 fps sheets only.
