@@ -42,7 +42,7 @@ HEAD_K = 1.9        # (2.4 was half his height and was asked down to "normal"; 1
 FACE = G.Face(jaw=0.55, chin=0.5, brow=0.3, cheek=0.0, jowl=0.4, nose=0.55, nose_w=1.05, lips=0.3, lid=0.004, scowl=-1.2, neck=0.62, mouth_w=1.45)
 # the eyes are drawn on bulges of the face, big ovals, white with a blue iris (the eyeballs of the kit are too
 # small for a cartoon face)
-EYE_C = (0.031, -0.081, 0.008)
+EYE_C = (0.026, -0.081, 0.006)       # (close together, as drawn)
 EYE_W, EYE_H = 0.0181, 0.0232
 STILLS = [('run', 0.25, (-40, 6, 4.4, (0, 0, 0.7)))]
 CHAINS = [Chain(['quiff1', 'quiff2'], 260, 10, 2.0, 0.7)]
@@ -159,6 +159,10 @@ def build_mesh(s, ar, log=print):
         # brows: thin dark strokes high over the eyes, lifted in the middle (afraid)
         bz = EYE_C[2] + EYE_H + 0.008 + 0.008 * smoothstep(0.045, 0.015, ax)
         p.lay(smoothstep(0.003, 0.0018, np.abs(Q[:, 2] - bz)) * (ax > 0.012) * (ax < 0.048) * front, '#b78841')
+        # the nose: a round button a shade darker under the eyes, a dark stroke under it; and the cheek's line
+        nz = np.hypot(Q[:, 0], (Q[:, 2] + 0.026) * 1.1)
+        p.lay(0.55 * smoothstep(0.014, 0.008, nz) * front, '#b78841')
+        p.lay(smoothstep(0.003, 0.0015, np.abs(nz - 0.014)) * (Q[:, 2] < -0.026) * front, '#7a5020')
         return p
     HF = G.head_sculpt(FACE, extra=bulges)
     head = G.Piece('head', HF, head_paint,
@@ -173,8 +177,9 @@ def build_mesh(s, ar, log=print):
     sl, x, y, z = Sc._box(Sc.lo, Sc.lo + Sc.n * Sc.v, 0)
     mop = Ell((0, 0.012, 0.058), (0.118, 0.13, 0.102)).sd(x, y, z)
     # the rim: over the brows in front (lower on his left: the sweep), at the top of the ears, low on the nape
-    rim = np.interp(y, [-0.12, -0.07, -0.02, 0.03, 0.09, 0.14], [0.05, 0.047, 0.03, 0.022, -0.035, -0.06]) \
-        - 0.16 * x * smoothstep(-0.02, -0.07, y) + 0.007 * np.sin(np.arctan2(x, -y) * 11)      # a ragged edge
+    # (the fringe hangs to the brows in points)
+    rim = np.interp(y, [-0.12, -0.07, -0.02, 0.03, 0.09, 0.14], [0.04, 0.038, 0.028, 0.022, -0.035, -0.06]) \
+        - 0.16 * x * smoothstep(-0.02, -0.07, y) + 0.011 * np.sin(np.arctan2(x, -y) * 13)      # a ragged edge
     d = smax(mop, rim - z, 0.014)
     # (never into the face: in front it stays outside the skull's own surface)
     d = smax(d, 0.004 - HF.on(x, y, z), 0.006)

@@ -138,8 +138,9 @@ const caught: Shot = {
     const m = cam.add(d.scale(w[0])).add(screenLeft.scale(w[1]));
     c.mutant.show().place(m.x, w[3], m.z, yaw + w[2]).pose('reach', s, c.dt);
     // (aSEQ5: he is 135 rows of the 256 from hair to shoes, right of the middle)
-    c.kid.show().place(k.x - 0.4, 0, k.z + 0.55, Math.atan2(cam.x - k.x, cam.z - k.z) * 0.8, 0.95).pose('cornered', s, c.dt);
-    c.stage.shoot(cam, V(k.x - 1.21, 1.04, k.z - 0.42), 0.66);
+    c.kid.show().place(k.x - 0.05, 0, k.z + 0.05, Math.atan2(cam.x - k.x, cam.z - k.z) * 0.8, 0.95).pose('cornered', s, c.dt);
+    // (aSEQ5 is drawn askew: the fence's planks lean to the left, the kid with them)
+    c.stage.shoot(cam, V(k.x - 1.21, 1.04, k.z - 0.42), 0.66, 0.28);
   },
 };
 
