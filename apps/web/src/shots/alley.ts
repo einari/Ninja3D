@@ -518,9 +518,9 @@ const head: Shot = {
     c.sets.use(null);
     // (lit flat from the camera: the pictures have no shadow side)
     c.stage.look({ sky: '#000020', fog: 0, key: [0.2, -0.75, -0.6], keyColor: '#d8dcff', keyPower: 2.0, rimColor: '#8090ff', rimPower: 1.0,
-      ambient: '#8a8ac0', ambientPower: 2.2, grain: 0, fill: 0.6,
+      ambient: '#8a8ac0', ambientPower: 2.2, grain: 0, fill: 1.6,
       // gSEQ21_HEAD and aSEQ21_GUSH are painted in the blues of the night: the vest #002347, the skin a dull #5b4300
-      cast: [0.8, 0.72, 0.45], castAdd: [0, 0.03, 0.12] });
+      cast: [1.5, 1.25, 1.1], castAdd: [0, 0.05, 0.14] });
     const t = clamp(c.ticks / (80 * 60 / 57.1 * 0.95));
     const at = V(2.6, 0, -5.6);
     const yaw = 0.1;
@@ -552,8 +552,11 @@ const head: Shot = {
     // thrown back, a little towards us, drifting slowly down and to the left out of the picture
     const top = c.mutantTop.show().pose('roar', 0.9, c.dt).part('head');
     // (the head bone's y is the crown's way, its z the face's: turn those onto where the picture has them)
-    const face = camR.scale(-0.75).add(camU.scale(0.3)).add(camF.scale(-0.6)).normalize();
-    const crown = camU.add(camR.scale(0.4)).normalize();
+    // (gSEQ21_HEAD: the yellow face three quarters to us at the left, mouth wide, the ear in the middle of the
+    // picture, the helmet's dome away to the right; the cut shows right of it)
+    const q = [-0.6, 0.3, -1, 1, 0.4, 0.2, 0.9, 0.0, -0.09];
+    const face = camR.scale(q[0]).add(camU.scale(q[1])).add(camF.scale(q[2])).normalize();
+    const crown = camU.scale(q[3]).add(camR.scale(q[4])).add(camF.scale(q[5])).normalize();
     const frame = (f: Vector3, u: Vector3): Matrix => {
       const x = Vector3.Cross(u, f).normalize();
       const y = Vector3.Cross(f, x).normalize();
@@ -562,17 +565,28 @@ const head: Shot = {
     // the head's axes and the hips' joint in the actor's own space, read before it is moved (the bone's y is the
     // crown's way, its z the face's; with the body shrunk to nothing the head sits at the hips' joint)
     const th = top.bone('head');
-    const hips = top.bone('hips');
+    // (every joint from the root down worked out afresh: read as they lay, the head's place was the last
+    // picture's and the root's this one's, and the head wandered off behind the camera)
+    const line: { computeWorldMatrix(force?: boolean): unknown; parent: unknown }[] = [];
+    for (let n = th as unknown as (typeof line)[0] | null; n; n = n.parent as (typeof line)[0] | null) line.unshift(n);
+    for (const n of line) n.computeWorldMatrix(true);
     const toLocal = top.root.getWorldMatrix().clone().invert();
     const hm = th?.getWorldMatrix();
     const up0 = hm ? Vector3.TransformNormal(Vector3.TransformNormal(V(0, 1, 0), hm), toLocal).normalize() : Vector3.Up();
     const face0 = hm ? Vector3.TransformNormal(Vector3.TransformNormal(V(0, 0, 1), hm), toLocal).normalize() : V(0, 0, 1);
-    const hipsLocal = hips ? Vector3.TransformCoordinates(hips.getAbsolutePosition(), toLocal) : Vector3.Zero();
+    // (with the body shrunk to nothing the head sits at the hips' joint: that is the place to go by)
+    const hipsBone = top.bone('hips');
+    const headLocal = hipsBone ? Vector3.TransformCoordinates(hipsBone.getAbsolutePosition(), toLocal) : Vector3.Zero();
     const turn = frame(face0, up0).transpose().multiply(frame(face, crown)).multiply(Matrix.RotationAxis(camF, 0.08 * t));
-    top.root.scaling.setAll(1);
+    const far = q[6];
+    top.root.scaling.setAll(far);
     top.root.rotationQuaternion = Quaternion.FromRotationMatrix(turn);
-    const mid = Vector3.TransformNormal(hipsLocal, turn).add(crown.scale(0.1));
-    const want = eye.add(camF.scale(0.42)).add(camR.scale(-0.09 - 0.08 * t)).add(camU.scale(-0.01 - 0.07 * t));
+    // where the head's joint comes with the root at nought, and the root moved by what is missing (the joint is at
+    // the base of the skull; the middle of the head is a little up the crown's way and out the face's)
+    // (the middle of the head as measured, in the actor's own space: 0.107 above the hips' joint, 0.034 behind)
+    const joint = Vector3.TransformNormal(headLocal.add(V(0, 0.107, -0.034)), turn).scale(far);
+    const mid = joint;
+    const want = eye.add(camF.scale(0.42)).add(camR.scale(q[8] - 0.07 * t)).add(camU.scale(q[7] - 0.09 * t));
     top.root.position.copyFrom(want.subtract(mid));
   },
 };

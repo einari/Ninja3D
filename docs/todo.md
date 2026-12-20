@@ -278,3 +278,13 @@ Recognisably the same but off in look: intro (sky, city, skull), street (left ha
 air (cloud mountain), faceoff stance, charge (cowl), end (kid's light, remains).
 Wrong: caught (aSEQ5 camera), head (aSEQ21 shows the back of the helmet), draw (gSEQ18 pose), turn (aSEQ8
 framing), kid's hair, mutant's chest/face detail in the close-ups.
+
+### Round 3 (after sweep 2)
+
+- **head, 124.4..128.6 - REDONE**: the head was read at the wrong joint and sat low, so the camera saw the crown.
+  Now placed by the measured middle of the head (0.107 above the hips' joint the shrunk body collapses to),
+  face three quarters to us at the left, mouth open, ear in the middle, the cut right of it; lit as bright as
+  the picture (helmet blue, not navy). Still off: our helmet has a yellow crest on top where 1996 has plain
+  blue with the yellow only as the face's mask (D: model); the body behind is framed from the front-above,
+  1996 looks over the shoulder with the cut face slanting and the vest's collar big at the right; body's vest
+  darker than drawn. Checked in stills at 124.8 and 127.5 only.
