@@ -344,7 +344,7 @@ const fight: Shot = {
         hb?.computeWorldMatrix(true);
         const hd = hb?.getAbsolutePosition().clone() ?? V(at.x, at.y + 1.6, at.z);
         c.stage.shoot(V(hd.x - 0.1, hd.y + 0.8, hd.z + 0.9), V(hd.x + 0.05, hd.y - 0.2, hd.z), 1.0);
-        const st = c.stage.scene.getMaterialByName('streaks') as StandardMaterial | null;
+        const st = c.stage.scene.getMaterialByName('unlit_streaks') as StandardMaterial | null;
         const tex = st?.emissiveTexture as Texture | null;
         const blur = c.frame.draws.find((d) => d.pic === 174);
         if (tex) tex.vOffset = (blur ? blur.y : 0) / 256;

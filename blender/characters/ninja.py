@@ -500,9 +500,10 @@ def anims(s):
     # Everything loose trails down behind him: he is going up.
     TUCK = M(P(loc=(0, 0, 0), hips=(4, 0, 0), spine=(6, 0, 0), chest=(8, 0, 0), head=(20, 0, 0),
                ikL=(-0.03, -0.16, 0.5, 30, -20), ikR=(0.0, 0.06, 0.0, 44, 0), kneeL=(1, -0.5, 0)),
-             H(L=(0.34, -0.36, -0.2), R=(-0.16, -0.4, -0.22)), P(elbowL=(1, 0.3, -0.6), elbowR=(1, 0.4, -0.5)),
-             G.fingers('L', (10, 14, 8), (0, 8, 8)), G.fingers('R', (70, 80, 60), (30, 0, 0)))
-    SPREAD = M(P(root=(0, -22, 0)), P(loc=(0, 0, 0), hips=(-8, 16, 0), spine=(-6, 4, 0), chest=(-8, 0, 0), head=(-10, -10, 0),
+             # (seen from in front and above: his right hand hangs open out from his hip, the left is held out
+             # open at chest height, fingers spread)
+             H(L=(0.55, -0.4, -0.08), R=(0.42, -0.3, -0.5)), P(elbowL=(1, 0.3, -0.6), elbowR=(1, 0.4, -0.5)), G.OPEN)
+    SPREAD = M(P(root=(0, 14, 0)), P(loc=(0, 0, 0), hips=(-8, -16, 0), spine=(-6, -4, 0), chest=(-8, 0, 0), head=(-10, 10, 0),
                  ikL=(-0.02, 0.1, 0.03, 36, 6), ikR=(0.0, 0.02, 0.1, 30, 6)),
                H(L=(0.98, -0.06, 0.12), R=(0.98, -0.04, 0.04)), G.OPEN)
     updraft = lambda t: (-9, 4, -34)      # noqa: E731  (steady: the rush of air; the tails stream, they do not flutter)
@@ -512,21 +513,24 @@ def anims(s):
     add('fall', 'aSEQ11_NINJA', 2.5, layer(spline((0, TUCK), (0.3, SPREAD), (1.0, SPREAD)), flutter(2)),
         title='Opens his arms', wind=updraft, floor=False, blend=0.08)
     # Pictures 24-28, over and over (half a second round): he does not turn over, he flails to keep his balance.
-    # His back is still to us. The left arm wheels right round behind him, the open hand big towards us: out
-    # level, down to the left, low across behind his hips, up beside his head, high to the left, out again. The
-    # right arm stays up to the right and rocks between high and level. The legs pedal: trailing, one kicked out
-    # with the other straight down, both knees drawn up, both feet up behind, one foot up behind.
-    def wheel(tilt, turn, legL, legR, handL, handR, big):
-        # (the hand that wheels is drawn two to three times the size of his head: thrust back at us)
-        return M(P(root=(0, -22, 0)), P(loc=(0, 0, 0), hips=(-6, tilt, 30), spine=(-5, tilt * 0.3, turn * 0.4 - 12), chest=(-6, 0, turn - 12), head=(-8, -6, -turn * 0.5),
-                   ikL=legL, ikR=legR),
-                 H(L=handL, R=handR), P(elbowL=(1, 0.5, -0.2), elbowR=(1, 0.3, 0.2)), G.OPEN,
-                 P(scale={'hand.L': big, 'hand.R': 1.25}))
-    W0 = wheel(24, 14, (0.2, 0.3, 0.15, 40, 6), (-0.2, 0.15, 0.25, 40, 6), (0.75, 0.5, -0.45), (0.8, 0.0, 0.55), 2.0)
-    W1 = wheel(16, 18, (0.3, -0.55, 0.5, -10, 20), (-0.1, 0.1, 0.0, 40, 0), (0.45, 0.6, -0.6), (0.75, 0.0, 0.6), 2.2)
-    W2 = wheel(10, 8, (0.1, -0.4, 0.5, 20, 0), (-0.1, -0.2, 0.4, 30, 0), (0.4, 0.7, 0.35), (0.8, 0.1, 0.45), 2.3)
-    W3 = wheel(16, -4, (0.2, 0.5, 0.45, 70, 0), (-0.2, 0.35, 0.35, 60, 0), (0.7, 0.6, 0.35), (0.9, 0.1, 0.25), 2.3)
-    W4 = wheel(22, 0, (0.2, 0.55, 0.5, 80, 0), (-0.25, -0.1, 0.1, 30, 0), (0.9, 0.4, 0.1), (0.95, 0.05, 0.2), 1.9)
+    # We see him from in front and above, as all of aSEQ11. His RIGHT arm (at the left of the picture) wheels
+    # right round in front of him, the open hand thrust big at us: out level, down, low across before his hips,
+    # up beside his head, high, out again. The left arm stays up and rocks between high and level. The legs
+    # pedal: trailing, one kicked out with the other straight down, both knees drawn up, both feet up behind.
+    def wheel(tilt, turn, legA, legB, hand, other, big):
+        # (the poses were first read for a view from behind, his left arm wheeling behind him: the same, mirrored
+        # and turned about - `hand` is the wheeling hand, `other` the rocking one)
+        # (the hand that wheels is drawn two to three times the size of his head)
+        return M(P(root=(0, 8, 0)), P(loc=(0, 0, 0), hips=(-6, -tilt * 0.5, -20), spine=(-5, -tilt * 0.2, 8 - turn * 0.4), chest=(-6, 0, 8 - turn),
+                   head=(-8, 6, turn * 0.5), ikL=legB, ikR=legA),
+                 H(L=(other[0], -other[1], other[2]), R=(hand[0], -hand[1], hand[2])), P(elbowL=(1, 0.3, 0.2), elbowR=(1, 0.5, -0.2)), G.OPEN,
+                 # (the wrist bent back: the palm and the spread fingers face us)
+                 P(scale={'hand.R': big, 'hand.L': 1.25}), P(**{'hand.R': (-55, 0, 0)}))
+    W0 = wheel(24, 14, (0.2, 0.3, 0.15, 40, 6), (-0.2, 0.15, 0.25, 40, 6), (0.28, 0.85, -0.3), (0.7, 0.0, 0.6), 2.0)
+    W1 = wheel(16, 18, (0.3, -0.55, 0.5, -10, 20), (-0.1, 0.1, 0.0, 40, 0), (0.15, 0.85, -0.45), (0.65, 0.0, 0.65), 2.2)
+    W2 = wheel(10, 8, (0.1, -0.4, 0.5, 20, 0), (-0.1, -0.2, 0.4, 30, 0), (0.15, 0.9, 0.2), (0.75, 0.1, 0.5), 2.3)
+    W3 = wheel(16, -4, (0.2, 0.5, 0.45, 70, 0), (-0.2, 0.35, 0.35, 60, 0), (0.35, 0.8, 0.4), (0.85, 0.1, 0.3), 2.3)
+    W4 = wheel(22, 0, (0.2, 0.55, 0.5, 80, 0), (-0.25, -0.1, 0.1, 30, 0), (0.6, 0.65, 0.15), (0.9, 0.05, 0.25), 1.9)
     add('tumble', 'aSEQ11_NINJA', 0.525, spline((0, W0), (0.2, W1), (0.4, W2), (0.6, W3), (0.8, W4), (1.0, W0), loop=True), loop=True,
         title='Wheels his arms', wind=lambda t: (0, 0, 30), floor=False, blend=0.08)
 

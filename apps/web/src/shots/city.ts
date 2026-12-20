@@ -239,10 +239,10 @@ const air: Shot = {
   scenes: ['air'],
   update(c) {
     c.sets.use('sky');
-    c.stage.look({ blur: 1.6, sky: '#0a1448', fog: 0.0, key: [0.0, -1, 0.15], keyColor: '#c0d0ff', keyPower: 2.2, rimColor: '#e0e8ff', rimPower: 3.0,
+    c.stage.look({ blur: 0.45, sky: '#0a1448', fog: 0.0, key: [0.0, -1, 0.15], keyColor: '#c0d0ff', keyPower: 2.2, rimColor: '#e0e8ff', rimPower: 3.0,
       ambient: '#3a5ab0', ground: '#0a1030', ambientPower: 0.9, bloom: 0.5, exposure: 1.1, grain: 0,
       // (he is drawn in his full colours against the streaks and the clouds, not as a shadow)
-      fill: 1.8, cast: [1.5, 1.5, 1.7], castAdd: [0, 0.04, 0.13] });
+      fill: 2.4, cast: [1.9, 1.9, 2.1], castAdd: [0, 0.05, 0.15], vignette: 0.6 });
     const pic = Math.max(0, pictureOf(c.frame, aSEQ11_NINJA, 30));
     const t = c.ticks / 57.1;
     // 1996: while gSEQ11_MBLURR scrolls (its rows count down) he shoots up through the streaks; then he is
@@ -256,24 +256,25 @@ const air: Shot = {
     const into = c.m.aFrame === pic ? clamp((c.m.aSub + c.frac) / Math.max(1, c.m.aTicksPer)) : 0;
     const pin = Math.min(27.99, pic + into);
     c.ninja.show();
-    if (t < 4.35) c.ninja.place(0, y, 0, Math.PI).pose('tuck', t / 0.9, c.dt);
-    else if (pin < 24) c.ninja.place(0, y, 0, Math.PI).pose('fall', clamp((pin - 3) / 21), c.dt);
-    // (his back stays to us: he wheels his arms and pedals, he does not turn over)
-    else c.ninja.place(0, y, 0, Math.PI).pose('tumble', (Math.min(28.99, pic + into) - 24.5) / 5, c.dt);
+    // aSEQ11 is drawn from in FRONT of him and above: he comes up at us. The hilt stands up behind his right
+    // shoulder at the LEFT of the picture and the sheath runs down to the right (from behind, as in the intro,
+    // it is the other way round); his head is in front of his chest; the legs trail away small below.
+    if (t < 4.35) c.ninja.place(0, y, 0, 0).pose('tuck', t / 0.9, c.dt);
+    else if (pin < 24) c.ninja.place(0, y, 0, 0).pose('fall', clamp((pin - 3) / 21), c.dt);
+    else c.ninja.place(0, y, 0, 0).pose('tumble', (Math.min(28.99, pic + into) - 24.5) / 5, c.dt);
     const turning = clamp((pin - 23) / 4);
     // from in front and a little below, he rising towards the top of the picture
     const chest = c.ninja.bone('chest');
     chest?.computeWorldMatrix(true);
     const at = chest?.getAbsolutePosition().clone() ?? V(0, y + 1.4, 0);
-    // close behind him, as aSEQ11 draws him: big, his back and the sword to us, a little left of the middle.
-    // While rising: from a little below; out above the clouds: from a little above, the cloud sea below him
-    // (the pictures show all of him, crown to toes, in seven tenths of the picture's height)
-    c.stage.shoot(at.add(V(0.5, mix(-0.9, 0.9, out) - 0.35, 3.5)), at.add(V(0.3, mix(0.1, 0.25, out) - 0.45, 0)), 0.85);
+    // from in front and above, close: he is two thirds of the picture tall, left of the middle, coming up at us
+    c.stage.shoot(at.add(V(0.3, 1.7, 2.2)), at.add(V(0.42, 0.0, 0)), 0.85);
     // the streaks rush down past him
-    const st = c.stage.scene.getMaterialByName('streaks') as StandardMaterial | null;
+    const st = c.stage.scene.getMaterialByName('unlit_streaks') as StandardMaterial | null;
     const tex = st?.emissiveTexture as Texture | null;
     if (tex) tex.vOffset = (blur ? blur.y : 0) / 256;
-    c.fx.speedLines(!!blur, V(0, y, 0), t, 30 * (1 - turning));
+    // (1996 has no white lines: only the soft blue streaks)
+    c.fx.speedLines(false, V(0, y, 0), t, 30 * (1 - turning));
     // the cloud sea: volumetric, he bursts out of its top; the beam of moonlight falls on it behind him
     const sea = c.fx.cloudSea.show();
     sea.time = c.m.time / 1000;

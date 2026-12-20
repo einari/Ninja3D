@@ -196,3 +196,16 @@ Marks: `[ ]` open · `[~]` a version is in, only checked in stills · `[x]` done
   arms folded level by roto (elbow poles (0.6, -1.0, 0.25), hands L (-0.78, -0.4, -0.13) R (-0.62, -0.5, -0.23)).
   Still off: 1996's shoulders are far bigger (each as big as his head and a half) and the scarf tails fly up
   behind the head; our head is a plain ball - no brow ridge/mask opening as drawn.
+- **startled, 78..80 s (aANGRY)**: 1996: the head in profile facing LEFT, half the picture tall, on black; the
+  yellow is the FACE (brow to chin) and a crest; round ear disc mid-head; a yellow spike at the back. Ours: the
+  head fills the picture, seen from above; yellow on the crown; olive shoulder and the lamp's cone behind.
+  Pull the camera back and level, background dark, check the helmet's yellow against the picture.
+- **turn, 80..81.4 s**: 1996 from high up: the ninja tall and thin at the upper left, the lit door big in the
+  middle. Ours has him crouched small at the lower left and a wide pool of yellow.
+- **air, 83..92 s - REDONE**: aSEQ11 is drawn from in FRONT of him and above (hilt at the left of the picture,
+  sheath to the lower right; from behind it would be mirrored), not from behind. Camera now in front and above,
+  yaw 0; `tuck` hands open; `fall`/`tumble` mirrored (his RIGHT arm wheels, palm to us); streak tube repainted
+  in gSEQ11_MBLURR's six blues *through paint.py* (raw colours came out black: the image processing squares
+  them); no white speed lines; blur 0.45. Still off: wraps too dark/brown (pink-tan in 1996); scarf tails turn
+  bright pink in this light; the wheeling hand's fingers curl; 1996's cloud is one lit mountain with a broad
+  shaft of light on flat navy, ours an even grey cloud sea.

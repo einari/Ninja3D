@@ -134,7 +134,7 @@ class ToonPlugin extends MaterialPluginBase {
           // (the cast of a shot is for cloth and steel; paint that is warm - skin, the wraps of hands and shins,
           // the red scarf - is never darkened or turned by it: 1996 keeps the wraps pink-tan on the purple ninja)
           float tWarm = smoothstep(0.02, 0.12, baseColor.r - baseColor.b);
-          diffuseBase = toonC.w > 0.5 ? mix(toonC.rgb, max(toonC.rgb, vec3(1.0)), tWarm) * q : tC * q;
+          diffuseBase = toonC.w > 0.5 ? mix(toonC.rgb, vec3(1.0), tWarm) * q : tC * q;
 #ifdef SPECULARTERM
           float sL = dot(specularBase, vec3(0.3333));
           specularBase = vec3(smoothstep(toonB.z - 0.03, toonB.z + 0.03, sL) * toonB.w);

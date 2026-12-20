@@ -23,7 +23,9 @@ def streak_texture():
     W, H = 1024, 256
     rnd = np.random.default_rng(4)
     col = np.zeros((H, W, 3))
-    base = T.rgb('#1a2a7a')
+    # (the counted colours of gSEQ11_MBLURR, six close soft blues - #0f2763 #072357 #132b67 #001b4b #17336f
+    # #1f3777 - written as what shows as them: tools/look/paint.py --exposure 1.1)
+    base = T.rgb('#4b70a4')
     col[:] = base
     xs = np.arange(W)
     for k in range(900):
@@ -31,7 +33,7 @@ def streak_texture():
         w = rnd.uniform(1, 9)
         y0 = rnd.uniform(-H, H)
         ln = rnd.uniform(H * 0.3, H * 1.2)
-        c = T.rgb(rnd.choice(['#0c1450', '#24409a', '#3456b4', '#1a2a7a', '#4a6ac8', '#10206a']))
+        c = T.rgb(rnd.choice(['#366b9b', '#5374a7', '#006092', '#5a7dac', '#6681b2', '#4b70a4', '#366b9b', '#5374a7']))
         prof = np.exp(-((xs - x + W) % W - W if False else (xs - x)) ** 2 / (2 * w * w))
         ys = np.arange(H)
         along = np.clip(1 - np.abs(((ys - y0) % H) - ln / 2) / (ln / 2), 0, 1) ** 0.5
