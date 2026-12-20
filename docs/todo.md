@@ -288,3 +288,8 @@ framing), kid's hair, mutant's chest/face detail in the close-ups.
   blue with the yellow only as the face's mask (D: model); the body behind is framed from the front-above,
   1996 looks over the shoulder with the cut face slanting and the vest's collar big at the right; body's vest
   darker than drawn. Checked in stills at 124.8 and 127.5 only.
+- **caught, 59..63.1 (aSEQ5) - REFRAMED**: the mutant stood further left, turned and 0.3 m up: the bare shoulder
+  is the great olive ball left of the middle, a strip of vest at the left edge, the helmet just in at the top
+  left, the glove at the bottom, the kid at the right. Still off: 1996's kid is seen from higher up, tipped
+  back against the fence with his legs towards us and bigger; ours stands upright; the junk heap behind
+  (dark machine parts, a yellow sign) is missing from our fence corner. Checked in stills at 59.3, 61, 62.8.

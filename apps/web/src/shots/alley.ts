@@ -131,8 +131,12 @@ const caught: Shot = {
     const screenLeft = V(d.z, 0, -d.x);
     // (his right shoulder, a ball of 27 cm, a metre in front of the lens and left of its axis: nearer, the lens
     // was inside it)
-    const m = cam.add(d.scale(1.1)).add(screenLeft.scale(1.05));
-    c.mutant.show().place(m.x, 0, m.z, yaw + 0.15).pose('reach', s, c.dt);
+    // (aSEQ5: the bare shoulder is a great olive ball left of the middle, a strip of the vest at the left edge,
+    // the helmet just in at the top left, the grey glove at the bottom; he is stood 0.3 m up to bring the
+    // shoulder that high in the picture - his feet are out of it)
+    const w = [0.75, 1.4, -0.35, 0.3];
+    const m = cam.add(d.scale(w[0])).add(screenLeft.scale(w[1]));
+    c.mutant.show().place(m.x, w[3], m.z, yaw + w[2]).pose('reach', s, c.dt);
     c.kid.show().place(k.x, 0, k.z, Math.atan2(cam.x - k.x, cam.z - k.z) * 0.6).pose('cornered', s, c.dt);
     c.stage.shoot(cam, V(k.x - 1.21, 1.04, k.z - 0.42), 0.66);
   },
