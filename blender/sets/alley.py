@@ -107,28 +107,42 @@ def build(E):
             yy = y - 0.6 + i * 0.17
             E.cyl((WIDTH - 0.04, yy, 0), (WIDTH - 0.04, yy, 0.85 - 0.25 * abs(yy - y)), 0.022, 'iron', segs=6)
         E.torus((WIDTH - 0.05, y, 0), 0.76, 0.08, 'dressed', axis=(1, 0, 0), segs=24, rsegs=6)
+    # gSEQ6_BACK: a heavy buttress of lighter dressed stone stands out of the right wall near the camera, the
+    # lightest thing in that picture (#283050). Only the legs' camera has it (the tyres and crates stand there).
+    E.mats['only_legs_buttress'] = E.mats['masonry']
+    E.box_mm((WIDTH - 0.95, 3.1, 0), (WIDTH + 0.1, 5.7, 11), 'only_legs_buttress')
+    E.box_mm((WIDTH - 1.1, 2.95, 0), (WIDTH + 0.1, 5.85, 0.7), 'only_legs_buttress')
     K.drainpipe(E, WIDTH - 0.15, -6.0, 0, 11)
     K.drainpipe(E, WIDTH - 0.15, -19.0, 0, 11)
-    E.box_mm((-WIDTH - 1.0, END, 0), (-WIDTH, 2.2, 10), 'stucco')
-    E.box_mm((-WIDTH - 1.2, END, 10), (-WIDTH, 2.2, 10.4), 'dressed')
+    # (the chase's painting has no left wall: the camera stands in the open side street - `not_chase`)
+    E.mats['not_chase_wall'] = E.mats['stucco']
+    E.mats['not_chase_cornice'] = E.mats['dressed']
+    E.box_mm((-WIDTH - 1.0, END, 0), (-WIDTH, 2.2, 10), 'not_chase_wall')
+    E.box_mm((-WIDTH - 1.2, END, 10), (-WIDTH, 2.2, 10.4), 'not_chase_cornice')
     K.drainpipe(E, -WIDTH + 0.15, -8.0, 0, 10)
     # the big corner pillar where the street opens on the left (gSEQ8_BACK). The chase's camera does not have
     # it (`not_chase`): the kid runs in from the side street in front of the building there.
-    E.mats['not_chase_pillar'] = E.mats['dressed']
-    E.box_mm((-WIDTH - 0.9, 2.2, 0), (-WIDTH + 0.5, 3.4, 10.5), 'not_chase_pillar')
-    E.box_mm((-WIDTH - 1.0, 2.1, 0), (-WIDTH + 0.6, 3.5, 0.6), 'not_chase_pillar')
-    E.cyl((-WIDTH + 0.65, 2.6, 0.25), (-WIDTH + 0.65, 2.6, 10.5), 0.07, 'not_chase_pillar', segs=10)
+    # (gSEQ20_STAND has the dark wall running on to the end wall there instead)
+    E.mats['only_stand_wall'] = E.mats['stucco']
+    E.box_mm((-WIDTH - 1.0, 2.2, 0), (-WIDTH, BACK + 0.4, 11), 'only_stand_wall')
+    E.mats['not_chase_not_stand_pillar'] = E.mats['dressed']
+    E.box_mm((-WIDTH - 0.9, 2.2, 0), (-WIDTH + 0.5, 3.4, 10.5), 'not_chase_not_stand_pillar')
+    E.box_mm((-WIDTH - 1.0, 2.1, 0), (-WIDTH + 0.6, 3.5, 0.6), 'not_chase_not_stand_pillar')
+    E.cyl((-WIDTH + 0.65, 2.6, 0.25), (-WIDTH + 0.65, 2.6, 10.5), 0.07, 'not_chase_not_stand_pillar', segs=10)
     # gSEQ4_LAYER1: across the side street the building steps out of the end wall, its lit face with panels,
     # its side in shadow back to the drainpipe on the end wall. Only the chase sees it.
-    E.mats['only_chase_front'] = E.mats['stucco']
+    # (round 6, counted on gSEQ4_LAYER1: that face is the lightest thing in the picture after the lamp, #283050
+    # and #202040 - in the end wall's own dark stucco it was a black slab)
+    E.mat('only_chase_front', color='#ffffff', image=T2.mottle('t_chase_front', '#6c7590', dark='#646c86', light='#747d98', scale=2, seed=23, amount=0.3, posterize=3), tile=8.0, roughness=1.0)
     E.mats['only_chase_dressed'] = E.mats['dressed']
-    E.box_mm((-16.0, 6.0, 0), (-5.45, BACK, 13.0), 'only_chase_front')
-    E.box_mm((-16.0, 5.85, 0), (-5.3, 6.1, 0.5), 'only_chase_dressed')
-    E.box_mm((-16.0, 5.8, 9.6), (-5.3, 6.1, 10.0), 'only_chase_dressed')
+    # (its lit face reaches a third of the way across the picture: to x = -3.3)
+    E.box_mm((-16.0, 6.0, 0), (-3.3, BACK, 13.0), 'only_chase_front')
+    E.box_mm((-16.0, 5.85, 0), (-3.15, 6.1, 0.5), 'only_chase_dressed')
+    E.box_mm((-16.0, 5.8, 9.6), (-3.15, 6.1, 10.0), 'only_chase_dressed')
     for x in (-12.0, -9.0, -6.6):
         E.box_mm((x, 5.92, 2.2), (x + 1.4, 6.0, 4.0), 'only_chase_dressed')
         E.box_mm((x, 5.92, 5.0), (x + 1.4, 6.0, 7.6), 'only_chase_dressed')
-    E.box_mm((-5.75, 5.85, 0), (-5.45, 6.0, 13.0), 'only_chase_dressed')
+    E.box_mm((-3.6, 5.85, 0), (-3.3, 6.0, 13.0), 'only_chase_dressed')
     # the street beyond the pillar, with a wrecked car (gSEQ8_BACK)
     E.box_mm((-WIDTH - 14, 3.4, 0), (-WIDTH - 12, BACK + 4, 12), 'stucco_dark')
     car(E, (-WIDTH - 6.0, 5.6, 0), rnd)
@@ -144,8 +158,9 @@ def build(E):
     # runners vanish behind. Only the chase's camera has it (render/sets.ts: `only_`); its edges are where the
     # painting has them, seen from cam_chase (fitted with compare.ts OVERLAY=1).
     from sets import toonkit as T
-    T.flat(E, 'only_chase_roof', '#3c3c52')       # shows as #171727 and #272b47 in the alley's light, as painted
-    T.flat(E, 'only_chase_ledge', '#52566e')
+    T.flat(E, 'only_chase_roof', '#22225c')       # (round 6: the roof is #000028 on top, #000010 at its side - it stood lit, #182050)
+    #       # shows as #171727 and #272b47 in the alley's light, as painted
+    T.flat(E, 'only_chase_ledge', '#2c2c66')
     roof = [(-0.23, 2.75), (2.3, 1.46), (5.6, -0.22), (5.6, 9.7)]
     E.prism(roof, 0.0, 1.38, 'only_chase_roof')
     E.prism([(-0.33, 2.70), (2.25, 1.36), (5.6, -0.34), (5.6, 9.8), (-0.33, 2.78)], 1.38, 1.5, 'only_chase_ledge')

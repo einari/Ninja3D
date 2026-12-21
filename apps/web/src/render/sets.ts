@@ -154,9 +154,10 @@ export class Sets {
       for (const m of next.meshes) {
         const name = `${m.name} ${m.parent?.name ?? ''}`;
         const yes = /(?:^|\W)only_([a-z]+)/.exec(name)?.[1];
-        const no = /(?:^|\W)not_([a-z]+)/.exec(name)?.[1];
+        // (a piece may be kept out of several shots: `not_chase_not_stand_…`)
+        const nos = [...name.matchAll(/(?:^|\W|_)not_([a-z]+)/g)].map((x) => x[1]!);
         if (yes) m.setEnabled(only.includes(yes));
-        if (no) m.setEnabled(!only.includes(no));
+        if (nos.length) m.setEnabled(!nos.some((no) => only.includes(no)));
       }
     }
     return next;

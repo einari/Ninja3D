@@ -76,7 +76,9 @@ def mottle(name, base, dark=None, light=None, size=256, scale=3, seed=1, amount=
         n -= streaks * np.clip(s[None, :] * 1.6 - 0.9, 0, 1) * v
     if posterize:
         n = np.round(n * posterize) / posterize
-    t = n[..., None]
+    # (never past the dark or the light tone: the streaks ran far below the dark one, where the red of a dark
+    # blue-grey is used up first - the walls had teal-green blotches like camouflage)
+    t = np.clip(n[..., None], -0.5, 0.5)
     col = np.where(t < 0, b + (b - d) * t * 2, b + (l - b) * t * 2)
     return image(name, col)
 

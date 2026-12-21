@@ -24,6 +24,8 @@ export const Toon = {
   /** Painted set materials: the share of the paint shown with no light, and how much of the light adds to it */
   paintOwn: 0.62,
   paintLit: 0.6,
+  /** How much of the light's colour goes on a place's surfaces (the rest of the light is taken as white) */
+  hue: 0.35,
   /** Light of a fully lit surface (set by the stage from the look every frame) */
   ref: 1,
   /** Edges between shadow / mid and mid / lit, as shares of `ref`, and the softness of an edge */
@@ -118,7 +120,7 @@ class ToonPlugin extends MaterialPluginBase {
     }
     ubo.updateFloat4('toonC', Toon.tint.r, Toon.tint.g, Toon.tint.b, this.cel ? 1 + Toon.warm : 0);
     ubo.updateFloat4('toonD', Toon.add.r, Toon.add.g, Toon.add.b, this.night);
-    ubo.updateFloat4('toonE', Toon.skin.r, Toon.skin.g, Toon.skin.b, 0);
+    ubo.updateFloat4('toonE', Toon.skin.r, Toon.skin.g, Toon.skin.b, (globalThis as { HUE?: number }).HUE ?? Toon.hue);
     const k = Toon.cut;
     ubo.updateFloat4('toonCutO', k.origin.x, k.origin.y, k.origin.z, this.cel ? k.radius : 0);
     ubo.updateFloat4('toonCutW', k.width, k.lows[0], k.lows[1], k.lows[2]);
@@ -136,6 +138,9 @@ class ToonPlugin extends MaterialPluginBase {
         {
           float tL = dot(diffuseBase, vec3(0.299, 0.587, 0.114));
           vec3 tC = tL > 1e-4 ? diffuseBase / tL : vec3(1.0);
+          // (a place keeps its painted colours: only this share of the light's own colour goes on it. With all of it,
+          // the blue night took the red out of every dark wall and left it teal - 1996 has no green in its stone)
+          if (toonC.w < 0.5) tC = mix(vec3(1.0), tC, toonE.w);
           // (the people are cels with hard edges between their tones; a place is shaded smoothly: the same three
           // tones, but run into each other, so a wall turns from lit to dark as a wall does)
           float w = toonC.w > 0.5 ? toonA.z : max(toonA.z, 0.2);

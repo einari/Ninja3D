@@ -440,3 +440,8 @@ the 5 fps sheets only.
 - STILL OPEN from before, untouched this round: charge hood (model), vest over the shoulders, chest lines,
   roar mouth, sword-draw hand and hilt, laugh/cut vest and blood, alley wall blocks, street far city, kid
   profile in the chase, startled profile, legs shot (mutant should stand in the doorway facing us).
+
+## Round 6 (user): "things are still not quite right, but getting better"
+- [ ] **Shading on buildings and ground is not quite right** - run another iteration on every set.
+- [ ] **Kid's head is wrong**: size, and how it is connected to the body - "looks anatomically crazy".
+- [ ] **Ninja flying up (jump/air)**: his colours are all of a sudden very bright and don't match the rest - weird.

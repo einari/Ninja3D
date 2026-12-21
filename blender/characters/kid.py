@@ -38,8 +38,12 @@ C = dict(skin='#ecaa74', dark='#b78841', hi='#ffd19b', red='#ecaa74', lip='#ecaa
          shoe='#9e6000', shoe_d='#740000', shoe_hi='#aa6c10', sole='#740000', sole_d='#500000')
 # A cartoon boy, as drawn: the head nearly as wide as his shoulders, big round eyes, a button nose
 # (measured on aSEQ3_CHASE and aSEQ5_MKID: the head with its hair is 45 percent of his height, the legs short)
-HEAD_K = 1.9        # (2.4 was half his height and was asked down to "normal"; 1.7 read too small against aSEQ5_MKID and the chase, where head and hair are nearly two fifths of him: between the two)
-FACE = G.Face(jaw=0.55, chin=0.5, brow=0.3, cheek=0.0, jowl=0.4, nose=0.55, nose_w=1.05, lips=0.3, lid=0.004, scowl=-1.2, neck=0.62, mouth_w=1.45)
+# (round 6: at 1.9 with a width of 1.24 the SKULL was 36 cm across, wider than his shoulders, a slab sitting on
+# them - 'anatomically crazy'. Measured again on aSEQ5_MKID: the face is 23 pixels across, the shoulders 33, and it is
+# the HAIR that is 43: a face narrower than the shoulders under a mop nearly twice its width, the chin on the collar.)
+HEAD_AT = 0.55      # where the middle of the head is along the head bone: the chin comes down to the collar, not into the chest
+HEAD_K = 1.65        # (2.4 was half his height and was asked down to "normal"; 1.7 read too small against aSEQ5_MKID and the chase, where head and hair are nearly two fifths of him: between the two)
+FACE = G.Face(jaw=0.55, chin=0.5, brow=0.1, cheek=0.0, jowl=0.15, nose=0.45, nose_w=1.05, lips=0.3, lid=0.004, scowl=-1.2, neck=0.62, mouth_w=1.45)
 # the eyes are drawn on bulges of the face, big ovals, white with a blue iris (the eyeballs of the kit are too
 # small for a cartoon face)
 EYE_C = (0.026, -0.081, 0.006)       # (close together, as drawn)
@@ -52,7 +56,7 @@ def skeleton():
     s = humanoid(hip_h=0.47, torso=0.36, neck=0.05, head=0.23, shoulder_w=0.15, shoulder_drop=0.035, upper_arm=0.17, forearm=0.16,
                  hand=0.15, arm_down=55, foot=0.2, pelvis_w=0.07, stance=0.03, ankle_h=0.06)
     G.add_fingers(s, 0.95)       # (big cartoon hands, as drawn)
-    hc = s.at('head', 0.4)
+    hc = s.at('head', HEAD_AT)
     G.add_jaw(s, hc, HEAD_K)
     # the eyelids hang on a bone of their own inside the head: at its rest size they are shut over the eyes; the
     # page keeps it shrunk to nothing (render/actors.ts) until a shot shuts his eyes (the end: he is dead)
@@ -65,7 +69,7 @@ def skeleton():
 
 def build_mesh(s, ar, log=print):
     T = G.Torso(s, 0.74, 0.8)
-    H = G.HeadSpace(s.at('head', 0.4), HEAD_K, 1.24, 1.0, -0.1)        # (a wide round head, as drawn)
+    H = G.HeadSpace(s.at('head', HEAD_AT), HEAD_K, 1.1, 1.0, -0.1)        # (a wide round head, as drawn)
     core = G.torso_field(T, 0.003, 0.3, lo=(-0.3, -0.3, T.base - 0.12), hi=(0.3, 0.25, T.base + 0.6))
     sh, el, wr = (np.array(s.head(b)) for b in ('upperarm.L', 'forearm.L', 'hand.L'))
     kn, an = np.array(s.head('shin.L')), np.array(s.head('foot.L'))
@@ -173,13 +177,13 @@ def build_mesh(s, ar, log=print):
     # bowl over the whole top of the head and bigger than it - down over the forehead in a fringe that sweeps
     # across to his left, down to the ears at the sides, to the nape behind, its lower rim round and heavy - and
     # just a few short tufts sticking up from the crown. No spikes, no flame.
-    Sc = Field((-0.17, -0.2, -0.12), (0.17, 0.24, 0.26), 0.0025, reach=0.02)
+    Sc = Field((-0.22, -0.22, -0.12), (0.22, 0.26, 0.3), 0.0028, reach=0.02)
     sl, x, y, z = Sc._box(Sc.lo, Sc.lo + Sc.n * Sc.v, 0)
-    mop = Ell((0, 0.012, 0.058), (0.118, 0.13, 0.102)).sd(x, y, z)
+    mop = Ell((0, 0.014, 0.064), (0.146, 0.148, 0.122)).sd(x, y, z)       # (at 0.168 across it was a sombrero)       # (nearly twice the face's width, as drawn)
     # the rim: over the brows in front (lower on his left: the sweep), at the top of the ears, low on the nape
     # (the fringe hangs to the brows in points)
     rim = np.interp(y, [-0.12, -0.07, -0.02, 0.03, 0.09, 0.14], [0.04, 0.038, 0.028, 0.022, -0.035, -0.06]) \
-        - 0.16 * x * smoothstep(-0.02, -0.07, y) + 0.011 * np.sin(np.arctan2(x, -y) * 13)      # a ragged edge
+        - 0.16 * x * smoothstep(-0.02, -0.07, y) + 0.007 * np.sin(np.arctan2(x, -y) * 13)      # a ragged edge
     d = smax(mop, rim - z, 0.014)
     # (never into the face: in front it stays outside the skull's own surface)
     d = smax(d, 0.004 - HF.on(x, y, z), 0.006)
@@ -190,7 +194,7 @@ def build_mesh(s, ar, log=print):
     # the flame is over it)
     for a_, b_, r_ in (((0.0, 0.0, 0.15), (0.0, 0.03, 0.178), 0.02), ((0.04, 0.02, 0.143), (0.058, 0.055, 0.166), 0.018),
                        ((-0.04, 0.02, 0.143), (-0.06, 0.06, 0.163), 0.018), ((0.0, 0.07, 0.135), (0.0, 0.12, 0.15), 0.02)):
-        Sc.add(Cone(a_, b_, r_, 0.003), 0.012)
+        Sc.add(Cone(tuple(np.add(a_, (0, 0, 0.024))), tuple(np.add(b_, (0, 0, 0.024))), r_, 0.003), 0.012)
 
     def scalp_paint(Pw, n, ao, cav, Q):
         # plain yellow; the darker gold only under the rim and down the back, as the picture shades it
@@ -224,16 +228,16 @@ def flame(H):
     bm = bmesh.new()
     vs = bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=14, radius=1.0)['verts']
     for v in vs:
-        v.co = Vector((v.co.x * 0.124, 0.014 + v.co.y * 0.137, 0.06 + v.co.z * 0.108))
+        v.co = Vector((v.co.x * 0.152, 0.014 + v.co.y * 0.155, 0.066 + v.co.z * 0.128))
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < 0.04 - 0.62 * max(0.0, v.co.y + 0.02) - 0.1 * abs(v.co.x)], context='VERTS')
     # (a compact mass, no bigger than his face, its points all flying back and a little up; one lock over the brow)
     for a_, b_, r_ in (((0.0, -0.02, 0.135), (0.0, 0.06, 0.212), 0.05), ((0.03, 0.04, 0.125), (0.045, 0.165, 0.195), 0.055),
                        ((-0.03, 0.06, 0.105), (-0.045, 0.195, 0.15), 0.055), ((0.0, 0.09, 0.065), (0.0, 0.22, 0.09), 0.055),
                        ((0.02, 0.1, 0.02), (0.03, 0.195, 0.0), 0.045), ((0.03, -0.1, 0.1), (0.05, -0.162, 0.132), 0.034)):
-        a_, b_ = Vector(a_), Vector(b_)
+        a_, b_ = Vector(a_) * 1.08, Vector(b_) * 1.08       # (with the mop)
         d = b_ - a_
         M = Matrix.Translation((a_ + b_) / 2) @ Vector((0, 0, 1)).rotation_difference(d.normalized()).to_matrix().to_4x4()
-        bmesh.ops.create_cone(bm, cap_ends=False, segments=12, radius1=r_, radius2=0.002, depth=d.length, matrix=M)
+        bmesh.ops.create_cone(bm, cap_ends=False, segments=12, radius1=r_ * 1.08, radius2=0.002, depth=d.length, matrix=M)
     for v in bm.verts:
         v.co = Vector(H.out(np.array([v.co]))[0])
     me = bpy.data.meshes.new(f'{NAME}_flame')

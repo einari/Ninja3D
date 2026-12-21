@@ -101,7 +101,7 @@ const chase: Shot = {
     // gathered where he lands (27): a leap every five pictures, 0.53 s, some 0.8 m high, one stride to a leap.)
     const bound = Math.max(0, Math.cos((2 * Math.PI * (p - 1)) / 5));
     if (k) {
-      c.kid.show().place(k.x, 0.8 * bound, k.z, k.yaw, 1.15).size('flame', 0.001).pose('run', (p - 1) / 5 + 0.25, c.dt);
+      c.kid.show().place(k.x, 0.8 * bound, k.z, k.yaw, 1.3).size('flame', 0.001).pose('run', (p - 1) / 5 + 0.25, c.dt);
       c.kid.shadow(0);
     }
     else c.kid.show(false);
@@ -163,11 +163,15 @@ const legs: Shot = {
   update(c) {
     const standing = c.frame.scene === 'stand';
     // (aSEQ6_LEGS draws his legs in the purple-black of the intro, #3b1f3f, not in navy)
-    alley(c, standing ? { keyPower: 2.0 } : { ...PURPLE });
+    // (gSEQ20_STAND has the lit buttress at the right too, and no pillar at the left)
+    if (standing) alley(c, { keyPower: 2.0 }, 'legs', 'stand'); else alley(c, { ...PURPLE }, 'legs');
     // (gSEQ6_BACK draws the lit doorway two fifths of the picture's height and the mutant in it a fifth: the
     // camera and the legs stand 5.5 m nearer the door than the painting's first fitting had them)
-    const NEAR = standing ? 0 : -5.5;
-    camera(c, 'legs', 1.0, V(0, 0, NEAR));
+    const NEAR = standing ? 0 : -4.3;
+    // (round 6: the camera a metre to the right, he with it - the lit doorway with the mutant and the kid in it stood
+    // hidden behind his right leg; aSEQ6_LEGS has it in the gap between his legs, two fifths across the picture)
+    const lq = [0.95, 0, 1.3];
+    camera(c, 'legs', 1.0, V(standing ? 0 : lq[0], standing ? 0 : lq[1], NEAR));
     // (after the 16 pictures the scene runs a fade of 20 steps through the same counters: he has arrived)
     const s = standing || c.m.aWrap !== 16 ? 1 : runShare(c.m, c.frac);
     // aSEQ6_LEGS: his feet and legs huge in front of the camera on the floor, the mutant far off between them
@@ -185,7 +189,7 @@ const legs: Shot = {
     } else {
       // (the clip `stride` is the sixteen pictures: he is placed where he ends)
       // (drawn nearly twice his size: the feet are 75 pixels long)
-      c.ninja.show().place(0.35, 0, 4.95 + NEAR, Math.PI / 2, 1.9).pose('stride', s, c.dt);
+      c.ninja.show().place(lq[2], 0, 4.95 + NEAR, Math.PI / 2, 1.6).pose('stride', s, c.dt);
       // far off in the lamplight the mutant bends over the kid, cowering at his feet
       // aSEQ6_LEGS, between his legs: the mutant bent over the kid - and when the ninja has turned to face him
       // (from picture 11) he straightens up and turns his head and then all of himself round towards us
@@ -705,7 +709,7 @@ const fog: Shot = {
     // (he is small there, 80 pixels of the 320 across, and in the dark: dull browns and greys, only the hair pale)
     // (worked out from the camera: 3.4 m off puts him on row 230 of the 256, 0.98 m left of the axis at column 73;
     // his feet point at the lens)
-    c.kid.show().place(1.28, 0, cam.z + 3.4, Math.PI + 0.28, 0.75).pose('lie', 0, 0).night(0.5);
+    c.kid.show().place(1.28, 0, cam.z + 3.4, Math.PI + 0.28, 0.84).pose('lie', 0, 0).night(0.5);
   },
 };
 

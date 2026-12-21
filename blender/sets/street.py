@@ -57,7 +57,8 @@ def materials(E):
     # here is what shows as that (tools/look/paint.py). The big dark shapes are unlit: a silhouette of 1996 is
     # one flat tone whatever light is near it.
     T.painted(E, 'cobble', '#6f5277', dark='#4a4068', light='#776a8a', tile=3, scale=8, seed=2, amount=0.9, posterize=3, unlit=True)
-    T.painted(E, 'road', '#00415f', dark='#000041', light='#1a4a70', tile=8, scale=6, seed=4, amount=0.6, unlit=True)
+    # (round 6: soft and large - at this contrast and grain the far road was a camouflage of blotches)
+    T.painted(E, 'road', '#00415f', dark='#00304f', light='#0c4868', tile=8, scale=2, seed=4, amount=0.35, unlit=True)
     T.painted(E, 'pink_wall', '#7f7791', dark='#776a8a', light='#8a7a94', tile=8, scale=2, seed=6, amount=0.5, streaks=0.25, unlit=True)
     T.painted(E, 'tenement', '#00415f', dark='#000041', light='#104a6a', tile=6, scale=3, seed=7, amount=0.5, streaks=0.3, unlit=True)
     T.painted(E, 'ruin', '#004177', dark='#003a6c', light='#00527f', tile=10, scale=3, seed=9, amount=0.5, unlit=True)
@@ -108,18 +109,25 @@ def materials(E):
 def build(E):
     materials(E)
     rnd = random.Random(5)
-    T.sky_dome(E, 'sky', [(0.0, '#416f91'), (0.12, '#35658a'), (1.0, '#2f5d84')], radius=3000)     # shows as #071f43: one flat navy, as painted
+    T.sky_dome(E, 'sky', [(0.0, '#2c5c80'), (0.12, '#1c5078'), (1.0, '#124a74')], radius=3000)     # (round 6: counted again, the sky is #00183c - it showed #0c2858)
+    #     # shows as #071f43: one flat navy, as painted
 
     # --- the ground: the road up the middle, cobbles, the mounds in front
     xs = [-70 + 1.5 * i for i in range(75)]
     # (to 64 m: beyond, the land falls away to the far city - a road going on up the picture hid it)
     ys = [-10 + 1.5 * i for i in range(35)] + [46 + 6 * i for i in range(4)]
+    # (round 6: one smooth skin with shared corners. As separate flat squares every one took the light at its own
+    # angle and the hills were a chequerboard.)
+    # (from 60 m on it lies in the haze: 1996 has dark ground only along the very foot of the picture)
+    rb = bmesh.new()
+    ruv = rb.loops.layers.uv.new('UVMap')
+    grid = [[rb.verts.new((x, y, ground(x, y))) for y in ys] for x in xs]
     for i in range(len(xs) - 1):
         for j in range(len(ys) - 1):
-            x0, x1, y0, y1 = xs[i], xs[i + 1], ys[j], ys[j + 1]
-            # (from 60 m on it lies in the haze: 1996 has dark ground only along the very foot of the picture)
-            E.quad([(x0, y0, ground(x0, y0)), (x1, y0, ground(x1, y0)), (x1, y1, ground(x1, y1)), (x0, y1, ground(x0, y1))],
-                   'road', uv='box')
+            f = rb.faces.new([grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]])
+            for lp in f.loops:
+                lp[ruv].uv = (lp.vert.co.x / 8.0, lp.vert.co.y / 8.0)
+    T.obj(E, 'road', rb, 'road', smooth=True)
     for k in range(60):
         x, y = rnd.uniform(-9, 9), rnd.uniform(-1, 9)
         if abs(x - 2.2) < 1.8 and y > 7:

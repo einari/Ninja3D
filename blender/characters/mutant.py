@@ -313,13 +313,24 @@ def anims(s):
 
     # aSEQ3_CHASE 39-41: he lunges for the kid - bent double as he runs, the back a hump higher than his head,
     # the helmet down between the shoulders, both gloves stretched out low in front of him, fingers spread
-    lope = run(P(chest=(8, 0, 0), head=(-18, 0, 0)), stride=1.3, lift=0.3, stance=0.4, bounce=0.06, drop=0.34, lean=48, twist=8,
+    # (round 6: bent double he lay level in the air, long and flat; the pictures have a round hunched ball of him, the
+    # trunk at some thirty degrees, the helmet up and showing its face, both gauntlets out ahead at chest height)
+    lope = run(P(chest=(8, 0, 0), head=(-18, 0, 0), clavL=(0, 0, 12), clavR=(0, 0, 12)), stride=1.2, lift=0.3, stance=0.4, bounce=0.06, drop=0.3, lean=26, twist=8,
                reach=reach(s), pump=0.5, arm_out=0.18, width=0.06, toe_off=45, heel=-14)
     # (the arms are told in the chest's own frame, and the chest lies level: forward in the street is up along it)
-    grasp = lambda t: H(L=(0.3, -0.42, 0.8 + 0.05 * math.sin(TAU * t)), R=(0.34, -0.6, 0.66 - 0.05 * math.sin(TAU * t)))    # noqa: E731
-    add('lunge', 'aSEQ3_CHASE', 0.62, lambda t: M(lope(t), P(spine=(12, 0, 0), chest=(14, 0, 0), head=(-50, 0, 0)), grasp(t),
+    grasp = lambda t: H(L=(0.1, -0.9, 0.12 + 0.05 * math.sin(TAU * t)), R=(0.16, -0.86, -0.1 - 0.05 * math.sin(TAU * t)))    # noqa: E731
+    add('lunge', 'aSEQ3_CHASE', 0.62, lambda t: M(lope(t), P(spine=(8, 0, 0), chest=(10, 0, 0), head=(-34, 0, 0)), grasp(t),
                                                  P(elbowL=(1, 0.2, -0.5), elbowR=(1, 0.2, -0.5)), G.CLAW, P(jaw=(14, 0, 0))),
         loop=True, title='Lunges for the kid', events=[(0.0, 'step'), (0.5, 'step')])
+
+    # aSEQ3_CHASE 33-37 (round 6, the pictures at four times their size): he comes at us over the mound in great
+    # bounds, both feet off the ground between them, hunched - the shoulders up round the helmet - and COMPACT:
+    # the arms hang down in front of his belly, the grey gauntlets together between his knees. No wider than tall.
+    bnd = run(P(chest=(10, 0, 0), head=(-6, 0, 0), clavL=(0, 0, 14), clavR=(0, 0, 14)), stride=1.0, lift=0.4, stance=0.3, bounce=0.26, drop=0.16, lean=20, twist=6,
+              reach=reach(s), pump=0.2, arm_out=0.05, width=0.08, toe_off=45, heel=-14)
+    dangle = lambda t: H(L=(-0.3, -0.5, -0.66 + 0.05 * math.sin(TAU * t)), R=(-0.26, -0.44, -0.7 - 0.05 * math.sin(TAU * t)))    # noqa: E731
+    add('bound', 'aSEQ3_CHASE', 0.62, lambda t: M(bnd(t), dangle(t), P(elbowL=(0.35, 1, -0.2), elbowR=(0.35, 1, -0.2)), G.CLAW),
+        loop=True, title='Bounds over the mound', events=[(0.0, 'step'), (0.5, 'step')])
 
     # reaching for the kid at the fence (aSEQ5_MKID): leaning in, the right arm out low, the gloved hand open
     REACH = M(LEGS, P(hips=(14, 0, 6), spine=(8, 0, 0), chest=(14, 0, 10), head=(-18, 0, 8)),

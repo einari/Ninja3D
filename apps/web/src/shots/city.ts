@@ -11,7 +11,7 @@ function street(c: Ctx): void {
   c.sets.use('street');
   // a cold moon from behind the ruins, the pink of the neon on the tenement's corner
   // (the sky and the haze of gSEQ3_LAYER3, #071f43; the far towers are painted for 300 m of this fog)
-  c.stage.look({ sky: '#082142', fog: 0.0016, fogColor: '#12305a', key: [0.35, -0.5, 0.8], keyColor: '#8a9cff', keyPower: 1.0,
+  c.stage.look({ sky: '#082142', fog: 0.0016, fogColor: '#0a2246', key: [0.35, -0.5, 0.8], keyColor: '#8a9cff', keyPower: 1.0,
     rimColor: '#9ab0ff', rimPower: 1.2, ambient: '#4a4c90', ambientPower: 0.8, exposure: 1.15, bloom: 0.45, grain: 0, far: 8000,
     // the people drawn lit against the dark street, as the sprites are
     fill: 1.8 });
@@ -195,7 +195,7 @@ const chase: Shot = {
     // (tucked up only in the first leap over the edge; after that he is off the ground in full stride, as drawn.
     // Against the pictures: 110 rows tall, his feet 20 rows over the lamp's pool at the most.)
     const tucked = up > 0.15 && at < 30;
-    if (kp) c.kid.show().place(kp.x, kp.y + up + sink, kp.z, kp.yaw - 0.45 * near, mix(1.35, 1.5, near)).pose(tucked ? 'hop' : 'run', c.ticks / 57.1 / (tucked ? 0.6 : 0.42), c.dt);
+    if (kp) c.kid.show().place(kp.x, kp.y + up + sink, kp.z, kp.yaw - 0.45 * near, mix(1.5, 1.68, near)).pose(tucked ? 'hop' : 'run', c.ticks / 57.1 / (tucked ? 0.6 : 0.42), c.dt);
     // (the sprites of 1996 carry their shadows: a black oval on the ground under each of them)
     if (kp) c.kid.shadow(kp.y);
     const mp = follow(mutPath, s);
@@ -213,11 +213,13 @@ const chase: Shot = {
     }
     const rise = 1 - smooth(36.8, 38.2, at);
     const towards = mp ? Math.atan2(-mp.x, -mp.z) : 0;
-    if (mp) c.mutant.show().place(mp.x, mp.y - under, mp.z, mix(mp.yaw - 0.35 * smooth(0.66, 0.72, s), towards, at > 30 ? smooth(0, 0.6, rise) : 0),
+    // (round 6: where he bounds - pictures 33-37 - his feet are clear of the ground and show; he sat in it to the hips)
+    const clear = 0.45 * smooth(32.5, 34, at) * (1 - smooth(37, 38.5, at));
+    if (mp) c.mutant.show().place(mp.x, mp.y - under + clear, mp.z, mix(mp.yaw - (lunge ? 0.75 : 0.35) * smooth(0.66, 0.72, s), towards, at > 30 ? smooth(0, 0.6, rise) : 0),
       // (pictures 32-37: he comes up and stands hunched, facing us, the arms hanging in front of him - not
       // running with them flung wide)
       // (as big on the screen wherever he stands: he is drawn taller than ours, so further off and bigger)
-      mix(1.3, 0.25 * -mp.z, smooth(0.66, 0.74, s))).pose(lunge ? 'lunge' : at >= 30 && at < 38 ? 'loom' : 'run', lunge || at < 30 || at >= 38 ? c.ticks / 57.1 / 0.62 : 0.3, c.dt);
+      mix(1.3, 0.2 * -mp.z, smooth(0.66, 0.74, s))).pose(lunge ? 'lunge' : at >= 30 && at < 38 ? 'bound' : 'run', c.ticks / 57.1 / 0.62, c.dt);
     if (mp) c.mutant.shadow(mp.y, 0.8);
   },
 };
@@ -282,7 +284,9 @@ const air: Shot = {
     c.stage.look({ blur: 0.45, sky: '#0a1448', fog: 0.0, key: [0.0, -1, 0.15], keyColor: '#c0d0ff', keyPower: 2.2, rimColor: '#e0e8ff', rimPower: 3.0,
       ambient: '#3a5ab0', ground: '#0a1030', ambientPower: 0.9, bloom: 0.5, exposure: 1.1, grain: 0,
       // (he is drawn in his full colours against the streaks and the clouds, not as a shadow)
-      fill: 2.4, cast: [1.9, 1.9, 2.1], castAdd: [0, 0.05, 0.15], vignette: 0.6 });
+      // (round 6: counted on aSEQ11 the suit is half #000030, half #082060 - he was one bright blue all over, far
+      // brighter than the moment before in the alley)
+      fill: 1.7, cast: [1.5, 1.5, 1.7], castAdd: [0, 0.03, 0.09], vignette: 0.6 });
     const pic = Math.max(0, pictureOf(c.frame, aSEQ11_NINJA, 30));
     const t = c.ticks / 57.1;
     // 1996: while gSEQ11_MBLURR scrolls (its rows count down) he shoots up through the streaks; then he is
