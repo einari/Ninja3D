@@ -363,7 +363,7 @@ def bake(armature, solver: Solver, anim: Anim, fps=FPS, chains=(), body=None, co
         pbs['root'].location = solver.R['root'].inverted() @ rl
         pbs['root'].keyframe_insert('location', frame=f, group='root')
         for b in solver.order:
-            if b.startswith('prop'):
+            if b.startswith('prop') or b in bl:
                 pbs[b].location = bl.get(b, Vector((0, 0, 0)))
                 pbs[b].keyframe_insert('location', frame=f, group=b)
             if b in scaled or b.startswith(('prop', 'aura')):

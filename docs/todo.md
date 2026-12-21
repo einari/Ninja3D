@@ -109,6 +109,40 @@ Marks: `[ ]` open · `[~]` a version is in, only checked in stills · `[x]` done
 
 ## D. Mutant
 
+- [x] D-legs **Stray trouser lump between the mutant's legs** (fixed round 7: trunk cut off below the hips, a slot cut between the thighs; check from below in a wide stance) (seen in Blender, front view, rest pose): a flap/blob of
+      the trousers hangs in the crotch between the thighs, with a dark notch above it - a piece of the pants shell
+      that should not be there (the `pants` piece in `blender/characters/mutant.py`; check its field where the two
+      legs meet, and the weights there). Fix in the mesh and look from front and below.
+- [ ] D-vest **Vest gaps over the shoulders and at the flanks** (skin showing through): the shell hangs off the trunk's
+      core, the deltoid balls and trapezius stand out of it. Tried a body-hugging field and shoulder caps: both broke the
+      shape (a box of vest / flat plates) and were reverted. Now only painted over (vest colour on the skin where the vest
+      should lie), NOT fixed in geometry. Needs the shell built from the body (`B`) with a proper offset, tested with the
+      arms raised.
+- [~] D-watch **Left wrist band as a watch**: case, bezel, dial, hour marks, hands, strap stitching and buckle are
+      modelled and painted in `cuff` (mutant.py); not yet looked at close up in the viewer.
+- [~] D-stance **Stance (aSEQ13)**: upright now, fists CLOSED (was open fingers), hands low then raised by 0.3 s as the
+      pictures change; camera pulled back to 2.5 m. STILL OFF: the original's torso is a broader barrel with a smaller
+      head, the left fist (blue cuff) thrust at the lens at chest height, the right one low at the left.
+- [~] D-surprise3 (round 8, user: eyes never pop out, the head NEVER turns, vest has a collar, nose more visible, straight lips,
+      neck colour): clip `surprise` = body upright and square, head neutral on the shoulders, the neck lifted 0.16 m (`locs`
+      on `neck`, now keyed for any bone) so the head rises over the shoulder; alley.ts puts the camera at his right side.
+      Eyes: a flat black almond + red oval decal on bones `sockL/R` (shrunk to a slit, never grown); lips: two yellow
+      plates on `lipU/lipL` (shrunk away in every other clip); teeth/tongue on their own bones. Neck painted the dark
+      yellow-brown of the shaded skin. Collar: ring round the head to ear height (it stands up as two horns in aSEQ13).
+      STILL OFF: the collar's shape and its black inner hollow, the chin, the nose shape, the olive/black below the jaw.
+- [~] D-surprise2 **aANGRY**: the head no longer moves (it is the same twelve pictures with only the face changing): eyes
+      grow (bones `eyeL`/`eyeR`, scaled), the jaw opens a little, then the mouth shuts and the eyes narrow to the angry slit.
+      Still OFF: the yellow face plate is a broad band down to the chin in the side drawing (ours only a thin strip), the
+      nose/chin profile, and the collar: in 1996 a tall padded collar stands round the neck, the front hollow black.
+- [~] D-face **Head far from the original**: narrower (width 0.98), lower crest, smaller jaw/mouth, chin forward. Frontal
+      pictures (aSEQ17) still have a broader head, a pointed crown and a black bar across the eyes.
+- [x] Fists closed in every mutant clip (run and the rest used CLAW/OPEN/RELAX).
+- [x] `tools/compare/scrub.ts <scene>`: original and 3D side by side / above / overlaid, with slider and play.
+- [ ] D-round7 (this round) Mutant sweep against the separated 1996 pictures (`docs/frames/mutant/`): surprise
+      (head in true profile, nod only) and turn (upright, back to us, does not turn) done; still to do: faceoff
+      (aSEQ13: front on, wide stance, fists out, camera at his chest not his knees), mutant-up (aSEQ15 chest/vest),
+      legs (small bent figure at the door), caught, laugh/cut/head framing, closed mouth shows jagged teeth and
+      tongue in profile, head profile too ape-like (nose, snout) against the flat drawn face plate.
 - [~] D0 **Mutant `run` near the camera (aSEQ3_CHASE 32-42)**: 1996 has him upright, striding, both huge gloves
       reaching forward for the kid; ours is a hunched gorilla with the head down. Drawn 1.7 times his size there.
 - [~] D1 Startled (aANGRY): by the clock, fixed camera; shows less of the red eye than drawn.

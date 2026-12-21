@@ -3,7 +3,7 @@
 // no browser); the right half is a screenshot of the 3D app frozen at that moment.
 //   node tools/compare/compare.ts [out.png] [seconds... | scene[:n]...]     (needs `yarn dev` running)
 // BLUR=1: the still drawn in motion (`#moving`), so the motion blur shows; HASH='cam=…' adds URL options;
-// W=640 makes bigger pictures. A scene name (from raw/timeline.json) stands for n moments spread evenly through it (default 6): frame by
+// W=640 makes bigger pictures. EVAL='js' runs in the page first (try a camera: ninja3d.stage.shoot(...) ). A scene name (from raw/timeline.json) stands for n moments spread evenly through it (default 6): frame by
 // frame checks of one scene, e.g. `compare.ts /tmp/chase.png chase:8`.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -81,6 +81,8 @@ try {
     await page.goto(`${URL_BASE}#t=${s}&freeze${process.env.BLUR ? '&moving' : ''}${process.env.HASH ? `&${process.env.HASH}` : ''}`, { waitUntil: 'load' });
     await page.waitForFunction('window.ninja3d && ninja3d.ready', { timeout: 60000, polling: 100 });
     await new Promise((r) => setTimeout(r, 2500));
+    // EVAL='js': run in the page before the picture is taken, to try a camera or a placement without editing the shot
+    if (process.env.EVAL) { await page.evaluate(process.env.EVAL); await new Promise((r) => setTimeout(r, 600)); }
     const shot = Buffer.from(await page.screenshot({ type: 'png' }));
     await page.close();
     const o = original(s);

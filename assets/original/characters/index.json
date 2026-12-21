@@ -1,0 +1,4988 @@
+{
+ "3": {
+  "name": "aSEQ1_NINJA",
+  "group": "aSEQ1_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     147,
+     12,
+     280,
+     193
+    ],
+    "pixels": 8062
+   }
+  }
+ },
+ "4": {
+  "name": "aSEQ1_NINJA+1",
+  "group": "aSEQ1_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     147,
+     12,
+     275,
+     193
+    ],
+    "pixels": 8115
+   }
+  }
+ },
+ "5": {
+  "name": "aSEQ1_NINJA+2",
+  "group": "aSEQ1_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     147,
+     12,
+     273,
+     193
+    ],
+    "pixels": 8124
+   }
+  }
+ },
+ "6": {
+  "name": "aSEQ1_NINJA+3",
+  "group": "aSEQ1_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     147,
+     12,
+     274,
+     193
+    ],
+    "pixels": 8113
+   }
+  }
+ },
+ "7": {
+  "name": "aSEQ1_NINJA+4",
+  "group": "aSEQ1_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     147,
+     12,
+     274,
+     193
+    ],
+    "pixels": 8127
+   }
+  }
+ },
+ "8": {
+  "name": "aSEQ1_NINJA+5",
+  "group": "aSEQ1_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     147,
+     12,
+     282,
+     193
+    ],
+    "pixels": 8073
+   }
+  }
+ },
+ "9": {
+  "name": "aSEQ1_NINJA+6",
+  "group": "aSEQ1_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     147,
+     12,
+     284,
+     193
+    ],
+    "pixels": 8016
+   }
+  }
+ },
+ "10": {
+  "name": "aSEQ1_NINJA+7",
+  "group": "aSEQ1_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     147,
+     12,
+     282,
+     193
+    ],
+    "pixels": 7979
+   }
+  }
+ },
+ "11": {
+  "name": "aSEQ1_NINJA+8",
+  "group": "aSEQ1_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     147,
+     12,
+     280,
+     193
+    ],
+    "pixels": 8064
+   }
+  }
+ },
+ "12": {
+  "name": "aSEQ1_NINJA+9",
+  "group": "aSEQ1_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     147,
+     12,
+     275,
+     193
+    ],
+    "pixels": 8114
+   }
+  }
+ },
+ "13": {
+  "name": "aSEQ1_NINJA+10",
+  "group": "aSEQ1_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     145,
+     11,
+     273,
+     193
+    ],
+    "pixels": 8158
+   }
+  }
+ },
+ "14": {
+  "name": "aSEQ1_NINJA+11",
+  "group": "aSEQ1_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     144,
+     10,
+     274,
+     193
+    ],
+    "pixels": 8146
+   }
+  }
+ },
+ "15": {
+  "name": "aSEQ1_NINJA+12",
+  "group": "aSEQ1_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     142,
+     9,
+     274,
+     193
+    ],
+    "pixels": 8194
+   }
+  }
+ },
+ "16": {
+  "name": "aSEQ1_NINJA+13",
+  "group": "aSEQ1_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     142,
+     9,
+     282,
+     193
+    ],
+    "pixels": 8128
+   }
+  }
+ },
+ "17": {
+  "name": "aSEQ1_NINJA+14",
+  "group": "aSEQ1_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     144,
+     10,
+     284,
+     193
+    ],
+    "pixels": 8068
+   }
+  }
+ },
+ "18": {
+  "name": "aSEQ1_NINJA+15",
+  "group": "aSEQ1_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     145,
+     11,
+     282,
+     193
+    ],
+    "pixels": 8009
+   }
+  }
+ },
+ "31": {
+  "name": "aSEQ3_CHASE",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     62,
+     186,
+     68,
+     188
+    ],
+    "pixels": 9
+   }
+  }
+ },
+ "32": {
+  "name": "aSEQ3_CHASE+1",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     62,
+     184,
+     68,
+     188
+    ],
+    "pixels": 19
+   }
+  }
+ },
+ "33": {
+  "name": "aSEQ3_CHASE+2",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     60,
+     181,
+     65,
+     188
+    ],
+    "pixels": 29
+   }
+  }
+ },
+ "34": {
+  "name": "aSEQ3_CHASE+3",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     56,
+     181,
+     64,
+     188
+    ],
+    "pixels": 35
+   }
+  }
+ },
+ "35": {
+  "name": "aSEQ3_CHASE+4",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     53,
+     185,
+     58,
+     192
+    ],
+    "pixels": 25
+   }
+  }
+ },
+ "36": {
+  "name": "aSEQ3_CHASE+5",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     48,
+     189,
+     57,
+     195
+    ],
+    "pixels": 31
+   }
+  }
+ },
+ "37": {
+  "name": "aSEQ3_CHASE+6",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     48,
+     191,
+     56,
+     199
+    ],
+    "pixels": 35
+   }
+  }
+ },
+ "38": {
+  "name": "aSEQ3_CHASE+7",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     46,
+     196,
+     53,
+     203
+    ],
+    "pixels": 30
+   }
+  }
+ },
+ "39": {
+  "name": "aSEQ3_CHASE+8",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     44,
+     203,
+     50,
+     210
+    ],
+    "pixels": 27
+   }
+  }
+ },
+ "40": {
+  "name": "aSEQ3_CHASE+9",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     42,
+     207,
+     50,
+     213
+    ],
+    "pixels": 27
+   }
+  }
+ },
+ "41": {
+  "name": "aSEQ3_CHASE+10",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     42,
+     211,
+     50,
+     221
+    ],
+    "pixels": 48
+   }
+  }
+ },
+ "42": {
+  "name": "aSEQ3_CHASE+11",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     52,
+     180,
+     75,
+     188
+    ],
+    "pixels": 136
+   },
+   "kid": {
+    "box": [
+     41,
+     218,
+     52,
+     225
+    ],
+    "pixels": 43
+   }
+  }
+ },
+ "43": {
+  "name": "aSEQ3_CHASE+12",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     46,
+     176,
+     79,
+     189
+    ],
+    "pixels": 295
+   },
+   "kid": {
+    "box": [
+     42,
+     224,
+     51,
+     232
+    ],
+    "pixels": 45
+   }
+  }
+ },
+ "44": {
+  "name": "aSEQ3_CHASE+13",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     39,
+     164,
+     75,
+     194
+    ],
+    "pixels": 411
+   },
+   "kid": {
+    "box": [
+     44,
+     227,
+     51,
+     232
+    ],
+    "pixels": 21
+   }
+  }
+ },
+ "45": {
+  "name": "aSEQ3_CHASE+14",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     35,
+     155,
+     76,
+     195
+    ],
+    "pixels": 672
+   }
+  }
+ },
+ "46": {
+  "name": "aSEQ3_CHASE+15",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     30,
+     151,
+     74,
+     195
+    ],
+    "pixels": 743
+   }
+  }
+ },
+ "47": {
+  "name": "aSEQ3_CHASE+16",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     36,
+     164,
+     62,
+     212
+    ],
+    "pixels": 595
+   }
+  }
+ },
+ "48": {
+  "name": "aSEQ3_CHASE+17",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     28,
+     193,
+     67,
+     225
+    ],
+    "pixels": 787
+   }
+  }
+ },
+ "49": {
+  "name": "aSEQ3_CHASE+18",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     27,
+     200,
+     66,
+     226
+    ],
+    "pixels": 672
+   }
+  }
+ },
+ "50": {
+  "name": "aSEQ3_CHASE+19",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     24,
+     198,
+     65,
+     232
+    ],
+    "pixels": 835
+   }
+  }
+ },
+ "51": {
+  "name": "aSEQ3_CHASE+20",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     21,
+     210,
+     73,
+     238
+    ],
+    "pixels": 713
+   }
+  }
+ },
+ "52": {
+  "name": "aSEQ3_CHASE+21",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     32,
+     221,
+     66,
+     236
+    ],
+    "pixels": 143
+   }
+  }
+ },
+ "53": {
+  "name": "aSEQ3_CHASE+22",
+  "group": "aSEQ3_CHASE",
+  "characters": {}
+ },
+ "54": {
+  "name": "aSEQ3_CHASE+23",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     119,
+     199,
+     133,
+     205
+    ],
+    "pixels": 38
+   }
+  }
+ },
+ "55": {
+  "name": "aSEQ3_CHASE+24",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     111,
+     174,
+     141,
+     207
+    ],
+    "pixels": 530
+   }
+  }
+ },
+ "56": {
+  "name": "aSEQ3_CHASE+25",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     103,
+     157,
+     149,
+     209
+    ],
+    "pixels": 1184
+   }
+  }
+ },
+ "57": {
+  "name": "aSEQ3_CHASE+26",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     105,
+     137,
+     156,
+     211
+    ],
+    "pixels": 1812
+   }
+  }
+ },
+ "58": {
+  "name": "aSEQ3_CHASE+27",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     103,
+     124,
+     165,
+     194
+    ],
+    "pixels": 2360
+   },
+   "mutant": {
+    "box": [
+     115,
+     200,
+     154,
+     213
+    ],
+    "pixels": 203
+   }
+  }
+ },
+ "59": {
+  "name": "aSEQ3_CHASE+28",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     106,
+     123,
+     169,
+     196
+    ],
+    "pixels": 2411
+   },
+   "mutant": {
+    "box": [
+     128,
+     205,
+     160,
+     213
+    ],
+    "pixels": 168
+   }
+  }
+ },
+ "60": {
+  "name": "aSEQ3_CHASE+29",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     118,
+     132,
+     174,
+     215
+    ],
+    "pixels": 2327
+   }
+  }
+ },
+ "61": {
+  "name": "aSEQ3_CHASE+30",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     141,
+     156,
+     187,
+     217
+    ],
+    "pixels": 1686
+   }
+  }
+ },
+ "62": {
+  "name": "aSEQ3_CHASE+31",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     151,
+     150,
+     196,
+     216
+    ],
+    "pixels": 1707
+   }
+  }
+ },
+ "63": {
+  "name": "aSEQ3_CHASE+32",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     155,
+     146,
+     209,
+     215
+    ],
+    "pixels": 1849
+   },
+   "mutant": {
+    "box": [
+     72,
+     169,
+     133,
+     219
+    ],
+    "pixels": 1913
+   }
+  }
+ },
+ "64": {
+  "name": "aSEQ3_CHASE+33",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     164,
+     127,
+     239,
+     214
+    ],
+    "pixels": 2506
+   },
+   "mutant": {
+    "box": [
+     65,
+     145,
+     141,
+     216
+    ],
+    "pixels": 3869
+   }
+  }
+ },
+ "65": {
+  "name": "aSEQ3_CHASE+34",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     58,
+     102,
+     223,
+     217
+    ],
+    "pixels": 6967
+   },
+   "kid": {
+    "box": [
+     175,
+     124,
+     253,
+     207
+    ],
+    "pixels": 2741
+   }
+  }
+ },
+ "66": {
+  "name": "aSEQ3_CHASE+35",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     56,
+     69,
+     150,
+     203
+    ],
+    "pixels": 8222
+   },
+   "kid": {
+    "box": [
+     205,
+     143,
+     265,
+     218
+    ],
+    "pixels": 2269
+   }
+  }
+ },
+ "67": {
+  "name": "aSEQ3_CHASE+36",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     69,
+     65,
+     173,
+     214
+    ],
+    "pixels": 8145
+   },
+   "kid": {
+    "box": [
+     214,
+     156,
+     273,
+     218
+    ],
+    "pixels": 1851
+   }
+  }
+ },
+ "68": {
+  "name": "aSEQ3_CHASE+37",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     93,
+     72,
+     225,
+     229
+    ],
+    "pixels": 9901
+   },
+   "kid": {
+    "box": [
+     236,
+     153,
+     292,
+     216
+    ],
+    "pixels": 1670
+   }
+  }
+ },
+ "69": {
+  "name": "aSEQ3_CHASE+38",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     127,
+     123,
+     320,
+     226
+    ],
+    "pixels": 11393
+   }
+  }
+ },
+ "70": {
+  "name": "aSEQ3_CHASE+39",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     143,
+     117,
+     320,
+     226
+    ],
+    "pixels": 9549
+   }
+  }
+ },
+ "71": {
+  "name": "aSEQ3_CHASE+40",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     148,
+     105,
+     320,
+     224
+    ],
+    "pixels": 9026
+   }
+  }
+ },
+ "72": {
+  "name": "aSEQ3_CHASE+41",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     184,
+     79,
+     320,
+     225
+    ],
+    "pixels": 9407
+   }
+  }
+ },
+ "73": {
+  "name": "aSEQ3_CHASE+42",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     201,
+     83,
+     320,
+     223
+    ],
+    "pixels": 8124
+   }
+  }
+ },
+ "74": {
+  "name": "aSEQ3_CHASE+43",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     284,
+     129,
+     320,
+     218
+    ],
+    "pixels": 1748
+   }
+  }
+ },
+ "75": {
+  "name": "aSEQ3_CHASE+44",
+  "group": "aSEQ3_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     313,
+     154,
+     320,
+     201
+    ],
+    "pixels": 74
+   }
+  }
+ },
+ "78": {
+  "name": "aSEQ4_CHASE",
+  "group": "aSEQ4_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     0,
+     155,
+     13,
+     189
+    ],
+    "pixels": 272
+   },
+   "mutant": {
+    "box": [
+     0,
+     255,
+     1,
+     256
+    ],
+    "pixels": 1
+   }
+  }
+ },
+ "79": {
+  "name": "aSEQ4_CHASE+1",
+  "group": "aSEQ4_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     0,
+     146,
+     28,
+     180
+    ],
+    "pixels": 558
+   },
+   "mutant": {
+    "box": [
+     7,
+     185,
+     21,
+     191
+    ],
+    "pixels": 33
+   }
+  }
+ },
+ "80": {
+  "name": "aSEQ4_CHASE+2",
+  "group": "aSEQ4_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     2,
+     152,
+     39,
+     186
+    ],
+    "pixels": 706
+   },
+   "mutant": {
+    "box": [
+     26,
+     193,
+     40,
+     197
+    ],
+    "pixels": 25
+   }
+  }
+ },
+ "81": {
+  "name": "aSEQ4_CHASE+3",
+  "group": "aSEQ4_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     23,
+     167,
+     44,
+     197
+    ],
+    "pixels": 400
+   }
+  }
+ },
+ "82": {
+  "name": "aSEQ4_CHASE+4",
+  "group": "aSEQ4_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     30,
+     168,
+     51,
+     196
+    ],
+    "pixels": 363
+   }
+  }
+ },
+ "83": {
+  "name": "aSEQ4_CHASE+5",
+  "group": "aSEQ4_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     31,
+     162,
+     69,
+     200
+    ],
+    "pixels": 632
+   }
+  }
+ },
+ "84": {
+  "name": "aSEQ4_CHASE+6",
+  "group": "aSEQ4_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     46,
+     160,
+     89,
+     204
+    ],
+    "pixels": 675
+   },
+   "mutant": {
+    "box": [
+     47,
+     197,
+     58,
+     201
+    ],
+    "pixels": 17
+   }
+  }
+ },
+ "85": {
+  "name": "aSEQ4_CHASE+7",
+  "group": "aSEQ4_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     59,
+     166,
+     98,
+     207
+    ],
+    "pixels": 603
+   }
+  }
+ },
+ "86": {
+  "name": "aSEQ4_CHASE+8",
+  "group": "aSEQ4_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     74,
+     178,
+     101,
+     205
+    ],
+    "pixels": 450
+   }
+  }
+ },
+ "87": {
+  "name": "aSEQ4_CHASE+9",
+  "group": "aSEQ4_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     88,
+     178,
+     110,
+     210
+    ],
+    "pixels": 419
+   }
+  }
+ },
+ "88": {
+  "name": "aSEQ4_CHASE+10",
+  "group": "aSEQ4_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     89,
+     166,
+     128,
+     205
+    ],
+    "pixels": 601
+   },
+   "mutant": {
+    "box": [
+     120,
+     205,
+     133,
+     209
+    ],
+    "pixels": 26
+   }
+  }
+ },
+ "89": {
+  "name": "aSEQ4_CHASE+11",
+  "group": "aSEQ4_CHASE",
+  "characters": {
+   "kid": {
+    "box": [
+     101,
+     157,
+     141,
+     204
+    ],
+    "pixels": 657
+   },
+   "mutant": {
+    "box": [
+     134,
+     198,
+     150,
+     205
+    ],
+    "pixels": 38
+   }
+  }
+ },
+ "90": {
+  "name": "aSEQ4_CHASE+12",
+  "group": "aSEQ4_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     0,
+     112,
+     22,
+     195
+    ],
+    "pixels": 456
+   },
+   "kid": {
+    "box": [
+     0,
+     166,
+     157,
+     256
+    ],
+    "pixels": 572
+   }
+  }
+ },
+ "91": {
+  "name": "aSEQ4_CHASE+13",
+  "group": "aSEQ4_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     0,
+     126,
+     39,
+     199
+    ],
+    "pixels": 1132
+   },
+   "kid": {
+    "box": [
+     134,
+     169,
+     162,
+     202
+    ],
+    "pixels": 495
+   }
+  }
+ },
+ "92": {
+  "name": "aSEQ4_CHASE+14",
+  "group": "aSEQ4_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     8,
+     143,
+     85,
+     204
+    ],
+    "pixels": 2730
+   },
+   "kid": {
+    "box": [
+     145,
+     165,
+     171,
+     201
+    ],
+    "pixels": 485
+   }
+  }
+ },
+ "93": {
+  "name": "aSEQ4_CHASE+15",
+  "group": "aSEQ4_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     23,
+     139,
+     108,
+     204
+    ],
+    "pixels": 2832
+   },
+   "kid": {
+    "box": [
+     150,
+     156,
+     182,
+     199
+    ],
+    "pixels": 570
+   }
+  }
+ },
+ "94": {
+  "name": "aSEQ4_CHASE+16",
+  "group": "aSEQ4_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     28,
+     125,
+     120,
+     203
+    ],
+    "pixels": 3097
+   },
+   "kid": {
+    "box": [
+     155,
+     146,
+     191,
+     197
+    ],
+    "pixels": 664
+   }
+  }
+ },
+ "95": {
+  "name": "aSEQ4_CHASE+17",
+  "group": "aSEQ4_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     37,
+     117,
+     139,
+     206
+    ],
+    "pixels": 3036
+   },
+   "kid": {
+    "box": [
+     173,
+     150,
+     197,
+     190
+    ],
+    "pixels": 497
+   }
+  }
+ },
+ "96": {
+  "name": "aSEQ4_CHASE+18",
+  "group": "aSEQ4_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     59,
+     128,
+     168,
+     209
+    ],
+    "pixels": 3396
+   },
+   "kid": {
+    "box": [
+     185,
+     154,
+     206,
+     183
+    ],
+    "pixels": 362
+   }
+  }
+ },
+ "97": {
+  "name": "aSEQ4_CHASE+19",
+  "group": "aSEQ4_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     102,
+     140,
+     176,
+     213
+    ],
+    "pixels": 3047
+   },
+   "kid": {
+    "box": [
+     186,
+     149,
+     211,
+     182
+    ],
+    "pixels": 390
+   }
+  }
+ },
+ "98": {
+  "name": "aSEQ4_CHASE+20",
+  "group": "aSEQ4_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     112,
+     136,
+     225,
+     208
+    ],
+    "pixels": 3352
+   }
+  }
+ },
+ "99": {
+  "name": "aSEQ4_CHASE+21",
+  "group": "aSEQ4_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     129,
+     129,
+     235,
+     202
+    ],
+    "pixels": 3389
+   }
+  }
+ },
+ "100": {
+  "name": "aSEQ4_CHASE+22",
+  "group": "aSEQ4_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     140,
+     114,
+     237,
+     202
+    ],
+    "pixels": 3442
+   }
+  }
+ },
+ "101": {
+  "name": "aSEQ4_CHASE+23",
+  "group": "aSEQ4_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     151,
+     113,
+     245,
+     198
+    ],
+    "pixels": 2870
+   }
+  }
+ },
+ "102": {
+  "name": "aSEQ4_CHASE+24",
+  "group": "aSEQ4_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     185,
+     113,
+     268,
+     182
+    ],
+    "pixels": 2655
+   }
+  }
+ },
+ "103": {
+  "name": "aSEQ4_CHASE+25",
+  "group": "aSEQ4_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     199,
+     107,
+     275,
+     178
+    ],
+    "pixels": 2587
+   }
+  }
+ },
+ "104": {
+  "name": "aSEQ4_CHASE+26",
+  "group": "aSEQ4_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     200,
+     98,
+     280,
+     177
+    ],
+    "pixels": 2837
+   }
+  }
+ },
+ "105": {
+  "name": "aSEQ4_CHASE+27",
+  "group": "aSEQ4_CHASE",
+  "characters": {
+   "mutant": {
+    "box": [
+     200,
+     93,
+     268,
+     177
+    ],
+    "pixels": 2587
+   }
+  }
+ },
+ "108": {
+  "name": "aSEQ5_MKID",
+  "group": "aSEQ5_MKID",
+  "characters": {
+   "mutant": {
+    "box": [
+     0,
+     9,
+     232,
+     256
+    ],
+    "pixels": 34689
+   },
+   "kid": {
+    "box": [
+     211,
+     110,
+     298,
+     212
+    ],
+    "pixels": 4103
+   }
+  }
+ },
+ "109": {
+  "name": "aSEQ5_MKID+1",
+  "group": "aSEQ5_MKID",
+  "characters": {
+   "mutant": {
+    "box": [
+     0,
+     9,
+     232,
+     256
+    ],
+    "pixels": 34689
+   },
+   "kid": {
+    "box": [
+     211,
+     110,
+     298,
+     212
+    ],
+    "pixels": 4103
+   }
+  }
+ },
+ "110": {
+  "name": "aSEQ5_MKID+2",
+  "group": "aSEQ5_MKID",
+  "characters": {
+   "mutant": {
+    "box": [
+     0,
+     9,
+     232,
+     256
+    ],
+    "pixels": 34689
+   },
+   "kid": {
+    "box": [
+     211,
+     108,
+     298,
+     212
+    ],
+    "pixels": 4204
+   }
+  }
+ },
+ "111": {
+  "name": "aSEQ5_MKID+3",
+  "group": "aSEQ5_MKID",
+  "characters": {
+   "mutant": {
+    "box": [
+     0,
+     9,
+     232,
+     256
+    ],
+    "pixels": 34689
+   },
+   "kid": {
+    "box": [
+     211,
+     107,
+     298,
+     212
+    ],
+    "pixels": 4263
+   }
+  }
+ },
+ "112": {
+  "name": "aSEQ5_MKID+4",
+  "group": "aSEQ5_MKID",
+  "characters": {
+   "mutant": {
+    "box": [
+     0,
+     9,
+     232,
+     256
+    ],
+    "pixels": 34689
+   },
+   "kid": {
+    "box": [
+     211,
+     107,
+     298,
+     212
+    ],
+    "pixels": 4263
+   }
+  }
+ },
+ "113": {
+  "name": "aSEQ5_MKID+5",
+  "group": "aSEQ5_MKID",
+  "characters": {
+   "mutant": {
+    "box": [
+     0,
+     9,
+     232,
+     256
+    ],
+    "pixels": 34689
+   },
+   "kid": {
+    "box": [
+     211,
+     108,
+     298,
+     212
+    ],
+    "pixels": 4204
+   }
+  }
+ },
+ "116": {
+  "name": "aSEQ6_LEGS",
+  "group": "aSEQ6_LEGS",
+  "characters": {
+   "mutant": {
+    "box": [
+     52,
+     125,
+     192,
+     233
+    ],
+    "pixels": 3376
+   },
+   "ninja": {
+    "box": [
+     0,
+     150,
+     111,
+     222
+    ],
+    "pixels": 4622
+   }
+  }
+ },
+ "117": {
+  "name": "aSEQ6_LEGS+1",
+  "group": "aSEQ6_LEGS",
+  "characters": {
+   "ninja": {
+    "box": [
+     0,
+     101,
+     192,
+     233
+    ],
+    "pixels": 8899
+   }
+  }
+ },
+ "118": {
+  "name": "aSEQ6_LEGS+2",
+  "group": "aSEQ6_LEGS",
+  "characters": {
+   "ninja": {
+    "box": [
+     0,
+     0,
+     190,
+     233
+    ],
+    "pixels": 10118
+   },
+   "mutant": {
+    "box": [
+     127,
+     125,
+     192,
+     178
+    ],
+    "pixels": 1750
+   }
+  }
+ },
+ "119": {
+  "name": "aSEQ6_LEGS+3",
+  "group": "aSEQ6_LEGS",
+  "characters": {
+   "ninja": {
+    "box": [
+     0,
+     0,
+     199,
+     233
+    ],
+    "pixels": 12290
+   },
+   "mutant": {
+    "box": [
+     127,
+     125,
+     192,
+     178
+    ],
+    "pixels": 1750
+   }
+  }
+ },
+ "120": {
+  "name": "aSEQ6_LEGS+4",
+  "group": "aSEQ6_LEGS",
+  "characters": {
+   "ninja": {
+    "box": [
+     0,
+     0,
+     204,
+     234
+    ],
+    "pixels": 13513
+   },
+   "mutant": {
+    "box": [
+     127,
+     125,
+     192,
+     178
+    ],
+    "pixels": 1750
+   }
+  }
+ },
+ "121": {
+  "name": "aSEQ6_LEGS+5",
+  "group": "aSEQ6_LEGS",
+  "characters": {
+   "ninja": {
+    "box": [
+     18,
+     0,
+     203,
+     234
+    ],
+    "pixels": 19124
+   },
+   "mutant": {
+    "box": [
+     127,
+     125,
+     192,
+     178
+    ],
+    "pixels": 1750
+   }
+  }
+ },
+ "122": {
+  "name": "aSEQ6_LEGS+6",
+  "group": "aSEQ6_LEGS",
+  "characters": {
+   "ninja": {
+    "box": [
+     36,
+     0,
+     238,
+     233
+    ],
+    "pixels": 23000
+   }
+  }
+ },
+ "123": {
+  "name": "aSEQ6_LEGS+7",
+  "group": "aSEQ6_LEGS",
+  "characters": {
+   "ninja": {
+    "box": [
+     38,
+     0,
+     269,
+     233
+    ],
+    "pixels": 22848
+   }
+  }
+ },
+ "124": {
+  "name": "aSEQ6_LEGS+8",
+  "group": "aSEQ6_LEGS",
+  "characters": {
+   "ninja": {
+    "box": [
+     39,
+     0,
+     320,
+     234
+    ],
+    "pixels": 23001
+   },
+   "mutant": {
+    "box": [
+     127,
+     125,
+     192,
+     178
+    ],
+    "pixels": 1750
+   }
+  }
+ },
+ "125": {
+  "name": "aSEQ6_LEGS+9",
+  "group": "aSEQ6_LEGS",
+  "characters": {
+   "ninja": {
+    "box": [
+     44,
+     0,
+     320,
+     234
+    ],
+    "pixels": 22534
+   },
+   "mutant": {
+    "box": [
+     127,
+     125,
+     192,
+     178
+    ],
+    "pixels": 1750
+   }
+  }
+ },
+ "126": {
+  "name": "aSEQ6_LEGS+10",
+  "group": "aSEQ6_LEGS",
+  "characters": {
+   "ninja": {
+    "box": [
+     43,
+     0,
+     320,
+     234
+    ],
+    "pixels": 21754
+   },
+   "mutant": {
+    "box": [
+     127,
+     125,
+     192,
+     178
+    ],
+    "pixels": 1750
+   }
+  }
+ },
+ "127": {
+  "name": "aSEQ6_LEGS+11",
+  "group": "aSEQ6_LEGS",
+  "characters": {
+   "ninja": {
+    "box": [
+     43,
+     0,
+     320,
+     234
+    ],
+    "pixels": 21822
+   },
+   "mutant": {
+    "box": [
+     127,
+     125,
+     192,
+     178
+    ],
+    "pixels": 1750
+   }
+  }
+ },
+ "128": {
+  "name": "aSEQ6_LEGS+12",
+  "group": "aSEQ6_LEGS",
+  "characters": {
+   "ninja": {
+    "box": [
+     43,
+     0,
+     320,
+     234
+    ],
+    "pixels": 21822
+   },
+   "mutant": {
+    "box": [
+     127,
+     125,
+     192,
+     178
+    ],
+    "pixels": 1750
+   }
+  }
+ },
+ "129": {
+  "name": "aSEQ6_LEGS+13",
+  "group": "aSEQ6_LEGS",
+  "characters": {
+   "ninja": {
+    "box": [
+     43,
+     0,
+     320,
+     234
+    ],
+    "pixels": 21822
+   },
+   "kid": {
+    "box": [
+     131,
+     126,
+     192,
+     178
+    ],
+    "pixels": 1480
+   }
+  }
+ },
+ "130": {
+  "name": "aSEQ6_LEGS+14",
+  "group": "aSEQ6_LEGS",
+  "characters": {
+   "ninja": {
+    "box": [
+     43,
+     0,
+     320,
+     234
+    ],
+    "pixels": 21822
+   },
+   "mutant": {
+    "box": [
+     133,
+     127,
+     192,
+     178
+    ],
+    "pixels": 1257
+   }
+  }
+ },
+ "131": {
+  "name": "aSEQ6_LEGS+15",
+  "group": "aSEQ6_LEGS",
+  "characters": {
+   "ninja": {
+    "box": [
+     43,
+     0,
+     320,
+     234
+    ],
+    "pixels": 21822
+   },
+   "mutant": {
+    "box": [
+     133,
+     127,
+     192,
+     178
+    ],
+    "pixels": 1228
+   }
+  }
+ },
+ "133": {
+  "name": "aSEQ7_BODY",
+  "group": "aSEQ7_BODY",
+  "characters": {
+   "ninja": {
+    "box": [
+     76,
+     41,
+     267,
+     237
+    ],
+    "pixels": 19607
+   }
+  }
+ },
+ "134": {
+  "name": "aSEQ7_BODY+1",
+  "group": "aSEQ7_BODY",
+  "characters": {
+   "ninja": {
+    "box": [
+     76,
+     41,
+     268,
+     237
+    ],
+    "pixels": 17517
+   }
+  }
+ },
+ "135": {
+  "name": "aSEQ7_BODY+2",
+  "group": "aSEQ7_BODY",
+  "characters": {
+   "ninja": {
+    "box": [
+     76,
+     41,
+     266,
+     237
+    ],
+    "pixels": 16704
+   }
+  }
+ },
+ "136": {
+  "name": "aSEQ7_BODY+3",
+  "group": "aSEQ7_BODY",
+  "characters": {
+   "ninja": {
+    "box": [
+     76,
+     41,
+     284,
+     237
+    ],
+    "pixels": 17803
+   }
+  }
+ },
+ "137": {
+  "name": "aSEQ7_BODY+4",
+  "group": "aSEQ7_BODY",
+  "characters": {
+   "ninja": {
+    "box": [
+     76,
+     41,
+     287,
+     237
+    ],
+    "pixels": 17571
+   }
+  }
+ },
+ "138": {
+  "name": "aSEQ7_BODY+5",
+  "group": "aSEQ7_BODY",
+  "characters": {
+   "ninja": {
+    "box": [
+     76,
+     41,
+     262,
+     237
+    ],
+    "pixels": 17710
+   }
+  }
+ },
+ "139": {
+  "name": "aSEQ7_HEAD",
+  "group": "aSEQ7_HEAD",
+  "characters": {
+   "ninja": {
+    "box": [
+     28,
+     55,
+     282,
+     256
+    ],
+    "pixels": 28248
+   }
+  }
+ },
+ "140": {
+  "name": "aSEQ7_HEAD+1",
+  "group": "aSEQ7_HEAD",
+  "characters": {
+   "ninja": {
+    "box": [
+     28,
+     55,
+     280,
+     256
+    ],
+    "pixels": 27511
+   }
+  }
+ },
+ "141": {
+  "name": "aSEQ7_HEAD+2",
+  "group": "aSEQ7_HEAD",
+  "characters": {
+   "ninja": {
+    "box": [
+     28,
+     55,
+     309,
+     256
+    ],
+    "pixels": 28448
+   }
+  }
+ },
+ "142": {
+  "name": "aSEQ7_HEAD+3",
+  "group": "aSEQ7_HEAD",
+  "characters": {
+   "ninja": {
+    "box": [
+     28,
+     55,
+     310,
+     256
+    ],
+    "pixels": 28227
+   }
+  }
+ },
+ "143": {
+  "name": "aSEQ7_HEAD+4",
+  "group": "aSEQ7_HEAD",
+  "characters": {
+   "ninja": {
+    "box": [
+     28,
+     55,
+     284,
+     256
+    ],
+    "pixels": 27754
+   }
+  }
+ },
+ "144": {
+  "name": "aSEQ7_HEAD+5",
+  "group": "aSEQ7_HEAD",
+  "characters": {
+   "ninja": {
+    "box": [
+     28,
+     55,
+     269,
+     256
+    ],
+    "pixels": 28588
+   }
+  }
+ },
+ "145": {
+  "name": "aSEQ7_HEAD+6",
+  "group": "aSEQ7_HEAD",
+  "characters": {
+   "ninja": {
+    "box": [
+     28,
+     55,
+     269,
+     256
+    ],
+    "pixels": 29325
+   }
+  }
+ },
+ "146": {
+  "name": "aSEQ7_HEAD+7",
+  "group": "aSEQ7_HEAD",
+  "characters": {
+   "ninja": {
+    "box": [
+     28,
+     55,
+     276,
+     256
+    ],
+    "pixels": 29251
+   }
+  }
+ },
+ "147": {
+  "name": "gSEQ7_NINJA",
+  "group": "gSEQ7_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     26,
+     55,
+     308,
+     790
+    ],
+    "pixels": 72137
+   }
+  }
+ },
+ "148": {
+  "name": "aSEQ8",
+  "group": "aSEQ8",
+  "characters": {
+   "ninja": {
+    "box": [
+     43,
+     65,
+     93,
+     199
+    ],
+    "pixels": 2890
+   },
+   "mutant": {
+    "box": [
+     177,
+     136,
+     229,
+     231
+    ],
+    "pixels": 3265
+   }
+  }
+ },
+ "149": {
+  "name": "aSEQ8+1",
+  "group": "aSEQ8",
+  "characters": {
+   "ninja": {
+    "box": [
+     43,
+     65,
+     98,
+     199
+    ],
+    "pixels": 2887
+   },
+   "mutant": {
+    "box": [
+     177,
+     136,
+     229,
+     231
+    ],
+    "pixels": 3265
+   }
+  }
+ },
+ "150": {
+  "name": "aSEQ8+2",
+  "group": "aSEQ8",
+  "characters": {
+   "ninja": {
+    "box": [
+     43,
+     65,
+     100,
+     199
+    ],
+    "pixels": 2873
+   },
+   "mutant": {
+    "box": [
+     177,
+     136,
+     229,
+     231
+    ],
+    "pixels": 3265
+   }
+  }
+ },
+ "151": {
+  "name": "aSEQ8+3",
+  "group": "aSEQ8",
+  "characters": {
+   "ninja": {
+    "box": [
+     43,
+     65,
+     96,
+     199
+    ],
+    "pixels": 2864
+   },
+   "mutant": {
+    "box": [
+     177,
+     136,
+     229,
+     231
+    ],
+    "pixels": 3265
+   }
+  }
+ },
+ "156": {
+  "name": "aSEQ9_NINJA",
+  "group": "aSEQ9_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     117,
+     59,
+     206,
+     211
+    ],
+    "pixels": 5263
+   }
+  }
+ },
+ "157": {
+  "name": "aSEQ9_NINJA+1",
+  "group": "aSEQ9_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     117,
+     59,
+     206,
+     211
+    ],
+    "pixels": 5184
+   }
+  }
+ },
+ "158": {
+  "name": "aSEQ9_NINJA+2",
+  "group": "aSEQ9_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     117,
+     59,
+     201,
+     211
+    ],
+    "pixels": 5073
+   }
+  }
+ },
+ "159": {
+  "name": "aSEQ9_NINJA+3",
+  "group": "aSEQ9_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     117,
+     59,
+     207,
+     211
+    ],
+    "pixels": 5226
+   }
+  }
+ },
+ "160": {
+  "name": "aSEQ9_NINJA+4",
+  "group": "aSEQ9_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     117,
+     73,
+     204,
+     211
+    ],
+    "pixels": 4719
+   }
+  }
+ },
+ "161": {
+  "name": "aSEQ9_NINJA+5",
+  "group": "aSEQ9_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     117,
+     97,
+     211,
+     211
+    ],
+    "pixels": 4287
+   }
+  }
+ },
+ "162": {
+  "name": "aSEQ9_NINJA+6",
+  "group": "aSEQ9_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     117,
+     102,
+     213,
+     211
+    ],
+    "pixels": 3969
+   }
+  }
+ },
+ "163": {
+  "name": "aSEQ9_NINJA+7",
+  "group": "aSEQ9_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     117,
+     115,
+     214,
+     211
+    ],
+    "pixels": 3816
+   }
+  }
+ },
+ "164": {
+  "name": "aSEQ9_NINJA+8",
+  "group": "aSEQ9_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     117,
+     117,
+     214,
+     211
+    ],
+    "pixels": 3716
+   }
+  }
+ },
+ "165": {
+  "name": "aSEQ9_NINJA+9",
+  "group": "aSEQ9_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     117,
+     106,
+     212,
+     211
+    ],
+    "pixels": 4053
+   }
+  }
+ },
+ "166": {
+  "name": "aSEQ9_NINJA+10",
+  "group": "aSEQ9_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     122,
+     1,
+     205,
+     206
+    ],
+    "pixels": 4990
+   }
+  }
+ },
+ "167": {
+  "name": "aSEQ9_NINJA+11",
+  "group": "aSEQ9_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     127,
+     0,
+     174,
+     206
+    ],
+    "pixels": 526
+   }
+  }
+ },
+ "168": {
+  "name": "aSEQ9_NINJA+12",
+  "group": "aSEQ9_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     135,
+     0,
+     168,
+     205
+    ],
+    "pixels": 124
+   }
+  }
+ },
+ "169": {
+  "name": "aSEQ9_NINJA+13",
+  "group": "aSEQ9_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     140,
+     202,
+     163,
+     204
+    ],
+    "pixels": 41
+   }
+  }
+ },
+ "170": {
+  "name": "aSEQ9_NINJA+14",
+  "group": "aSEQ9_NINJA",
+  "characters": {}
+ },
+ "171": {
+  "name": "aSEQ9_NINJA+15",
+  "group": "aSEQ9_NINJA",
+  "characters": {}
+ },
+ "172": {
+  "name": "aSEQ9_NINJA+16",
+  "group": "aSEQ9_NINJA",
+  "characters": {}
+ },
+ "173": {
+  "name": "aSEQ9_NINJA+17",
+  "group": "aSEQ9_NINJA",
+  "characters": {}
+ },
+ "176": {
+  "name": "aSEQ11_NINJA",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     69,
+     47,
+     199,
+     255
+    ],
+    "pixels": 8304
+   }
+  }
+ },
+ "177": {
+  "name": "aSEQ11_NINJA+1",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     68,
+     47,
+     200,
+     255
+    ],
+    "pixels": 8227
+   }
+  }
+ },
+ "178": {
+  "name": "aSEQ11_NINJA+2",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     67,
+     46,
+     203,
+     254
+    ],
+    "pixels": 8399
+   }
+  }
+ },
+ "179": {
+  "name": "aSEQ11_NINJA+3",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     68,
+     47,
+     200,
+     255
+    ],
+    "pixels": 8292
+   }
+  }
+ },
+ "180": {
+  "name": "aSEQ11_NINJA+4",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     60,
+     46,
+     214,
+     255
+    ],
+    "pixels": 8920
+   }
+  }
+ },
+ "181": {
+  "name": "aSEQ11_NINJA+5",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     31,
+     45,
+     224,
+     250
+    ],
+    "pixels": 9031
+   }
+  }
+ },
+ "182": {
+  "name": "aSEQ11_NINJA+6",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     27,
+     45,
+     233,
+     250
+    ],
+    "pixels": 9230
+   }
+  }
+ },
+ "183": {
+  "name": "aSEQ11_NINJA+7",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     22,
+     41,
+     232,
+     247
+    ],
+    "pixels": 9251
+   }
+  }
+ },
+ "184": {
+  "name": "aSEQ11_NINJA+8",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     21,
+     42,
+     230,
+     245
+    ],
+    "pixels": 9185
+   }
+  }
+ },
+ "185": {
+  "name": "aSEQ11_NINJA+9",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     22,
+     41,
+     229,
+     244
+    ],
+    "pixels": 9181
+   }
+  }
+ },
+ "186": {
+  "name": "aSEQ11_NINJA+10",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     24,
+     40,
+     227,
+     245
+    ],
+    "pixels": 9231
+   }
+  }
+ },
+ "187": {
+  "name": "aSEQ11_NINJA+11",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     25,
+     38,
+     228,
+     247
+    ],
+    "pixels": 9216
+   }
+  }
+ },
+ "188": {
+  "name": "aSEQ11_NINJA+12",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     25,
+     38,
+     229,
+     244
+    ],
+    "pixels": 9333
+   }
+  }
+ },
+ "189": {
+  "name": "aSEQ11_NINJA+13",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     26,
+     36,
+     229,
+     241
+    ],
+    "pixels": 9535
+   }
+  }
+ },
+ "190": {
+  "name": "aSEQ11_NINJA+14",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     28,
+     36,
+     228,
+     240
+    ],
+    "pixels": 9130
+   }
+  }
+ },
+ "191": {
+  "name": "aSEQ11_NINJA+15",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     31,
+     36,
+     227,
+     238
+    ],
+    "pixels": 9122
+   }
+  }
+ },
+ "192": {
+  "name": "aSEQ11_NINJA+16",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     33,
+     36,
+     225,
+     237
+    ],
+    "pixels": 9087
+   }
+  }
+ },
+ "193": {
+  "name": "aSEQ11_NINJA+17",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     34,
+     35,
+     225,
+     236
+    ],
+    "pixels": 8878
+   }
+  }
+ },
+ "194": {
+  "name": "aSEQ11_NINJA+18",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     35,
+     34,
+     225,
+     235
+    ],
+    "pixels": 8831
+   }
+  }
+ },
+ "195": {
+  "name": "aSEQ11_NINJA+19",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     36,
+     34,
+     228,
+     234
+    ],
+    "pixels": 8681
+   }
+  }
+ },
+ "196": {
+  "name": "aSEQ11_NINJA+20",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     37,
+     34,
+     229,
+     233
+    ],
+    "pixels": 8777
+   }
+  }
+ },
+ "197": {
+  "name": "aSEQ11_NINJA+21",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     39,
+     34,
+     230,
+     232
+    ],
+    "pixels": 8489
+   }
+  }
+ },
+ "198": {
+  "name": "aSEQ11_NINJA+22",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     42,
+     33,
+     229,
+     231
+    ],
+    "pixels": 8338
+   }
+  }
+ },
+ "199": {
+  "name": "aSEQ11_NINJA+23",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     43,
+     30,
+     230,
+     230
+    ],
+    "pixels": 8448
+   }
+  }
+ },
+ "200": {
+  "name": "aSEQ11_NINJA+24",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     37,
+     23,
+     220,
+     215
+    ],
+    "pixels": 9813
+   }
+  }
+ },
+ "201": {
+  "name": "aSEQ11_NINJA+25",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     55,
+     20,
+     202,
+     228
+    ],
+    "pixels": 8562
+   }
+  }
+ },
+ "202": {
+  "name": "aSEQ11_NINJA+26",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     74,
+     31,
+     192,
+     222
+    ],
+    "pixels": 7037
+   }
+  }
+ },
+ "203": {
+  "name": "aSEQ11_NINJA+27",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     40,
+     26,
+     206,
+     209
+    ],
+    "pixels": 9355
+   }
+  }
+ },
+ "204": {
+  "name": "aSEQ11_NINJA+28",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     16,
+     34,
+     241,
+     214
+    ],
+    "pixels": 10178
+   }
+  }
+ },
+ "205": {
+  "name": "aSEQ11_NINJA+29",
+  "group": "aSEQ11_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     20,
+     30,
+     234,
+     240
+    ],
+    "pixels": 9166
+   }
+  }
+ },
+ "207": {
+  "name": "aSEQ12_NINJA",
+  "group": "aSEQ12_NINJA",
+  "characters": {}
+ },
+ "208": {
+  "name": "aSEQ12_NINJA+1",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     156,
+     201,
+     164,
+     203
+    ],
+    "pixels": 10
+   }
+  }
+ },
+ "209": {
+  "name": "aSEQ12_NINJA+2",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     155,
+     201,
+     167,
+     203
+    ],
+    "pixels": 20
+   }
+  }
+ },
+ "210": {
+  "name": "aSEQ12_NINJA+3",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     152,
+     200,
+     171,
+     203
+    ],
+    "pixels": 40
+   }
+  }
+ },
+ "211": {
+  "name": "aSEQ12_NINJA+4",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     144,
+     200,
+     178,
+     203
+    ],
+    "pixels": 82
+   }
+  }
+ },
+ "212": {
+  "name": "aSEQ12_NINJA+5",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     134,
+     199,
+     186,
+     205
+    ],
+    "pixels": 196
+   }
+  }
+ },
+ "213": {
+  "name": "aSEQ12_NINJA+6",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     131,
+     198,
+     189,
+     207
+    ],
+    "pixels": 363
+   }
+  }
+ },
+ "214": {
+  "name": "aSEQ12_NINJA+7",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     129,
+     0,
+     193,
+     207
+    ],
+    "pixels": 1638
+   }
+  }
+ },
+ "215": {
+  "name": "aSEQ12_NINJA+8",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     115,
+     0,
+     194,
+     207
+    ],
+    "pixels": 4894
+   }
+  }
+ },
+ "216": {
+  "name": "aSEQ12_NINJA+9",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     124,
+     86,
+     197,
+     207
+    ],
+    "pixels": 3896
+   }
+  }
+ },
+ "217": {
+  "name": "aSEQ12_NINJA+10",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     106,
+     182,
+     206,
+     208
+    ],
+    "pixels": 1395
+   }
+  }
+ },
+ "218": {
+  "name": "aSEQ12_NINJA+11",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     101,
+     176,
+     213,
+     208
+    ],
+    "pixels": 1679
+   }
+  }
+ },
+ "219": {
+  "name": "aSEQ12_NINJA+12",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     98,
+     173,
+     219,
+     208
+    ],
+    "pixels": 1665
+   }
+  }
+ },
+ "220": {
+  "name": "aSEQ12_NINJA+13",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     97,
+     173,
+     222,
+     208
+    ],
+    "pixels": 1631
+   }
+  }
+ },
+ "221": {
+  "name": "aSEQ12_NINJA+14",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     96,
+     173,
+     223,
+     208
+    ],
+    "pixels": 1613
+   }
+  }
+ },
+ "222": {
+  "name": "aSEQ12_NINJA+15",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     95,
+     173,
+     224,
+     208
+    ],
+    "pixels": 1595
+   }
+  }
+ },
+ "223": {
+  "name": "aSEQ12_NINJA+16",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     115,
+     173,
+     196,
+     208
+    ],
+    "pixels": 1580
+   }
+  }
+ },
+ "224": {
+  "name": "aSEQ12_NINJA+17",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     115,
+     173,
+     196,
+     208
+    ],
+    "pixels": 1580
+   }
+  }
+ },
+ "225": {
+  "name": "aSEQ12_NINJA+18",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     115,
+     173,
+     196,
+     208
+    ],
+    "pixels": 1580
+   }
+  }
+ },
+ "226": {
+  "name": "aSEQ12_NINJA+19",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     115,
+     173,
+     196,
+     208
+    ],
+    "pixels": 1580
+   }
+  }
+ },
+ "227": {
+  "name": "aSEQ12_NINJA+20",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     115,
+     173,
+     196,
+     208
+    ],
+    "pixels": 1580
+   }
+  }
+ },
+ "228": {
+  "name": "aSEQ12_NINJA+21",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     115,
+     173,
+     196,
+     208
+    ],
+    "pixels": 1580
+   }
+  }
+ },
+ "229": {
+  "name": "aSEQ12_NINJA+22",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     115,
+     173,
+     196,
+     208
+    ],
+    "pixels": 1580
+   }
+  }
+ },
+ "230": {
+  "name": "aSEQ12_NINJA+23",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     115,
+     173,
+     196,
+     208
+    ],
+    "pixels": 1580
+   }
+  }
+ },
+ "231": {
+  "name": "aSEQ12_NINJA+24",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     111,
+     176,
+     199,
+     208
+    ],
+    "pixels": 1557
+   }
+  }
+ },
+ "232": {
+  "name": "aSEQ12_NINJA+25",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     111,
+     182,
+     202,
+     208
+    ],
+    "pixels": 1316
+   }
+  }
+ },
+ "233": {
+  "name": "aSEQ12_NINJA+26",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     108,
+     152,
+     206,
+     207
+    ],
+    "pixels": 2833
+   }
+  }
+ },
+ "234": {
+  "name": "aSEQ12_NINJA+27",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     113,
+     69,
+     215,
+     207
+    ],
+    "pixels": 4767
+   }
+  }
+ },
+ "235": {
+  "name": "aSEQ12_NINJA+28",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     111,
+     41,
+     222,
+     207
+    ],
+    "pixels": 6123
+   }
+  }
+ },
+ "236": {
+  "name": "aSEQ12_NINJA+29",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     111,
+     46,
+     221,
+     207
+    ],
+    "pixels": 6159
+   }
+  }
+ },
+ "237": {
+  "name": "aSEQ12_NINJA+30",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     111,
+     47,
+     218,
+     207
+    ],
+    "pixels": 6065
+   }
+  }
+ },
+ "238": {
+  "name": "aSEQ12_NINJA+31",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     111,
+     47,
+     224,
+     207
+    ],
+    "pixels": 6024
+   }
+  }
+ },
+ "239": {
+  "name": "aSEQ12_NINJA+32",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     111,
+     47,
+     223,
+     207
+    ],
+    "pixels": 5984
+   }
+  }
+ },
+ "240": {
+  "name": "aSEQ12_NINJA+33",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     111,
+     47,
+     223,
+     207
+    ],
+    "pixels": 6014
+   }
+  }
+ },
+ "241": {
+  "name": "aSEQ12_NINJA+34",
+  "group": "aSEQ12_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     111,
+     47,
+     223,
+     207
+    ],
+    "pixels": 5962
+   }
+  }
+ },
+ "243": {
+  "name": "aSEQ13",
+  "group": "aSEQ13",
+  "characters": {
+   "mutant": {
+    "box": [
+     48,
+     14,
+     290,
+     256
+    ],
+    "pixels": 46298
+   }
+  }
+ },
+ "244": {
+  "name": "aSEQ13+1",
+  "group": "aSEQ13",
+  "characters": {
+   "mutant": {
+    "box": [
+     15,
+     19,
+     291,
+     256
+    ],
+    "pixels": 42881
+   }
+  }
+ },
+ "245": {
+  "name": "aSEQ13+2",
+  "group": "aSEQ13",
+  "characters": {
+   "mutant": {
+    "box": [
+     24,
+     16,
+     312,
+     256
+    ],
+    "pixels": 44603
+   }
+  }
+ },
+ "246": {
+  "name": "aSEQ13+3",
+  "group": "aSEQ13",
+  "characters": {
+   "mutant": {
+    "box": [
+     24,
+     18,
+     312,
+     256
+    ],
+    "pixels": 44108
+   }
+  }
+ },
+ "247": {
+  "name": "aSEQ14",
+  "group": "aSEQ14",
+  "characters": {
+   "ninja": {
+    "box": [
+     0,
+     0,
+     320,
+     256
+    ],
+    "pixels": 81920
+   }
+  }
+ },
+ "248": {
+  "name": "aSEQ14+1",
+  "group": "aSEQ14",
+  "characters": {
+   "ninja": {
+    "box": [
+     0,
+     0,
+     320,
+     256
+    ],
+    "pixels": 81920
+   }
+  }
+ },
+ "249": {
+  "name": "aSEQ14+2",
+  "group": "aSEQ14",
+  "characters": {
+   "ninja": {
+    "box": [
+     0,
+     0,
+     320,
+     256
+    ],
+    "pixels": 81920
+   }
+  }
+ },
+ "250": {
+  "name": "aSEQ14+3",
+  "group": "aSEQ14",
+  "characters": {
+   "ninja": {
+    "box": [
+     0,
+     0,
+     320,
+     256
+    ],
+    "pixels": 81920
+   }
+  }
+ },
+ "251": {
+  "name": "aSEQ14+4",
+  "group": "aSEQ14",
+  "characters": {
+   "ninja": {
+    "box": [
+     0,
+     0,
+     320,
+     256
+    ],
+    "pixels": 81920
+   }
+  }
+ },
+ "252": {
+  "name": "aSEQ14+5",
+  "group": "aSEQ14",
+  "characters": {
+   "ninja": {
+    "box": [
+     0,
+     0,
+     320,
+     256
+    ],
+    "pixels": 81920
+   }
+  }
+ },
+ "253": {
+  "name": "aSEQ15",
+  "group": "aSEQ15",
+  "characters": {
+   "mutant": {
+    "box": [
+     0,
+     0,
+     320,
+     256
+    ],
+    "pixels": 81791
+   }
+  }
+ },
+ "254": {
+  "name": "aSEQ15+1",
+  "group": "aSEQ15",
+  "characters": {
+   "mutant": {
+    "box": [
+     0,
+     0,
+     320,
+     256
+    ],
+    "pixels": 81794
+   }
+  }
+ },
+ "255": {
+  "name": "aSEQ16",
+  "group": "aSEQ16",
+  "characters": {
+   "ninja": {
+    "box": [
+     0,
+     0,
+     320,
+     256
+    ],
+    "pixels": 81920
+   }
+  }
+ },
+ "256": {
+  "name": "aSEQ16+1",
+  "group": "aSEQ16",
+  "characters": {
+   "ninja": {
+    "box": [
+     0,
+     0,
+     320,
+     256
+    ],
+    "pixels": 81920
+   }
+  }
+ },
+ "257": {
+  "name": "aSEQ16+2",
+  "group": "aSEQ16",
+  "characters": {
+   "ninja": {
+    "box": [
+     0,
+     0,
+     320,
+     256
+    ],
+    "pixels": 81920
+   }
+  }
+ },
+ "258": {
+  "name": "aSEQ16+3",
+  "group": "aSEQ16",
+  "characters": {
+   "ninja": {
+    "box": [
+     0,
+     0,
+     320,
+     256
+    ],
+    "pixels": 81920
+   }
+  }
+ },
+ "259": {
+  "name": "aSEQ16+4",
+  "group": "aSEQ16",
+  "characters": {
+   "ninja": {
+    "box": [
+     0,
+     0,
+     320,
+     256
+    ],
+    "pixels": 81920
+   }
+  }
+ },
+ "260": {
+  "name": "aSEQ16+5",
+  "group": "aSEQ16",
+  "characters": {
+   "ninja": {
+    "box": [
+     0,
+     0,
+     320,
+     256
+    ],
+    "pixels": 81920
+   }
+  }
+ },
+ "261": {
+  "name": "aSEQ17",
+  "group": "aSEQ17",
+  "characters": {
+   "mutant": {
+    "box": [
+     0,
+     0,
+     320,
+     256
+    ],
+    "pixels": 81920
+   }
+  }
+ },
+ "262": {
+  "name": "aSEQ17+1",
+  "group": "aSEQ17",
+  "characters": {
+   "mutant": {
+    "box": [
+     0,
+     0,
+     320,
+     256
+    ],
+    "pixels": 81916
+   }
+  }
+ },
+ "263": {
+  "name": "gSEQ18_ATTACK",
+  "group": "gSEQ18_ATTACK",
+  "characters": {
+   "ninja": {
+    "box": [
+     25,
+     2,
+     320,
+     320
+    ],
+    "pixels": 47253
+   }
+  }
+ },
+ "264": {
+  "name": "aSEQ19",
+  "group": "aSEQ19",
+  "characters": {
+   "ninja": {
+    "box": [
+     49,
+     13,
+     68,
+     16
+    ],
+    "pixels": 25
+   }
+  }
+ },
+ "265": {
+  "name": "aSEQ19+1",
+  "group": "aSEQ19",
+  "characters": {
+   "ninja": {
+    "box": [
+     33,
+     13,
+     96,
+     78
+    ],
+    "pixels": 948
+   }
+  }
+ },
+ "266": {
+  "name": "aSEQ19+2",
+  "group": "aSEQ19",
+  "characters": {
+   "ninja": {
+    "box": [
+     33,
+     16,
+     266,
+     136
+    ],
+    "pixels": 3143
+   }
+  }
+ },
+ "267": {
+  "name": "aSEQ19+3",
+  "group": "aSEQ19",
+  "characters": {
+   "ninja": {
+    "box": [
+     123,
+     90,
+     315,
+     147
+    ],
+    "pixels": 3265
+   }
+  }
+ },
+ "268": {
+  "name": "aSEQ19+4",
+  "group": "aSEQ19",
+  "characters": {
+   "ninja": {
+    "box": [
+     241,
+     127,
+     315,
+     147
+    ],
+    "pixels": 706
+   }
+  }
+ },
+ "269": {
+  "name": "aSEQ19+5",
+  "group": "aSEQ19",
+  "characters": {
+   "ninja": {
+    "box": [
+     204,
+     61,
+     254,
+     70
+    ],
+    "pixels": 70
+   }
+  }
+ },
+ "270": {
+  "name": "aSEQ19+6",
+  "group": "aSEQ19",
+  "characters": {
+   "ninja": {
+    "box": [
+     204,
+     57,
+     320,
+     71
+    ],
+    "pixels": 535
+   }
+  }
+ },
+ "271": {
+  "name": "aSEQ19+7",
+  "group": "aSEQ19",
+  "characters": {
+   "ninja": {
+    "box": [
+     233,
+     57,
+     320,
+     163
+    ],
+    "pixels": 2277
+   }
+  }
+ },
+ "272": {
+  "name": "aSEQ19+8",
+  "group": "aSEQ19",
+  "characters": {
+   "ninja": {
+    "box": [
+     0,
+     133,
+     320,
+     242
+    ],
+    "pixels": 10174
+   }
+  }
+ },
+ "273": {
+  "name": "aSEQ19+9",
+  "group": "aSEQ19",
+  "characters": {
+   "ninja": {
+    "box": [
+     0,
+     199,
+     216,
+     256
+    ],
+    "pixels": 8315
+   }
+  }
+ },
+ "274": {
+  "name": "aSEQ19+10",
+  "group": "aSEQ19",
+  "characters": {
+   "ninja": {
+    "box": [
+     83,
+     120,
+     170,
+     128
+    ],
+    "pixels": 372
+   }
+  }
+ },
+ "275": {
+  "name": "aSEQ19+11",
+  "group": "aSEQ19",
+  "characters": {
+   "ninja": {
+    "box": [
+     0,
+     120,
+     170,
+     159
+    ],
+    "pixels": 2170
+   }
+  }
+ },
+ "276": {
+  "name": "aSEQ19+12",
+  "group": "aSEQ19",
+  "characters": {
+   "ninja": {
+    "box": [
+     0,
+     121,
+     228,
+     256
+    ],
+    "pixels": 5690
+   }
+  }
+ },
+ "277": {
+  "name": "aSEQ19+13",
+  "group": "aSEQ19",
+  "characters": {
+   "ninja": {
+    "box": [
+     0,
+     49,
+     320,
+     256
+    ],
+    "pixels": 25401
+   }
+  }
+ },
+ "278": {
+  "name": "aSEQ19+14",
+  "group": "aSEQ19",
+  "characters": {
+   "ninja": {
+    "box": [
+     174,
+     49,
+     320,
+     207
+    ],
+    "pixels": 9779
+   }
+  }
+ },
+ "279": {
+  "name": "aSEQ19+15",
+  "group": "aSEQ19",
+  "characters": {
+   "ninja": {
+    "box": [
+     283,
+     49,
+     320,
+     116
+    ],
+    "pixels": 1063
+   }
+  }
+ },
+ "280": {
+  "name": "aSEQ19+16",
+  "group": "aSEQ19",
+  "characters": {}
+ },
+ "281": {
+  "name": "gSEQ20_STAND",
+  "group": "gSEQ20_STAND",
+  "characters": {
+   "mutant": {
+    "box": [
+     100,
+     85,
+     214,
+     212
+    ],
+    "pixels": 5789
+   },
+   "ninja": {
+    "box": [
+     47,
+     30,
+     218,
+     209
+    ],
+    "pixels": 4970
+   }
+  }
+ },
+ "282": {
+  "name": "gSEQ21_HEAD",
+  "group": "gSEQ21_HEAD",
+  "characters": {
+   "mutant": {
+    "box": [
+     57,
+     11,
+     274,
+     214
+    ],
+    "pixels": 29772
+   }
+  }
+ },
+ "283": {
+  "name": "aSEQ21_LAUGH",
+  "group": "aSEQ21_LAUGH",
+  "characters": {
+   "mutant": {
+    "box": [
+     0,
+     52,
+     314,
+     256
+    ],
+    "pixels": 48272
+   }
+  }
+ },
+ "284": {
+  "name": "aSEQ21_LAUGH+1",
+  "group": "aSEQ21_LAUGH",
+  "characters": {
+   "mutant": {
+    "box": [
+     0,
+     51,
+     308,
+     256
+    ],
+    "pixels": 46985
+   }
+  }
+ },
+ "285": {
+  "name": "aSEQ21_CUT",
+  "group": "aSEQ21_CUT",
+  "characters": {
+   "mutant": {
+    "box": [
+     0,
+     52,
+     320,
+     256
+    ],
+    "pixels": 50345
+   }
+  }
+ },
+ "286": {
+  "name": "aSEQ21_CUT+1",
+  "group": "aSEQ21_CUT",
+  "characters": {
+   "mutant": {
+    "box": [
+     0,
+     52,
+     320,
+     256
+    ],
+    "pixels": 48633
+   }
+  }
+ },
+ "287": {
+  "name": "aSEQ21_CUT+2",
+  "group": "aSEQ21_CUT",
+  "characters": {
+   "mutant": {
+    "box": [
+     0,
+     41,
+     320,
+     256
+    ],
+    "pixels": 50320
+   }
+  }
+ },
+ "288": {
+  "name": "aSEQ21_CUT+3",
+  "group": "aSEQ21_CUT",
+  "characters": {
+   "mutant": {
+    "box": [
+     0,
+     41,
+     320,
+     256
+    ],
+    "pixels": 50318
+   }
+  }
+ },
+ "289": {
+  "name": "aSEQ21_CUT+4",
+  "group": "aSEQ21_CUT",
+  "characters": {
+   "mutant": {
+    "box": [
+     0,
+     41,
+     320,
+     256
+    ],
+    "pixels": 50318
+   }
+  }
+ },
+ "290": {
+  "name": "aSEQ21_CUT+5",
+  "group": "aSEQ21_CUT",
+  "characters": {
+   "mutant": {
+    "box": [
+     0,
+     41,
+     320,
+     256
+    ],
+    "pixels": 50317
+   }
+  }
+ },
+ "291": {
+  "name": "aSEQ21_CUT+6",
+  "group": "aSEQ21_CUT",
+  "characters": {
+   "mutant": {
+    "box": [
+     0,
+     41,
+     320,
+     256
+    ],
+    "pixels": 50317
+   }
+  }
+ },
+ "292": {
+  "name": "aSEQ21_CUT+7",
+  "group": "aSEQ21_CUT",
+  "characters": {
+   "mutant": {
+    "box": [
+     0,
+     41,
+     320,
+     256
+    ],
+    "pixels": 50316
+   }
+  }
+ },
+ "293": {
+  "name": "aSEQ21_CUT+8",
+  "group": "aSEQ21_CUT",
+  "characters": {
+   "mutant": {
+    "box": [
+     0,
+     41,
+     320,
+     256
+    ],
+    "pixels": 50314
+   }
+  }
+ },
+ "294": {
+  "name": "aSEQ21_CUT+9",
+  "group": "aSEQ21_CUT",
+  "characters": {
+   "mutant": {
+    "box": [
+     0,
+     20,
+     320,
+     256
+    ],
+    "pixels": 57775
+   }
+  }
+ },
+ "295": {
+  "name": "aSEQ21_CUT+10",
+  "group": "aSEQ21_CUT",
+  "characters": {
+   "mutant": {
+    "box": [
+     0,
+     4,
+     320,
+     256
+    ],
+    "pixels": 57953
+   }
+  }
+ },
+ "296": {
+  "name": "aSEQ21_GUSH",
+  "group": "aSEQ21_GUSH",
+  "characters": {
+   "mutant": {
+    "box": [
+     84,
+     58,
+     320,
+     256
+    ],
+    "pixels": 35737
+   }
+  }
+ },
+ "297": {
+  "name": "aSEQ21_GUSH+1",
+  "group": "aSEQ21_GUSH",
+  "characters": {
+   "mutant": {
+    "box": [
+     84,
+     58,
+     320,
+     256
+    ],
+    "pixels": 35737
+   }
+  }
+ },
+ "298": {
+  "name": "aSEQ21_GUSH+2",
+  "group": "aSEQ21_GUSH",
+  "characters": {
+   "mutant": {
+    "box": [
+     84,
+     58,
+     320,
+     256
+    ],
+    "pixels": 35737
+   }
+  }
+ },
+ "299": {
+  "name": "aSEQ21_GUSH+3",
+  "group": "aSEQ21_GUSH",
+  "characters": {
+   "mutant": {
+    "box": [
+     84,
+     58,
+     320,
+     256
+    ],
+    "pixels": 35737
+   }
+  }
+ },
+ "303": {
+  "name": "aSEQ22_NINJA",
+  "group": "aSEQ22_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     133,
+     72,
+     186,
+     210
+    ],
+    "pixels": 3229
+   }
+  }
+ },
+ "304": {
+  "name": "aSEQ22_NINJA+1",
+  "group": "aSEQ22_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     135,
+     70,
+     184,
+     210
+    ],
+    "pixels": 3410
+   }
+  }
+ },
+ "305": {
+  "name": "aSEQ22_NINJA+2",
+  "group": "aSEQ22_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     136,
+     69,
+     193,
+     210
+    ],
+    "pixels": 3548
+   }
+  }
+ },
+ "306": {
+  "name": "aSEQ22_NINJA+3",
+  "group": "aSEQ22_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     136,
+     66,
+     196,
+     210
+    ],
+    "pixels": 3675
+   }
+  }
+ },
+ "307": {
+  "name": "aSEQ22_NINJA+4",
+  "group": "aSEQ22_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     140,
+     77,
+     195,
+     210
+    ],
+    "pixels": 3301
+   }
+  }
+ },
+ "308": {
+  "name": "aSEQ22_NINJA+5",
+  "group": "aSEQ22_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     142,
+     82,
+     195,
+     211
+    ],
+    "pixels": 2910
+   }
+  }
+ },
+ "309": {
+  "name": "aSEQ22_NINJA+6",
+  "group": "aSEQ22_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     141,
+     84,
+     191,
+     204
+    ],
+    "pixels": 2564
+   }
+  }
+ },
+ "310": {
+  "name": "aSEQ22_NINJA+7",
+  "group": "aSEQ22_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     139,
+     83,
+     187,
+     199
+    ],
+    "pixels": 2400
+   }
+  }
+ },
+ "311": {
+  "name": "aSEQ22_NINJA+8",
+  "group": "aSEQ22_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     141,
+     87,
+     185,
+     198
+    ],
+    "pixels": 2273
+   }
+  }
+ },
+ "312": {
+  "name": "aSEQ22_NINJA+9",
+  "group": "aSEQ22_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     141,
+     94,
+     184,
+     199
+    ],
+    "pixels": 1903
+   }
+  }
+ },
+ "313": {
+  "name": "aSEQ22_NINJA+10",
+  "group": "aSEQ22_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     143,
+     95,
+     184,
+     199
+    ],
+    "pixels": 1824
+   }
+  }
+ },
+ "314": {
+  "name": "aSEQ22_NINJA+11",
+  "group": "aSEQ22_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     145,
+     93,
+     186,
+     192
+    ],
+    "pixels": 1683
+   }
+  }
+ },
+ "315": {
+  "name": "aSEQ22_NINJA+12",
+  "group": "aSEQ22_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     148,
+     95,
+     187,
+     191
+    ],
+    "pixels": 1618
+   }
+  }
+ },
+ "316": {
+  "name": "aSEQ22_NINJA+13",
+  "group": "aSEQ22_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     149,
+     99,
+     186,
+     192
+    ],
+    "pixels": 1466
+   }
+  }
+ },
+ "317": {
+  "name": "aSEQ22_NINJA+14",
+  "group": "aSEQ22_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     148,
+     103,
+     184,
+     192
+    ],
+    "pixels": 1291
+   }
+  }
+ },
+ "318": {
+  "name": "aSEQ22_NINJA+15",
+  "group": "aSEQ22_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     148,
+     103,
+     182,
+     185
+    ],
+    "pixels": 1169
+   }
+  }
+ },
+ "319": {
+  "name": "aSEQ22_NINJA+16",
+  "group": "aSEQ22_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     148,
+     101,
+     182,
+     183
+    ],
+    "pixels": 1122
+   }
+  }
+ },
+ "320": {
+  "name": "aSEQ22_NINJA+17",
+  "group": "aSEQ22_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     150,
+     107,
+     180,
+     183
+    ],
+    "pixels": 966
+   }
+  }
+ },
+ "321": {
+  "name": "aSEQ22_NINJA+18",
+  "group": "aSEQ22_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     150,
+     112,
+     180,
+     181
+    ],
+    "pixels": 895
+   }
+  }
+ },
+ "322": {
+  "name": "aSEQ22_NINJA+19",
+  "group": "aSEQ22_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     153,
+     114,
+     182,
+     178
+    ],
+    "pixels": 809
+   }
+  }
+ },
+ "323": {
+  "name": "aSEQ22_NINJA+20",
+  "group": "aSEQ22_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     155,
+     112,
+     182,
+     178
+    ],
+    "pixels": 648
+   }
+  }
+ },
+ "324": {
+  "name": "aSEQ22_NINJA+21",
+  "group": "aSEQ22_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     156,
+     117,
+     181,
+     177
+    ],
+    "pixels": 527
+   }
+  }
+ },
+ "325": {
+  "name": "aSEQ22_NINJA+22",
+  "group": "aSEQ22_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     156,
+     119,
+     180,
+     177
+    ],
+    "pixels": 397
+   }
+  }
+ },
+ "326": {
+  "name": "aSEQ22_NINJA+23",
+  "group": "aSEQ22_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     155,
+     125,
+     178,
+     174
+    ],
+    "pixels": 166
+   }
+  }
+ },
+ "327": {
+  "name": "aSEQ22_NINJA+24",
+  "group": "aSEQ22_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     155,
+     124,
+     178,
+     173
+    ],
+    "pixels": 120
+   }
+  }
+ },
+ "328": {
+  "name": "aSEQ22_NINJA+25",
+  "group": "aSEQ22_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     158,
+     133,
+     175,
+     173
+    ],
+    "pixels": 55
+   }
+  }
+ },
+ "329": {
+  "name": "aSEQ22_NINJA+26",
+  "group": "aSEQ22_NINJA",
+  "characters": {
+   "ninja": {
+    "box": [
+     160,
+     146,
+     173,
+     173
+    ],
+    "pixels": 20
+   }
+  }
+ },
+ "330": {
+  "name": "aSEQ22_NINJA+27",
+  "group": "aSEQ22_NINJA",
+  "characters": {}
+ },
+ "331": {
+  "name": "aSEQ22_NINJA+28",
+  "group": "aSEQ22_NINJA",
+  "characters": {}
+ },
+ "332": {
+  "name": "aSEQ22_NINJA+29",
+  "group": "aSEQ22_NINJA",
+  "characters": {}
+ },
+ "333": {
+  "name": "aSEQ22_NINJA+30",
+  "group": "aSEQ22_NINJA",
+  "characters": {}
+ },
+ "334": {
+  "name": "aSEQ22_NINJA+31",
+  "group": "aSEQ22_NINJA",
+  "characters": {}
+ },
+ "335": {
+  "name": "aANGRY",
+  "group": "aANGRY",
+  "characters": {
+   "mutant": {
+    "box": [
+     64,
+     13,
+     320,
+     256
+    ],
+    "pixels": 49580
+   }
+  }
+ },
+ "336": {
+  "name": "aANGRY+1",
+  "group": "aANGRY",
+  "characters": {
+   "mutant": {
+    "box": [
+     71,
+     20,
+     320,
+     256
+    ],
+    "pixels": 48674
+   }
+  }
+ },
+ "337": {
+  "name": "aANGRY+2",
+  "group": "aANGRY",
+  "characters": {
+   "mutant": {
+    "box": [
+     71,
+     18,
+     320,
+     256
+    ],
+    "pixels": 48834
+   }
+  }
+ },
+ "338": {
+  "name": "aANGRY+3",
+  "group": "aANGRY",
+  "characters": {
+   "mutant": {
+    "box": [
+     73,
+     18,
+     320,
+     256
+    ],
+    "pixels": 48681
+   }
+  }
+ },
+ "339": {
+  "name": "aANGRY+4",
+  "group": "aANGRY",
+  "characters": {
+   "mutant": {
+    "box": [
+     67,
+     22,
+     320,
+     256
+    ],
+    "pixels": 48124
+   }
+  }
+ },
+ "340": {
+  "name": "aANGRY+5",
+  "group": "aANGRY",
+  "characters": {
+   "mutant": {
+    "box": [
+     65,
+     22,
+     320,
+     256
+    ],
+    "pixels": 48385
+   }
+  }
+ },
+ "341": {
+  "name": "aANGRY+6",
+  "group": "aANGRY",
+  "characters": {
+   "mutant": {
+    "box": [
+     63,
+     22,
+     320,
+     256
+    ],
+    "pixels": 48737
+   }
+  }
+ },
+ "342": {
+  "name": "aANGRY+7",
+  "group": "aANGRY",
+  "characters": {
+   "mutant": {
+    "box": [
+     59,
+     22,
+     320,
+     256
+    ],
+    "pixels": 49405
+   }
+  }
+ },
+ "343": {
+  "name": "aANGRY+8",
+  "group": "aANGRY",
+  "characters": {
+   "mutant": {
+    "box": [
+     55,
+     23,
+     320,
+     256
+    ],
+    "pixels": 49969
+   }
+  }
+ }
+}

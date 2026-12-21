@@ -144,11 +144,11 @@ const caught: Shot = {
     // (aSEQ5: the bare shoulder is a great olive ball left of the middle, a strip of the vest at the left edge,
     // the helmet just in at the top left, the grey glove at the bottom; he is stood 0.3 m up to bring the
     // shoulder that high in the picture - his feet are out of it)
-    const w = [0.75, 1.68, -0.1, 0.3];
+    const w = [0.75, 1.9, -0.1, 0.3];
     const m = cam.add(d.scale(w[0])).add(screenLeft.scale(w[1]));
     // (round 5, beside aSEQ5 at 60 and 62.5 s: the kid a quarter bigger and 0.3 m up the picture - his head was 55
     // pixels wide for 70 and his shoes 60 rows low; the mutant a fifth bigger, his shoulder a ball over the left third)
-    const cq = [1.2, -0.3, 1.2, 0.3];
+    const cq = [1.0, -0.2, 1.2, 0.3];
     c.mutant.show().place(m.x, w[3] + cq[1], m.z, yaw + w[2], cq[0]).pose('reach', s, c.dt);
     // (aSEQ5: he is 135 rows of the 256 from hair to shoes, right of the middle)
     c.kid.show().place(k.x - 0.05, cq[3], k.z + 0.05, Math.atan2(cam.x - k.x, cam.z - k.z) * 0.8, cq[2]).pose('cornered', s, c.dt);
@@ -205,33 +205,42 @@ const surprise: Shot = {
   scenes: ['surprise'],
   update(c) {
     // (the hood is drawn in two clear blues, lit and shaded: lifted, or it sinks into the navy of the vest)
-    alley(c, { fog: 0.0, keyPower: 2.4, castAdd: [0, 0.05, 0.13], bloom: 0.1 });
-    // aANGRY, nine pictures by the clock (2.45 s): he scowls down, jerks his head up at the sound, glares round
-    // (turned the other way for this picture alone: 1996 draws him facing left, and from that side of him here
-    // the camera would stand inside the wall)
-    c.mutant.show().place(MUT_DOOR.x - 2.6, 0, MUT_DOOR.z, 0.345).pose('surprise', clamp(c.ticks / 57.1 / 2.45), c.dt);
+    alley(c, { fog: 0.0, keyPower: 1.5, castAdd: [0, 0.02, 0.07], bloom: 0.1 });
+    // aANGRY, nine pictures (2.4 s): his head in profile, facing the left of the picture, crown to chin two thirds of
+    // its height. (Round 7, read again for the mutant made anew: it is not the whole man seen from the side. He
+    // faces us and has turned his head right round to his right: under the jaw the throat goes down into the open
+    // vest, the vest's right panel at the bottom left; behind the head the collar's back wall stands level at the
+    // height of his eyes, its left side coming forward at the right with the black of its inside showing.)
+    c.mutant.show().place(MUT_DOOR.x - 2.6, 0, MUT_DOOR.z, 0.345).pose('surprise', clamp(c.ticks / 57.1 / 2.4), c.dt);
     // (on plain black: the lamp all but out, no cone)
     lampCone(c, false);
     c.stage.lamp.intensity = 0;
     c.stage.spot.intensity = 0;
-    // aANGRY: his head in profile from crown to chin fills the height of the picture, the collar behind it. He
-    // looks over his right shoulder; the camera stands in front of him, a quarter round to the front of the
-    // face (the stripe down the face and the near eye show, the ear's disc in the middle of the picture).
-    // The camera stands still: it used to be set by the head itself, square to the face, and so followed every
-    // move of the head and showed none of them. (Measured once from the head in the middle of the clip.)
-    // (Measured once with the clip half way: his head is at (0.34, 1.62, -5.48) and faces -x, the left of the
-    // picture.) Side on, level, a metre and a half off: the head six tenths of the picture's height, left of the
-    // middle, the shoulder and the collar behind it.
-    // (and stood aside along the wall: behind him it is dark, not the lit door)
-    c.stage.shoot(V(0.44 - 2.6, 1.64, -4.38), V(0.42 - 2.6, 1.62, -5.478), 0.45);
+    // the eye in front of him, a little above his eyes, aimed between the head and the collar's left side
+    const n = mutantHead(c);
+    const yaw = c.mutant.root.rotationQuaternion!.toEulerAngles().y;
+    const fwd = V(Math.sin(yaw), 0, Math.cos(yaw));
+    const side = V(fwd.z, 0, -fwd.x);
+    const sq = [1.25, 0.12, 0.1, -0.06, 0.45];
+    const aim = n.add(side.scale(sq[2])).add(V(0, sq[3], 0));
+    c.stage.shoot(aim.add(fwd.scale(sq[0])).add(V(0, sq[1], 0)), aim, sq[4]);
   },
 };
 
+/**
+ * The middle of the mutant's skull. His head bone stands up from the top of his neck (y the crown's way, z the
+ * face's); the neck leans forward, so the skull hangs 10 cm in front of that and 8 above.
+ */
+function mutantHead(c: Ctx): Vector3 {
+  const head = c.mutant.bone('head');
+  if (!head) return V(0.7, 2, -5);
+  head.computeWorldMatrix(true);
+  return Vector3.TransformCoordinates(V(0, 0.078, 0.1), head.getWorldMatrix());
+}
+
 /** A camera in front of the mutant's face, `d` metres off, `side` radians round from straight on. */
 function faceCam(c: Ctx, d: number, side: number, fov: number, up = 0.1, aim = 0): Vector3 {
-  const head = c.mutant.bone('head');
-  head?.computeWorldMatrix(true);
-  const h = head?.getAbsolutePosition().clone() ?? V(0.7, 2, -5);
+  const h = mutantHead(c);
   const yaw = c.mutant.root.rotationQuaternion!.toEulerAngles().y + side;
   // `aim`: look that far below the head (the head high in the picture)
   c.stage.shoot(V(h.x + Math.sin(yaw) * d, h.y + up, h.z + Math.cos(yaw) * d), h.add(V(0, aim, 0)), fov);
@@ -246,13 +255,21 @@ const turn: Shot = {
     // (aSEQ8 again, sweep 3: the end wall with its two vents fills the upper half of the picture, the lit door
     // stands at its foot; the mutant and the kid are small before the door, seen from above, and the ninja stands
     // at the left as tall as half the picture - drawn bigger than the rest, nearer to us)
-    const q = [3.2, 5.5, 3.0, -0.5, 1.8, -6.6, 0.7, -1.9, -3.2, 1.6, 0.7];
-    c.stage.shoot(V(q[0], q[1], q[2]), V(q[3], q[4], q[5]), q[6]);
+    const q = [3.2, 5.5, 3.0, -0.5, 1.8, -6.6, 0.7];
+    c.stage.shoot(V(q[0]!, q[1]!, q[2]!), V(q[3]!, q[4]!, q[5]!), q[6]!);
     const s = runShare(c.m, c.frac);
-    // (roto.py over aSEQ8: he stands near the camera at the left, half the picture tall, arms at his sides)
-    c.ninja.show().place(q[7], 0, q[8], q[10] ?? 0.9, q[9]).pose('stand', s * 0.3, c.dt);
-    c.mutant.show().place(MUT_DOOR.x, 0, MUT_DOOR.z, 1.75).pose('turn', s, c.dt);
-    c.kid.show().place(KID_DOWN.x, 0, KID_DOWN.z, -0.9).pose('cower', s * 2, c.dt);
+    // (round 7, boxed against the separated sprites of aSEQ8: the ninja's feet at pixel (72, 197) of the 320x256
+    // screen, his head at row 65; the mutant's feet at (203, 229), the top of his helmet at row 136. Both stand
+    // where those pixels meet the ground of this camera - and are drawn about twice as big as that perspective
+    // gives a man: the ninja 2.06 times, the mutant 1.4: the same 1.4 : 1 of the two in the picture, 134 rows
+    // against 95. The mutant does not turn in aSEQ8 at all: four pictures, the same man, his back to us, upright
+    // between the door and the camera, the grey fists hanging; only the ninja's tails move.)
+    c.ninja.show().place(-2.73, 0, -4.56, 0.9, 2.06).pose('stand', s * 0.3, c.dt);
+    // he turns his whole body round to face the ninja (at his left, towards -x), starting with his back to us as
+    // aSEQ8 draws him; the head stays square on the shoulders and goes round with them, it does not look first
+    const turnTo = smooth(0.15, 0.85, s);
+    c.mutant.show().place(1.56, 0, -4.53, mix(Math.PI + 0.12, 1.5 * Math.PI, turnTo), 1.15).pose('turn', s, c.dt);
+    c.kid.show().place(1.6, 0, -6.0, -0.9).pose('cower', s * 2, c.dt);
   },
 };
 
@@ -351,7 +368,10 @@ const fight: Shot = {
         // (the four pictures change at 0.3, 0.8 and 1.6 s of the scene's 1.9: the clip's keys are set to that)
         c.mutant.pose('stance', clamp(c.ticks / 57.1 / 1.9), c.dt);
         c.ninja.show(false);
-        c.stage.shoot(V(mutantAt.x + 0.1, 0.45, mutantAt.z + 2.2), V(mutantAt.x - 0.15, 1.31, mutantAt.z), 0.95);
+        // (round 7, the mutant made anew: from the knees to the top of the collar, his shoulders three quarters of
+        // the picture's width)
+        const fq = [0.1, 0.85, 2.05, -0.05, 1.3, 0.95];
+        c.stage.shoot(V(mutantAt.x + fq[0], fq[1], mutantAt.z + fq[2]), V(mutantAt.x + fq[3], fq[4], mutantAt.z), fq[5]);
         break;
       }
       case 'mutant-up':
@@ -374,7 +394,7 @@ const fight: Shot = {
         c.sets.use(null);
         // (round 5: a wider lens from lower down - the chest down to the first of the belly is in the picture, as aSEQ15)
         if (scene === 'mutant-up') faceCam(c, 1.25, 0.0, 0.8, -0.3, -0.2);
-        else faceCam(c, 0.6, 0.0, 0.62, 0.1, 0.08);
+        else faceCam(c, 1.05, 0.0, 0.62, 0.1, -0.1);
         break;
       }
       case 'ninja-up':
@@ -615,7 +635,7 @@ const head: Shot = {
     // (sweep 3, after the face was repainted: three quarters to us, the face at the left looking down past us, the
     // crown up and to the left, the ear disc up at the right, as gSEQ21_HEAD has it. q: face right/up/away,
     // crown up/right/away, size, up, right)
-    const q = [-0.3, -0.5, -0.8, 0.7, -0.7, 0.1, 0.9, 0.0, -0.06];
+    const q = [-0.3, -0.5, -0.8, 0.7, -0.7, 0.1, 0.85, 0.0, -0.06];
     const face = camR.scale(q[0]).add(camU.scale(q[1])).add(camF.scale(q[2])).normalize();
     const crown = camU.scale(q[3]).add(camR.scale(q[4])).add(camF.scale(q[5])).normalize();
     const frame = (f: Vector3, u: Vector3): Matrix => {
@@ -645,9 +665,11 @@ const head: Shot = {
     // where the head's joint comes with the root at nought, and the root moved by what is missing (the joint is at
     // the base of the skull; the middle of the head is a little up the crown's way and out the face's)
     // (the middle of the head as measured, in the actor's own space: 0.107 above the hips' joint, 0.034 behind)
-    const joint = Vector3.TransformNormal(headLocal.add(V(0, 0.107, -0.034)), turn).scale(far);
+    // (round 7: the skull's middle is 7.8 cm up the head bone and 10 cm out the face's way - the bone stands on the
+    // top of the neck, behind and below the skull)
+    const joint = Vector3.TransformNormal(headLocal.add(up0.scale(0.078)).add(face0.scale(0.1)), turn).scale(far);
     const mid = joint;
-    const want = eye.add(camF.scale(0.42)).add(camR.scale(q[8] - 0.07 * t)).add(camU.scale(q[7] - 0.09 * t));
+    const want = eye.add(camF.scale(0.56)).add(camR.scale(q[8] - 0.07 * t)).add(camU.scale(q[7] - 0.09 * t));
     top.root.position.copyFrom(want.subtract(mid));
   },
 };

@@ -2,15 +2,11 @@
 // draw each moment of it in 3D.
 import { createRunner } from './demo/demo.ts';
 import { TICK_MS } from './demo/machine.ts';
-import { Director } from './director.ts';
-import { Actor, Cast } from './render/actors.ts';
-import { Effects } from './render/effects.ts';
-import { loadLogos } from './render/logos.ts';
-import { Sets } from './render/sets.ts';
+import type { Director } from './director.ts';
 import { Stage } from './render/stage.ts';
 import { Screen2D } from './screen2d.ts';
 import { asset } from './shared/asset.ts';
-import { SHOTS, SET_IDS } from './shots/index.ts';
+import { fetchBytes, loadWorld } from './world.ts';
 
 const SEEK_STEP_MS = 5000;
 const params = new URLSearchParams(location.hash.slice(1).replace(/&/g, '&'));
@@ -30,19 +26,6 @@ const hud = document.getElementById('hud')!;
 const canvas = document.getElementById('view') as HTMLCanvasElement;
 const screen = new Screen2D(document.getElementById('screen') as HTMLCanvasElement);
 const audio = new Audio();
-
-async function fetchBytes(url: string): Promise<ArrayBuffer> {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
-  return response.arrayBuffer();
-}
-
-/** Demo time (ms) at which the music starts: the silent logos come first. Found by running the demo there. */
-function musicStartOf(graphics: Uint8Array): number {
-  const r = createRunner(graphics);
-  while (r.m.musicStartMs === null) r.advanceTo(r.m.time + 1000);
-  return r.m.musicStartMs;
-}
 
 /**
  * Demo time in ms. The opening logos are silent and run on the wall clock. Once the demo reaches
@@ -67,11 +50,6 @@ const clock = {
 };
 
 const stage = new Stage(canvas, LOW);
-const cast = new Cast(stage.scene);
-const sets = new Sets(stage.scene, (casters, painted) => {
-  stage.castShadows(casters);
-  stage.rim.excludedMeshes.push(...painted);
-});
 let graphics: Uint8Array;
 let runner: ReturnType<typeof createRunner>;
 let director: Director;
@@ -161,35 +139,12 @@ async function boot(): Promise<void> {
   const music = fetchBytes(asset('original/music.ogg')).then((b) => {
     audio.src = URL.createObjectURL(new Blob([b], { type: 'audio/ogg' }));
   });
-  graphics = new Uint8Array(await fetchBytes(asset('original/NINJA2.000')));
-  musicStartDemoMs = musicStartOf(graphics);
-  const [ninja, kid, mutant] = await Promise.all(['ninja', 'kid', 'mutant'].map((id) => cast.load(id)));
-  await Promise.all(SET_IDS.map((id) => sets.load(id).catch((e: Error) => console.warn(`set ${id}: ${e.message}`))));
+  const world = await loadWorld(stage);
+  graphics = world.graphics;
+  musicStartDemoMs = world.musicStartDemoMs;
+  director = world.director;
   await music;
-  const actors = { ninja: new Actor(ninja), kid: new Actor(kid), mutant: new Actor(mutant), mutantTop: new Actor(mutant, 'mutant-top') };
-  for (const a of Object.values(actors)) {
-    stage.castShadows(a.meshes);
-    stage.lightPeople(a.meshes);
-    stage.ink?.add(a.meshes);
-  }
-  for (const s of SET_IDS) {
-    const set = sets.get(s);
-    if (set) {
-      // sky, clouds, far ruins and fog throw no shadows (they are kilometres off: the shadow map would draw
-      // hundreds of thousands of triangles for nothing)
-      stage.castShadows(set.meshes.filter((m) => !/noshadow/.test(m.name) && !/^(cloud|sky|shaft|ruin|fog|flags|stars|moon|streak|unlit_)/.test(m.material?.name ?? '')));
-      stage.lampOnly(set.meshes.filter((m) => /pink_wall|wall_lit|door_leaf/.test(m.material?.name ?? '')));
-      // the solid parts are inked like the people; clouds, fog, skies, light and far ruins stay soft
-      stage.ink?.add(set.meshes.filter((m) => !/^(unlit_|cloud|fog|sky|shaft|ruin|streak|stars|moon|flags)/.test(m.material?.name ?? '')));
-    }
-  }
-  const fx = new Effects(stage.scene, graphics);
-  // the blade of the slash is smeared by the motion blur, which takes its velocities from the ink's buffer
-  stage.ink?.add([fx.blade]);
-  const logos = await loadLogos(stage.scene);
-  // the flying logo has its motion blur from the geometry buffer too (render/ink.ts); its lettering is inked already
   if (params.has('cam')) stage.override = params.get('cam')!.split(',').map(Number);
-  director = new Director(SHOTS(graphics), { stage, sets, fx, logos, ...actors });
   addEventListener('resize', () => stage.engine.resize());
 }
 

@@ -2,10 +2,10 @@
   "id": "mutant",
   "name": "Mutant",
   "title": "The mutant",
-  "description": "Two and a half metres of muscle under a helmet. Laughs a lot, until he stops.",
+  "description": "A giant under a blue helmet with a yellow face. Laughs a lot, until he stops.",
   "file": "characters/mutant.glb",
-  "height": 2.128,
-  "triangles": 35079,
+  "height": 2.198,
+  "triangles": 28392,
   "animations": [
     {
       "name": "stance",
@@ -23,11 +23,11 @@
       "loop": true,
       "events": [
         {
-          "time": 0.0,
+          "time": 0,
           "name": "step"
         },
         {
-          "time": 0.5,
+          "time": 0.31,
           "name": "step"
         }
       ],
@@ -40,11 +40,11 @@
       "loop": true,
       "events": [
         {
-          "time": 0.0,
+          "time": 0,
           "name": "step"
         },
         {
-          "time": 0.5,
+          "time": 0.31,
           "name": "step"
         }
       ],
@@ -57,11 +57,11 @@
       "loop": true,
       "events": [
         {
-          "time": 0.0,
+          "time": 0,
           "name": "step"
         },
         {
-          "time": 0.5,
+          "time": 0.31,
           "name": "step"
         }
       ],
@@ -90,13 +90,13 @@
       "loop": false,
       "events": [],
       "blend": 0.02,
-      "duration": 2.45
+      "duration": 2.4
     },
     {
       "name": "turn",
-      "title": "Turns round",
+      "title": "Stands over the kid, back to us",
       "source": "mutant/aSEQ8",
-      "loop": false,
+      "loop": true,
       "events": [],
       "duration": 1.0
     },

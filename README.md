@@ -33,6 +33,12 @@ URL options after `#`: `t=42` starts 42 s after the first note, `freeze` stops t
 `hud` shows the clock and the scene, `compare` opens with the 1996 picture beside, `low` turns off the
 expensive effects. Example: `http://localhost:5190/#t=95&hud&compare`.
 
+The scrubber is at `/scrub/` (one click from the start screen): the whole demo with the 1996 picture and the 3D one
+side by side, one above the other, overlaid or wiped (keys 1-4), on one timeline from the first frame to the end of
+the credits. Drag the track to scrub; space plays (with the music at speed 1, S), ← → step a second (shift: five),
+`,` `.` one tick, `[` `]` jump scene by scene. Scenes with the mutant in them are marked under the track; the URL
+follows the playhead (`/scrub/#t=78.3`).
+
 The viewer is at `/viewer/` (and one click from the start screen): turn the characters, play every clip, see
 the pictures of 1996 each clip was made after, and stand them in any of the places, seen from the cameras of
 its paintings or flown round freely (`/viewer/?place=alley#mutant`).

@@ -1,0 +1,34 @@
+:root { --bg: #000; --fg: #9fb4c9; --bar: 92px; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 12px/1.4 ui-monospace, Menlo, monospace; overflow: hidden; }
+#panes { position: fixed; inset: 0 0 var(--bar) 0; display: grid; gap: 4px; padding: 4px; box-sizing: border-box; }
+body.side #panes { grid-template-columns: 1fr 1fr; }
+body.stack #panes { grid-template-rows: 1fr 1fr; }
+body.over #panes, body.wipe #panes { grid-template: 1fr / 1fr; }
+.pane { margin: 0; position: relative; min-width: 0; min-height: 0; display: grid; place-items: center; container-type: size; }
+/* both pictures at the monitor's 4:3, as large as fits */
+.pane canvas { display: block; width: min(100cqw, 133.333cqh); height: min(100cqh, 75cqw); background: #000; outline: none; }
+#screen { image-rendering: pixelated; }
+/* the stage's fade cover is position:fixed; contain:paint makes it the 3D pane's own */
+#pane3d { contain: paint; }
+.pane figcaption { position: absolute; top: 6px; left: 8px; opacity: 0.6; pointer-events: none; z-index: 2; }
+body.over #pane2d, body.wipe #pane2d, body.over #pane3d, body.wipe #pane3d { grid-area: 1 / 1; }
+body.over #pane3d canvas { opacity: var(--mix, 0.5); }
+body.wipe #pane3d { clip-path: inset(0 0 0 calc(var(--mix, 0.5) * 100%)); }
+body.side #mixl, body.stack #mixl { display: none; }
+#bar { position: fixed; left: 0; right: 0; bottom: 0; height: var(--bar); box-sizing: border-box; padding: 6px 10px; background: #0b0f16; border-top: 1px solid #1d2633; }
+#row { display: flex; gap: 14px; align-items: center; white-space: nowrap; overflow: hidden; }
+#row a { color: #9ab0ff; }
+#play { width: 34px; height: 24px; background: #16202c; color: var(--fg); border: 1px solid #2a3647; cursor: pointer; }
+#clock { min-width: 150px; color: #e8eef5; font-size: 14px; }
+#scene { min-width: 110px; color: #ffd15c; }
+#keys { opacity: 0.45; }
+select, input { font: inherit; background: #16202c; color: var(--fg); border: 1px solid #2a3647; }
+#track { position: relative; height: 44px; margin-top: 8px; background: #111823; cursor: pointer; user-select: none; outline: none; }
+#track:focus-visible { box-shadow: 0 0 0 1px #3a4a60; }
+#scenes > div { position: absolute; top: 0; bottom: 0; border-right: 1px solid #000; overflow: hidden; font-size: 10px; padding: 2px 3px; box-sizing: border-box; color: #cfd8e3; }
+#scenes > div:nth-child(odd) { background: #1c2a3c; }
+#scenes > div:nth-child(even) { background: #243650; }
+#scenes > div.mutant { box-shadow: inset 0 -4px 0 #9aa13a; }
+#head { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: #ff3b3b; pointer-events: none; }
+#hover { position: absolute; bottom: 100%; transform: translateX(-50%); padding: 1px 4px; background: #000c; border: 1px solid #2a3647; pointer-events: none; display: none; }
+#track:hover #hover { display: block; }

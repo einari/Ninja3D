@@ -832,7 +832,7 @@ def rigid(name, bm, mat, weights):
     return ob
 
 
-def eyes_and_mouth(name, space: HeadSpace, f: Face, mat, teeth=True, tongue=False, mouth_mat=None, roomy=False):
+def eyes_and_mouth(name, space: HeadSpace, f: Face, mat, teeth=True, tongue=False, mouth_mat=None, roomy=False, eye_bones=None, side_iris=False, mouth_bones=None):
     """Eyeballs, teeth and the inside of the mouth (texture: ``eye_texture``). ``teeth``: True both rows,
     'upper' only the upper one (drawn faces show the upper teeth at most); ``tongue``: a tongue on the jaw,
     lying in the floor of the mouth, so an open mouth is modelled all the way in, not painted. ``mouth_mat``:
@@ -854,8 +854,11 @@ def eyes_and_mouth(name, space: HeadSpace, f: Face, mat, teeth=True, tongue=Fals
             for l in fc.loops:
                 d = (l.vert.co - c) / EYE_R
                 l[uv].uv = (0.25 + d.x * 0.24, 0.75 + d.z * 0.24)
+                if side_iris and d.x * sg > 0.45:
+                    # (drawn from the side - aANGRY - the eye is a red oval on its flank: a second iris on the outer side)
+                    l[uv].uv = (0.25 + (d.y + 0.55) * 0.24, 0.75 + d.z * 0.24)
         bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y > c.y + 0.006], context='VERTS')
-        done(bm, f'eye{"L" if sg > 0 else "R"}', 'head', eye_mat)
+        done(bm, f'eye{"L" if sg > 0 else "R"}', (eye_bones or ('head', 'head'))[0 if sg > 0 else 1], eye_mat)
     if teeth:
         for upper in ((True,) if teeth == 'upper' else (True, False)):
             bm = bmesh.new()
@@ -874,7 +877,7 @@ def eyes_and_mouth(name, space: HeadSpace, f: Face, mat, teeth=True, tongue=Fals
                     for l, (a, b) in zip(fc.loops, ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))):
                         l[uv].uv = (0.52 + 0.46 * a / 10, 0.95 - 0.12 * b)
             bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-            done(bm, 'teeth' + ('U' if upper else 'L'), 'head' if upper else 'jaw')
+            done(bm, 'teeth' + ('U' if upper else 'L'), (mouth_bones[0] if upper else mouth_bones[1]) if mouth_bones else ('head' if upper else 'jaw'))
     # the inside of the mouth: one cavity, its roof on the head and its floor on the jaw, stretching between
     # them as the jaw drops (two bowls, one on each bone, open a gap into the head)
     # its front half is a tube as wide as the hole in the face, so no gap shows between lips and cavity
@@ -926,7 +929,7 @@ def eyes_and_mouth(name, space: HeadSpace, f: Face, mat, teeth=True, tongue=Fals
         for fc in bm.faces:
             for l in fc.loops:
                 l[uv].uv = (0.935 + 0.05 * (l.vert.co.x - tc.x + 0.019) / 0.038, 0.06 + 0.38 * (l.vert.co.y - tc.y + 0.024) / 0.048)
-        done(bm, 'tongue', 'jaw')
+        done(bm, 'tongue', mouth_bones[2] if mouth_bones else 'jaw')
     return obs
 
 
