@@ -5,6 +5,15 @@ Everything asked for and everything found, with enough detail to pick up after a
 
 Marks: `[ ]` open · `[~]` a version is in, only checked in stills · `[x]` done, compared side by side and watched.
 
+## DO NOT CHANGE (the user has settled these - a sweep must leave them alone)
+
+- **Wasteland clouds (intro sky)**: the marched volumetric storm clouds (`StormSky`, `storm.painted = 0`).
+  Round 4 replaced them with gSEQ1_LAYER1 drawn flat; the user: "looked better before". Reverted in round 5.
+  Differences from the painting's sky are accepted and are not to-do items.
+- **The zooming Ninja 2 logo**: lit, glossy, with its glow, at its first size (`glow(0.05)`, key 3.5, lamp
+  sweep 80, no 0.77). Round 4 made it flat self-lit red and smaller; the user: "looked better before".
+  Reverted in round 5. Not to be "matched" to gSEQ2_LOGO again.
+
 ## How we work (so it is not lost)
 
 - The frame-by-frame book: `docs/frames/README.md`, made by `tools/compare/book.ts` — every 0.2 s (5 a second)
@@ -405,3 +414,8 @@ Watched playing: the whole demo once from the start screen in headless Chrome wi
 no page errors, scenes and credits pages arrive in time, the last page stands after the tune. That run checks
 that it plays, not how the motion looks - cloth, the stride's turn and the kid's leaps are still judged from
 the 5 fps sheets only.
+
+## Round 5 (user: "The clouds in wasteland looked better before and the Ninja2 logo that zoomed also looked better before. Lets revert those and note down not to change those anymore. But continue sweeping and get everything accurate.")
+
+- [x] Intro clouds back to the marched storm; logo back to lit and glossy at full size; both listed under
+  DO NOT CHANGE at the top of this file and marked in `opening.ts`.

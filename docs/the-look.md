@@ -138,3 +138,8 @@ sets it per shot, 0.6 by default.
   standing on the ground, not in the air or lying (`Actor.NO_SHADOW`).
 - **Warm paint and bright steel keep their colour under a shot's cast** (wraps, scarf, skin, blade).
 - Set colours go through `tools/look/paint.py` - raw picture colours come out near black.
+
+## Settled by the user: not to be changed by a sweep
+
+The intro's sky is the marched storm clouds and the zooming logo is lit and glossy at its first size. Both were
+"corrected" towards the 1996 pictures in round 4 and looked worse; both were put back. See the top of `docs/todo.md`.

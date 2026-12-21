@@ -104,3 +104,8 @@ for scenes). It takes about 25 minutes for everything; to keep working meanwhile
 `tools/compare/snapshot.sh` (a build served on port 5191) and run `URL=http://localhost:5191/ node
 tools/compare/book.ts`. Look through the sheets of a scene, write what is off into `docs/todo.md` under
 "Log of the sweep", fix, make that scene's sheets again.
+
+## Settled by the user: not to be changed by a sweep
+
+The intro's sky is the marched storm clouds and the zooming logo is lit and glossy at its first size. Both were
+"corrected" towards the 1996 pictures in round 4 and looked worse; both were put back. See the top of `docs/todo.md`.
