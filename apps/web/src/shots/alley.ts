@@ -715,7 +715,7 @@ const fog: Shot = {
     // (he is small there, 80 pixels of the 320 across, and in the dark: dull browns and greys, only the hair pale)
     // (worked out from the camera: 3.4 m off puts him on row 230 of the 256, 0.98 m left of the axis at column 73;
     // his feet point at the lens)
-    c.kid.show().place(1.5, 0, cam.z + 3.0, Math.PI + 0.28, 0.84).pose('lie', 0, 0).night(0.5);
+    c.kid.show().place(1.5, 0, cam.z + 3.0, Math.PI + 0.28, 0.84).pose('lie', 0, 1).night(0.5);       // (a step of 1 s: the clip is in at once. With 0 the blend from `cower` never moved when the demo played through - he lay there cowering, eyes open)
   },
 };
 

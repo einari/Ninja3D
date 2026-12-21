@@ -442,6 +442,43 @@ the 5 fps sheets only.
   profile in the chase, startled profile, legs shot (mutant should stand in the doorway facing us).
 
 ## Round 6 (user): "things are still not quite right, but getting better"
-- [ ] **Shading on buildings and ground is not quite right** - run another iteration on every set.
-- [ ] **Kid's head is wrong**: size, and how it is connected to the body - "looks anatomically crazy".
-- [ ] **Ninja flying up (jump/air)**: his colours are all of a sudden very bright and don't match the rest - weird.
+- [~] **Shading on buildings and ground is not quite right** - run another iteration on every set. Done so far
+  (stills, side by side, colours counted):
+  - *All places*: a place keeps its painted colours - only 35 % of the light's own colour goes on it
+    (`Toon.hue`). With all of it the blue night took the red out of every dark wall: teal stone, which 1996
+    never has. And `toonkit.mottle` is clamped between its dark and light tone: its streaks ran far below the
+    dark one and gave the walls green camouflage blotches.
+  - *Alley chase*: the left building's face light stone and a third of the picture wide (was a black slab);
+    no left wall there (`not_chase_wall`); the roof in front dark navy.
+  - *Legs / stand*: the lit buttress of dressed stone at the right (`only_legs_buttress`), the dark wall run on
+    at the left in the stand shot (`only_stand_wall`, light pillar out: `not_chase_not_stand_pillar`). The
+    camera and he a metre to the right, a little further back: the lit doorway with mutant and kid is in the gap
+    between his legs (was hidden behind a leg). `Sets.use` takes several `not_` in one name.
+  - *Street*: the road is one smooth skin (as separate flat squares the hills were a chequerboard), its paint
+    soft (was blotched); the sky is the counted #00183c (showed #0c2858: it is the fog's colour that shows).
+  - *Tower*: he stands on the open blue ground of the painting (#1c2444), not on a wall over a black one; at his
+    feet the camera looks down (ground to the far small cars), at his head up (houses behind him to the foot of
+    the picture); haze thinner, houses darker; his colours counted (#140828).
+  - *End of the alley*: lit from beyond the pillars (low moon), cloud over the ruins pale; in the last scene
+    blood up both pillars (`Effects.splats`) and one great pool.
+  STILL OFF: alley end wall and side walls have no drawn stone blocks, pipes or cracks; the ground at the open
+  end is lighter than 1996's; street: tenement a black mass (1996: violet with drawn floors), far city plain,
+  no lit mounds at the lower left; tower ground soft blotches (1996 fine speckle), houses lack the drawn
+  windows' density; set pieces still throw no visible shadows of their own shape.
+- [~] **Kid's head is wrong**: measured again on aSEQ5_MKID - face 23 px, shoulders 33, hair 43. The SKULL had
+  been made 36 cm wide (wider than the shoulders) to get the big-head look; it is the hair that is big. Now:
+  `HEAD_K 1.65`, width 1.1 (skull 28 cm), the head's middle further up its bone (`HEAD_AT 0.55`: chin on the
+  collar, not sunk in the chest), softer brow and jowl, mop 1.9 x the face. Height 1.42 m; shot scales raised
+  to keep his size (chase 1.5-1.68, alley 1.3, dead 0.84). Checked in the viewer (front, side, bust, lie) and
+  in caught / chase / legs / end stills. STILL OFF: in the street chase he stands too upright and turns his
+  face to us (1996: profile, leaning far into the run); mouth corners show dark specks close up.
+- [~] **Ninja flying up (jump/air)**: the air shot multiplied his colours by 1.9-2.1 and lit him 2.4: one bright
+  blue all over. Counted on aSEQ11: half #000030, half #082060. Now cast 1.5/1.5/1.7, fill 1.7 - the same navy
+  as the moment before in the alley. Stills at 84, 89.5, 91.5.
+- [~] **Mutant in the street chase**: new clip `bound` (pictures 33-37): hunched, compact, the arms hanging in
+  front with the gauntlets together, feet clear of the ground; `lunge` a hunched ball at thirty degrees
+  instead of lying level; a fifth smaller. STILL OFF: shoulders still broader than drawn, head small; in the
+  two chases 1996 draws his vest navy blue (#002b4f), elsewhere violet (#1b1737) - ours is always violet.
+- [~] **Mutant's vest** bigger and out over the inner third of the shoulders (aSEQ13, aSEQ15, aSEQ21_LAUGH).
+- Nothing of round 6 has been watched playing yet: stills and counted colours only.
+- [ ] **End scene: the kid must use the `lie` animation** (user): lying still on his back, eyes closed.

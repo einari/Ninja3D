@@ -93,3 +93,10 @@ the walk.
 - An empty `location.hash` splits into `['']`, and a default parameter does not replace an empty string: the
   viewer opened from the start screen showed nothing.
 - `||` separates the steps of `tools/shot/shot.ts`: no `||` in JavaScript passed to `eval:`.
+
+- **A "big head" may be big hair.** Scaling the skull to match the silhouette of a cartoon kid made a slab
+  wider than his shoulders. Measure face, shoulders and hair separately on the picture.
+- **Count the colours of the figure in each shot, both tones.** The air shot had been "lifted" to full colours
+  by eye and ended twice as bright as the shot before it.
+- **When a dark colour turns teal, look for a channel that hit zero** - a coloured light multiplying it, or a
+  texture generator extrapolating past its dark tone.

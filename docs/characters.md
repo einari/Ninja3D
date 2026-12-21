@@ -188,3 +188,11 @@ Ninja: head 1.14; `cross` folded level.
 Mutant, sweep 3 second half: the face paint is a stripe (crown to upper lip, broadest at the cheekbones), blue
 jaw, slit eyes. `Face(rigid=True)`: the whole head on the head bone alone and lips that part cleanly to the
 corners - use it for a head that roars or is cut off. `Look.skinAdd` lightens skin and wraps alone.
+
+## Round 6
+
+- **Kid**: the big-head look of 1996 is big HAIR on a small face. Measured on aSEQ5_MKID: face 23 px across,
+  shoulders 33, hair 43. `HEAD_K = 1.65`, HeadSpace width 1.1, `HEAD_AT = 0.55` (chin on the collar), mop
+  `Ell((0, 0.014, 0.064), (0.146, 0.148, 0.122))` (wider and it reads as a sombrero). 1.42 m.
+- **Mutant**: vest shell `|core - 0.062| - 0.04`, out to 0.3 along the upper arm. Clip `bound` (street chase,
+  pictures 33-37); `lunge` leans 26 degrees, not 48.

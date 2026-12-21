@@ -116,3 +116,19 @@ saloon on the far hill; the street by the alley a wrecked patrol car.
   (`Sets.tiltFar`). The bar's wall is flat and dark with the lamp's dome painted on in three lilacs
   (`wall_lit_a/b/c`), lamps add to it. Camera far plane 8000 in the street (the sky dome is 3000 m).
 - **Alley**: door open with its leaf, crate, barrel, pool of yellow.
+
+## Round 6: places keep their paint
+
+- `Toon.hue` (0.35): how much of the light's own colour goes on a place's surfaces; the rest of the light counts
+  as white. A dark blue-grey wall under a blue moon lost all its red and showed teal.
+- `toonkit.mottle` never leaves the range between its `dark` and `light` tone.
+- A ground with hills is ONE mesh with shared corners, smooth shaded (street road): separate quads shade as a
+  chequerboard.
+- What shows as "sky" in the street is the fog's colour (the dome is beyond the fog): change `fogColor`.
+- Alley pieces per painting: `only_chase_front/roof/ledge`, `only_legs_buttress` (legs and stand),
+  `only_stand_wall`, `not_chase_wall`, `not_chase_not_stand_pillar`. `Sets.use(id, ...only)` reads every
+  `not_<shot>` in a name.
+- Tower: one open ground at the height he stands on; the shot's camera looks down at his feet and up at his
+  head (city.ts `down`).
+- End of the alley: key `[0.3, -0.22, -0.92]` (from beyond the pillars, low), sky `#161f5a`.
+- `Effects.splats([[x, y, z, yaw, w, h], ...])`: blood on walls, drawn into a small texture.
