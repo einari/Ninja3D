@@ -96,7 +96,14 @@ const chase: Shot = {
     // drawn bigger than the place they run in, as in the pictures
     // sprinting: a stride every 0.34 s for the kid, the mutant's longer ones a little slower
     const k = path(KID_RUN, p);
-    if (k) c.kid.show().place(k.x, 0, k.z, k.yaw, 1.15).size('flame', 0.001).pose('run', t / 0.34, c.dt);
+    // (round 5, the sprites boxed by program: he does not run level - he bounds. The top of him is 20 rows higher
+    // at pictures 1, 6, 11, 16 and 21 than between them, and he is drawn stretched out there (44 rows) and
+    // gathered where he lands (27): a leap every five pictures, 0.53 s, some 0.8 m high, one stride to a leap.)
+    const bound = Math.max(0, Math.cos((2 * Math.PI * (p - 1)) / 5));
+    if (k) {
+      c.kid.show().place(k.x, 0.8 * bound, k.z, k.yaw, 1.15).size('flame', 0.001).pose('run', (p - 1) / 5 + 0.25, c.dt);
+      c.kid.shadow(0);
+    }
     else c.kid.show(false);
     const m = path(MUTANT_RUN, p);
     // he slows by the door: the last pictures are him pulling up, reaching
@@ -137,11 +144,14 @@ const caught: Shot = {
     // (aSEQ5: the bare shoulder is a great olive ball left of the middle, a strip of the vest at the left edge,
     // the helmet just in at the top left, the grey glove at the bottom; he is stood 0.3 m up to bring the
     // shoulder that high in the picture - his feet are out of it)
-    const w = [0.75, 1.55, -0.1, 0.3];
+    const w = [0.75, 1.68, -0.1, 0.3];
     const m = cam.add(d.scale(w[0])).add(screenLeft.scale(w[1]));
-    c.mutant.show().place(m.x, w[3], m.z, yaw + w[2]).pose('reach', s, c.dt);
+    // (round 5, beside aSEQ5 at 60 and 62.5 s: the kid a quarter bigger and 0.3 m up the picture - his head was 55
+    // pixels wide for 70 and his shoes 60 rows low; the mutant a fifth bigger, his shoulder a ball over the left third)
+    const cq = [1.2, -0.3, 1.2, 0.3];
+    c.mutant.show().place(m.x, w[3] + cq[1], m.z, yaw + w[2], cq[0]).pose('reach', s, c.dt);
     // (aSEQ5: he is 135 rows of the 256 from hair to shoes, right of the middle)
-    c.kid.show().place(k.x - 0.05, 0, k.z + 0.05, Math.atan2(cam.x - k.x, cam.z - k.z) * 0.8, 0.95).pose('cornered', s, c.dt);
+    c.kid.show().place(k.x - 0.05, cq[3], k.z + 0.05, Math.atan2(cam.x - k.x, cam.z - k.z) * 0.8, cq[2]).pose('cornered', s, c.dt);
     // (aSEQ5 is drawn askew: the fence's planks lean to the left, the kid with them)
     c.stage.shoot(cam, V(k.x - 1.21, 1.04, k.z - 0.42), 0.66, 0.28);
   },
@@ -352,7 +362,8 @@ const fight: Shot = {
         lampCone(c, false);
         // (nothing of the alley behind him: 1996 fills the picture with the dark of his collar)
         c.sets.use(null);
-        if (scene === 'mutant-up') faceCam(c, 1.4, 0.0, 0.62, -0.15, 0.0);
+        // (round 5: a wider lens from lower down - the chest down to the first of the belly is in the picture, as aSEQ15)
+        if (scene === 'mutant-up') faceCam(c, 1.25, 0.0, 0.8, -0.3, -0.2);
         else faceCam(c, 0.6, 0.0, 0.62, 0.1, 0.08);
         break;
       }
