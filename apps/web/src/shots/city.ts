@@ -311,7 +311,8 @@ const air: Shot = {
     // (aSEQ11: from in front and only a little above - the body hangs long under the shoulders, his feet near the
     // foot of the picture)
     // (and he hangs in the lower left of the picture, his feet out of it)
-    c.stage.shoot(at.add(V(0.5, 1.0, 3.0)), at.add(V(0.8, -0.15, 0)), 0.85);
+    // (round 5, boxes.ts: he hung 40 pixels left of the sprite and 35 rows short of it at head and foot)
+    c.stage.shoot(at.add(V(0.35, 1.2, 3.0)), at.add(V(0.3 + 0.15 * turning, -0.25, 0)), 0.85);
     // the streaks rush down past him
     const st = c.stage.scene.getMaterialByName('unlit_streaks') as StandardMaterial | null;
     const tex = st?.emissiveTexture as Texture | null;

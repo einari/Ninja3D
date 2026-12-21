@@ -419,3 +419,24 @@ the 5 fps sheets only.
 
 - [x] Intro clouds back to the marched storm; logo back to lit and glossy at full size; both listed under
   DO NOT CHANGE at the top of this file and marked in `opening.ts`.
+- [~] **Measuring by program** (new): `tools/compare/boxes.ts <scene> <who> [group]` prints, moment by moment, the
+  box of the 1996 sprite on the screen beside our figure's joints projected to the same 320x256, and how far
+  ours is off. Caveats found: a sprite's box includes sword, scarf and raised hands; a sprite holding two
+  figures must be boxed by colour instead (done by hand for the two chases, see below).
+- [~] **Street chase (50.5-56.1)** re-measured picture by picture: the mutant comes up from behind the mound
+  hunched and facing us (clip `loom`, pictures 32-37) where and when the sprite does - he was 40 px left, late
+  and running with arms wide; lunges 38-41; the kid's leaps are the full 0.8 m (were cut to 0.3: 20 rows low).
+  STILL OFF: 1996's mutant is taller and narrower (a column of back with the helmet in it); ours is a wide
+  yoke of shoulders. Kid's flame is yellow where 1996 has orange (#ff9f00 - through paint.py it comes out
+  #ffca00, which is what we have: the difference is the lilac street light on it, not the paint).
+- [~] **Alley chase (56.1-59)**: the kid bounds - a leap every five pictures, 0.8 m, one stride to a leap (the
+  sprite's top rises 20 rows at pictures 1, 6, 11, 16, 21). Was a level run.
+- [~] **Caught**: kid a quarter bigger and higher, mutant's shoulder bigger, as boxed against aSEQ5.
+- [~] **Mutant-up (106.3-108)**: wider lens from lower: chest down to the belly in the picture.
+- [~] **Jump (81.5-83.1)**: ninja a fifth bigger (crown row 77, soles row 207).
+- [~] **Air (83.1-92.5)**: back in the middle-left where the sprite is (I had pushed him 40 px too far left).
+- [~] **Hands** in the open-end shots lifted towards 1996's orange-pink (`skinAdd`).
+- Fog walk (128.6-139.3) checked by boxes.ts: within 2-7 px of the sprite all the way; nothing changed.
+- STILL OPEN from before, untouched this round: charge hood (model), vest over the shoulders, chest lines,
+  roar mouth, sword-draw hand and hilt, laugh/cut vest and blood, alley wall blocks, street far city, kid
+  profile in the chase, startled profile, legs shot (mutant should stand in the doorway facing us).

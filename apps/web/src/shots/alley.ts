@@ -254,7 +254,8 @@ const turn: Shot = {
 
 /** The ninja seen from the door, with the open end and the city behind him: aSEQ9 (jump), aSEQ12 (landing), aSEQ22 (into the fog). */
 function endView(c: Ctx, fogAlpha: number, extra: Partial<Parameters<Ctx['stage']['look']>[0]> = {}): void {
-  alley(c, { fog: 0.008 + fogAlpha * 0.012, fogColor: '#4a5490', sky: '#0a0e2a', ...extra });
+  // (aSEQ12 and aSEQ22 draw his wrapped hands a clear orange-pink, #cb8363, against the night: lifted a little)
+  alley(c, { fog: 0.008 + fogAlpha * 0.012, fogColor: '#4a5490', sky: '#0a0e2a', skinAdd: [0.14, 0.07, 0.04], ...extra });
   camera(c, 'end', END_FOV);
   // the bank of fog over the ruins, drifting (1996 scrolls gSEQ9_FOG 12 pixels a second)
   c.fx.fogBank.show(V(0, 0, 74), c.m.time / 1000);
@@ -273,8 +274,10 @@ const jump: Shot = {
     const crouching = c.m.aWrap === 4;
     const pic = pictureOf(c.frame, aSEQ9_NINJA, 18);
     // (roto.py: the sprite is 180 rows tall here)
-    const at = V(0.3, 0, AT_END + 1.85);
-    camera(c, 'end', END_FOV, V(0, -0.2, 0));
+    // (round 5, boxes.ts and the pictures: his crown on row 77, his soles on row 207 - he stood a fifth too small)
+    const jq = [0.3, 1.0, 0.1];
+    const at = V(jq[0], 0, AT_END + jq[1]);
+    camera(c, 'end', END_FOV, V(0, jq[2], 0));
     if (crouching) {
       c.ninja.show().place(at.x, 0, at.z, Math.PI).pose('crouch', animShare(c.m, c.frac), c.dt);
     } else {

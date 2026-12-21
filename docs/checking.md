@@ -109,3 +109,10 @@ tools/compare/book.ts`. Look through the sheets of a scene, write what is off in
 
 The intro's sky is the marched storm clouds and the zooming logo is lit and glossy at its first size. Both were
 "corrected" towards the 1996 pictures in round 4 and looked worse; both were put back. See the top of `docs/todo.md`.
+
+## By numbers: `tools/compare/boxes.ts`
+
+`node tools/compare/boxes.ts <scene> <ninja|kid|mutant> [group]` (FPS env, default 10): the 1996 sprite's box
+on the screen against our figure's projected joints, per moment, with the offsets. Use it before and after
+moving a figure or a camera; it found the mutant 40 px off in the chase and the kid's leaps 20 rows low, which
+the 5 fps sheets had not shown. The box includes sword and cloth; two figures in one sprite need colour boxes.
