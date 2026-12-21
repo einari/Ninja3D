@@ -481,4 +481,7 @@ the 5 fps sheets only.
   two chases 1996 draws his vest navy blue (#002b4f), elsewhere violet (#1b1737) - ours is always violet.
 - [~] **Mutant's vest** bigger and out over the inner third of the shoulders (aSEQ13, aSEQ15, aSEQ21_LAUGH).
 - Nothing of round 6 has been watched playing yet: stills and counted colours only.
-- [ ] **End scene: the kid must use the `lie` animation** (user): lying still on his back, eyes closed.
+- [x] **End scene: the kid must use the `lie` animation** (user): the shot asked for `lie` with a time step of 0,
+  so the blend from `cower` never moved when the demo played through (seeking to the scene hid it). Now in at
+  once. Played from 80 s into the end scene in headless Chrome: eyelids shut, head on the ground.
+- Book (`docs/frames/`) remade for 0-144 s after round 6.
