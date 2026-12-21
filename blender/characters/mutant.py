@@ -100,7 +100,9 @@ def build_mesh(s, ar, log=print):
     base = core.on(x, y, z)
     # (the trunk only: the shoulders are bare, two olive balls beside it, in every picture)
     cx, cy, cz = T.inv(x, y, z)
-    d = np.abs(base - 0.045) - 0.028              # padded: a thick quilted thing, not a shirt
+    # (round 6, aSEQ13 and aSEQ21_LAUGH beside ours: the vest is a BIG thing - it stands well off him, and its yoke
+    # lies out over the inner third of each shoulder ball; ours was a waistcoat)
+    d = np.abs(base - 0.062) - 0.04              # padded: a thick quilted thing, not a shirt
     # (aSEQ13: the vest covers the trunk from the collar to the belt; it hangs open on a strip of chest and belly
     # a quarter of the trunk wide)
     # (cx is in the trunk's own measure, a third of a metre to the unit here: seen in Blender, 0.1 left the vest
@@ -111,7 +113,7 @@ def build_mesh(s, ar, log=print):
     d = smax(d, np.where(cy < 0.0, front * 0.6, -1.0), 0.01)
     d = smax(d, (0.88 - cz) * 0.6, 0.01)
     t, _, _ = G.axis_coords(sh, el, np.abs(x), y, z)
-    d = smax(d, (t - 0.1) * 0.5, 0.01)
+    d = smax(d, (t - 0.3) * 0.5, 0.01)
     F.d = d.astype(np.float32)
     nk = np.array(s.head('neck'))
     # No hood and no high collar: in every picture the vest lies over the shoulders as a yoke and its collar is a

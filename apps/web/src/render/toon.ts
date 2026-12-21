@@ -120,7 +120,7 @@ class ToonPlugin extends MaterialPluginBase {
     }
     ubo.updateFloat4('toonC', Toon.tint.r, Toon.tint.g, Toon.tint.b, this.cel ? 1 + Toon.warm : 0);
     ubo.updateFloat4('toonD', Toon.add.r, Toon.add.g, Toon.add.b, this.night);
-    ubo.updateFloat4('toonE', Toon.skin.r, Toon.skin.g, Toon.skin.b, (globalThis as { HUE?: number }).HUE ?? Toon.hue);
+    ubo.updateFloat4('toonE', Toon.skin.r, Toon.skin.g, Toon.skin.b, Toon.hue);
     const k = Toon.cut;
     ubo.updateFloat4('toonCutO', k.origin.x, k.origin.y, k.origin.z, this.cel ? k.radius : 0);
     ubo.updateFloat4('toonCutW', k.width, k.lows[0], k.lows[1], k.lows[2]);

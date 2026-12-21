@@ -259,7 +259,10 @@ const turn: Shot = {
 /** The ninja seen from the door, with the open end and the city behind him: aSEQ9 (jump), aSEQ12 (landing), aSEQ22 (into the fog). */
 function endView(c: Ctx, fogAlpha: number, extra: Partial<Parameters<Ctx['stage']['look']>[0]> = {}): void {
   // (aSEQ12 and aSEQ22 draw his wrapped hands a clear orange-pink, #cb8363, against the night: lifted a little)
-  alley(c, { fog: 0.008 + fogAlpha * 0.012, fogColor: '#4a5490', sky: '#0a0e2a', skinAdd: [0.14, 0.07, 0.04], ...extra });
+  // (round 6, counted on gSEQ9_LAYER1: the light is beyond the pillars - the ground at our feet is #101020, the
+  // pillars' faces towards us dark, and the cloud over the ruins pale, #303868. The moon stood too high: the
+  // ground was the lightest thing in the picture and the sky the darkest.)
+  alley(c, { fog: 0.008 + fogAlpha * 0.012, fogColor: '#4a5490', sky: '#161f5a', skinAdd: [0.14, 0.07, 0.04], key: [0.3, -0.22, -0.92], keyPower: 1.3, ...extra });
   camera(c, 'end', END_FOV);
   // the bank of fog over the ruins, drifting (1996 scrolls gSEQ9_FOG 12 pixels a second)
   c.fx.fogBank.show(V(0, 0, 74), c.m.time / 1000);
@@ -696,7 +699,10 @@ const fog: Shot = {
     const head = c.mutant.bone('head');
     neck?.computeWorldMatrix(true);
     head?.computeWorldMatrix(true);
-    const pools: [number, number, number][] = [[-0.3, cam.z + 3.5, 0.55], [0.5, cam.z + 3.2, 0.3], [-1.2, cam.z + 2.9, 0.3], [0.9, cam.z + 3.6, 0.22]];
+    // (round 6, gSEQ22_LAYER1: one great pool across the middle of the foreground, from the kid to the mutant's
+    // boot, and blood up both pillars)
+    const pools: [number, number, number][] = [[-0.1, cam.z + 2.9, 1.05], [0.9, cam.z + 3.3, 0.45], [-1.2, cam.z + 2.9, 0.4], [-0.6, cam.z + 3.9, 0.5]];
+    c.fx.splats([[-1.77, 1.7, 25.7, Math.PI / 2, 1.6, 1.9], [2.37, 2.0, 25.9, Math.PI / 2, 1.5, 2.4]]);
     if (neck && head) {
       const n = neck.getAbsolutePosition(), h = head.getAbsolutePosition();
       c.fx.stump(h, h.subtract(n).normalize(), 0.1);
@@ -709,7 +715,7 @@ const fog: Shot = {
     // (he is small there, 80 pixels of the 320 across, and in the dark: dull browns and greys, only the hair pale)
     // (worked out from the camera: 3.4 m off puts him on row 230 of the 256, 0.98 m left of the axis at column 73;
     // his feet point at the lens)
-    c.kid.show().place(1.28, 0, cam.z + 3.4, Math.PI + 0.28, 0.84).pose('lie', 0, 0).night(0.5);
+    c.kid.show().place(1.5, 0, cam.z + 3.0, Math.PI + 0.28, 0.84).pose('lie', 0, 0).night(0.5);
   },
 };
 

@@ -609,7 +609,7 @@ export class Effects {
       if (!this.poolMat) {
         const m = (this.poolMat = new StandardMaterial('blood_pool', this.scene));
         m.disableLighting = true;
-        m.emissiveColor = Color3.FromHexString('#4a0206');
+        m.emissiveColor = Color3.FromHexString('#6e0308');       // (round 6: 1996's pool is a clear red, #9b0000 with darker rings)
         m.zOffset = -3;
         m.metadata = { noGlow: true };
       }
@@ -632,8 +632,60 @@ export class Effects {
   private poolDiscs: Mesh[] = [];
   private poolMat?: StandardMaterial;
 
+  /**
+   * Blood thrown on the walls (gSEQ22_LAYER1: a splash on the left pillar, a long smear with runs down the right
+   * one). Each: [x, y, z, yaw, width, height]; the splash is drawn once into a small texture - a burst of drops
+   * round a middle, runs hanging down from it - and stood flat on the wall.
+   */
+  splats(list: [number, number, number, number, number, number][] | null): void {
+    const n = list?.length ?? 0;
+    while (this.splatPlanes.length < n) {
+      const i = this.splatPlanes.length;
+      const S = 128;
+      const px = new Uint8Array(S * S * 4);
+      let seed = 77 + i * 131;
+      const rnd = (): number => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+      const blobs: [number, number, number][] = [[0.5, 0.32, 0.13]];
+      for (let k = 0; k < 26; k++) { const a = rnd() * 6.283, r = 0.08 + rnd() * 0.24; blobs.push([0.5 + Math.cos(a) * r, 0.32 + Math.sin(a) * r * 0.9, 0.012 + rnd() * 0.04 * (1 - r * 2)]); }
+      const runs: [number, number, number][] = [];
+      for (let k = 0; k < 5; k++) runs.push([0.38 + rnd() * 0.24, 0.5 + rnd() * 0.45, 0.012 + rnd() * 0.012]);
+      for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+        const u = (x + 0.5) / S, v = (y + 0.5) / S;
+        let on = false;
+        for (const [bx, by, br] of blobs) if ((u - bx) ** 2 + (v - by) ** 2 < br * br) { on = true; break; }
+        if (!on) for (const [rx, ry, rw] of runs) if (Math.abs(u - rx) < rw && v > 0.3 && v < ry) { on = true; break; }
+        const o = (y * S + x) * 4;
+        px[o] = 150; px[o + 1] = 4; px[o + 2] = 10; px[o + 3] = on ? 255 : 0;
+      }
+      const tex = RawTexture.CreateRGBATexture(px, S, S, this.scene, false, true, Texture.NEAREST_SAMPLINGMODE);
+      tex.hasAlpha = true;
+      const m = new StandardMaterial('blood_splat' + i, this.scene);
+      m.disableLighting = true;
+      m.emissiveTexture = tex;
+      m.opacityTexture = tex;
+      m.backFaceCulling = false;
+      m.zOffset = -4;
+      m.metadata = { noGlow: true };
+      const pl = MeshBuilder.CreatePlane('splat' + i, { size: 1 }, this.scene);
+      pl.material = m;
+      pl.parent = this.root;
+      pl.isPickable = false;
+      this.splatPlanes.push(pl);
+    }
+    this.splatPlanes.forEach((pl, i) => {
+      const q = list?.[i];
+      pl.setEnabled(!!q);
+      if (!q) return;
+      pl.position.set(q[0], q[1], q[2]);
+      pl.rotation.y = q[3];
+      pl.scaling.set(q[4], q[5], 1);
+    });
+  }
+  private splatPlanes: Mesh[] = [];
+
   reset(): void {
     this.pools(null);
+    this.splats(null);
     this.stormSky?.show(false);
     this.seaSky?.show(false);
     this.shadowDisc?.setEnabled(false);

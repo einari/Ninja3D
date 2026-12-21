@@ -3,7 +3,7 @@
 import { StandardMaterial, Texture, Vector3 } from '@babylonjs/core';
 import { aSEQ11_NINJA } from '../demo/files.ts';
 import { clamp, drawOf, mix, pictureOf, smooth } from './progress.ts';
-import { PURPLE, type Ctx, type Shot } from './shot.ts';
+import { type Ctx, type Shot } from './shot.ts';
 
 const V = (x: number, y: number, z: number): Vector3 => new Vector3(x, y, z);
 
@@ -232,8 +232,10 @@ const tower: Shot = {
   scenes: ['tower'],
   update(c) {
     c.sets.use('tower');
-    c.stage.look({ sky: '#141232', fog: 0.011, fogColor: '#4a4880', key: [-0.3, -0.5, -0.8], keyColor: '#9a9aff', keyPower: 1.4, rimColor: '#c0c8ff', rimPower: 2.8,
-      ambient: '#3a3870', ambientPower: 0.8, bloom: 0.4, grain: 0, ...PURPLE });
+    c.stage.look({ sky: '#141232', fog: 0.005, fogColor: '#2c2e66', key: [-0.3, -0.5, -0.8], keyColor: '#9a9aff', keyPower: 1.4, rimColor: '#c0c8ff', rimPower: 2.8,
+      ambient: '#3a3870', ambientPower: 0.8, bloom: 0.4, grain: 0, 
+      // (round 6, counted on gSEQ7_NINJA: his chest is #140828 and the legs #00001c - bluer than the intro's purple)
+      cast: [0.55, 1, 0.7], castAdd: [0.085, 0.045, 0.058] });
     const row = drawOf(c.frame, 147)?.y ?? 532;
     // rows of the 800-row picture: the centre of the screen is row + 128; he is 2.09 m from sole to crown
     // his crown is at row 70 of the picture and his soles near row 720: he is drawn long in the leg, and from crown
@@ -266,10 +268,14 @@ const tower: Shot = {
     // (he stands left of the middle of the picture: the camera and its aim are a fifth of the view to his left)
     const off = seen * mix(0.02, 0.2, smooth(150, 330, row + 128));        // (at the top he is in the middle)
     const sx = Math.cos(a) * off, sz = -Math.sin(a) * off;
-    c.stage.shoot(V(at.x + Math.sin(a) * d + sx, h - 0.05, at.z + Math.cos(a) * d + sz), V(at.x + sx, h, at.z + sz), 0.374);
+    // (round 6, gSEQ7_BACK at his feet: we look DOWN on them - the ground fills the picture to the cars along its
+    // top; by his sash the view is level, the houses behind him)
+    // (and at his chest and head we look UP at him: houses fill the picture behind him to its foot, no ground)
+    const down = 0.55 * smooth(300, 520, row + 128) - 0.45 * (1 - smooth(170, 360, row + 128));
+    c.stage.shoot(V(at.x + Math.sin(a) * d + sx, h - 0.05 + down, at.z + Math.cos(a) * d + sz), V(at.x + sx, h, at.z + sz), 0.374);
     // gSEQ7_BACK: the town stands in mist, as the ruins at the end do: banks of it between the rows of houses,
     // drifting, the far rows pale in it
-    c.fx.fogBank.show(V(at.x - 10, -4, at.z - 52), c.m.time / 1000, 0.8, true, 1.0);
+    c.fx.fogBank.show(V(at.x - 10, -4, at.z - 52), c.m.time / 1000, 0.5, true, 1.0);
   },
 };
 

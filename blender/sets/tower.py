@@ -19,10 +19,12 @@ HIGH = 1.2           # the low wall he stands on
 def build(E):
     T.flat(E, 'wall_top', '#3a3458')
     T.painted(E, 'wall', '#2c2848', dark='#1c1832', light='#3c3660', tile=3, scale=4, seed=3, amount=0.6)
-    T.painted(E, 'square', '#34345c', dark='#24244a', light='#44446e', tile=10, scale=5, seed=4, amount=0.6, posterize=3)
-    T.painted(E, 'tenement', '#3a3868', dark='#2a2850', light='#4a4880', tile=8, scale=3, seed=6, amount=0.5, streaks=0.4)
-    T.flat(E, 'tenement_mid', '#46447a')
-    T.flat(E, 'tenement_far', '#5a5890')
+    # (round 6, counted on gSEQ7_BACK at his feet: the ground is blue, #1c2444 with #002044 and #101c40 in it - and
+    # it is what he stands on, wide open back to the cars. It was near black, and he stood on a wall above it.)
+    T.painted(E, 'square', '#4e638b', dark='#2c6089', light='#636e8f', tile=10, scale=5, seed=4, amount=0.6, posterize=3, unlit=True)
+    T.painted(E, 'tenement', '#302a5e', dark='#241e4c', light='#3c3870', tile=8, scale=3, seed=6, amount=0.5, streaks=0.4)
+    T.flat(E, 'tenement_mid', '#3c3c70')
+    T.flat(E, 'tenement_far', '#4a4c84')
     T.flat(E, 'haze', '#6e6ca4')
     T.flat(E, 'win_dark', '#1a1834')
     T.flat(E, 'win_lit', '#d8c890', unlit=True)
@@ -41,16 +43,14 @@ def build(E):
     T.sky_dome(E, 'sky', [(0.0, '#5a5890'), (0.12, '#46447a'), (0.35, '#2a2856'), (1.0, '#141232')], radius=2500)
 
     # the wall he stands on, the square behind it
-    E.box_mm((-6, -0.4, 0), (6, 0.6, HIGH), 'wall')
-    E.box_mm((-6.05, -0.45, HIGH), (6.05, 0.65, HIGH + 0.12), 'wall_top')
-    E.quad([(-200, -2, 0), (200, -2, 0), (200, 400, 0), (-200, 400, 0)], 'square', uv='box')
+    E.quad([(-200, -40, HIGH + 0.12), (200, -40, HIGH + 0.12), (200, 400, HIGH + 0.12), (-200, 400, HIGH + 0.12)], 'square', uv='box')
     # the car park: rows of cars, as in the painting
     for k in range(14):
-        x = -24 + k * 3.6 + rnd.uniform(-0.4, 0.4)
-        y = 24 + (k % 3) * 6 + rnd.uniform(-0.5, 0.5)
+        x = -40 + k * 6.0 + rnd.uniform(-0.6, 0.6)
+        y = 40 + (k % 3) * 5 + rnd.uniform(-0.5, 0.5)       # (small and far: along the top of the picture at his feet)
         # (saloons and vans in three paints, one patrol car among them)
         kind = 'patrol' if k == 5 else ('van' if k % 4 == 2 else 'saloon')
-        cars.car(E, (x, y, 0), 90 + rnd.uniform(-10, 10) + (180 if k % 3 == 1 else 0), kind=kind, paint=('car', 'car_b', 'car_c')[k % 3], tyre='tyre')
+        cars.car(E, (x, y, HIGH + 0.12), 90 + rnd.uniform(-10, 10) + (180 if k % 3 == 1 else 0), kind=kind, paint=('car', 'car_b', 'car_c')[k % 3], tyre='tyre')
     # rows of tenements: windows in grids, a few lit
     for row, (y0, mat, n, hmin, hmax) in enumerate(((60, 'tenement', 9, 12, 22), (100, 'tenement_mid', 11, 16, 30), (150, 'tenement_far', 14, 20, 45))):
         x = -60.0
