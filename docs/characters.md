@@ -175,3 +175,68 @@ corners - use it for a head that roars or is cut off. `Look.skinAdd` lightens sk
   `Ell((0, 0.014, 0.064), (0.146, 0.148, 0.122))` (wider and it reads as a sombrero). 1.42 m.
 - **Mutant**: vest shell `|core - 0.062| - 0.04`, out to 0.3 along the upper arm. Clip `bound` (street chase,
   pictures 33-37); `lunge` leans 26 degrees, not 48.
+
+## Round 9
+
+- `Actor.limb(bone, mid, end, lay)` shows one limb alone, cut off at `bone`, lying where `lay` says; `Effects.stump(at, normal,
+  radius, which)` is the cut face. The fog scene uses three copies of the mutant (`mutant`, `mutantTop`, `mutantRest`).
+- The cuts (`render/cuts.ts`) are curves on the picture, not planes through the body: if the mutant's `cut` clip or its camera
+  changes, trace `CUT_STILL` and `CUT_OPEN` in `shots/alley.ts` again.
+- The ninja's `charge`, `tuck`, `fall` and `tumble` follow aSEQ14, aSEQ16 and aSEQ11 picture by picture.
+
+## Round 15
+
+- **The mutant's wrinkles** are not in the model: his head is smooth, and `apps/web/src/render/wrinkles.ts` folds it on the screen (shape, light and
+  line together). A wrinkle lies across the pull of the muscle that makes it: brows down and in (corrugator, procerus) pinch the root of the nose and
+  fold the skin out and up over each eye; a raised upper lip folds the side of the nose, each side by itself. Skin slides before it folds: every crease
+  has an `onset`. `face()` works the pull out from `vee`, `brow` and `lip`; there is no dial for wrinkles. It is carried by the bones `furrow.L/R`
+  (no skin on them): 1 cm sideways = full `knit`, 1 cm up = full `snarl`. Smooth: surprise, squint, stance, laugh, cut. Folded: growl, most in the scream.
+- `Ninja_cross` also holds a skin over the legs with the tower's pale light (`LEG_LIT`). Parts named `_cross` are left out when a clip is set on
+  the floor (`blender/build.py`): unseen in every other clip, they held him up.
+
+## Round 14
+
+- Ninja, `cross`: the arms are a sculpture of their own (`arms_field`, `xhand_field`, part `Ninja_cross`, on the chest bone), shown only with the clip prop
+  `cross`; his own arms are shrunk away (`scale` of `upperarm`). Points are given as `X(u, w, z)`: right in the picture, towards the camera, height.
+- (until round 15) Mutant's folds: `CREASES` and `fold_h` raise the skin of the head itself. A vertex belongs to `furrow.L/R` by as much as it stands out, so moving that bone in by
+  `FOLD_H` flattens the forehead: `furrow` 1 squint, 0 smooth.
+- `lipup` is now `lipup.L/R`; `lip` may be a pair (his left, his right). The upper teeth go half the way with it. The eyes' outline is `EYE_X/UP/LO`.
+- Shadow colours (toon.ts): yellow paint turns orange and olive skin brown as the tone falls, in every scene.
+
+## Round 13
+
+- (until round 14) Ninja, arms crossed (`cross`): the left forearm lies in front, its hand tucked under the right arm; the right hand lies on top, over the left
+  upper arm. The wrists are placed in the air (`hwL`, `hwR`), so BASE's `rel` has to be dropped. `Ninja_cross` is a dark sleeve over the left
+  forearm (1996 draws no wraps on it), shown only with the clip prop `cross`.
+- Sword: hilt 0.56, blade 1.76, sheath 1.94 m.
+- Mutant, head read again off aANGRY and gSEQ21_HEAD: the jaw's back edge drops straight; cheek and jaw one dark plane with one lit wedge, the
+  cheekbone; wider yellow in profile; seven broad teeth; the whole neck in dark olive. `lip` and `low` may be negative: the lips closed over the teeth.
+- His colours change with the scene, by the shot's `cast`: navy in `surprise`, blue and brown in `head`, violet elsewhere.
+
+## Round 11
+
+- (until round 14) **The mutant's folds** are a mesh of their own (`FOLDS`, `furrow_field`): tubes laid on the skin, on the bones `furrow.L/R`,
+  which draw them into the head when he is calm. `brow` is now `brow.L/R`; `lipup` and `liplow` part the lips.
+- `face(brow, jaw, look, tilt, vee, furrow, lip, low)`: `vee` slants the brows (degrees), `furrow` 0..1 is how far the folds stand
+  out, `lip` and `low` draw the lips off the teeth (metres).
+- The ninja's `stride` hangs his thighs wider than his hips, so that each leg stands upright over its foot.
+
+## Round 10
+
+- Four fingers on every hand: index, middle, pinky and thumb (`Hand.FINGERS` in core3d/people.py, `FINGERS` in mutant.py). There is no `ring` bone.
+- Hands: a pose may say where the fingers point (`fingL/R`) and where the palm looks (`palmL/R`), in armature space with x outward on both sides; (0, -1, 0) is a palm to the viewer. The skeleton needs `palm` in its `params` (all three have it). Half of the turn goes to the forearm. `fan(HAND, L, R)` spreads the fingers.
+- Ninja: the sleeve under the bandage is cut away (`under` in `build_mesh`), or it comes through when the wrist turns.
+- Mutant: the shoulder joint is at x 0.635, the vest barrel 1.2 m across; its armholes are cut a little smaller than the shoulder muscle, with a thick hem, so the arm stands in the vest in every pose.
+
+## Round 17
+
+- `low(up, down, fwd, out)` in `ninja.py`: shoulders raised and widened, head and neck lowered and brought forward. Every action pose has it;
+  `stand` and `cross` do not. Negative `down` lifts the head (`lookback`).
+- Folded arms are a weave: left forearm on top, left hand hidden in the right armpit, right hand out on the left arm.
+- Facing someone, use `crouch`: `stand` is twisted 50 degrees at the hips.
+
+## Round 16
+
+- **Ninja**: the crossed arms and the fingers traced from aSEQ7_HEAD; a narrower face, thin red eyes under a scowl, a thinner scarf. `raise` has the prop `sheath: false`.
+- **Mutant**: `face(..., fright, pain)`; the depth of `furrow.L` and `furrow.R` tells the shader how much of each (render/wrinkles.ts). `cut` is keyed picture by picture.
+- **Kid**: `cornered` leans less, so that his head stays before the planks.

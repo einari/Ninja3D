@@ -25,16 +25,18 @@ DROP = 110.0       # how far below him the plain lies
 
 
 def build(E):
-    T.flat(E, 'rock', '#46332f', unlit=True)      # (red-brown on their tops whatever the light: gSEQ1_LAYER3)
-    T.flat(E, 'rock_dark', '#24101a')
-    # (the skull is the rocks' own dark purple-grey, #23131b with #1f070b in its hollows: not bone white, not red)
-    T.flat(E, 'bone', '#4e3c46', unlit=True)
-    T.flat(E, 'bone_dark', '#40262e', unlit=True)
+    # (lit: its flat tops take the moon and the lightning, its broken sides stay in the dark red: gSEQ1_LAYER3 has
+    # #23131b on what faces up and #1f070b under it)
+    T.flat(E, 'rock', '#8a707c')
+    T.flat(E, 'rock_side', '#6e3a46')
+    T.flat(E, 'rock_deep', '#2c1d2c')
+    # (the skull is lit as the rocks are: the rocks' own dark purple-grey, #23131b with #1f070b in its hollows: not bone white, not red)
+    T.flat(E, 'bone', '#8e7078')
+    T.flat(E, 'bone_dark', '#583440')
     E.smooth('bone')
     T.flat(E, 'void', '#05030a')
     T.flat(E, 'post', '#5a2a6a')
     T.flat(E, 'pole', '#2a1a1c')
-    T.painted(E, 'near', '#120a16', dark='#06030a', light='#1e1222', tile=6, scale=4, seed=3)
     # gSEQ1_LAYER2: the plain is one dark navy (#001b43) with a few big paler and darker patches (#0b274b,
     # #00133a), the roads darker lines on it, the city the same navy a tone up. Unlit: the colours of the
     # painting itself (lit, the plain came out near black with the texture's cells drawn into stripes by the
@@ -44,7 +46,6 @@ def build(E):
     # tools/look/paint.py --exposure 1.1 --contrast 1.15 those are #005d89, #3f6d90, #005786 - the green had been
     # painted far too low and the plain came out black-navy)
     T.painted(E, 'plain', '#005d89', dark='#005383', light='#3f6d90', tile=1500, scale=4, seed=5, amount=1.1, posterize=4, unlit=True)
-    T.flat(E, 'road', '#004a7a', unlit=True)
     # (the city is darker than the plain it stands on: #000b2b, with #000f3b and #001b47 on its lit faces)
     T.painted(E, 'tower', '#003f71', dark='#003a6a', light='#00548a', tile=160, scale=3, seed=8, amount=0.8, posterize=2, unlit=True)
     T.flat(E, 'tower_far', '#004877', unlit=True)
@@ -61,14 +62,8 @@ def build(E):
     # the line of the horizon.
     with E.at((0, 0, -DROP)):
         E.quad([(-40000, -3000, 0), (40000, -3000, 0), (40000, 40000, 0), (-40000, 40000, 0)], 'plain', uv='box')
-        cx, cy = CITY
-        for k in range(7):
-            a = math.radians(-118 + k * 7 + rnd.uniform(-2, 2))
-            L = rnd.uniform(1500, 1880)
-            w = rnd.uniform(14, 34)          # broad: they are bands across the plain in the painting, not lines
-            ex, ey = cx + math.cos(a) * L, cy + math.sin(a) * L
-            nx, ny = -math.sin(a) * w, math.cos(a) * w
-            E.quad([(cx - nx, cy - ny, 2), (cx + nx, cy + ny, 2), (ex + nx * 2, ey + ny * 2, 2), (ex - nx * 2, ey - ny * 2, 2)], 'road')
+        # (the dark bands that fan out over the plain in the painting are not roads: they are the shadows of the
+        # towers, the light being behind the city. The app casts them: apps/web/src/render/moonlight.ts)
         city(E, rnd)
         # low far skylines on the horizon to the left (the painting has them all along)
         for k in range(60):
@@ -77,22 +72,8 @@ def build(E):
             x, y = math.cos(a) * d, math.sin(a) * d
             E.box((x, y, 10), (rnd.uniform(30, 90), rnd.uniform(30, 80), rnd.uniform(15, 60)), 'tower_far', rot=(0, 0, math.degrees(a)))
 
-    # --- the near ground he stands on: a dark ridge, low rocks with red edges
-    # (its far edge 6.4 m from the lens: 1996 has the rocks only along the bottom eighth of the picture)
-    E.quad([(-60, -20, -0.25), (60, -20, -0.25), (60, 1.4, -0.45), (-60, 1.4, -0.45)], 'near', uv='box')
-    for k in range(120):
-        x = rnd.uniform(-30, 14)
-        y = rnd.uniform(-4, 1.1)
-        if (abs(x) < 1.3 and -1.0 < y < 1.2) or y < -3.2:
-            continue
-        # (gSEQ1_LAYER3: heaps up to 60 rows high along the bottom of the picture, with flat stretches between;
-        # from 5 m a row is a centimetre: the big ones stand 0.6 m over the ridge)
-        s = rnd.uniform(0.3, 1.0) * (1.9 if rnd.random() < 0.22 else 1.0)
-        B.boulder(E, (x, y, -0.3 - 0.03 * y), (s * 1.6, s, s * 0.62), 'rock' if rnd.random() < 0.6 else 'rock_dark', rnd)
-    # his rock: a flat top at z 0
-    E.cyl((0, 0.1, -0.6), (0.05, 0.15, 0.0), 0.95, 'rock', r2=0.8, segs=9)
-    B.boulder(E, (1.0, -0.5, -0.35), (1.1, 0.9, 0.35), 'rock_dark', rnd)
-    B.boulder(E, (-1.2, 0.6, -0.4), (1.3, 1.0, 0.45), 'rock', rnd)
+    # --- the near ground he stands on: the ridge of gSEQ1_LAYER3, its skyline taken from the painting itself
+    ridge(E)
 
     # --- the skull on a pole, the broken purple post
     # the skull: as near as he is, big (a mutant's), on a short pole
@@ -100,7 +81,7 @@ def build(E):
     # (a thin crooked stick; the skull in profile, looking to the left of the picture, its jaw hanging)
     E.cyl((sx, sy, -0.4), (sx + 0.05, sy, 0.3), 0.028, 'pole', segs=8)
     E.cyl((sx + 0.05, sy, 0.3), (sx + 0.01, sy, 0.74), 0.024, 'pole', segs=8)
-    skull(E, (sx - 0.01, sy, 0.9), 1.2)
+    skull(E, (sx - 0.01, sy, 0.9), 1.25)
     # the broken purple post: a stump no higher than his shin, waisted (20 pixels of the 256)
     E.cyl((1.1, 0.9, -0.4), (1.1, 0.9, -0.12), 0.07, 'post', r2=0.04, segs=10)
     E.cyl((1.1, 0.9, -0.12), (1.1, 0.9, 0.0), 0.04, 'post', r2=0.075, segs=10)
@@ -136,24 +117,213 @@ def city(E, rnd):
         # windows on the face towards the camera (-y)
         T.windows(E, 'win_y' if rnd.random() < 0.7 else 'win_g', x - w / 2, x + w / 2, 8, h - 4, y - dpt / 2, rnd,
                   cols=max(2, int(w / 7)), rows=max(2, int(h / 9)), lit=0.03, w=3.0, h=4.0)
-    # two needles over everything, as in the painting
-    for (dx, h) in ((-190, 400), (-60, 380), (120, 430)):
-        E.cyl((cx + dx, cy + 20, 0), (cx + dx, cy + 20, h), 7, 'tower', r2=5, segs=8)
+    # the works in front of the towers: the painting's city stands on a great dark mass of terraces, tanks and
+    # gantries, wide and low, each with a paler edge along its top
+    for (dx, w, h, dy, dpt) in ((-60, 330, 58, -205, 90), (-120, 210, 96, -170, 80), (30, 170, 122, -160, 70), (170, 240, 74, -185, 90),
+                                (-250, 190, 42, -190, 70), (300, 200, 52, -175, 80), (-10, 90, 158, -150, 60), (215, 84, 134, -150, 60)):
+        E.box((cx + dx, cy + dy, h / 2), (w, dpt, h), 'tower')
+        E.box((cx + dx, cy + dy - dpt / 2 - 1, h - 3), (w, 3, 4), 'tower_far')
+        for j in range(int(w / 45)):
+            x = cx + dx - w / 2 + rnd.uniform(0.05, 0.95) * w
+            k = rnd.uniform(8, 26)
+            if j % 3 == 0:
+                E.cyl((x, cy + dy, h), (x, cy + dy, h + k), k * 0.55, 'tower', segs=10)
+            else:
+                E.box((x, cy + dy, h + k / 2), (rnd.uniform(12, 34), dpt * 0.5, k), 'tower')
+        T.windows(E, 'win_y', cx + dx - w / 2, cx + dx + w / 2, 8, h - 6, cy + dy - dpt / 2 - 0.6, rnd, cols=int(w / 9), rows=max(2, int(h / 10)), lit=0.018, w=3.0, h=3.0)
+    # gantries from tower to tower
+    for k in range(16):
+        x = cx + rnd.uniform(-300, 260)
+        E.box((x, cy - rnd.uniform(40, 130), rnd.uniform(70, 200)), (rnd.uniform(50, 130), 7, 5), 'tower')
+    # buttresses down to the plain, and the road decks out of the city
+    for k in range(9):
+        x = cx - 330 + k * 82 + rnd.uniform(-20, 20)
+        E.box((x, cy - 265, 9), (rnd.uniform(14, 40), 90, 18), 'tower')
+    # the great chimney, the mast with its platforms, a second stack: they stand over everything
+    E.cyl((cx - 130, cy + 20, 0), (cx - 130, cy + 20, 372), 13, 'tower', r2=11, segs=10)
+    E.cyl((cx - 25, cy + 20, 0), (cx - 25, cy + 20, 330), 7, 'tower', r2=5, segs=8)
+    E.cyl((cx + 70, cy + 20, 0), (cx + 70, cy + 20, 395), 4, 'tower', r2=1.2, segs=6)
+    E.box((cx + 70, cy + 20, 250), (44, 40, 90), 'tower')
+    E.box((cx + 232, cy + 10, 150), (40, 40, 300), 'tower')
+    for z in (262, 292, 318):
+        E.cyl((cx + 330, cy, z), (cx + 330, cy, z + 9), 26, 'tower', r2=20, segs=12)
+    E.cyl((cx + 330, cy, 0), (cx + 330, cy, 330), 12, 'tower', r2=9, segs=10)
+
+
+# The skyline of gSEQ1_LAYER3 by its columns, every tenth of the 1400 (the skull on its pole left out)
+SKYLINE = [179, 182, 182, 192, 193, 186, 175, 167, 171, 175, 173, 176, 180, 192, 191, 191, 186, 186, 189, 195, 196, 196, 185, 183,
+           143, 142, 149, 159, 159, 163, 177, 184, 184, 183, 183, 190, 192, 194, 194, 195, 195, 197, 197, 197, 198, 198, 199, 197,
+           197, 197, 194, 191, 183, 179, 177, 165, 165, 177, 184, 185, 187, 191, 192, 191, 191, 192, 192, 188, 185, 183, 181, 180,
+           178, 174, 171, 179, 180, 189, 190, 188, 184, 188, 182, 176, 178, 180, 168, 169, 171, 170, 182, 181, 171, 139, 129, 133,
+           143, 152, 176, 187, 190, 188, 187, 180, 165, 163, 167, 176, 182, 183, 187, 186, 187, 187, 189, 189, 187, 185, 186, 188,
+           182, 181, 181, 178, 177, 176, 176, 175, 175, 175, 177, 173, 173, 173, 174, 167, 165, 157, 155, 153]
+
+
+def skyline():
+    """(x, height) of the ridge's crest, metres: where the shot's camera (shots/opening.ts: the pan, the truck and the
+    lens, 5.25 m in front of it) shows a column of the painting when 1996 scrolls it through the middle."""
+    return [crest_at(i * 10, row) for i, row in enumerate(SKYLINE)]
+
+
+def crest_at(col, row):
+    n = min(col - 160, 1045)
+    az = math.atan2(1900, 330) + max(0.0, 358 - (109 + (n - 319) * 0.343)) / 490
+    az -= math.atan((col - 160 - n) / 490)
+    x = 0.007 * (n - 1280) + 5.25 / math.tan(az)
+    h = 0.92 + 5.25 / math.sin(az) * math.tan(math.atan((128 - row - 56) / 523) + 0.042)
+    return x, h
+
+
+# The great boulder of gSEQ1_LAYER3 (columns 920 to 990), its outline in the painting's columns and rows: it hangs over
+# at the left, a slab for a head, a step down to a shoulder at the right.
+BOULDER = [(918, 186), (923, 176), (932, 169), (930, 164), (928, 157), (931, 145), (938, 132), (941, 128), (948, 131), (956, 135), (956.5, 142),
+           (965, 143.5), (973, 147), (976, 154), (980, 162), (980, 171), (987, 182), (993, 190), (992, 212), (957, 216), (916, 212)]
+
+
+def great_boulder(E):
+    """BOULDER as a solid: the outline stands at the crest, its front swells towards the lens in broken planes, black but
+    for the ledges that catch the light from above."""
+    import bmesh
+    from mathutils import noise as mn, Vector as Ve
+    out = [crest_at(c, r) for c, r in BOULDER]
+    mx, mz = sum(p[0] for p in out) / len(out), sum(p[1] for p in out) / len(out)
+    bm = bmesh.new()
+    rings = []
+    for y, k in ((0.55, 0.62), (0.28, 0.9), (0.0, 1.0), (-0.12, 0.93), (-0.30, 0.68), (-0.40, 0.36)):
+        ring = []
+        for i, (x, z) in enumerate(out):
+            w = mn.noise(Ve((x * 4.0, y * 5.0, z * 4.0)))
+            q = k + (0 if y == 0 else 0.10 * w)
+            ring.append(bm.verts.new((mx + (x - mx) * q, y + (0 if y == 0 else 0.10 * w), mz + (z - mz) * q)))
+        rings.append(ring)
+    for a, b in zip(rings, rings[1:]):
+        for i in range(len(out)):
+            bm.faces.new((a[i], b[i], b[(i + 1) % len(out)])), bm.faces.new((a[i], b[(i + 1) % len(out)], a[(i + 1) % len(out)]))
+    tip = bm.verts.new((mx, -0.46, mz))
+    for i in range(len(out)):
+        bm.faces.new((rings[-1][i], tip, rings[-1][(i + 1) % len(out)]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    ob = T.obj(E, 'great_boulder', bm, 'rock', smooth=False)
+    for m in ('rock_side', 'rock_deep'):
+        ob.data.materials.append(E.mats[m][0])
+    for p in ob.data.polygons:
+        front = p.center.y < 0.02
+        patch = mn.noise(Ve((p.center.x * 5.0, 2.0, p.center.z * 5.0)))
+        p.material_index = 0 if p.normal.z > 0.62 else 1 if p.normal.z > 0.42 or (front and patch > 0.42) else 2
+
+
+def ridge(E):
+    """Broken rock: a skin over the skyline, in big planes. Where it faces up it is `rock`, where it breaks away `rock_side`."""
+    import bmesh
+    import numpy as np
+    from mathutils import noise as mn, Vector as Ve
+    pts = skyline()
+    # (the great boulder is a solid of its own: the ridge runs low behind it)
+    for i, row in zip(range(93, 99), (173, 176, 178, 180, 182, 184)):
+        pts[i] = crest_at(i * 10, row)
+    px, ph = np.array([p[0] for p in pts]), np.array([p[1] for p in pts])
+    order = np.argsort(px)
+    px, ph = px[order], ph[order]
+    rnd = random.Random(12)
+    bm = bmesh.new()
+    xs = np.arange(-20, 8, 0.105)
+    # (from the lens' feet over the crest at y 0 and down the far side)
+    rows = [-3.6, -2.9, -2.35, -1.9, -1.5, -1.15, -0.85, -0.6, -0.4, -0.24, -0.1, 0.0, 0.14, 0.32, 0.6, 1.0, 1.6, 2.4]
+    grid = []
+    for j, y in enumerate(rows):
+        line = []
+        for x in xs:
+            crest = float(np.interp(x, px, ph))
+            base = -0.34 - 0.03 * y
+            # near him the rock is a table: he stands on it
+            table = math.exp(-((x + 0.3) / 1.15) ** 4)
+            lump = mn.noise(Ve((x * 0.9, y * 1.1, 3.0))) * 0.22 + mn.noise(Ve((x * 2.6, y * 2.6, 9.0))) * 0.09
+            back = math.exp(-(y / 0.62) ** 2) if y < 0 else math.exp(-(y / 0.8) ** 2)
+            h = base + (crest - base) * back + lump * (1 - back) * min(1.0, abs(y))
+            step = 0.13 + 0.05 * mn.noise(Ve((x * 0.7, y, 5.0)))
+            if y != 0:
+                q = math.floor(h / step) * step
+                h = q + (h - q) * 0.25 + 0.03 * mn.noise(Ve((x * 5, y * 5, 2)))
+            flat = 0.0 if -0.95 < y < 0.75 else min(1.0, (abs(y + 0.1) - 0.85) / 0.9)
+            h = h * (1 - table * (1 - flat)) + (-0.015 + 0.02 * mn.noise(Ve((x * 3, y * 3, 1)))) * table * (1 - flat)
+            jx, jy = rnd.uniform(-0.045, 0.045), rnd.uniform(-0.05, 0.05) * (0 if y == 0 else 1)
+            line.append(bm.verts.new((x + jx, y + jy, h)))
+        grid.append(line)
+    for j in range(len(rows) - 1):
+        for i in range(len(xs) - 1):
+            a, b, c, d = grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]
+            if rnd.random() < 0.5:
+                bm.faces.new((a, b, c)), bm.faces.new((a, c, d))
+            else:
+                bm.faces.new((a, b, d)), bm.faces.new((b, c, d))
+    ob = T.obj(E, 'ridge', bm, 'rock', smooth=False)
+    for m in ('rock_side', 'rock_deep'):
+        ob.data.materials.append(E.mats[m][0])
+    for p in ob.data.polygons:
+        # (under his feet and in front of him it is all in the dark, but for a slab here and there)
+        up = p.normal.z + 0.12 * mn.noise(p.center * 1.7) - (0.32 * max(0.0, 0.55 + mn.noise(Ve((p.center.x * 0.8, p.center.y * 2.2, 4.0))) * 1.6) if p.center.y < -0.1 else 0)
+        p.material_index = 0 if up > 0.86 else 1 if up > 0.70 else 2
+    great_boulder(E)
+    # stones lying about on it
+    for k in range(46):
+        x, y = rnd.uniform(-13, 3), rnd.uniform(-1.6, 0.35)
+        if abs(x + 0.3) < 1.2:
+            continue
+        s = rnd.uniform(0.06, 0.22)
+        crest = float(np.interp(x, px, ph))
+        z = -0.34 + (crest + 0.34) * math.exp(-(y / 0.62) ** 2)
+        B.boulder(E, (x, y, z), (s * 1.5, s, s * 0.7), 'rock' if k % 3 == 0 else 'rock_side' if k % 3 == 1 else 'rock_deep', rnd)
 
 
 def skull(E, c, k=1.0):
     from core3d import env  # noqa: F401
     x, y, z = c
-    with E.at((x, y, z)):
-        _skull(E, k)
+    _skull(E, k)
 
 
 def _skull(E, k):
-    """In profile: the face towards -x (the left of the picture as the camera looks along +y)."""
-    E.sphere((0.03 * k, 0, 0.02 * k), 0.13 * k, 'bone', segs=(16, 12))                  # the braincase
-    E.sphere((-0.06 * k, 0, -0.05 * k), 0.09 * k, 'bone', segs=(12, 8))                 # the face
-    E.box((-0.075 * k, 0, -0.185 * k), (0.11 * k, 0.1 * k, 0.04 * k), 'bone', rot=(0, 14, 0))     # the jaw, hanging open
-    E.box((-0.03 * k, 0, -0.13 * k), (0.05 * k, 0.085 * k, 0.07 * k), 'bone_dark')      # the dark under the cheek
-    for sy in (-1, 1):
-        E.sphere((-0.118 * k, sy * 0.05 * k, -0.02 * k), 0.04 * k, 'void', segs=(8, 6))
-    E.box((-0.15 * k, 0, -0.085 * k), (0.02 * k, 0.03 * k, 0.035 * k), 'void')
+    """In profile: the face towards -x (the left of the picture as the camera looks along +y). A big cranium, longer than
+    it is high, a heavy brow over a deep socket, a hole for a nose, long teeth, the jaw hanging open on its hinge."""
+    import bmesh
+    from mathutils import Vector as Ve, noise as mn
+
+    TC, TS = math.cos(math.radians(64)), math.sin(math.radians(64))      # (the camera stands well to its right)
+
+    def lump(c, r, mat, rot=0.0, segs=(26, 18), dent=()):
+        bm = bmesh.new()
+        bmesh.ops.create_uvsphere(bm, u_segments=segs[0], v_segments=segs[1], radius=1.0)
+        cs, sn = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+        for v in bm.verts:
+            p = Ve((v.co.x * r[0], v.co.y * r[1], v.co.z * r[2]))
+            p = Ve((p.x * cs + p.z * sn, p.y, -p.x * sn + p.z * cs)) + Ve(c)
+            for (dx, dy, dz, dr, dd) in dent:
+                for sg in (-1, 1):
+                    q = p - Ve((dx, sg * dy, dz))
+                    f = math.exp(-(q.length / dr) ** 2)
+                    p -= Ve((-0.35, sg * 0.94, 0)) * dd * f
+            p += Ve((0, 0, 0.006)) * mn.noise(p * 22)
+            # turned towards us (round 10): both sockets show, as in gSEQ1_LAYER3
+            p = Ve((p.x * TC - p.y * TS, p.x * TS + p.y * TC, p.z))
+            v.co = Ve(base) + p * k
+        T.obj(E, f'skull{lump.n}', bm, mat)
+        lump.n += 1
+    lump.n = 0
+    base = (-6.11, 0.0, 0.9)
+    lump((0.045, 0, 0.035), (0.150, 0.092, 0.108), 'bone', rot=-10, dent=((0.03, 0.09, -0.02, 0.05, 0.02),))
+    lump((-0.075, 0, -0.030), (0.072, 0.066, 0.078), 'bone', rot=14, dent=((-0.105, 0.055, -0.018, 0.034, 0.045),))
+    lump((-0.085, 0, 0.030), (0.062, 0.074, 0.022), 'bone', rot=18)                                      # the brow
+    for sg in (-1, 1):
+        lump((-0.092, sg * 0.050, -0.012), (0.030, 0.022, 0.026), 'void', segs=(14, 10))                 # the sockets
+        lump((-0.045, sg * 0.066, -0.052), (0.052, 0.011, 0.013), 'bone', rot=10, segs=(14, 8))          # the cheekbones
+        lump((-0.012, sg * 0.056, -0.110), (0.016, 0.010, 0.052), 'bone', rot=-14, segs=(12, 8))         # the jaw's hinge
+    lump((-0.146, 0, -0.050), (0.012, 0.016, 0.020), 'void', segs=(10, 8))                               # the nose
+    lump((-0.060, 0, -0.092), (0.060, 0.045, 0.022), 'void', segs=(14, 8))                               # the dark of the mouth
+    lump((-0.082, 0, -0.176), (0.066, 0.050, 0.017), 'bone', rot=-16, segs=(18, 10))                     # the jaw
+    for i in range(6):
+        x = -0.140 + i * 0.019
+        for sg in (-1, 1):
+            y = sg * (0.018 + 0.030 * min(1, i / 2.5))
+            lump((x, y, -0.108), (0.0075, 0.007, 0.018), 'bone', segs=(8, 6))
+            lump((x + 0.004, y, -0.158 + 0.004 * i), (0.007, 0.007, 0.014), 'bone', segs=(8, 6))
+    for i in range(3):                                                                                    # what is left of the neck
+        lump((0.030 + 0.004 * i, 0, -0.105 - 0.036 * i), (0.026, 0.026, 0.015), 'bone_dark', segs=(12, 8))

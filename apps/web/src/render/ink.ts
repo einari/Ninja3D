@@ -1,5 +1,6 @@
 import {
   Color3,
+  Constants,
   Effect,
   GeometryBufferRenderer,
   PostProcess,
@@ -47,10 +48,16 @@ export class Ink {
     g.renderList = this.list;
   }
 
+  /** Taken off what is far (sky, sea, city; past 40 m), linear light: how deep the night is out there (`Look.night`) */
+  night: [number, number, number] = [0, 0, 0];
+
   /** Draw the lines after the camera's other effects. */
   attach(camera: Camera): void {
     const g = this.gbuffer;
-    this.post = new PostProcess('ink', 'ink', ['texel', 'inkColor', 'far', 'strength', 'shade', 'reach'], ['depthSampler', 'normalSampler'], 1.0, camera);
+    // (half floats: the picture is still linear light here, and in 8 bits the night has two or three steps of it - every
+    // channel under about 18 of 255 fell to 0 or jumped to 18 by itself, which made teal and maroon patches of dark greys)
+    this.post = new PostProcess('ink', 'ink', ['texel', 'inkColor', 'far', 'strength', 'shade', 'reach', 'night'], ['depthSampler', 'normalSampler'], 1.0, camera,
+      undefined, undefined, undefined, undefined, Constants.TEXTURETYPE_HALF_FLOAT);
     this.post.onApply = (e) => {
       // (the indices move when the motion blur adds its velocities)
       const t = g.getGBuffer().textures;
@@ -62,6 +69,7 @@ export class Ink {
       e.setFloat('far', this.far);
       e.setFloat('strength', this.strength);
       e.setFloat('shade', this.shade);
+      e.setFloat3('night', ...this.night);
       // half a metre at one metre off, in the picture's own measure (uv)
       const p = camera.getProjectionMatrix().m;
       e.setFloat2('reach', 0.25 * Math.abs(p[0]!) * 0.5, 0.25 * Math.abs(p[5]!) * 0.5);
@@ -90,6 +98,7 @@ uniform vec2 texel;
 uniform vec3 inkColor;
 uniform float far;
 uniform float shade;
+uniform vec3 night;
 uniform vec2 reach;
 uniform float strength;
 
@@ -102,6 +111,7 @@ float inv(vec2 uv) { float z = depth(uv); return z > 0.0 ? 1.0 / z : 0.0; }
 void main(void) {
   vec4 c = texture2D(textureSampler, vUV);
   float z0 = depth(vUV);
+  if (z0 <= 0.0 || z0 > 40.0) c.rgb = max(c.rgb - night, vec3(0.0));
   vec2 dx = vec2(texel.x, 0.0), dy = vec2(0.0, texel.y);
   float zl = depth(vUV - dx), zr = depth(vUV + dx);
   float zd = depth(vUV - dy), zu = depth(vUV + dy);

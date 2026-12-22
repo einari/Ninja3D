@@ -21,7 +21,7 @@ export class Director {
     if (frame.scene !== this.currentScene) {
       this.currentScene = frame.scene;
       c.sets.use(null);
-      for (const a of [c.ninja, c.kid, c.mutant, c.mutantTop]) a.show(false).cut().slice(null);
+      for (const a of [c.ninja, c.kid, c.mutant, c.mutantTop, c.mutantRest]) a.show(false).cut().slice(null);
       c.fx.reset();
       for (const l of Object.values(c.logos)) l.show(false);
       c.stage.lamp.intensity = 0;

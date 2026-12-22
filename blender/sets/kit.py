@@ -18,7 +18,7 @@ def materials(E):
 
 
 def materials_photo(E):
-    E.mat('stucco', tile=5.0, **U.stucco('s_stucco_blue', tile=5.0, base='#6a7494', light='#8a96b8', stain='#2a2c44', seed=17, bare=0.12,
+    E.mat('stucco', tile=5.0, **U.stucco('s_stucco_blue', tile=5.0, base='#6a7494', light='#8a96b8', stain='#312c48', seed=17, bare=0.12,
                                          under=('#585a78', '#44465e')))
     E.mat('stucco_dark', tile=5.0, **U.stucco('s_stucco_dark', tile=5.0, base='#454a66', light='#5c6484', stain='#1a1a2c', seed=19, bare=0.35,
                                               under=('#3a3a52', '#2c2c40')))

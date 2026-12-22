@@ -13,6 +13,7 @@ Marks: `[ ]` open · `[~]` a version is in, only checked in stills · `[x]` done
 - **The zooming Ninja 2 logo**: lit, glossy, with its glow, at its first size (`glow(0.05)`, key 3.5, lamp
   sweep 80, no 0.77). Round 4 made it flat self-lit red and smaller; the user: "looked better before".
   Reverted in round 5. Not to be "matched" to gSEQ2_LOGO again.
+  (Round 21: bloom 0, not 0.08 - the motion blur keeps light above white now, and with 0.08 a fog stood round the letters.)
 
 ## How we work (so it is not lost)
 
@@ -28,6 +29,210 @@ Marks: `[ ]` open · `[~]` a version is in, only checked in stills · `[x]` done
   the characters, then the sweep through the book.
 - Blender MCP: the built-in MCP extension was switched off in `~/.pi/agent/settings.json`; fixed; needs a pi
   restart before the tools show. Until then `tools/blender/live.py` (socket 9876).
+
+## Round 22 (chase, cut, alley fence, wrecks, tumble)
+
+- [x] City chase: the ground to the left is one visible slope (two hollows hide the runners: behind the crest, behind the slabs); boy and mutant run ON it. The near masses of the street are in the ink buffer (`world.ts`), so nothing behind them shows through; the pier stands on a footing.
+- [x] Every `lit_` material is lit by the lamp alone (paper, kerb and rubble caught the moon). Hill top `lit_top`, pavement `lit_pave`; the lamp's pool lies on the road, apart from the kerb.
+- [x] Mutant's face in `cut` and `head` as in round 20; he looks down when he finds the cut. A change to a shared pose or bone: look at EVERY clip that uses it.
+- [x] `turn`: the fence runs to the next building (`only_turn_`), tyres stacked higher behind it.
+- [x] Ninja's charge: 0.42 s a stride, streaks inwards (faster than 1996, by the user's wish).
+- [x] `tumble`: the arms are one straight line turning through the shoulders, the chest with it.
+- [x] Wrecks in `ruined.py`: six kinds of car, damage by name (`harm`).
+- [x] Fog bank one thick mass; credits laid over 1996's pages line on line; caught, surprise, charge refitted.
+- [ ] Mutant far off in the chase is greyer than 1996's clear blue, and has no shadow under his leap.
+- [ ] `ninja-close`: his shoulders are still wider and squarer than aSEQ16's round ones; no loose points to the scarf's knot.
+- [ ] `surprise`: the lapel standing at the right of the picture (its black inside) is missing.
+
+## Round 21 (upwards flight, sockets, laugh, belt and scarf, intro back, street, colours everywhere)
+
+- [x] `air`: upright, head forward, the scarf hanging, legs close, left palm to us, sword showing below.
+- [x] The ninja's eye sockets are cut in the round and stay black with the red eye in them.
+- [x] The laugh: smug, head straight ahead, arms bent and loose (`corner.L/R`, the corners of his mouth).
+- [x] Fog: belt and scarf blow to the right, as in the walk.
+- [x] Intro: the muscles of the back, arms and legs are sculpted (`body_field`), lit from high at the left, near black between them; legs together;
+  the palms have drawn contours. Hard-edged painted patches were tried and thrown out ("way way worse"): do not paint muscles on.
+- [x] Street: kerbs, puddles, paper, rubble, the wreck made anew; the mutant comes up over the far hill.
+- [x] Colours and light measured in 42 moments against 1996 and against the last commit (blurred to 32 x 24, mean difference).
+  Mended: street too grey, charge backdrop too pale, tower washed out by a palette flash, "surprise" without its wall.
+- [ ] Left: "caught" is still framed differently (less of the mutant's shoulder and vest, redder fence, the kid's shadow side missing); the collar in "surprise" stands
+  higher than drawn; in `ninja-close` the shoulders are flatter and wider than aSEQ16; the clouds in `jump` are thinner; the credits text is about a tenth too big.
+
+## Round 20 (the belt of the house, the worn column)
+
+- [x] Over the vents the wall swells: out at a dark slant, straight up, back in at a pale slant, on the door's wall, the strip, the column and the front
+  (`swelling`, `swell` in blender/sets/alley.py). It had two ledges.
+- [x] The column has no windows: two worn arch outlines in the plaster, one of them only half there. A large piece is broken out of its upper edge.
+
+## Round 19 (his eyes, his scream, the open hand, the drain again)
+
+- [x] What stuck out of his eye when he is cut: the floor of the socket was painted helmet blue where the eye changes shape. It is black now; only the
+  outer corner closes to blue (render/wrinkles.ts).
+- [x] The cut: head held up, eyes in the middle of the hollows; at the burst he lifts his face and screams outward (`cut`, c2 to c4 in mutant.py). He looked down.
+- [x] Face-off: right palm up, forefinger up and the others curled in, clear of the vest; head level; brows harder; lit like the laugh, no glow on the face.
+- [x] Drain: lower arch, seven stouter spikes and a dim row behind them, lip pale over the crown only, a thin edge of lamp yellow.
+- [x] Chase: the dark band past the drainpipe is the shaded side of a column that stands OUT of the wall (`COLUMN`); it was a slot. Wider over the joint.
+- [x] Chase: the thick pipe comes out of the column's foot through a hole with a collar; it lay loose in the street.
+- [x] Chase: the building at the front right is whole (gSEQ4_LAYER2): top of its foot, the house rising behind it, the ragged wall down past the picture (`cut_down`).
+- [x] The door: only the upper left corner is cut, the upper right one is square.
+
+## Round 18 (the storm drain, running water)
+
+- [x] Storm drain remade after gSEQ9_LAYER1: a real hole in the foot of the wall (`DRAIN`, `drain_wall`, `drain` in blender/sets/alley.py), a round lip, six spikes
+  that stand alone with a gap between them. They were flat blades joined at the feet: a zigzag.
+- [x] The pipe runs all the time, and its water runs along the foot of the wall and in between the spikes (`GUTTER` in alley.ts, `Water.stream`).
+- [x] The lamp's cone of light stops at the wall: the half inside it shone in the drain's mouth (`wall` in render/sets.ts).
+
+## Round 17 (the ninja, every clip beside its picture)
+
+- [x] Crossed arms woven like real folded arms: left forearm over the right, its wrist into the right armpit, the right hand's fingers on the left arm.
+- [x] Every ninja clip laid beside its 1996 picture (34 pictures) and corrected: shoulders up and out, head sunk between them (`low()` in ninja.py); `charge`
+  only the arm behind has its elbow up; `leap` elbows thrown up behind in the squat; `fall` legs crossing less; `land` crouch and rise; `walk`, `lookback`, `raise` turned.
+- [x] Draw: the camera nearer and higher, the open palm large in front of the blade.
+- [x] Turn: the ninja stands square to the mutant (clip `crouch`, no longer the twisted `stand`); a little bigger; car further off; three low tyres.
+- [x] Scarf lined with dark red, head rounder, sword lower on the back; kid's hair fuller; wounds redder; the intro's sky darker.
+
+STILL OFF: draw - 1996 looks down more steeply and the blade ends behind the hand; ninja-up - his shoulders wider and he is smaller in the picture; `tumble` - hands bigger
+in 1996, legs otherwise in two pictures; turn - the lamp pool softer at its rim, the car hidden by his head in 1996; chase - the fence's far end 35 px off;
+caught - no shadow of the arm on the fence; growl - 1996's vest fills the picture (scaling the clavicles up only brings out the arm stubs); laugh - broader olive shade on the
+arms (turning the key light does not do it, it has to be painted); fog - the kid's clothes too pink; intro - the cloud greyer than #040428.
+
+## Round 16 (exact colours, the ninja's face, the discovery)
+
+- [x] Kid's head through the fence: he stands 8 cm or more clear of the planks in legs, turn and stand (measured on his mesh).
+- [x] The colours: the ink and motion blur passes kept linear light in 8 bits, so every dark grey was rounded to teal or
+  maroon by itself. Both are half floats now (docs/the-look.md, Traps). The ground of the alley, the street behind it and the walls repainted to the counts.
+- [x] The people are painted per shot in the colours counted on that shot's picture: `shots/colours.ts` (`NINJA`, `MUTANT`), `Actor.paint`.
+- [x] The lamp's pool is one yellow, #967d00 (`Toon.pool`); the intro's far night navy (`Look.night`).
+- [x] The patrol car is the bubble car of 1996 (`cars.bubble`).
+- [x] Ninja: the left forearm crosses over the right, traced from aSEQ7_HEAD; narrower face, thin red eyes, scowl; no sheath on his back in `raise`.
+- [x] Mutant discovers the cut: grim, looks down, fright, pain, scream (`cut`).
+- [x] `turn`: camera fitted again; mutant, ninja and car nearer the places of 1996.
+
+STILL OFF: turn - the pool softer at its rim than 1996's, the tyre stacks too tall, the ninja smaller, the car whole beside him instead of behind his head; chase - the fence's
+far end 35 px off, no patrol car; caught - the kid's hair less full, no shadow of the arm on the fence; growl - 1996's vest fills the picture; laugh - broader
+shade on the arms in 1996; the mutant's neck wound darker than #b60000; fog - the kid turned otherwise, his face up; intro - the sky greyer than #040428 where the cloud is.
+
+## Round 15 (the left arm over the right, a still hand, wrinkles from the expression)
+
+- [x] Crossed arms: the left forearm's swell runs over the right wrist; a dark gap between the wrap and the first finger.
+- [x] Landing: he gets up and stands still, only the cloth moves. The pile lies on the ground (it hung 24 cm over it: the unseen crossed arms
+  were counted when he was set on the floor).
+- [x] Tower: pale light on the legs. Growl: one great arch on the belly, shoulders under the vest. Head: a full upper row of teeth.
+- [x] Charge: bigger shoulders, the fist before his belly and not his face. Laugh lit from the upper left. `guard` no longer sinks into the floor.
+- [x] Mutant's wrinkles are made by the expression (docs/characters.md, Round 15).
+
+Open:
+
+- [ ] Laugh: 1996's arms have still broader dark olive shade.
+- [ ] Growl: 1996's vest fills the picture; ours stops at the shoulders.
+
+## Round 14 (crossed arms sculpted, the squint, the lamp)
+
+- [x] Ninja's crossed arms sculpted as aSEQ7_HEAD draws them: great near shoulder, long front forearm, wrist in its bandage, three fingers over the bar.
+- [x] Mutant's folds are his own skin, pushed up by the squint; eyes come to a point; upper lip in two halves, his left higher.
+- [x] Growl and scream lit from above, as from the lamp over the door; yellow falls off to orange, olive to brown.
+- [x] Body broader, collar wide round the head and grown together with the vest.
+- [x] Head scene turned more to us; surprise with a smooth forehead and an open eye.
+
+Open:
+
+- [x] Growl: 1996 has one great arch at the top of the belly and hides the shoulders wholly under the vest.
+- [x] Tower: no pale highlights on the legs.
+
+## Round 13 (one backdrop, crossed arms, the mutant's head)
+
+- [x] Tower scene: the alley's own ruins, without the fog. The old tower set is gone.
+- [x] The ninja's arms really crossed; the sword much longer.
+- [x] Flickering walls in the ruins (docs/sets.md, Round 13).
+- [x] Mutant: head, expressions and light after `surprise` and `head`. Laugh with a shaded side.
+- [x] Blood on the walls in 1996's reds and shapes; the splash over the kid is back (it had ended up inside the pillar).
+- [x] Chase: ragged end on the building opposite. Lamp pool yellow. Legs purple. The ruins clear over the fog in the last scene.
+
+Open:
+
+- [ ] (teeth done in round 15) Head: the upper teeth are a narrow group, 1996 has a row right across; the neck's stump on the head is short.
+- [ ] Laugh: 1996's arms have broader dark olive shade.
+- [x] Charge: shoulders wider in 1996.
+
+## Round 12 (one alley, level cameras)
+
+- [x] Chase: the same alley as every other shot. gSEQ4 is seen from high over the street at the corner of the door's building;
+  the pale wall at its left is that building's side on the street (`street_side`), now there in all shots.
+- [x] No camera is tilted: `caught` and `turn` were; `Stage.shoot` no longer takes a roll.
+- [x] Kerb with two bends round the corner, the street a hand lower. Vents of broad boards close together. Door flush in the wall,
+  its upper corners cut off, a thick step.
+- [x] Round pipes: drainpipe with sleeve, valve and a wide mouth to the street, water dripping into a pale puddle; on the
+  right wall a thin whole pipe and a thick broken one.
+- [x] Chipped walls: pieces gone from the plaster, bites out of the pier's edges, rubble below.
+
+Open:
+
+- [ ] Chase: the fence's far end lies about 35 px (of 320) off the painting's; the building opposite is cut off lower. The patrol car is left out there.
+- [ ] Turn 80.5 s: the camera is about 1.5 m higher than the painting's, so that the kid shows over the planks.
+- [ ] Legs: mutant and kid stand larger and nearer the right than 1996's.
+
+## Round 11 (the mutant's face, the alley's details)
+
+- [x] Mutant's face: raised folds on forehead and temples that come and go with his mood, brows that slant, lips that part,
+  a wider mouth, two nostrils, deeper jaw; every clip's expression set again. Surprise: head turned back. Laugh: head to his right.
+  The cut-off head thrown back, bigger.
+- [x] Alley: drain with spikes under a leaning lip, coffin-shaped door, hooded lamp, cracks all over, junction boxes.
+- [x] Ruined city: the wrecks are cars (saloon and estate), nearly twice the size, two heaped on the others.
+- [x] Face-off before brown planks; charge framed closer; legs upright; the kid in the fog turned, feet to us.
+
+Open:
+
+- [ ] Lamp's pool still softer, smaller and more orange than 1996's yellow oval.
+- [ ] Face-off 103 s: 1996's shoulders are wider in the picture, his head smaller.
+- [ ] Charge 109 s: 1996's near fist swings up beside the chin; ours stays low. His shoulders are more hunched there.
+- [ ] Legs 63.3 s: the first foot stands further in and flatter than 1996's heel at the lower left.
+- [ ] Landing 97.6 s: the heaped cars are hard to make out in the haze.
+- [ ] Still open from round 10: chase 51-53 s, tower feet, the intro's haze, the scarf in the pile, stand 116 s.
+
+## Round 10 (poses against 1996, the mutant's build)
+
+Done, each looked at beside 1996:
+- Ninja: flight (looks up, arms fumble, palms away), landing as a pile, beckon, jump timing, crossed arms (left tucked under, right over it), charge (fists higher), sword draw (left palm out with the fingers up, right fist raised, blade level). The sleeve no longer comes through the bandage.
+- Mutant: wider cheeks and mouth, rounder crown, ears out; trunk, vest and trousers wider; the armholes lie up against the shoulders. In `loom` he turns his upper body.
+- Kid: rests on the planks, both palms on them, eyes on the mutant, slower breath. Tyres stand clear of the fence.
+- Alley: ONE place for all its shots, only the camera moves. The fence shuts its east end with the kid against it, the ninja comes in from the street in the west, behind the mutant; turn, landing and fog see that same street. Door shut. The pier is thick with a bite out of it, both walls stand on a built-out foot with a sloping shoulder, the landing is darker.
+- Puddles mirror what stands by them (`render/water.ts`), laid out from gSEQ9_LAYER1.
+- The door lamp's pool is a real spotlight with a hot spot and an even falling off; the painted pool and its polygons are gone.
+- Everyone has four fingers (three and a thumb). Face-off: the mutant's left palm up, half clenched. Beckon: the ninja's left arm bent over his head, the hand level.
+- Cuts are painted only on him (stencil, `bodyMask` in render/cuts.ts). Credits fade to black. Slash wider and later.
+- Intro: rays a quarter as strong, darker and bluer sky and plain; the skull turned to show both sockets.
+
+Open:
+- [ ] Chase 51.4-53.2 s: the kid's hair, then the mutant, should show over the near slope at the lower left. A path through (-15, 17) was tried: still hidden, and the mutant went behind the pillar at 52.3. Taken back.
+- [x] (round 11) Legs 63-65.7 s: the ninja's hand shows at the top (1996: legs only), his legs lean where 1996's stand straight, the first step has only one leg in the picture.
+- [ ] Tower feet 66.5 s: the front foot should come towards us, bigger.
+- [ ] Intro: the haze still greys the city; 1996 has it darker and sharper.
+- [ ] Pile: the scarf is a ball, 1996 has it flat with the eyes over it. Head 126 s: the mouth wider. Fog 135 s: the kid lower and turned.
+- [ ] Stand 116 s: 1996 shows the door nearer and the ninja side on.
+- [x] (planks, round 11) Face-off 103 s: 1996's mutant fills more of the picture, before brown and purple planks; ours stands before the dark fence.
+- [ ] Lamp's pool is smaller than the painted one of 1996.
+
+## Round 9 (environments, the flight, the end)
+
+Compared with 1996 in stills over the whole demo, and run in real time from 6 to 130 s (60 fps, no errors). Not yet
+watched by a person from end to end.
+
+- [~] Intro: light shafts through the clouds, the city's shadows towards the ninja, the lightning on his plateau
+      (`render/moonlight.ts`); his pose upright, breathing; the great boulder with its overhang (`great_boulder()`).
+- [~] Street: a hill with the lamps down it, real spot lights and their pools, the wreck on its own side of the road, the
+      bar's door, the broken glass bridge with see-through glass, the far city floating behind.
+- [~] Alley: one place for every scene, only the camera moves; the fence and the tyres behind it; the kid on the ground
+      with his back to the fence (caught, legs, turn); the mutant already turned in `turn`; the ninja to scale.
+- [~] Flight: vertical motion blur that thins out into the cloud mountain; run towards us: radial motion blur, the six pictures.
+- [~] The cuts: traced lines (`render/cuts.ts`), drawn in 1996's order, then the burst; the head slides until the fog cuts in.
+- [~] Fog: the mutant in pieces (`Actor.limb`): a glove, an arm with its cut end to us, a boot and leg.
+- [~] Scrubber: dragging selects nothing; a jump while paused draws on until the new place's materials are ready.
+- [ ] Chase (51.5-53 s): in 1996 the kid's hair and then the mutant show over the near slope at the lower left; our mound hides them.
+- [ ] Slash (113.6 s): 1996's white blade is wider and higher in the picture.
+- [ ] Head: 1996's mouth gapes wider across the face; his cut-off neck is longer and the vest bluer.
+- [ ] Fog: 1996's kid lies lower and turned; the blood on the left pillar runs over the plinth; there is some high on the right wall.
+- [ ] Flight: one frame of 0.12 s when the clouds come in (about 87.5 s), the first time only.
 
 ## Round 8 (mutant, kid and ninja remade; environments refitted)
 

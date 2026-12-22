@@ -78,6 +78,8 @@ const rows: Uint8Array[] = [];
 try {
   for (const s of MOMENTS) {
     const page = await browser.newPage();
+    page.on('console', (m) => { if (m.type() === 'error') console.log('page:', m.text().slice(0, 1500)); });
+    page.on('pageerror', (e) => console.log('page:', String(e).slice(0, 1500)));
     await page.goto(`${URL_BASE}#t=${s}&freeze${process.env.BLUR ? '&moving' : ''}${process.env.HASH ? `&${process.env.HASH}` : ''}`, { waitUntil: 'load' });
     await page.waitForFunction('window.ninja3d && ninja3d.ready', { timeout: 60000, polling: 100 });
     await new Promise((r) => setTimeout(r, 2500));
@@ -111,6 +113,8 @@ rows.forEach((row, i) => {
   const oy = Math.floor(i / per) * (H + 8);
   for (let y = 0; y < H; y++) sheet.set(row.subarray(y * W * 8, (y + 1) * W * 8), ((oy + y) * sheetW + ox) * 4);
 });
+// GAMMA=0.6: both halves lifted alike, to see into the dark
+if (process.env.GAMMA) for (let k = 0; k < sheet.length; k++) if (k % 4 < 3) sheet[k] = Math.round(255 * (sheet[k]! / 255) ** Number(process.env.GAMMA));
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, encodePng(sheetW, sheetH, sheet));
 console.log(out);

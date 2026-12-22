@@ -78,6 +78,10 @@ def P(**kw):
         elif k in ('hrotL', 'hrotR'):
             side = k[-1]
             ika.setdefault(side, {})['rot'] = tuple(v) if side == 'L' else _mx(v)
+        elif k in ('fingL', 'fingR', 'palmL', 'palmR'):
+            # where the fingers point and where the palm looks, armature space, x outward (length = weight)
+            side = k[-1]
+            ika.setdefault(side, {})[k[:-1]] = (v[0] if side == 'L' else -v[0], v[1], v[2])
         elif k == 'prop':
             pose['prop.R'] = tuple(v)
         elif k == 'tyre':
@@ -102,7 +106,7 @@ def P(**kw):
     for side in list(ika):
         if set(ika[side]) == {'rot'}:
             pose[f'hand.{side}'] = ika.pop(side)['rot']
-        elif 'pos' not in ika[side] and 'rel' not in ika[side]:
+        elif 'pos' not in ika[side] and 'rel' not in ika[side] and 'fing' not in ika[side]:
             spec = ika.pop(side)
             if 'rot' in spec:
                 pose[f'hand.{side}'] = spec['rot']

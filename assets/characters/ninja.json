@@ -4,8 +4,8 @@
   "title": "The ninja",
   "description": "Watches over the city of 2035, and has a sword as long as himself.",
   "file": "characters/ninja.glb",
-  "height": 2.121,
-  "triangles": 38250,
+  "height": 2.129,
+  "triangles": 54122,
   "animations": [
     {
       "name": "stand",
@@ -25,7 +25,8 @@
       "loop": true,
       "events": [],
       "props": {
-        "sword": "back"
+        "sword": "back",
+        "cross": true
       },
       "duration": 2.4
     },
@@ -80,7 +81,7 @@
       "loop": false,
       "events": [
         {
-          "time": 0.45,
+          "time": 0.53,
           "name": "jump"
         }
       ],
@@ -97,7 +98,8 @@
       "loop": true,
       "events": [],
       "props": {
-        "sword": "back"
+        "sword": "back",
+        "drape": true
       },
       "duration": 0.9
     },
@@ -109,7 +111,8 @@
       "events": [],
       "blend": 0.08,
       "props": {
-        "sword": "back"
+        "sword": "back",
+        "drape": true
       },
       "duration": 2.5
     },
@@ -121,7 +124,8 @@
       "events": [],
       "blend": 0.08,
       "props": {
-        "sword": "back"
+        "sword": "back",
+        "drape": true
       },
       "duration": 0.533
     },
@@ -200,7 +204,8 @@
       "loop": true,
       "events": [],
       "props": {
-        "sword": "hand"
+        "sword": "hand",
+        "sheath": false
       },
       "duration": 2.0
     }

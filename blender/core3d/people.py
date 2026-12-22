@@ -6,7 +6,7 @@ import math
 
 import bpy
 import numpy as np
-from mathutils import Matrix
+from mathutils import Matrix, Vector
 
 from .sculpt import (Box, Cone, Ell, Field, Path, activate, delete_verts, dilate, islands_keep, lowpoly, np_image, set_weights,
                      smoothstep, tris, verts_np)
@@ -343,10 +343,10 @@ class Hand:
     t is the thumb's side, n out of the palm."""
     # base along d, across t, fan (degrees), lengths, radii
     FINGERS = {
-        'index': (0.185, 0.093, 7, (0.078, 0.056, 0.046), (0.0315, 0.029, 0.027, 0.022)),
-        'middle': (0.195, 0.031, 2, (0.084, 0.060, 0.048), (0.0325, 0.030, 0.028, 0.023)),
-        'ring': (0.190, -0.032, -3, (0.080, 0.056, 0.046), (0.0315, 0.029, 0.027, 0.022)),
-        'pinky': (0.172, -0.092, -9, (0.066, 0.048, 0.040), (0.0290, 0.027, 0.025, 0.021)),
+        # (four fingers with the thumb, as every hand of 1996 is drawn: three broad ones)
+        'index': (0.183, 0.082, 7, (0.080, 0.058, 0.047), (0.0410, 0.0380, 0.0355, 0.0290)),
+        'middle': (0.195, 0.000, 0, (0.086, 0.062, 0.050), (0.0425, 0.0395, 0.0370, 0.0300)),
+        'pinky': (0.176, -0.082, -8, (0.072, 0.052, 0.043), (0.0390, 0.0360, 0.0335, 0.0275)),
     }
     THUMB = (((0.075, (0.62, 0.72, 0.25)), (0.058, (0.78, 0.55, 0.30)), (0.046, (0.86, 0.40, 0.32))), (0.040, 0.036, 0.033, 0.027))
 
@@ -458,7 +458,21 @@ def grip(L=LIMP, R=None):
     for sd, (f, th) in (('L', L), ('R', R or L)):
         for k, n in enumerate(Hand.FINGERS):
             for i in range(3):
-                fl[f'{n}{i + 1}.{sd}'] = f[i] * (1 + 0.05 * (k - 1.5))
+                fl[f'{n}{i + 1}.{sd}'] = f[i] * (1 + 0.05 * (k - 1))
         for i in range(3):
             fl[f'thumb{i + 1}.{sd}'] = th[i]
     return P(flex=fl)
+
+
+def fan(H, L, R=None):
+    """The fingers spread like a fan, ``L``/``R`` degrees from the middle to the outermost."""
+    from .moves import P
+    out = {}
+    for sd, deg in (('L', L), ('R', L if R is None else R)):
+        a = H.d.cross(H.t).normalized()
+        if sd == 'R':
+            a = Vector((a.x, -a.y, -a.z))
+        for k, n in zip((1, 0, -1), Hand.FINGERS):
+            e = Matrix.Rotation(math.radians(deg * k), 3, a).to_euler('XYZ')
+            out[f'{n}1.{sd}'] = tuple(math.degrees(x) for x in e)
+    return P(**{k: v for k, v in out.items()})

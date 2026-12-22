@@ -34,6 +34,11 @@ Look for: is it the same scene; is the same person in the picture, the same size
 he do the same thing; is the light from the same side; is it as dark. In the app the key C shows the same
 pair live.
 
+## Does one scene colour the next? `tools/compare/leaks.ts`
+
+`node tools/compare/leaks.ts <folder>` takes 28 moments twice, opened straight and arrived at from another scene, and
+prints the mean difference: about 0 to 1 is grain. More means that a shot leaves something set (`Stage.look` resets it).
+
 ## Preview sheets
 
 ```sh

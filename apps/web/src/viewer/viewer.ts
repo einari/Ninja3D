@@ -43,7 +43,7 @@ const cast = new Cast(scene);
 const sets = new Sets(scene);
 const where = document.getElementById('where') as HTMLSelectElement;
 const cams = document.getElementById('cams')!;
-const PLACES = ['wasteland', 'street', 'alley', 'tower', 'sky'];
+const PLACES = ['wasteland', 'street', 'alley', 'sky'];
 const loaded = new Set<string>();
 camera.maxZ = 4000;
 

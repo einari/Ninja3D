@@ -1,3 +1,7 @@
+/* a tool to drag in, not a page to read: dragging never selects its text or its pictures */
+body { user-select: none; -webkit-user-select: none; }
+canvas, a { -webkit-user-drag: none; }
+#track { touch-action: none; }
 :root { --bg: #000; --fg: #9fb4c9; --bar: 92px; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 12px/1.4 ui-monospace, Menlo, monospace; overflow: hidden; }
 #panes { position: fixed; inset: 0 0 var(--bar) 0; display: grid; gap: 4px; padding: 4px; box-sizing: border-box; }

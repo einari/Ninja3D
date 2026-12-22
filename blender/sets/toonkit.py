@@ -306,3 +306,9 @@ def toon_kit(E):
     E.mat('cardboard', color='#8a6a44', roughness=1.0)
     E.mat('lamp_glow', color='#ffe6a0', unlit=True)
     E.mat('window_lit', color='#ffcc80', unlit=True)
+
+
+def slab(E, pts, y0, y1, mat, solid=True):
+    """A shape cut out of a slab: its outline as the camera sees it, [(x, z)] counter-clockwise, from y0 (near) to y1."""
+    from mathutils import Matrix
+    E.prism(pts, -y1, -y0, mat, solid=solid, M=Matrix.Rotation(math.pi / 2, 4, 'X'))

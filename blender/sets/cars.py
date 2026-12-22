@@ -1,4 +1,4 @@
-"""Cars for the sets: a saloon, a patrol car and a van, as cars are built and not as boxes.
+"""Cars for the sets: the police bubble of 1996 (`bubble`), a saloon, a patrol car and a van, as cars are built and not as boxes.
 
 A body is a skin over stations along its length (each a rounded cross-section: how wide, how low, how high),
 so it has a bonnet that falls to the nose, a boot, shoulders and a belly. On it the glasshouse (windscreen
@@ -167,3 +167,52 @@ def car(E, at, yaw=0.0, kind='saloon', paint='car', glass='car_glass', tyre='tyr
         hx = K['glass'][-1][0] + 0.05
         H = M @ Matrix.Translation((hx, 0, top(hx) + 0.02)) @ Euler((0, math.radians(-38), 0)).to_matrix().to_4x4()
         _loft(E, paint, [(0.0, nose[1] * 0.98, -0.02, 0.02), (nose[0] - hx - 0.25, nose[1] * 0.9, -0.02, 0.02)], H, n=10, power=6.0)
+
+
+def _sweep(E, mat, path, M, n=10):
+    """A tube through points (x, y, z, radius across y, radius in the plane of the path), closed at both ends."""
+    bm = E._bm(mat, False)
+    P = [Vector(p[:3]) for p in path]
+    rings = []
+    for i, p in enumerate(path):
+        d = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized()
+        side = Vector((0, 1, 0))
+        side = (side - d * d.dot(side)).normalized()
+        up = d.cross(side)
+        rings.append([bm.verts.new(P[i] + side * (p[3] * math.cos(math.tau * k / n)) + up * (p[4] * math.sin(math.tau * k / n))) for k in range(n)])
+    for a, b in zip(rings, rings[1:]):
+        for k in range(n):
+            bm.faces.new((a[k], a[(k + 1) % n], b[(k + 1) % n], b[k])).smooth = True
+    bm.faces.new(list(reversed(rings[0])))
+    bm.faces.new(rings[-1])
+    E._finish_piece(bm, [v for r in rings for v in r], mat, 'box', M)
+    E.smooth(mat, False)
+
+
+def bubble(E, at, yaw=0.0, paint='car', glass='car_glass', tyre='tyre', dark='car_dark', hub='car_hub', lamp='car_bar_red', roll=0.0, pitch=0.0, scale=1.0):
+    """The police car of 1996's future (gSEQ8_BACK): short and tall, a rounded bubble of a cab that is nearly all black
+    glass, one pale curved pillar between the windscreen and the side window, a low blunt nose, great round wings standing
+    off the body over the wheels, everything under the sills black, and two red balls of lamps on the corners of the roof."""
+    M = (Matrix.Translation(Vector(at)) @ Euler((math.radians(roll), math.radians(pitch), math.radians(yaw))).to_matrix().to_4x4() @ Matrix.Diagonal(Vector((scale, scale, scale, 1))))
+    # the skirt, and the body on it
+    _loft(E, dark, [(-1.72, 0.66, 0.13, 0.46), (-1.5, 0.84, 0.10, 0.46), (1.3, 0.82, 0.10, 0.42), (1.68, 0.62, 0.14, 0.40)], M, n=16)
+    _loft(E, paint, [(-1.78, 0.52, 0.52, 0.86), (-1.66, 0.72, 0.40, 1.06), (-1.2, 0.84, 0.36, 1.20), (-0.4, 0.87, 0.36, 1.18), (0.4, 0.86, 0.36, 1.02), (1.0, 0.82, 0.36, 0.84),
+                     (1.45, 0.74, 0.37, 0.72), (1.70, 0.56, 0.40, 0.60)], M, n=20, power=2.7)
+    # the cab: the shell behind and over, the glass in front and at the sides
+    _loft(E, paint, [(-1.52, 0.44, 0.9, 1.16), (-1.36, 0.58, 0.9, 1.52), (-1.0, 0.67, 0.9, 1.80), (-0.55, 0.70, 0.9, 1.93), (-0.12, 0.67, 0.9, 1.92), (0.10, 0.60, 0.9, 1.84)], M, n=20, power=2.6)
+    _loft(E, glass, [(-1.02, 0.60, 1.10, 1.46), (-0.86, 0.71, 1.02, 1.64), (-0.45, 0.735, 0.98, 1.74), (-0.05, 0.725, 0.94, 1.76), (0.14, 0.69, 0.90, 1.79), (0.50, 0.65, 0.82, 1.50), (0.85, 0.59, 0.74, 1.14),
+                     (1.10, 0.50, 0.70, 0.87)], M, n=20, power=2.7)
+    for s in (-1, 1):
+        # the pillar, bowed, from the lamp on the roof down to the wing
+        _sweep(E, paint, [(-0.06, s * 0.52, 1.86, 0.050, 0.055), (0.10, s * 0.64, 1.70, 0.045, 0.055), (0.24, s * 0.71, 1.48, 0.040, 0.055), (0.36, s * 0.75, 1.24, 0.040, 0.06), (0.44, s * 0.77, 0.98, 0.045, 0.07)], M)
+        # the wings: fat arches standing off the flanks
+        for wx, R in ((1.02, 0.50), (-1.06, 0.52)):
+            _sweep(E, paint, [(wx + R * math.cos(a), s * 0.86, 0.42 + R * math.sin(a), 0.15, 0.085) for a in [math.radians(q) for q in range(-8, 189, 14)]], M, n=12)
+            _wheel(E, dict(tyre=tyre, hub=hub), (wx, s * 0.86, 0.38), 0.38, 0.24, M, s)
+        # (between them, under the door, the sill)
+        _sweep(E, paint, [(0.52, s * 0.90, 0.42, 0.08, 0.07), (-0.54, s * 0.90, 0.42, 0.08, 0.07)], M)
+        # the lamps, each on its foot
+        _sweep(E, dark, [(-0.10, s * 0.44, 1.86, 0.05, 0.05), (-0.08, s * 0.46, 1.98, 0.05, 0.05)], M)
+        _loft(E, lamp, [(-0.08 + 0.125 * math.cos(a), max(0.012, 0.125 * math.sin(a)), 2.06 - max(0.012, 0.115 * math.sin(a)), 2.06 + max(0.012, 0.115 * math.sin(a)))
+                        for a in [math.pi * (1 - k / 6) for k in range(7)]], M @ Matrix.Translation((0, s * 0.46, 0)), n=12, power=2.0)
+        _box(E, hub, (1.60, s * 0.36 - 0.10, 0.50), (1.68, s * 0.36 + 0.10, 0.58), M)

@@ -475,6 +475,23 @@ class Solver:
         hr = spec.get('rot')
         delta[hd] = euler_m(hr) if hr is not None else delta[hd]
         world[hd] = D_f @ delta[hd]
+        fing, n0 = spec.get('fing'), s.params.get('palm')
+        if fing is not None and n0 is not None and V(fing).length > 1e-3:
+            # the fingers point along ``fing`` and the palm looks along ``palm``: half of the turn about the arm is
+            # the forearm's, or the wrist wrings
+            k = min(1.0, V(fing).length)
+            f = (wr - elbow).normalized()
+            y0 = s.rest_matrix(hd).col[1].copy()
+            H = frame_from(V(fing), V(spec.get('palm', (0, -1, 0)))) @ frame_from(y0, V((n0[0] * sx, n0[1], n0[2]))).inverted()
+            H = world[hd].to_quaternion().slerp(H.to_quaternion(), k).to_matrix()
+            q = (H @ D_f.inverted()).to_quaternion()
+            tau = 2 * math.atan2(Vector((q.x, q.y, q.z)).dot(f), q.w)
+            tau = (tau + math.pi) % (2 * math.pi) - math.pi
+            D_f = Matrix.Rotation(tau * 0.5, 3, f) @ D_f
+            delta[fa] = D_u.inverted() @ D_f
+            world[fa] = D_f
+            delta[hd] = D_f.inverted() @ H
+            world[hd] = H
         aim = spec.get('aim')
         if aim is not None and V(aim).length > 1e-3:
             # turn the thumb side to ``aim``: pronation shared by forearm and wrist, then a limited wrist bend

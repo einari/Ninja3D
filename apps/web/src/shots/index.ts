@@ -6,7 +6,7 @@ import { paintingShot } from './painting.ts';
 import type { Shot } from './shot.ts';
 
 /** The sets the shots use, loaded at the start. */
-export const SET_IDS = ['alley', 'wasteland', 'street', 'tower', 'sky'];
+export const SET_IDS = ['alley', 'wasteland', 'street', 'sky'];
 
 /** Every scene of 1996 and the shot that shows it in 3D. */
 export function SHOTS(_g: Uint8Array): Shot[] {

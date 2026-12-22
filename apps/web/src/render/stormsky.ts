@@ -359,7 +359,7 @@ vec3 cloudCrown(vec3 dir) {
   // the skyline of the mountain, row by column
   float x = p.x + 16.0 * edgeN;
   float ridge = 400.0;
-  ridge = mix(ridge, 70.0, smoothstep(-70.0, 122.0, x) * 0.985 + 0.015 * step(118.0, x));
+  ridge = mix(ridge, 70.0, smoothstep(-70.0, 122.0, x));
   if (x > 146.0) ridge = 70.0 + 28.0 * smoothstep(146.0, 160.0, x) + 14.0 * smoothstep(192.0, 204.0, x) + 44.0 * smoothstep(203.0, 236.0, x)
     + 18.0 * smoothstep(262.0, 300.0, x) + 34.0 * smoothstep(296.0, 330.0, x);
   float inside = p.y - ridge + 26.0 * edgeF;
@@ -377,7 +377,7 @@ vec3 cloudCrown(vec3 dir) {
   float crest = smoothstep(0.46, 0.90, slope) * smoothstep(0.30, 0.66, h) * (0.22 + 0.78 * clamp(near * 2.2 + 0.25 * low, 0.0, 1.0));
   vec3 cloud = mix(dark, lit, crest);
   // the snow-white peak
-  float cap = smoothstep(26.0, 8.0, inside) * smoothstep(34.0, 14.0, abs(p.x - 134.0));
+  float cap = smoothstep(26.0, 8.0, inside) * smoothstep(40.0, 10.0, abs(p.x - 134.0));
   cloud = mix(cloud, scr(108.0, 122.0, 138.0), cap * (0.75 + 0.25 * slope));
   // long wisps lying across its foot
   float wisp = texture(noise, vec3((p + drift * 1.6) / vec2(300.0, 74.0) + vec2(0.0, p.x / 700.0), 0.52)).g;

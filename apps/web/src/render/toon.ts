@@ -26,6 +26,19 @@ export const Toon = {
   paintLit: 0.6,
   /** How much of the light's colour goes on a place's surfaces (the rest of the light is taken as white) */
   hue: 0.35,
+  /**
+   * How much of the light above that of a fully lit surface (`ref`) a place shows: 0, a lamp only lifts a thing to its
+   * lightest tone; 1, a lamp's pool has its hot spot and its own even falling off. Reset by every `Stage.look()`.
+   */
+  over: 0,
+  /**
+   * A lamp's pool: what a place lies in of it, in the colour the picture of 1996 has on the screen for the ground there
+   * (null: the lamp's own light on the thing's paint). A darker paint takes it darker, a wall aslant to it less.
+   */
+  pool: null as string | null,
+  /** The picture's exposure and contrast (`Stage.look`), for the colours above */
+  exposure: 1.1,
+  contrast: 1.25,
   /** Light of a fully lit surface (set by the stage from the look every frame) */
   ref: 1,
   /** Edges between shadow / mid and mid / lit, as shares of `ref`, and the softness of an edge */
@@ -48,6 +61,8 @@ export const Toon = {
   // on the screen, 0.36 in linear light)
   celDark: 0.36,
   celMid: 0.9,
+  /** How far `add` goes down with the tone (`Look.castDeep`): 0 not at all, 1 the shadows go black */
+  deep: 0,
   tint: new Color3(1, 1, 1),
   /** Added to the people's colours after the tint (`Look.castAdd`) */
   add: new Color3(0, 0, 0),
@@ -57,6 +72,11 @@ export const Toon = {
   /** Added to the skin and wraps alone (linear light): the close pictures of the charge draw the wrapped fists a
    *  pale tan, far lighter than the same wraps in the long shots. */
   skin: new Color3(0, 0, 0),
+  /**
+   * Lightning: where it comes from (towards it) and how strong, in shares of a thing's own colour. It is over and
+   * above the light the tones are measured by (`ref`), so it lifts what it falls on instead of moving the scale.
+   */
+  bolt: new Vector4(0, 1, 0, 0),
   /**
    * Cuts drawn on the people (the mutant's, aSEQ21_CUT): up to three thin red lines, each where a plane meets
    * the skin, within `radius` of `origin`. A plane is (normal, distance from the origin); a line is drawn where
@@ -71,11 +91,33 @@ export const Toon = {
   },
 };
 
+/** How many paints a figure may have mixed anew for a shot (`Repaint`). */
+const PAINTS = 16;
+
+/**
+ * One paint of a figure as a shot of 1996 shows it. `from`: the paint it is made with (blender/characters); `to`: the
+ * colour counted on the picture, in the light, and `shade`: in the shadow - both as they stand on the screen.
+ */
+export interface Repaint { from: string; to: string; shade?: string }
+
+/** What a material has to put out to stand as `c` (0..1) on the screen after the picture's exposure, tone curve and contrast (Babylon's image processing, undone; it makes the sum linear first) */
+export function lightFor(c: number, exposure: number, contrast: number): number {
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 24; i++) {
+    const x = (lo + hi) / 2, k = contrast - 1;
+    const y = contrast < 1 ? 0.5 + (x - 0.5) * contrast : x + (x * x * (3 - 2 * x) - x) * k;
+    if (y < c) lo = x; else hi = x;
+  }
+  return (-Math.log2(Math.max(1e-6, 1 - Math.min(0.9999, lo ** 2.2))) / 1.590579 / exposure) ** (1 / 2.2);
+}
+
 class ToonPlugin extends MaterialPluginBase {
-  /** How far this one figure is sunk into the night (0..1): dimmed and greyed towards blue, warm paint and all */
+  /** The paints mixed anew, as light: (from, brightness), (to), (shade) */
+  paints: Vector4[] | null = null;
+  /** How far this one figure is sunk into the night (0..1): dimmed and greyed towards blue, warm paint and all; 2 more: towards brown and purple */
   night = 0;
 
-  constructor(material: StandardMaterial, readonly cel = false) {
+  constructor(material: StandardMaterial, public cel = false) {
     super(material, 'Toon', 300, undefined, true, true);
   }
 
@@ -95,6 +137,10 @@ class ToonPlugin extends MaterialPluginBase {
         { name: 'toonC', size: 4, type: 'vec4' },
         { name: 'toonD', size: 4, type: 'vec4' },
         { name: 'toonE', size: 4, type: 'vec4' },
+        { name: 'toonF', size: 4, type: 'vec4' },
+        { name: 'toonN', size: 4, type: 'vec4' },
+        { name: 'toonQ', size: 4, type: 'vec4' },
+        ...Array.from({ length: PAINTS * 3 }, (_, i) => ({ name: `toonP${i}`, size: 4, type: 'vec4' })),
         { name: 'toonCutO', size: 4, type: 'vec4' },
         { name: 'toonCutW', size: 4, type: 'vec4' },
         { name: 'toonCutP0', size: 4, type: 'vec4' },
@@ -104,8 +150,9 @@ class ToonPlugin extends MaterialPluginBase {
         { name: 'toonCutP2', size: 4, type: 'vec4' },
         { name: 'toonCutS2', size: 4, type: 'vec4' },
       ],
-      fragment: 'uniform vec4 toonA; uniform vec4 toonB; uniform vec4 toonC; uniform vec4 toonD; uniform vec4 toonE; uniform vec4 toonCutO; uniform vec4 toonCutW;'
-        + ' uniform vec4 toonCutP0; uniform vec4 toonCutS0; uniform vec4 toonCutP1; uniform vec4 toonCutS1; uniform vec4 toonCutP2; uniform vec4 toonCutS2;',
+      fragment: 'uniform vec4 toonA; uniform vec4 toonB; uniform vec4 toonC; uniform vec4 toonD; uniform vec4 toonE; uniform vec4 toonF; uniform vec4 toonN; uniform vec4 toonQ; uniform vec4 toonCutO; uniform vec4 toonCutW;'
+        + ' uniform vec4 toonCutP0; uniform vec4 toonCutS0; uniform vec4 toonCutP1; uniform vec4 toonCutS1; uniform vec4 toonCutP2; uniform vec4 toonCutS2;'
+        + Array.from({ length: PAINTS * 3 }, (_, i) => ` uniform vec4 toonP${i};`).join(''),
     };
   }
 
@@ -116,11 +163,19 @@ class ToonPlugin extends MaterialPluginBase {
     if (this.cel) {
       // the same edges; the levels are shares of the albedo, and the light's colour is not used
       ubo.updateFloat4('toonA', Toon.edge1 * r, Toon.edge2 * r, Toon.soft * r, Toon.celDark);
-      ubo.updateFloat4('toonB', Toon.celMid, 1, Toon.specEdge, Toon.specLevel);
+      ubo.updateFloat4('toonB', Toon.celMid, 1, Toon.specEdge, Toon.specLevel * Math.min(1, Toon.celDark / 0.36));
     }
-    ubo.updateFloat4('toonC', Toon.tint.r, Toon.tint.g, Toon.tint.b, this.cel ? 1 + Toon.warm : 0);
+    if (this.cel) ubo.updateFloat4('toonC', Toon.tint.r, Toon.tint.g, Toon.tint.b, 1 + Toon.warm);
+    else ubo.updateFloat4('toonC', Toon.over, 0, 0, 0);
     ubo.updateFloat4('toonD', Toon.add.r, Toon.add.g, Toon.add.b, this.night);
-    ubo.updateFloat4('toonE', Toon.skin.r, Toon.skin.g, Toon.skin.b, Toon.hue);
+    ubo.updateFloat4('toonE', Toon.skin.r, Toon.skin.g, Toon.skin.b, this.cel ? Toon.deep : Toon.hue);
+    ubo.updateVector4('toonF', Toon.bolt);
+    const n = this.cel && this.paints ? this.paints.length / 3 : 0;
+    ubo.updateFloat4('toonN', n, 0, 0, 0);
+    const pool = this.cel || !Toon.pool ? null : [1, 3, 5].map((i) => lightFor(parseInt(Toon.pool!.slice(i, i + 2), 16) / 255, Toon.exposure, Toon.contrast));
+    ubo.updateFloat4('toonQ', pool?.[0] ?? 0, pool?.[1] ?? 0, pool?.[2] ?? 0, pool ? 1 : 0);
+    for (let i = 0; i < n * 3; i++) ubo.updateVector4(`toonP${i}`, this.paints![i]!);
+    for (let i = n * 3; i < PAINTS * 3; i++) ubo.updateFloat4(`toonP${i}`, 0, 0, 0, 0);
     const k = Toon.cut;
     ubo.updateFloat4('toonCutO', k.origin.x, k.origin.y, k.origin.z, this.cel ? k.radius : 0);
     ubo.updateFloat4('toonCutW', k.width, k.lows[0], k.lows[1], k.lows[2]);
@@ -140,7 +195,10 @@ class ToonPlugin extends MaterialPluginBase {
           vec3 tC = tL > 1e-4 ? diffuseBase / tL : vec3(1.0);
           // (a place keeps its painted colours: only this share of the light's own colour goes on it. With all of it,
           // the blue night took the red out of every dark wall and left it teal - 1996 has no green in its stone)
-          if (toonC.w < 0.5) tC = mix(vec3(1.0), tC, toonE.w);
+          vec3 tLamp = tC;
+          float tOver = max(tL - toonB.y, 0.0);      // (evenly up to a ceiling of its own: what stands right under the lamp is not burnt out)
+          // (and never less red than green: what little was left of it still made camouflage of the dark ground)
+          if (toonC.w < 0.5) { tC = mix(vec3(1.0), tC, toonE.w); tC.r = max(tC.r, tC.g); }
           // (the people are cels with hard edges between their tones; a place is shaded smoothly: the same three
           // tones, but run into each other, so a wall turns from lit to dark as a wall does)
           float w = toonC.w > 0.5 ? toonA.z : max(toonA.z, 0.2);
@@ -151,7 +209,13 @@ class ToonPlugin extends MaterialPluginBase {
           // the red scarf - is never darkened or turned by it: 1996 keeps the wraps pink-tan on the purple ninja)
           // (nor is bright steel: the blade stays white-blue)
           float tWarm = (toonC.w - 1.0) * max(smoothstep(0.02, 0.12, baseColor.r - baseColor.b), smoothstep(0.5, 0.7, baseColor.g));
-          diffuseBase = toonC.w > 0.5 ? mix(toonC.rgb, vec3(1.0), tWarm) * q : tC * q;
+          toonTone = q;
+          // (the shadows of 1996 are other colours, not the same one darker: yellow goes to orange, olive skin to brown)
+          float tOlive = smoothstep(0.06, 0.16, baseColor.g - baseColor.b) * smoothstep(-0.10, -0.02, baseColor.g - baseColor.r);
+          vec3 tShade = mix(vec3(1.0), mix(vec3(1.15, 0.72, 0.5), vec3(1.55, 0.92, 0.4), smoothstep(0.72, 0.82, baseColor.g)), tOlive * clamp((1.0 - q) / 0.64, 0.0, 1.0));
+          diffuseBase = toonC.w > 0.5 ? mix(toonC.rgb, vec3(1.0), tWarm) * q * tShade : tC * q;
+          if (toonC.w < 0.5) toonOver = tLamp * tLamp * toonC.x * tOver / (1.0 + tOver / 5.0);
+          toonPool = smoothstep(0.1, 0.9, tOver) * clamp((tLamp.r - tLamp.b) * 0.9, 0.0, 1.0);
 #ifdef SPECULARTERM
           float sL = dot(specularBase, vec3(0.3333));
           specularBase = vec3(smoothstep(toonB.z - 0.03, toonB.z + 0.03, sL) * toonB.w);
@@ -159,15 +223,51 @@ class ToonPlugin extends MaterialPluginBase {
         }
         aggShadow=aggShadow/numLights;`,
       CUSTOM_FRAGMENT_DEFINITIONS: `
+        float toonTone = 1.0;
+        vec3 toonOver = vec3(0.0);
+        float toonPool = 0.0;
+        // a paint mixed anew: the nearer this spot's paint is to one of the list, the more of that one it gets
+        void toonMix(vec3 g, float l, vec4 from, vec4 to, vec4 shade, float t, inout vec4 sum, inout float near) {
+          vec3 a = normalize(g + 0.03) - normalize(from.rgb + 0.03);
+          float dl = length(g) - length(from.rgb);
+          float d = dot(a, a) + 0.35 * dl * dl;
+          near = min(near, d);
+          float w = 1.0 / (d * d + 1e-7);
+          sum += vec4(mix(shade.rgb, to.rgb, t) * clamp(l / from.w, 0.0, 1.6), 1.0) * w;
+        }
         float toonCutLine(vec3 q, vec4 P, vec4 S, float lo, float w) {
           float d = abs(dot(q, P.xyz) - P.w);
           float a = max(fwidth(d), 1e-5);
           float t = dot(q, S.xyz);
           return (1.0 - smoothstep(w - a, w + a, d)) * step(lo, t) * step(t, S.w);
         }`,
-      CUSTOM_FRAGMENT_BEFORE_FOG: `if (toonC.w > 0.5) color.rgb += toonD.rgb * (1.0 - (toonC.w - 1.0) * max(smoothstep(0.02, 0.12, baseColor.r - baseColor.b), smoothstep(0.5, 0.7, baseColor.g)));
-        if (toonC.w > 0.5) color.rgb += toonE.rgb * smoothstep(0.02, 0.12, baseColor.r - baseColor.b) * smoothstep(0.02, 0.06, baseColor.g);
-        if (toonD.w > 0.0) color.rgb = mix(color.rgb, vec3(0.5, 0.52, 0.8) * dot(color.rgb, vec3(0.3, 0.59, 0.11)), toonD.w);
+      // (the lamp's share goes on here: Babylon cuts light times colour off at 1 before the texture is multiplied in)
+      CUSTOM_FRAGMENT_BEFORE_FOG: `
+        if (toonQ.w > 0.5) {
+          float l = dot(baseColor.rgb * diffuseColor, vec3(0.3, 0.4, 0.3));
+          color.rgb = mix(color.rgb, toonQ.rgb * clamp(l / 0.22, 0.35, 1.2), toonPool);
+        }
+        else if (toonC.w < 0.5) color.rgb += baseColor.rgb * diffuseColor * toonOver;
+        if (toonN.x > 0.5) {
+          vec3 b = max(baseColor.rgb * diffuseColor, vec3(0.0));
+          vec3 g = b;
+          float l = dot(b, vec3(0.3, 0.4, 0.3)) + 0.004;
+          float t = clamp((toonTone - toonA.w) / max(0.01, toonB.x - toonA.w), 0.0, 1.0);
+          vec4 sum = vec4(0.0);
+          float near = 9.0;
+          ${Array.from({ length: PAINTS }, (_, i) => `if (toonN.x > ${i}.5) toonMix(g, l, toonP${i * 3}, toonP${i * 3 + 1}, toonP${i * 3 + 2}, t, sum, near);`).join('\n          ')}
+          color.rgb = mix(sum.rgb / sum.w, color.rgb, smoothstep(0.10, 0.20, near));
+        }
+#ifdef NORMAL
+        if (toonF.w > 0.0) {
+          float bolt = max(dot(normalW, toonF.xyz), 0.0);
+          color.rgb += sqrt(max(baseColor.rgb * diffuseColor, vec3(0.0))) * vec3(0.62, 0.72, 1.0) * toonF.w * (0.12 + smoothstep(0.15, 0.55, bolt));
+        }
+#endif
+        if (toonC.w > 0.5 && toonN.x < 0.5) color.rgb += toonD.rgb * mix(1.0, toonTone, toonE.w) * (1.0 - (toonC.w - 1.0) * max(smoothstep(0.02, 0.12, baseColor.r - baseColor.b), smoothstep(0.5, 0.7, baseColor.g)));
+        if (toonC.w > 0.5 && toonN.x < 0.5) color.rgb += toonE.rgb * smoothstep(0.02, 0.12, baseColor.r - baseColor.b) * smoothstep(0.02, 0.06, baseColor.g);
+        if (toonD.w > 1.5) color.rgb = mix(color.rgb, (0.18 * color.rgb * vec3(1.0, 0.6, 0.6) + vec3(0.42, 0.22, 0.30) * dot(color.rgb, vec3(0.3, 0.59, 0.11))), toonD.w - 2.0);
+        else if (toonD.w > 0.0) color.rgb = mix(color.rgb, vec3(0.5, 0.52, 0.8) * dot(color.rgb, vec3(0.3, 0.59, 0.11)), toonD.w);
         if (toonCutO.w > 0.0) {
           vec3 cq = vPositionW - toonCutO.xyz;
           if (dot(cq, cq) < toonCutO.w * toonCutO.w) {
@@ -192,7 +292,7 @@ export interface ToonOptions {
    * shadows take it away. For the near, solid parts of a place that are painted in the counted colours of 1996:
    * purely unlit they were flat cut-outs, no wall told from the ground it stands on.
    */
-  painted?: boolean | { own: number; lit: number };
+  painted?: boolean | { own: number | [number, number, number]; lit: number };
   /** Strength of a hard highlight (0: none) */
   shine?: number;
   /** Shows its own colours this much even unlit (clouds, painted skies) */
@@ -223,7 +323,8 @@ export function toonify(src: Material, scene: Scene, o: ToonOptions = {}): Stand
   if (o.painted) {
     const c = m.diffuseTexture ? new Color3(1, 1, 1) : m.diffuseColor;
     const share = typeof o.painted === 'object' ? o.painted : { own: Toon.paintOwn, lit: Toon.paintLit };
-    m.emissiveColor = c.scale(share.own);
+    // (what it shows in no light may have a colour of its own: `own` a share for each of red, green and blue)
+    m.emissiveColor = typeof share.own === 'number' ? c.scale(share.own) : c.multiply(new Color3(...share.own));
     m.diffuseColor = c.scale(share.lit);
     m.emissiveTexture = null;
     m.metadata = { noGlow: true, painted: true };
@@ -253,7 +354,13 @@ export function ownMaterials(meshes: AbstractMesh[], suffix: string): void {
     let c = made.get(src);
     if (!c) {
       c = src.clone(`${src.name}${suffix}`) ?? src;
-      if (c !== src && c instanceof StandardMaterial && src.pluginManager?.getPlugin('Toon') && !c.pluginManager?.getPlugin('Toon')) new ToonPlugin(c, (src.pluginManager.getPlugin('Toon') as ToonPlugin).cel);
+      const toon = src.pluginManager?.getPlugin('Toon') as ToonPlugin | null | undefined;
+      if (toon && c !== src && c instanceof StandardMaterial) {
+        // (Babylon copies the plugin by its class alone: that it is a cel has to be said again)
+        const copy = c.pluginManager?.getPlugin('Toon') as ToonPlugin | null | undefined;
+        if (copy) copy.cel = toon.cel;
+        else new ToonPlugin(c, toon.cel);
+      }
       made.set(src, c);
     }
     mesh.material = c;
@@ -309,5 +416,21 @@ export function nightOf(meshes: AbstractMesh[], k: number): void {
   for (const m of meshes) {
     const t = m.material?.pluginManager?.getPlugin('Toon') as ToonPlugin | null | undefined;
     if (t) t.night = k;
+  }
+}
+
+/** Mix the paints of the figure wearing these materials anew, so that they stand on the screen in the colours given (null: as they were made). */
+export function repaint(meshes: AbstractMesh[], list: Repaint[] | null, exposure = 1, contrast = 1.25): void {
+  const rgb = (h: string): number[] => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  const lit = (h: string): Vector4 => { const [r, g, b] = rgb(h).map((c) => lightFor(c, exposure, contrast)); return new Vector4(r, g, b, 0); };
+  const paints = list && list.slice(0, PAINTS).flatMap((p) => {
+    // (the paints are mixed for a picture of exposure 1.1 and contrast 1.25: people.py, ink)
+    const [r, g, b] = rgb(p.from).map((c) => lightFor(c, 1.1, 1.25)) as [number, number, number];
+    const to = lit(p.to);
+    return [new Vector4(r, g, b, 0.3 * r + 0.4 * g + 0.3 * b + 0.004), to, p.shade ? lit(p.shade) : to.scale(0.63)];
+  });
+  for (const m of new Set(meshes.map((x) => x.material))) {
+    const t = m?.pluginManager?.getPlugin('Toon') as ToonPlugin | null | undefined;
+    if (t) t.paints = paints;
   }
 }

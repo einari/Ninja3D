@@ -315,7 +315,7 @@ def build_credits():
     n = traced('ninja', mat('white', '#f4f4f8', rough=0.3), 'NINJA', extrude=4.5, bevel=1.4, bres=4)
     fit(n, (163, 49, 411, 132), keep=0.05, depth=1.0)
     parts = [n]
-    two = traced('two', mat('two', '#4a3f5a', rough=0.5), 'TWO', extrude=2.0, bevel=0.9, bres=3)
+    two = traced('two', mat('two', '#394d58', rough=0.5), 'TWO', extrude=2.0, bevel=0.9, bres=3)
     fit(two, (178, 14, 387, 192), keep=0.3, z=-9.0, depth=1.0)
     parts.append(two)
     v = 'credits_line'

@@ -33,14 +33,17 @@ export function creditsAt(t: number): { page: number; text: number; logo: number
   return { page, text, logo };
 }
 
+/** The text's level (0..1 of 63 steps on 1996's screen) as light: black at the step where 1996 stops */
+const level = (text: number): number => clamp((text * 63 - 1) / 61) ** 2.2;
+
 const credits: Shot = {
   scenes: ['Credits'],
   update(c) {
     c.stage.brightness = 1;
     c.stage.flash = 0;
     // (no bloom: it put a fog round every letter)
-    c.stage.look({ sky: '#000000', fog: 0, key: [0.4, -0.5, -1], keyColor: '#e8eeff', keyPower: 2.2, rimColor: '#7a6ad8', rimPower: 2,
-      ambient: '#1c2030', ambientPower: 0.6, bloom: 0, vignette: 1.2, grain: 0 });
+    c.stage.look({ sky: '#000000', fog: 0, key: [0.4, -0.5, -1], keyColor: '#dcf0ff', keyPower: 2.2, rimColor: '#5f8296', rimPower: 1.6,
+      ambient: '#1c2a34', ambientPower: 0.6, bloom: 0, vignette: 1.2, grain: 0 });
     // (the tick counter of the animations stands still in the credits: the machine's own time)
     const t = Math.max(0, c.m.time - (c.m.credits?.start ?? c.m.time)) / 1000;
     // The pages are 1996's own, each for as long and with the same fade as 1996 gave it (the machine's page and
@@ -54,16 +57,21 @@ const credits: Shot = {
     // the card logo where the picture of 1996 has it (its centre at 280, 104), turning a little
     const logo = l.node('logo');
     if (logo) {
-      logo.position.set((280 - 320) * PX, (256 - 104) * PX, 0);
+      logo.position.set((280 - 320) * PX, (256 - 104 - 14) * PX, 0);
       logo.rotation.set(0.04 * Math.sin(t * 0.4), 0.16 * Math.sin(t * 0.25), 0);
     }
-    for (let p = 1; p <= 8; p++) l.node(`page${p}`)?.setEnabled(p === cr.page + 1 && cr.text > 0.002);
-    l.fade(/credit_text/, clamp(cr.text));
+    for (let p = 1; p <= 8; p++) {
+      const page = l.node(`page${p}`);
+      page?.setEnabled(p === cr.page + 1 && level(cr.text) > 0);
+      if (page) page.position.y = 16 * PX;                                     // (round 22: laid over 1996's own pages, line on line)
+    }
+    // (1996 stops one of its 63 steps short of black and stands there for half a second; a step of its screen is next to
+    // nothing, in our linear light it was a grey page that never went. So: from the first step, and by the screen's curve)
+    l.fade(/credit_text/, level(cr.text));
     // the logo comes with the first notes of the credits and goes out with the last
     c.stage.brightness = clamp(cr.logo);
-    // (the whole 640 x 512 page: from 7.47 m the bottom 30 rows were off the picture, and with them the last
-    // names of the story page and the last line of the last page)
-    c.stage.shoot(new Vector3(0, 0.0, 8.15), new Vector3(0, 0.0, 0), 0.62);
+    // (at 1996's own size, a tenth nearer than before; the pages stand 16 rows higher so their last lines are in the picture)
+    c.stage.shoot(new Vector3(0, 0.0, 7.45), new Vector3(0, 0.0, 0), 0.62);
     c.stage.lamp.position.set(mix(-5, 5, (Math.sin(t * 0.3) + 1) / 2), 3.5, 3);
     c.stage.lamp.diffuse.set(0.8, 0.85, 1);
     c.stage.lamp.intensity = 6;

@@ -1,6 +1,7 @@
 import {
   Color3,
   Color4,
+  Constants,
   DefaultRenderingPipeline,
   DirectionalLight,
   Engine,
@@ -68,8 +69,16 @@ export interface Look {
   castAdd?: [number, number, number];
   /** How much warm paint (skin, wraps, scarf) is spared the cast: default 1 */
   castWarm?: number;
+  /** The people's shadow tone, as a share of their colour: 0.36 by default; near 0: black, as aSEQ1_NINJA is inked */
+  castDark?: number;
+  /** How far `castAdd` goes down with the tone: default 0, not at all */
+  castDeep?: number;
+  /** Lightning on the near things: where it stands (towards it) and how strong, 0 to 1 */
+  bolt?: [number, number, number, number];
   /** Added to skin and wraps alone, linear light (the pale fists of the charge) */
   skinAdd?: [number, number, number];
+  /** Taken off everything far away (past 40 m), linear light: 1996's far night is navy, with hardly any red or green in it */
+  night?: [number, number, number];
 }
 
 const DEFAULT: Look = {
@@ -92,13 +101,15 @@ export class Stage {
   readonly ambient: HemisphericLight;
   /** A light a shot may put anywhere (a lamp, the kiosk, lightning) */
   readonly lamp: PointLight;
-  /** A second lamp for a shot (the street lamp beside the neon). Off after every `look()`. */
-  readonly lamp2: PointLight;
+  /** A second lamp for a shot (the lamps over the bar's wall), a soft cone too. Off after every `look()`. */
+  readonly lamp2: SpotLight;
   /** A lamp that throws a cone, soft at its edge (the alley's door lamp). Off after every `look()`. */
   readonly spot: SpotLight;
   /** The light on the people only (`Look.fill`), from the camera's side */
   readonly fill: DirectionalLight;
   readonly shadows: ShadowGenerator;
+  /** Shadows in the spot's light: whoever runs through a lamp's pool throws one */
+  readonly spotShadows: ShadowGenerator;
   readonly glow: GlowLayer;
   readonly motion: MotionBlurPostProcess;
   readonly pipeline: DefaultRenderingPipeline;
@@ -141,10 +152,12 @@ export class Stage {
     this.lamp = new PointLight('lamp', new Vector3(0, 3, 0), scene);
     this.lamp.intensity = 0;
     this.lamp.range = 30;
-    this.lamp2 = new PointLight('lamp2', new Vector3(0, 3, 0), scene);
+    this.lamp2 = new SpotLight('lamp2', new Vector3(0, 3, 0), new Vector3(0, -1, 0), 2.6, 8, scene);
     this.lamp2.intensity = 0;
     this.spot = new SpotLight('spot', new Vector3(0, 3, 0), new Vector3(0, -1, 0), 1.2, 1, scene);
     this.spot.intensity = 0;
+    this.spot.shadowMinZ = 0.4;
+    this.spot.shadowMaxZ = 14;
     Toon.cut.radius = 0;
     this.fill = new DirectionalLight('fill', new Vector3(0, -0.3, -1), scene);
     this.fill.intensity = 0;
@@ -155,6 +168,12 @@ export class Stage {
     this.shadows.filteringQuality = ShadowGenerator.QUALITY_MEDIUM;
     this.shadows.bias = 0.002;
     this.shadows.normalBias = 0.02;
+
+    this.spotShadows = new ShadowGenerator(1024, this.spot);
+    this.spotShadows.usePercentageCloserFiltering = true;
+    this.spotShadows.filteringQuality = ShadowGenerator.QUALITY_MEDIUM;
+    this.spotShadows.bias = 0.0006;
+    this.spotShadows.normalBias = 0.02;
 
     this.glow = new GlowLayer('glow', scene, { blurKernelSize: 48 });
     this.glow.intensity = 0.8;
@@ -178,7 +197,7 @@ export class Stage {
     // object-based motion blur: smears what moves between two frames, so a runner's limbs and a flying logo
     // trail as they do in 1996 (the screen there was averaged with the last one)
     this.ink = low ? null : new Ink(scene);
-    this.motion = new MotionBlurPostProcess('motion', scene, 1.0, this.camera, undefined, undefined, undefined, undefined, undefined, this.ink?.gbuffer ?? false);
+    this.motion = new MotionBlurPostProcess('motion', scene, 1.0, this.camera, undefined, undefined, undefined, Constants.TEXTURETYPE_HALF_FLOAT, undefined, this.ink?.gbuffer ?? false);
     this.motion.isObjectBased = true;
     this.motion.motionBlurSamples = 16;
     this.motion.motionStrength = 0;
@@ -220,6 +239,8 @@ export class Stage {
     this.key.intensity = o.keyPower;
     this.rim.diffuse = Color3.FromHexString(o.rimColor);
     this.rim.intensity = o.rimPower;
+    // (the intro aims it for itself: left there, it lit every wall after the intro blue from the wrong side)
+    this.rim.direction = new Vector3(0, -0.3, 1);
     this.ambient.diffuse = Color3.FromHexString(o.ambient);
     this.ambient.groundColor = Color3.FromHexString(o.ground);
     this.ambient.intensity = o.ambientPower;
@@ -232,10 +253,14 @@ export class Stage {
       this.ink.strength = o.ink ?? 1;
       this.ink.far = o.inkFar ?? 40;
       this.ink.shade = o.shade ?? 0.6;
+      this.ink.night = o.night ?? [0, 0, 0];
     }
     Toon.tint.set(...(o.cast ?? [1, 1, 1]));
     Toon.add.set(...(o.castAdd ?? [0, 0, 0]));
     Toon.warm = o.castWarm ?? 1;
+    Toon.celDark = o.castDark ?? 0.36;
+    Toon.deep = o.castDeep ?? 0;
+    Toon.bolt.set(...(o.bolt ?? [0, 1, 0, 0]));
     Toon.skin.set(...(o.skinAdd ?? [0, 0, 0]));
     this.fill.diffuse = Color3.FromHexString(o.keyColor).add(new Color3(0.25, 0.25, 0.25));
     this.pipeline.bloomThreshold = 0.7;
@@ -246,6 +271,10 @@ export class Stage {
     this.pipeline.grain.intensity = o.grain;
     // the light a fully lit surface gets: the cel bands are shares of it
     const lum = (c: Color3): number => c.r * 0.299 + c.g * 0.587 + c.b * 0.114;
+    Toon.over = 0;
+    Toon.pool = null;
+    Toon.exposure = o.exposure;
+    Toon.contrast = 1.25;
     Toon.ref = lum(this.key.diffuse) * o.keyPower + lum(this.ambient.diffuse) * o.ambientPower;
   }
 
@@ -256,14 +285,14 @@ export class Stage {
     this.rim.direction = d.normalize().scale(-1).multiplyInPlace(new Vector3(1, -1, 1));
   }
 
-  /** Point the camera from `pos` at `target`, with a vertical field of view in radians. */
-  shoot(pos: Vector3, target: Vector3, fov = 0.8, roll = 0): void {
+  /** Point the camera from `pos` at `target`, with a vertical field of view in radians. It is always level: no shot tilts it. */
+  shoot(pos: Vector3, target: Vector3, fov = 0.8): void {
     const o = this.override;
     if (o) [pos, target, fov] = [new Vector3(o[0], o[1], o[2]), new Vector3(o[3], o[4], o[5]), o[6] ?? fov];
     this.camera.position.copyFrom(pos);
     this.camera.setTarget(target);
     this.camera.fov = fov;
-    this.camera.rotation.z = roll;
+    this.camera.rotation.z = 0;
   }
 
   /** The people the fill light lights. */
@@ -281,11 +310,16 @@ export class Stage {
 
   castShadows(meshes: AbstractMesh[]): void {
     for (const m of meshes) this.shadows.addShadowCaster(m, false);
+    // (a lamp stands inside its own hood and post: they do not shade it)
+    for (const m of meshes) if (!/post|metal|lamp|steel|iron|capsule/.test(`${m.name} ${m.material?.name}`)) this.spotShadows.addShadowCaster(m, false);
   }
 
   /** Called once a frame after the shot has done its work. */
   present(): void {
     this.ink?.sync();
+    // (no light, no shadow map to draw)
+    const map = this.spotShadows.getShadowMap();
+    if (map) map.refreshRate = this.spot.intensity > 0 ? 1 : 0;
     if (this.fill.intensity > 0) {
       // from over the camera's left shoulder, a little above, as the sprites are lit
       const f = this.camera.getForwardRay(1).direction;

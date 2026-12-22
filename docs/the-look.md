@@ -78,6 +78,11 @@ pixels made solid.
 - A colour cast written as it looks on the screen is wrong in the shader: it works in linear light.
 - Eyes shine but are kept out of the glow layer (`noGlow`): its halo made a pale ball of the ninja's face.
 
+- **8 bits of linear light are not enough for a night.** A post process is made with an 8 bit target unless it is told
+  otherwise, and the picture is still linear there: everything under about 18 of 255 on the screen has two steps, and each
+  channel falls to 0 or jumps to 18 on its own. Dark greys turned into teal and maroon patches with hard edges (rounds 6
+  to 15 repainted walls because of it). Give every pass before the image processing `TEXTURETYPE_HALF_FLOAT`.
+
 ## Where
 
 - `apps/web/src/render/toon.ts` (plugin, `toonMeshes`, `ink`), `stage.ts` (`Toon.ref`, glow selector)
@@ -138,6 +143,16 @@ sets it per shot, 0.6 by default.
   standing on the ground, not in the air or lying (`Actor.NO_SHADOW`).
 - **Warm paint and bright steel keep their colour under a shot's cast** (wraps, scarf, skin, blade).
 - Set colours go through `tools/look/paint.py` - raw picture colours come out near black.
+
+## The people in the counted colours of a shot (round 16)
+
+1996 paints the same man in other colours in every scene. `shots/colours.ts` has a palette per scene (`NINJA.tower`,
+`MUTANT.caught`): for each base paint the colour it has on the screen, lit and in shade, counted on the picture.
+`actor.paint(palette, c.stage.current)` after `show()` hands them to the material (`repaint`, render/toon.ts), which works
+back through exposure and contrast. A paint near none of the list keeps its own colour; one that comes out as its
+neighbour needs an entry of its own (the teeth went the brown of the skin). `show()` clears the palette.
+
+`Toon.pool` does the same for the lamp's pool on a place; `Look.night` takes red and green out of what is over 40 m away.
 
 ## Settled by the user: not to be changed by a sweep
 

@@ -1,4 +1,5 @@
 import {
+  DynamicTexture,
   Color3,
   Color4,
   Mesh,
@@ -15,8 +16,11 @@ import {
   Vector4,
   VertexData,
 } from '@babylonjs/core';
+import { Cuts } from './cuts.ts';
 import type { Ctx } from '../shots/shot.ts';
 import { FogBank } from './fogbank.ts';
+import { Moonlight } from './moonlight.ts';
+import { Water } from './water.ts';
 import { StormSky } from './stormsky.ts';
 
 // The smear of a blade swung past the camera (aSEQ19), drawn as 1996 drew it: a crescent on black, in the
@@ -62,35 +66,58 @@ void main() {
 
 const RUSH_FS = `
 precision highp float;
-uniform vec4 clock;
+uniform vec4 clock;                       // seconds, speed, 0: out from the middle / 1: straight down, how much of it (1 all)
 varying vec2 vUv;
-float h1(float n) { return fract(sin(n * 127.1) * 43758.5453); }
-// one layer of shards: wedges pointing at the middle, each flying outwards and gone
-float shards(vec2 q, float count, float t, float seed) {
-  float a = atan(q.y, q.x) / 6.2831853 + 0.5;
-  float r = length(q);
-  float k = floor(a * count), f = fract(a * count) - 0.5;
-  float id = k + seed * 31.0;
-  float life = fract(t * (0.7 + 0.6 * h1(id)) + h1(id + 7.0));          // 0 born near the middle .. 1 out of the picture
-  float lit = step(0.7, h1(id + floor(t * (0.7 + 0.6 * h1(id)) + h1(id + 7.0)) * 13.0));
-  float inner = mix(0.4, 1.5, life * life);                             // faster the further out
-  float len = mix(0.25, 1.1, life);
-  float along = (r - inner) / len;                                       // 0 its point .. 1 its broad end
-  float half_w = 0.5 * clamp(along, 0.0, 1.0) * (0.55 + 0.45 * h1(id + 3.0));
-  float edge = 0.04 + 0.25 * life;                                       // blurred by its speed
-  float m = smoothstep(half_w + edge * 0.2, half_w - edge * 0.2, abs(f));
-  m *= smoothstep(0.0, 0.08, along) * smoothstep(1.0, 0.75, along);
-  return m * lit;
+vec3 scr(float r, float g, float b) { return pow(vec3(r, g, b) / 255.0, vec3(2.2)); }
+float h2(vec2 n) { return fract(sin(dot(n, vec2(127.1, 311.7))) * 43758.5453); }
+// smooth noise on a grid that closes on itself after n cells across
+float sn(vec2 p, float n) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float x0 = mod(i.x, n), x1 = mod(i.x + 1.0, n);
+  return mix(mix(h2(vec2(x0, i.y)), h2(vec2(x1, i.y)), f.x), mix(h2(vec2(x0, i.y + 1.0)), h2(vec2(x1, i.y + 1.0)), f.x), f.y);
+}
+// what a long exposure makes of things that fly past: thin across their way, drawn out along it. 'along' in lengths
+float smears(float across, float along, float n, float t, float seed) {
+  float s = 0.0, w = 0.0;
+  for (int i = 0; i < 4; i++) {
+    float k = n * pow(2.0, float(i)), a = pow(0.72, float(i));
+    // (the finer they are the faster and the longer)
+    s += a * sn(vec2(across * k, along * (1.0 - 0.13 * float(i)) + t * (1.0 + 0.22 * float(i)) + seed * 17.0 + float(i) * 5.3), k);
+    w += a;
+  }
+  return s / w;
 }
 void main() {
-  vec2 q = (vUv - vec2(0.5, 0.55)) * vec2(1.3333, 1.0) * 2.0;
   float t = clock.x * clock.y;
-  vec3 deep = vec3(0.012, 0.045, 0.34), mid = vec3(0.02, 0.07, 0.45), pale = vec3(0.045, 0.085, 0.82);
-  float a = shards(q, 9.0, t * 1.6, 1.0);
-  float b = shards(q * 1.15, 13.0, t * 2.3, 2.0);
-  vec3 c = mix(mid, deep, smoothstep(0.2, 1.6, length(q)) * 0.5);
-  c = mix(c, deep * 0.8, b * 0.6);
-  c = mix(c, pale, a);
+  if (clock.z > 0.5) {
+    // gSEQ11_MBLURR: six close soft blues, #001b4b to #1f3777, in long upright smears that run down past him
+    float a = smears(vUv.x, vUv.y * 0.75, 14.0, t * 2.2, 1.0);
+    float b = smears(vUv.x + 0.31, vUv.y * 0.5, 40.0, t * 3.4, 2.0);
+    float wide = sn(vec2(vUv.x * 5.0, vUv.y * 0.3 + t * 1.1), 64.0);
+    float k = clamp((a * 0.50 + b * 0.32 + wide * 0.18 - 0.5) * 2.7 + 0.5, 0.0, 1.0);
+    vec3 c = mix(scr(0.0, 24.0, 70.0), scr(15.0, 39.0, 99.0), smoothstep(0.0, 0.5, k));
+    c = mix(c, scr(34.0, 60.0, 126.0), smoothstep(0.5, 1.0, k));
+    // (as it goes, it goes in streaks: the thin places first)
+    // (by their own soft, very long noise: by k they broke up into dots)
+    float thin = 0.6 * sn(vec2(vUv.x * 9.0, vUv.y * 0.35 + t * 0.9), 64.0) + 0.4 * sn(vec2(vUv.x * 31.0 + 7.0, vUv.y * 0.25 + t * 1.3), 64.0);
+    float gone = smoothstep(clock.w * 1.8 - 0.8, clock.w * 1.8, thin);
+    gl_FragColor = vec4(c, clock.w >= 1.0 ? 1.0 : 1.0 - gone);
+    return;
+  }
+  // aSEQ14, aSEQ16: he comes so fast that the place is smeared out from the point he comes from: flat blue #08287d,
+  // dark #001c65, the brighter #10309e of what was lit, a tenth of it (counted on the screen of 1996)
+  vec2 q = (vUv - vec2(0.5, 0.62)) * vec2(1.3333, 1.0) * 2.0;
+  float ang = atan(q.y, q.x) / 6.2831853 + 0.5, r = length(q);
+  float run = -log(r + 0.12) * 0.62;                       // the same thing further out is longer and faster
+  // (he runs at us and the lens draws back before him: what we pass comes in at the edges and closes behind him, INTO that
+  // point. Round 22: it streamed out of it, and he seemed to run backwards)
+  float a = smears(ang, run, 18.0, -t * 1.9, 3.0);
+  float b = smears(ang, run * 0.8, 46.0, -t * 2.7, 4.0);
+  float k = clamp((a * 0.62 + b * 0.38 - 0.5) * 3.2 + 0.5, 0.0, 1.0);
+  float open = smoothstep(0.15, 1.2, r);
+  vec3 c = mix(scr(9.0, 41.0, 124.0), scr(0.0, 28.0, 101.0), smoothstep(0.45, 0.0, k) * (0.4 + 0.6 * open));
+  c = mix(c, scr(24.0, 56.0, 178.0), smoothstep(0.62, 1.0, k) * open);
   gl_FragColor = vec4(c, 1.0);
 }`;
 
@@ -110,6 +137,47 @@ export function flat(scene: Scene, name: string, tex?: Texture, color = '#ffffff
   return m;
 }
 
+interface WallBlood {
+  /** The part of gSEQ22_LAYER1 it is read off, at four times its size: left, top, right, bottom */
+  box: [number, number, number, number];
+  at: [number, number]; along: [number, number]; out: [number, number]; wide: number;
+  line: [number, number][];
+  shapes: [string, [number, number][]][];
+  drops: [string, number, number, number][];
+}
+/** The reds counted on the walls of gSEQ22_LAYER1: #430000 over #2b0000 at the left, #3b0000 at the right */
+const RED_LIT = '#430000', RED_MID = '#3b0000', RED_DARK = '#2b0000';
+const WALL_BLOOD: WallBlood[] = [
+  { // the pillar over the kid: burst just above the ledge, run down over its foot
+    box: [58, 236, 262, 712], at: [-2.75, -4.036], along: [0, -1], out: [1, 0], wide: 0.80,
+    line: [[2.22, 0], [1.36, 0], [1.08, 0.18], [0.45, 0.18]],
+    shapes: [
+      [RED_DARK, [[75, 455], [100, 448], [103, 430], [130, 432], [150, 418], [165, 430], [205, 425], [230, 410], [222, 425], [190, 440], [172, 470], [175, 500], [190, 515], [176, 520], [175, 555], [168, 530], [155, 530], [155, 705], [149, 705], [149, 530], [140, 570], [128, 570], [130, 525], [110, 510], [75, 480], [100, 478]]],
+      [RED_LIT, [[178, 350], [195, 347], [199, 412], [230, 410], [205, 434], [176, 446], [158, 470], [140, 462], [128, 440], [178, 432]]],
+      [RED_LIT, [[160, 488], [205, 520], [206, 680], [198, 684], [192, 678], [189, 530], [168, 512]]],
+      [RED_LIT, [[253, 289], [256, 292], [240, 330], [236, 328]]],
+    ],
+    drops: [[RED_LIT, 231, 273, 5], [RED_LIT, 212, 320, 7], [RED_LIT, 212, 376, 5], [RED_LIT, 101, 402, 6], [RED_LIT, 238, 243, 3], [RED_LIT, 178, 305, 3], [RED_LIT, 136, 372, 3], [RED_LIT, 218, 392, 4]],
+  },
+  { // the wall at the right, high up
+    box: [1188, 2, 1272, 268], at: [-2.05, -8.0], along: [1, 0], out: [0, 1], wide: 0.56, line: [[2.72, 0], [1.78, 0]],
+    shapes: [
+      [RED_MID, [[1212, 30], [1225, 28], [1222, 60], [1245, 70], [1245, 25], [1252, 20], [1255, 80], [1258, 8], [1263, 8], [1263, 170], [1257, 170], [1257, 95], [1250, 110], [1248, 145], [1232, 150], [1231, 258], [1225, 258], [1225, 150], [1208, 135], [1210, 100], [1203, 65]]],
+      [RED_DARK, [[1226, 150], [1231, 150], [1231, 205], [1226, 205]]],
+    ],
+    drops: [[RED_MID, 1207, 200, 5], [RED_MID, 1195, 108, 4], [RED_MID, 1262, 150, 4]],
+  },
+  { // and lower down: one long run, over the ledge and down to the drain
+    box: [1082, 376, 1228, 770], at: [-2.62, -8.0], along: [1, 0], out: [0, 1], wide: 1.0,
+    line: [[1.58, 0], [1.28, 0], [1.05, 0.28], [0.47, 0.29], [0.40, 0.42], [0.12, 0.45]],
+    shapes: [
+      [RED_MID, [[1135, 455], [1155, 440], [1151, 405], [1158, 440], [1175, 445], [1175, 500], [1166, 540], [1160, 600], [1155, 620], [1155, 752], [1171, 755], [1170, 763], [1135, 763], [1145, 750], [1145, 620], [1140, 610], [1155, 540], [1150, 470]]],
+      [RED_DARK, [[1146, 622], [1154, 622], [1154, 750], [1146, 750]]],
+    ],
+    drops: [[RED_MID, 1208, 448, 13], [RED_MID, 1130, 420, 7], [RED_MID, 1168, 395, 6], [RED_MID, 1095, 490, 6], [RED_MID, 1095, 400, 5], [RED_MID, 1147, 510, 4], [RED_MID, 1120, 452, 4], [RED_MID, 1215, 622, 3]],
+  },
+];
+
 /**
  * Things that are not people and not places: painted skies and fog from the pictures of 1996, speed
  * lines, the white arc of the slash, blood. Shots switch them on; `reset()` at every cut switches all off.
@@ -125,8 +193,19 @@ export class Effects {
   get storm(): StormSky {
     return (this.stormSky ??= new StormSky(this.scene));
   }
+  /** The low moon behind the city: rays, the towers' shadows on the plain (render/moonlight.ts) */
+  private moonBehind?: Moonlight;
+  get moonlight(): Moonlight {
+    return (this.moonBehind ??= new Moonlight(this.scene));
+  }
   /** The cloud sea he rises out of (gSEQ11_CLOUDS): the same clouds, seen from above, a beam of moonlight on them */
   private seaSky?: StormSky;
+  /** The cuts through the mutant (render/cuts.ts), made when first asked for */
+  get cuts(): Cuts {
+    return (this.cutPane ??= new Cuts(this.scene));
+  }
+  private cutPane?: Cuts;
+
   get cloudSea(): StormSky {
     if (!this.seaSky) {
       const s = (this.seaSky = new StormSky(this.scene));
@@ -154,6 +233,7 @@ export class Effects {
 
   constructor(readonly scene: Scene, readonly g: Uint8Array) {
     this.root = new TransformNode('effects', scene);
+    this.water = new Water(scene, this.root);
     // speed lines: long thin strips, rushing past
     const lm = flat(scene, 'speedline', undefined, '#b8c8ff', 0.55);
     lm.alphaMode = 1;
@@ -323,15 +403,16 @@ export class Effects {
   }
 
   /**
-   * The world rushing past behind someone who comes straight at the camera (aSEQ14, aSEQ16): the flat blue of
-   * the pictures, and pale shards of it flying out from the middle, blurred by their speed. `time` in seconds.
+   * The world gone to motion blur behind him: streaming in towards the middle, behind him, as he runs at the camera (aSEQ14, aSEQ16),
+   * or straight down as he shoots up through the night (`up`: gSEQ11_MBLURR). `time` in seconds; `alpha` below 1 lets
+   * what is behind it through, streak by streak.
    */
-  rush(on: boolean, time = 0, speed = 1): void {
+  rush(on: boolean, time = 0, speed = 1, up = false, alpha = 1): void {
     if (!this.rushMesh) {
       if (!on) return;
       const m = MeshBuilder.CreatePlane('rush', { size: 1 }, this.scene);
       const mat = new ShaderMaterial('rush', this.scene, { vertexSource: SWIPE_VS, fragmentSource: RUSH_FS }, {
-        attributes: ['position', 'uv'], uniforms: ['worldViewProjection', 'clock'] });
+        attributes: ['position', 'uv'], uniforms: ['worldViewProjection', 'clock'], needAlphaBlending: true });
       mat.backFaceCulling = false;
       mat.disableDepthWrite = true;
       mat.metadata = { noGlow: true };
@@ -341,10 +422,10 @@ export class Effects {
       this.rushMesh = m;
     }
     const m = this.rushMesh;
-    m.setEnabled(on);
+    m.setEnabled(on && alpha > 0.001);
     if (!on) return;
     this.pane(m, 60);
-    (m.material as ShaderMaterial).setVector4('clock', new Vector4(time, speed, 0, 0));
+    (m.material as ShaderMaterial).setVector4('clock', new Vector4(time, speed, up ? 1 : 0, alpha));
   }
   private rushMesh?: Mesh;
 
@@ -499,51 +580,77 @@ export class Effects {
   private spatter?: Mesh;
 
   /**
-   * The cut through a neck, seen on what is left (gSEQ21_HEAD's backdrop, aSEQ21_GUSH): a red disc of flesh
-   * in rings, the white ring of the spine in it, at `at` facing `normal`, `radius` metres.
+   * Where he is cut through: flesh in rings (gSEQ22_LAYER1: dark and bright red going round like the rings of a tree),
+   * the bone's pale ring in the middle, black marrow. `which`: several at a time, each its own number; null: none.
    */
-  stump(at: Vector3 | null, normal = Vector3.Up(), radius = 0.1): void {
-    if (!this.stumpRoot) {
-      const root = (this.stumpRoot = new TransformNode('stump', this.scene));
-      const ring = (r0: number, r1: number, col: string, y: number, name: string): void => {
-        const pos: number[] = [];
-        const idx: number[] = [];
-        const n = 40;
-        for (let i = 0; i <= n; i++) {
-          const a = (i / n) * Math.PI * 2;
-          // a little ragged, as a cut through flesh is drawn
-          const w = 1 + 0.06 * Math.sin(a * 7) + 0.04 * Math.sin(a * 13 + 1);
-          pos.push(Math.cos(a) * r0 * w, y, Math.sin(a) * r0 * w, Math.cos(a) * r1 * w, y, Math.sin(a) * r1 * w);
-          if (i < n) idx.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3);
-        }
-        const m = new Mesh(name, this.scene);
-        const vd = new VertexData();
-        vd.positions = pos;
-        vd.indices = idx;
-        vd.applyToMesh(m);
-        const mat = flat(this.scene, name, undefined, col);
-        mat.backFaceCulling = false;
-        m.material = mat;
-        m.parent = root;
-      };
-      ring(0.0, 1.0, '#a00810', 0, 'stump_flesh');
-      ring(0.55, 0.75, '#d81a20', 0.002, 'stump_ring1');
-      ring(0.82, 0.9, '#700408', 0.002, 'stump_ring2');
-      ring(0.0, 0.18, '#4a0206', 0.004, 'stump_marrow');
-      const bone = MeshBuilder.CreateTorus('stump_bone', { diameter: 0.34, thickness: 0.1, tessellation: 24 }, this.scene);
-      bone.material = flat(this.scene, 'stump_bone', undefined, '#d8ccb0');
-      bone.position.y = 0.01;
-      bone.scaling.y = 0.4;
-      bone.parent = root;
+  stump(at: Vector3 | null, normal = Vector3.Up(), radius = 0.1, which = 0): void {
+    if (!at) {
+      for (const [i, r] of this.stumps.entries()) if (which === 0 || i === which) r?.setEnabled(false);
+      return;
     }
-    const root = this.stumpRoot;
-    root.setEnabled(at !== null);
-    if (!at) return;
+    const root = this.stumps[which] ?? (this.stumps[which] = this.makeStump(which));
+    root.setEnabled(true);
     root.position.copyFrom(at);
     root.scaling.setAll(radius);
     root.rotationQuaternion = Quaternion.FromUnitVectorsToRef(Vector3.Up(), normal.normalizeToNew(), new Quaternion());
   }
-  private stumpRoot?: TransformNode;
+  /** The cut faces made beforehand (the ink has to know them: else the lines of what lies behind show through) */
+  stumpMeshes(): Mesh[] {
+    return [0, 1].flatMap((i) => {
+      const root = (this.stumps[i] ??= this.makeStump(i));
+      root.setEnabled(false);
+      return root.getChildMeshes() as Mesh[];
+    });
+  }
+  private readonly stumps: (TransformNode | undefined)[] = [];
+
+  private makeStump(which: number): TransformNode {
+    const root = new TransformNode(`stump${which}`, this.scene);
+    const red = (col: string): StandardMaterial => {
+      const name = `stump_${col}`;
+      let m = this.scene.getMaterialByName(name) as StandardMaterial | null;
+      if (!m) {
+        m = flat(this.scene, name, undefined, col);
+        m.metadata = { noGlow: true };
+      }
+      return m;
+    };
+    // (a band of a ring, from one angle to another, its edges ragged and its ends drawn to points)
+    const band = (r0: number, r1: number, a0: number, a1: number, col: string, y: number): void => {
+      const pos: number[] = [], idx: number[] = [];
+      const n = Math.max(6, Math.round((a1 - a0) * 9));
+      const whole = a1 - a0 > 6.2;
+      for (let i = 0; i <= n; i++) {
+        const u = i / n, a = a0 + (a1 - a0) * u;
+        const w = 1 + 0.022 * Math.sin(a * 5 + which) + 0.014 * Math.sin(a * 11 + 1);
+        const t = whole ? 1 : Math.sin(Math.PI * u) ** 0.6;
+        const m = (r0 + r1) / 2, d = ((r1 - r0) / 2) * t;
+        pos.push(Math.cos(a) * (m - d) * w, y, Math.sin(a) * (m - d) * w, Math.cos(a) * (m + d) * w, y, Math.sin(a) * (m + d) * w);
+        if (i < n) idx.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3);
+      }
+      const m = new Mesh(`stump${which}`, this.scene);
+      const vd = new VertexData();
+      vd.positions = pos;
+      vd.indices = idx;
+      vd.applyToMesh(m);
+      m.material = red(col);
+      m.parent = root;
+    };
+    band(0, 1, 0, 6.2832, '#8a0206', 0);
+    band(0.10, 0.92, 0, 6.2832, '#ac0204', 0.004);
+    const h = (n: number): number => { const v = Math.sin((n + which * 17) * 127.1) * 43758.5; return v - Math.floor(v); };
+    for (let i = 0; i < 26; i++) {
+      const r0 = 0.24 + 0.66 * h(i), a = 6.2832 * h(i + 40), len = 0.9 + 2.4 * h(i + 80);
+      band(r0, r0 + 0.03 + 0.05 * h(i + 20), a, a + len, i % 3 === 0 ? '#4a0306' : i % 3 === 1 ? '#b80c0e' : '#dc181c', 0.008 + i * 0.0006);
+    }
+    band(0, 0.17, 0, 6.2832, '#160102', 0.03);
+    const bone = MeshBuilder.CreateTorus(`stump${which}_bone`, { diameter: 0.40, thickness: 0.09, tessellation: 28 }, this.scene);
+    bone.material = red('#5a2a2e');          // (dull and bloody, as gSEQ22_LAYER1 has it; white, it was an eye looking at us)
+    bone.position.y = 0.03;
+    bone.scaling.y = 0.6;
+    bone.parent = root;
+    return root;
+  }
 
   private red(): StandardMaterial {
     let m = this.scene.getMaterialByName('cut') as StandardMaterial | null;
@@ -598,6 +705,42 @@ export class Effects {
   }
 
   /**
+   * Chips of the paving knocked up where he hits the ground (aSEQ12, pictures 10 to 16): low, out to both sides,
+   * bouncing once. `t` seconds since the blow; before it, or once they lie still for good, nothing.
+   */
+  chips(at: Vector3, t: number): void {
+    const on = t >= 0 && t < 1.1;
+    if (!on && !this.chipMeshes.length) return;
+    while (this.chipMeshes.length < 18) {
+      const i = this.chipMeshes.length;
+      const m = MeshBuilder.CreatePolyhedron(`chip${i}`, { type: i % 3, size: 1 }, this.scene);
+      if (!this.chipPaint) {
+        this.chipPaint = new StandardMaterial('chip', this.scene);
+        this.chipPaint.disableLighting = true;
+        this.chipPaint.emissiveColor = new Color3(0.62, 0.6, 0.62);
+      }
+      m.material = this.chipPaint;
+      m.parent = this.root;
+      m.isPickable = false;
+      this.chipMeshes.push(m);
+    }
+    const h = (n: number): number => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+    this.chipMeshes.forEach((m, i) => {
+      m.setEnabled(on);
+      if (!on) return;
+      const side = i % 2 ? 1 : -1, out = 0.8 + 1.7 * h(i + 1), up = 0.7 + 1.5 * h(i + 31);
+      const land = (2 * up) / 9.8, y = t < land ? up * t - 4.9 * t * t : Math.max(0, 0.3 * up * (t - land) - 4.9 * (t - land) ** 2);
+      const run = Math.min(t, land) + 0.4 * Math.max(0, Math.min(t, 0.8) - land);
+      m.position.set(at.x + side * (0.5 + out * run), 0.02 + y, at.z + (h(i + 61) - 0.5) * 0.7 * (0.3 + run));
+      m.rotation.set(9 * t * h(i), 7 * t, i);
+      m.scaling.setAll((0.012 + 0.026 * h(i + 91) ** 2) * (1 - Math.max(0, (t - 0.8) / 0.3)));
+    });
+  }
+
+  private readonly chipMeshes: Mesh[] = [];
+  private chipPaint: StandardMaterial | null = null;
+
+  /**
    * Pools of blood on the ground (gSEQ22_LAYER1): flat dark red, a lighter middle, as painted. Each is
    * [x, z, radius]; null or nothing takes them away.
    */
@@ -609,7 +752,7 @@ export class Effects {
       if (!this.poolMat) {
         const m = (this.poolMat = new StandardMaterial('blood_pool', this.scene));
         m.disableLighting = true;
-        m.emissiveColor = Color3.FromHexString('#6e0308');       // (round 6: 1996's pool is a clear red, #9b0000 with darker rings)
+        m.emissiveColor = Color3.FromHexString('#4e0206');       // (round 6: 1996's pool is a clear red, #9b0000 with darker rings)
         m.zOffset = -3;
         m.metadata = { noGlow: true };
       }
@@ -629,75 +772,102 @@ export class Effects {
       d.rotation.y = i * 1.3;
     });
   }
+  /** Standing water that mirrors the place: render/water.ts */
+  water!: Water;
+
   private poolDiscs: Mesh[] = [];
   private poolMat?: StandardMaterial;
 
   /**
-   * Blood thrown on the walls (gSEQ22_LAYER1: a splash on the left pillar, a long smear with runs down the right
-   * one). Each: [x, y, z, yaw, width, height]; the splash is drawn once into a small texture - a burst of drops
-   * round a middle, runs hanging down from it - and stood flat on the wall.
+   * The blood on the walls at the end (gSEQ22_LAYER1), three splashes painted after its shapes and in its reds. Each
+   * is a sheet that follows its wall down over the ledge of its foot: `line` is the wall's face from the top down
+   * ([height, how far out]), `at` the middle of the sheet, `along` the way its right-hand side goes, `out` out of the wall.
    */
-  splats(list: [number, number, number, number, number, number][] | null): void {
-    const n = list?.length ?? 0;
-    while (this.splatPlanes.length < n) {
-      const i = this.splatPlanes.length;
-      const S = 128;
-      const px = new Uint8Array(S * S * 4);
-      let seed = 77 + i * 131;
-      const rnd = (): number => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
-      const blobs: [number, number, number][] = [[0.5, 0.32, 0.13]];
-      for (let k = 0; k < 26; k++) { const a = rnd() * 6.283, r = 0.08 + rnd() * 0.24; blobs.push([0.5 + Math.cos(a) * r, 0.32 + Math.sin(a) * r * 0.9, 0.012 + rnd() * 0.04 * (1 - r * 2)]); }
-      const runs: [number, number, number][] = [];
-      for (let k = 0; k < 5; k++) runs.push([0.38 + rnd() * 0.24, 0.5 + rnd() * 0.45, 0.012 + rnd() * 0.012]);
-      for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-        const u = (x + 0.5) / S, v = (y + 0.5) / S;
-        let on = false;
-        for (const [bx, by, br] of blobs) if ((u - bx) ** 2 + (v - by) ** 2 < br * br) { on = true; break; }
-        if (!on) for (const [rx, ry, rw] of runs) if (Math.abs(u - rx) < rw && v > 0.3 && v < ry) { on = true; break; }
-        const o = (y * S + x) * 4;
-        px[o] = 150; px[o + 1] = 4; px[o + 2] = 10; px[o + 3] = on ? 255 : 0;
-      }
-      const tex = RawTexture.CreateRGBATexture(px, S, S, this.scene, false, true, Texture.NEAREST_SAMPLINGMODE);
-      tex.hasAlpha = true;
-      const m = new StandardMaterial('blood_splat' + i, this.scene);
-      m.disableLighting = true;
-      m.emissiveTexture = tex;
-      m.opacityTexture = tex;
-      m.backFaceCulling = false;
-      m.zOffset = -4;
-      m.metadata = { noGlow: true };
-      const pl = MeshBuilder.CreatePlane('splat' + i, { size: 1 }, this.scene);
-      pl.material = m;
-      pl.parent = this.root;
-      pl.isPickable = false;
-      this.splatPlanes.push(pl);
+  splats(show: boolean): void {
+    if (show && !this.splatPlanes.length) for (const b of WALL_BLOOD) this.splatPlanes.push(this.bloodSheet(b));
+    for (const pl of this.splatPlanes) pl.setEnabled(show);
+  }
+
+  private bloodSheet(b: WallBlood): Mesh {
+    const [x0, y0, x1, y1] = b.box;
+    const S = 3;
+    const tex = new DynamicTexture('blood_wall', { width: (x1 - x0) * S, height: (y1 - y0) * S }, this.scene, true);
+    const g = tex.getContext() as CanvasRenderingContext2D;
+    g.setTransform(S, 0, 0, S, -x0 * S, -y0 * S);
+    g.lineJoin = 'round';
+    g.lineWidth = 2;
+    for (const [color, pts] of b.shapes) {
+      g.fillStyle = g.strokeStyle = color;
+      g.beginPath();
+      // (thrown, not cut out: every edge longer than a few pixels is broken up into little teeth, always the same ones)
+      pts.forEach(([x, y], i) => {
+        const [u, v] = pts[(i + 1) % pts.length]!;
+        const n = Math.max(1, Math.round(Math.hypot(u - x, v - y) / 5));
+        for (let k = 0; k < n; k++) {
+          const r = Math.sin((x + k * 7.3) * 12.9898 + (y + k * 3.1) * 78.233) * 43758.5453, j = k ? (r - Math.floor(r) - 0.5) * 5 : 0;
+          g.lineTo(x + ((u - x) * k) / n + j * (Math.abs(v - y) > Math.abs(u - x) ? 0.45 : 0.2), y + ((v - y) * k) / n + j * (Math.abs(v - y) > Math.abs(u - x) ? 0.2 : 1));
+        }
+      });
+      g.closePath();
+      g.fill();
+      g.stroke();
     }
-    this.splatPlanes.forEach((pl, i) => {
-      const q = list?.[i];
-      pl.setEnabled(!!q);
-      if (!q) return;
-      pl.position.set(q[0], q[1], q[2]);
-      pl.rotation.y = q[3];
-      pl.scaling.set(q[4], q[5], 1);
+    for (const [color, x, y, r] of b.drops) {
+      g.fillStyle = color;
+      g.beginPath();
+      g.ellipse(x, y, r * 0.8, r * 1.25, 0.25, 0, Math.PI * 2);
+      g.fill();
+    }
+    tex.hasAlpha = true;
+    tex.update(true);
+    const m = new StandardMaterial('blood_wall', this.scene);
+    m.disableLighting = true;
+    m.emissiveTexture = tex;
+    m.opacityTexture = tex;
+    m.backFaceCulling = false;
+    m.zOffset = -2;
+    m.metadata = { noGlow: true };
+    const pos: number[] = [], uv: number[] = [], idx: number[] = [];
+    const top = b.line[0]![0], bottom = b.line[b.line.length - 1]![0];
+    b.line.forEach(([y, o], i) => {
+      for (const side of [-0.5, 0.5]) {
+        pos.push(b.at[0] + b.along[0] * side * b.wide + b.out[0] * (o + 0.012), y, b.at[1] + b.along[1] * side * b.wide + b.out[1] * (o + 0.012));
+        uv.push(side + 0.5, (y - bottom) / (top - bottom));
+      }
+      if (i) idx.push(2 * i - 2, 2 * i - 1, 2 * i, 2 * i - 1, 2 * i + 1, 2 * i);
     });
+    const pl = new Mesh('blood_wall', this.scene);
+    const data = new VertexData();
+    data.positions = pos;
+    data.uvs = uv;
+    data.indices = idx;
+    data.applyToMesh(pl);
+    pl.material = m;
+    pl.parent = this.root;
+    pl.isPickable = false;
+    return pl;
   }
   private splatPlanes: Mesh[] = [];
 
   reset(): void {
+    this.moonBehind?.hide();
     this.pools(null);
-    this.splats(null);
+    this.splats(false);
+    this.water?.show(null);
+    for (const m of this.chipMeshes) m.setEnabled(false);
     this.stormSky?.show(false);
     this.seaSky?.show(false);
     this.shadowDisc?.setEnabled(false);
     this.line?.setEnabled(false);
     this.spatter?.setEnabled(false);
-    this.stumpRoot?.setEnabled(false);
+    this.stump(null);
     for (const l of this.lines) l.setEnabled(false);
     this.slash.setEnabled(false);
     this.blade.setEnabled(false);
     this.smearMesh?.setEnabled(false);
     this.swipeMesh?.setEnabled(false);
     this.rushMesh?.setEnabled(false);
+    this.cutPane?.hide();
     this.fogBank.show(null);
     this.blood.emitRate = 0;
     this.bloodOn = false;

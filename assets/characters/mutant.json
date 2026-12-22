@@ -4,8 +4,8 @@
   "title": "The mutant",
   "description": "A giant under a blue helmet with a yellow face. Laughs a lot, until he stops.",
   "file": "characters/mutant.glb",
-  "height": 2.197,
-  "triangles": 50370,
+  "height": 2.216,
+  "triangles": 56183,
   "animations": [
     {
       "name": "stance",
@@ -77,7 +77,7 @@
     },
     {
       "name": "loom",
-      "title": "Looms over the kid",
+      "title": "Looms over the kid, then turns to look behind him",
       "source": "mutant/aSEQ6_LEGS",
       "loop": false,
       "events": [],

@@ -13,6 +13,8 @@ export interface Ctx {
   mutant: Actor;
   /** The mutant's upper half, when he is cut in two (a second instance, clipped) */
   mutantTop: Actor;
+  /** A third of him, for what is left of him lying about (fog) */
+  mutantRest: Actor;
   sets: Sets;
   fx: Effects;
   logos: Record<LogoId, Logo>;

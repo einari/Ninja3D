@@ -73,7 +73,7 @@ node tools/raw/dump.ts                       # pictures of 1996 -> raw/pictures,
 node tools/raw/timeline.ts                   # the scene time table -> raw/timeline.json
 tools/build-models.sh characters             # ninja, kid, mutant -> assets/characters (about 1 min each)
 tools/build-models.sh characters ninja --reuse-mesh   # only the animation, keep the sculpt
-tools/build-models.sh sets                   # alley, wasteland, street, tower, sky -> assets/sets
+tools/build-models.sh sets                   # alley (and the tower scene in it), wasteland, street, sky -> assets/sets
 uv run --with potracer --with pillow --with numpy python tools/trace/trace.py   # drawn lettering -> assets/vector
 tools/build-models.sh logos                  # title cards, NINJA logo, credits as lettering -> assets/logos
 tools/preview/preview.sh ninja views         # workbench pictures of a character, as a sheet

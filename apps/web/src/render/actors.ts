@@ -1,4 +1,4 @@
-import {
+import { Matrix,
   DynamicTexture,
   Material,
   MeshBuilder,
@@ -17,7 +17,8 @@ import {
 } from '@babylonjs/core';
 import '@babylonjs/loaders/glTF';
 import { asset } from '../shared/asset.ts';
-import { nightOf, ownMaterials, toonMeshes } from './toon.ts';
+import { nightOf, ownMaterials, repaint, toonMeshes, type Repaint } from './toon.ts';
+import { wrinklesOf } from './wrinkles.ts';
 
 export interface ClipInfo {
   name: string;
@@ -28,7 +29,7 @@ export interface ClipInfo {
   loop: boolean;
   events?: { time: number; name: string }[];
   blend?: number;
-  props?: { sword?: 'back' | 'hand' | 'draw' };
+  props?: { sword?: 'back' | 'hand' | 'draw'; cross?: boolean; sheath?: boolean; drape?: boolean };
 }
 
 export interface CharacterJson {
@@ -95,6 +96,10 @@ export class Actor {
   private readonly bones = new Map<string, TransformNode>();
   private readonly swordBack: AbstractMesh[];
   private readonly swordHand: AbstractMesh[];
+  /** The pair of arms sculpted for when they are crossed; his own are shrunk away then (blender/characters/ninja.py) */
+  private readonly sleeve: AbstractMesh[];
+  /** The loose end of the scarf over his chest, drawn only while he flies (aSEQ11) */
+  private readonly drape: AbstractMesh[];
 
   constructor(readonly ch: Character, name = ch.id) {
     const scene = ch.container.scene;
@@ -115,6 +120,8 @@ export class Actor {
     const has = (m: AbstractMesh, re: RegExp): boolean => re.test(m.name) || re.test(m.parent?.name ?? '');
     this.swordBack = this.meshes.filter((m) => has(m, /_sword\b/));
     this.swordHand = this.meshes.filter((m) => has(m, /_(sheath|blade)\b/));
+    this.sleeve = this.meshes.filter((m) => has(m, /_cross\b/));
+    this.drape = this.meshes.filter((m) => has(m, /_drape\b/));
     this.root.setEnabled(false);
     // Everyone who stands on the ground has his shadow under him (see `shadow`), unless a shot placed it itself;
     // not in the air, not lying down, not where there is no ground
@@ -123,9 +130,12 @@ export class Actor {
       if (on && !this.blobOn && Actor.shadows && !Actor.NO_SHADOW.has(this.cur?.clip.name ?? '')) this.shadow(this.root.position.y);
       this.blob?.setEnabled(on && this.blobOn);
     });
+    const wrinkles = wrinklesOf(name, this.meshes, this.bones);
+    if (wrinkles) this.ownMaterials = true;
     // bone sizes asked for by a shot are put on after the clips have posed the skeleton (they key the scale too)
     scene.onAfterAnimationsObservable.add(() => {
       for (const [name, k] of this.sizes) this.bones.get(name)?.scaling.setAll(k);
+      wrinkles?.update();
     });
   }
 
@@ -143,6 +153,36 @@ export class Actor {
       this.sizes.set('hips', 0.00002);
       this.sizes.set('head', 50000);
     }
+    return this;
+  }
+  /**
+   * Only one limb of him, cut off at the joint of `bone` ('upperarm.R', 'thigh.L'), lying where `lay` says: `at` its cut
+   * end, `dir` which way the limb goes from there to its `end` joint, `bend` which way its middle joint sticks out.
+   * (As with the head: everything above shrinks to nothing at the hips' joint, the limb grows back by as much.)
+   */
+  limb(bone: string, mid: string, end: string, lay: { at: Vector3; dir: Vector3; bend: Vector3; scale?: number }): this {
+    this.sizes.clear();
+    this.sizes.set('hips', 0.00002);
+    this.sizes.set(bone, 50000);
+    const pos = (n: string): Vector3 => {
+      const line: { computeWorldMatrix(force?: boolean): unknown; parent: unknown }[] = [];
+      for (let b = this.bones.get(n) as unknown as (typeof line)[0] | null; b; b = b.parent as (typeof line)[0] | null) line.unshift(b);
+      for (const b of line) b.computeWorldMatrix(true);
+      return this.bones.get(n)!.getAbsolutePosition().clone();
+    };
+    const back = this.root.computeWorldMatrix(true).clone().invert();
+    const [a, b, c, h] = [bone, mid, end, 'hips'].map((n) => Vector3.TransformCoordinates(pos(n), back));
+    const axes = (d: Vector3, u: Vector3): Matrix => {
+      const f = d.normalizeToNew();
+      const y = u.subtract(f.scale(Vector3.Dot(u, f))).normalize();
+      const x = Vector3.Cross(y, f);
+      return Matrix.FromValues(x.x, x.y, x.z, 0, y.x, y.y, y.z, 0, f.x, f.y, f.z, 0, 0, 0, 0, 1);
+    };
+    const turn = axes(c!.subtract(a!), b!.subtract(a!)).transpose().multiply(axes(lay.dir, lay.bend));
+    const k = lay.scale ?? 1;
+    this.root.scaling.setAll(k);
+    this.root.rotationQuaternion = Quaternion.FromRotationMatrix(turn);
+    this.root.position.copyFrom(lay.at.subtract(Vector3.TransformNormal(h!, turn).scale(k)));
     return this;
   }
   private readonly sizes = new Map<string, number>();
@@ -218,6 +258,23 @@ export class Actor {
     if (this.faded) this.dissolve(1);
     if (this.sizes.size) this.sizes.clear();
     if (this.dimmed) this.night(0);
+    if (this.painted) this.paint(null);
+    return this;
+  }
+
+  private painted: Repaint[] | null = null;
+  private paintedAt = 0;
+
+  /**
+   * His paints in the colours the picture of 1996 has for this shot, as they stand on the screen (shots/colours.ts);
+   * `look` is the picture's exposure and contrast (`stage.current`). `show()` takes them off again.
+   */
+  paint(list: Repaint[] | null, look: { exposure: number; contrast: number } = { exposure: 1, contrast: 1.25 }): this {
+    const at = look.exposure * 1000 + look.contrast;
+    if (list === this.painted && at === this.paintedAt) return this;
+    this.painted = list;
+    this.paintedAt = at;
+    repaint(this.meshes, list, look.exposure, look.contrast);
     return this;
   }
 
@@ -317,11 +374,13 @@ export class Actor {
 
   private sword(clip: ClipInfo, share: number): void {
     if (!this.swordBack.length) return;
+    for (const m of this.sleeve) m.setEnabled(clip.props?.cross === true);
+    for (const m of this.drape) m.setEnabled(clip.props?.drape === true);
     const mode = clip.props?.sword ?? 'back';
     const at = (clip.events?.find((e) => e.name === 'draw')?.time ?? 0) / clip.duration;
     const inHand = mode === 'hand' || (mode === 'draw' && share >= at);
     for (const m of this.swordBack) m.setEnabled(!inHand);
-    for (const m of this.swordHand) m.setEnabled(inHand);
+    for (const m of this.swordHand) m.setEnabled(inHand && (clip.props?.sheath !== false || !/_sheath\b/.test(`${m.name} ${m.parent?.name ?? ''}`)));
   }
 
   /** A bone of the skeleton, to hang things on (the kid in the mutant's fist). */

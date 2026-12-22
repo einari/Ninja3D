@@ -130,6 +130,8 @@ let playing = false;
 let speed = 1;
 /** Frames still to draw while paused (a seek settles in a few) */
 let dirty = 3;
+/** Pictures drawn since the last move with things still missing: a place never seen before compiles its materials first */
+let unready = 0;
 /** The next 3D picture is a jump: blends and fades finish at once */
 let jumped = true;
 let lastFrame = performance.now();
@@ -209,7 +211,14 @@ function frame(): void {
   }
   jumped = false;
   screen.present(m);
-  dirty--;
+  // (paused, it stops drawing when the picture stands: not while walls are still being made ready, ten seconds at most)
+  if (dirty > 1) dirty--;
+  else if (unready < 600 && !stage.scene.isReady()) unready++;
+  else {
+    // (and once more after the last came in)
+    dirty = unready > 0 ? 3 : 0;
+    unready = 0;
+  }
   clockEl.textContent = `${fmt(now)}  tick ${m.gTick}`;
   const sc = sceneAt(now);
   sceneEl.textContent = `${m.shown.scene}${sc && sc.scene !== m.shown.scene ? ` (${sc.scene})` : ''}`;

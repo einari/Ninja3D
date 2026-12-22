@@ -1,6 +1,7 @@
 // The opening: the two silent title cards, the ninja on the wasteland, the NINJA logo flying away.
 import { Vector3 } from '@babylonjs/core';
 import { clamp, drawOf, mix, pictureOf, smooth } from './progress.ts';
+import { NINJA } from './colours.ts';
 import { PURPLE, type Shot } from './shot.ts';
 
 const V = (x: number, y: number, z: number): Vector3 => new Vector3(x, y, z);
@@ -72,11 +73,13 @@ const intro: Shot = {
     const near = drawOf(c.frame, 2)?.x ?? 0;
     const lightning = c.stage.flash;
     c.stage.flash = 0;
-    c.stage.look({ sky: '#04051a', fog: 0.00012, fogColor: '#1a2452', key: [0.35, -0.45, -1], keyColor: '#a4aadc', keyPower: 0.85 + lightning * 6,
-      rimColor: '#ff5a8a', rimPower: 1.4 + lightning * 3, ambient: '#2c3878', ambientPower: 0.36 + lightning * 1.5,
+    c.stage.look({ sky: '#04051a', fog: 0.00012, fogColor: '#1a2452', key: [0.7, -1.35, -0.38], keyColor: '#a4aadc', keyPower: 0.85,
+      rimColor: '#ff5a8a', rimPower: 0.12, ambient: '#2c3878', ambientPower: 0.36,
+      // (the lightning stands in the clouds to the left behind the city, high: it lights the rock and his shoulders from there)
+      bolt: [-0.45, 0.78, -0.35, lightning * 0.9],
       exposure: 1.1, contrast: 1.15, bloom: 0.35, grain: 0, vignette: 1.5, near: 0.2, far: 30000, ...PURPLE,
       // (aSEQ1_NINJA: wraps and all in the purples #1f0023, #270f2b, #3b1f3f; only the scarf and sash red)
-      castWarm: 0, castAdd: [0.06, 0.008, 0.032], cast: [0.45, 0.5, 0.5], skinAdd: [-0.6, -0.6, -0.4] });
+      night: [0.025, 0.022, 0.014], castWarm: 0, castAdd: [0.10, 0.022, 0.05], cast: [0.45, 0.5, 0.4], skinAdd: [-0.6, -0.6, -0.4], castDark: 0.04, castDeep: 1 });
     // Blender azimuth (from +x towards +y) of the camera's axis: pans right as the far layer scrolls
     const az = END_YAW + (358 - far) / F;
     const dir = (a: number): Vector3 => V(Math.cos(a), 0, -Math.sin(a));
@@ -97,20 +100,27 @@ const intro: Shot = {
         turn = pic / 16;
       }
     }
-    // (he stands turned a little to the left of the picture: we see his back and his right side)
-    c.ninja.show().place(-0.25, 0.02, 0, Math.atan2(330, -1900) - 0.3).pose('stand', turn, c.dt);
+    // (he stands turned to the left of the picture: we see his broad back, his right side, his face away to the left)
+    c.ninja.show().place(0.0, 0.0, 0, Math.PI + 0.14, 0.955).paint(NINJA.intro, c.stage.current).pose('stand', turn, c.dt);
     // the storm: volumetric clouds, the moonlight through the four breaks of the painting
     const storm = c.fx.storm.show();
     storm.time = c.m.time / 1000;
     storm.flash = lightning;
-    storm.haze.set(0.04, 0.055, 0.16);
+    // (round 10: the night of gSEQ1_LAYER1 again: the deck #07072b, the clear band under it #2b3b5f. The rays were
+    // laid over all of it and lifted the whole sky to a pale violet)
+    storm.haze.set(0.010, 0.032, 0.115);
+    storm.shade.set(0.004, 0.004, 0.066);
     storm.breaks = BREAKS;
     // a heavy, dark deck, as painted: little of the moon gets through it but at the breaks
-    storm.moon.set(0.62, 0.72, 1.15);
+    storm.moon.set(0.13, 0.31, 0.88);
     storm.cover = 0.74;
     // DO NOT CHANGE (user, round 5): the marched, volumetric clouds are the sky the intro keeps. A sweep replaced
     // them with gSEQ1_LAYER1 drawn flat (`StormSky.painted`); it looked worse and was taken back.
     storm.painted = 0;
+    const moon = c.fx.moonlight.show(c.sets.current?.meshes);
+    moon.time = storm.time;
+    moon.flash = lightning;
+    moon.rays = 0.26;
   },
 };
 
@@ -127,7 +137,7 @@ const logo: Shot = {
     // self-lit red and 0.77 of the size after gSEQ2_LOGO; it looked worse and was taken back.
     const l = c.logos.ninja.show().glow(0.05);
     c.stage.look({ blur: 1.5, sky: '#000000', fog: 0, key: [0.3, -0.4, -1], keyColor: '#ffe0d0', keyPower: 3.5, rimColor: '#ff5040', rimPower: 3,
-      ambient: '#301818', ambientPower: 0.4, bloom: 0.08, vignette: 2.5 });
+      ambient: '#301818', ambientPower: 0.4, bloom: 0, vignette: 2.5 });       // (bloom 0.08 until the motion blur kept light above white: 0 gives the same picture as before)
     const fov = 0.7;
     const aspect = c.stage.width / Math.max(1, c.stage.height);
     const half = Math.tan(fov / 2) * aspect;

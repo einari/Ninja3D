@@ -6,7 +6,7 @@
       "title": "The ninja",
       "description": "Watches over the city of 2035, and has a sword as long as himself.",
       "file": "characters/ninja.glb",
-      "height": 2.121,
+      "height": 2.129,
       "animations": [
         "stand",
         "cross",
@@ -48,7 +48,7 @@
       "title": "The mutant",
       "description": "A giant under a blue helmet with a yellow face. Laughs a lot, until he stops.",
       "file": "characters/mutant.glb",
-      "height": 2.197,
+      "height": 2.216,
       "animations": [
         "stance",
         "run",

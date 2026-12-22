@@ -17,7 +17,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
-from core3d.people import FIST, Hand, Paint, assemble, edge, grip, ink, one, stroke
+from core3d.people import FIST, Hand, Paint, assemble, edge, fan, grip, ink, one, stroke
 from core3d.rig import Skeleton, V
 from core3d.sculpt import Box, Cone, Ell, Field, Fn, Path, smax, smoothstep
 
@@ -71,7 +71,7 @@ def skeleton():
     s.add('shin.L', knee, ankle, 'thigh.L')
     s.add('foot.L', ankle, (0.108, -0.115, 0.045), 'shin.L')
     s.add('toe.L', (0.108, -0.115, 0.045), (0.112, -0.24, 0.045), 'foot.L')
-    s.params = dict(hip_h=0.480, ankle_h=0.100, upper_arm=UP_ARM, forearm=FORE, belly=0.03)
+    s.params = dict(hip_h=0.480, ankle_h=0.100, upper_arm=UP_ARM, forearm=FORE, belly=0.03, palm=tuple(HAND.n))
     return s
 
 
@@ -143,8 +143,8 @@ def hair_line(x, f):
 def mop(x, y, z):
     x, f, u = np.broadcast_arrays(x - HEAD0[0], HEAD0[1] - y, z - HEAD0[2])
     az = np.arctan2(x + 0.03, f + 0.02)
-    e = np.minimum(Ell((0, 0, 0.078), (0.248, 0.246, 0.176)).sd(x, f, u), 9)
-    e2 = Ell((0, -0.030, 0.000), (0.236, 0.215, 0.160)).sd(x, f, u)
+    e = np.minimum(Ell((0, 0, 0.082), (0.264, 0.252, 0.190)).sd(x, f, u), 9)
+    e2 = Ell((0, -0.030, 0.000), (0.252, 0.219, 0.168)).sd(x, f, u)
     h = np.clip(0.5 + 0.5 * (e2 - e) / 0.08, 0, 1)
     e = e2 * (1 - h) + e * h - 0.08 * h * (1 - h)
     # combed into locks: from the parting down and round
@@ -158,7 +158,7 @@ def hair_field():
     F = Field((-0.30, -0.33, 0.90), (0.30, 0.28, 1.46), 0.0058, reach=0.05)
     F.add(Fn(mop, F.lo, F.lo + F.n * F.v))
     # the fringe, swept to his left, and the short side of the parting
-    F.add(Path([hd(-0.050, 0.190, 0.186), hd(0.040, 0.214, 0.162), hd(0.115, 0.188, 0.122), hd(0.186, 0.115, 0.055)], (0.020, 0.034, 0.030, 0.008)), 0.022)
+    F.add(Path([hd(-0.050, 0.190, 0.186), hd(0.040, 0.214, 0.162), hd(0.115, 0.188, 0.122), hd(0.186, 0.115, 0.055)], (0.024, 0.042, 0.038, 0.010)), 0.022)
     F.add(Path([hd(-0.030, 0.202, 0.178), hd(0.070, 0.205, 0.155), hd(0.165, 0.140, 0.085)], (0.018, 0.030, 0.010)), 0.018)
     F.add(Path([hd(-0.060, 0.190, 0.180), hd(-0.120, 0.180, 0.125), hd(-0.182, 0.115, 0.045)], (0.018, 0.028, 0.008)), 0.020)
     F.cut(Ell(hd(0, 0.0, -0.030), (0.160, 0.165, 0.180)), 0.0)                       # hollow: it showed in his mouth
@@ -573,16 +573,21 @@ def anims(s):
                   ikL=(0.0, -0.33, 0.24, -38), ikR=(0.0, 0.30, 0.20, 66), hL=(0.16, 0.20, -0.14), hR=(0.10, -0.26, -0.04)), grip(FIST), face(12, 0.010, (4, 0), 0, 10))
     clip('hop', 'aSEQ3_CHASE', 0.6, layer(lambda t: h, lambda t: M(trail(t, 0.6), P(loc=(0, 0, 0.012 * wave(t)), chest=(2 * wave(t), 0, 0)))), 'Leaps', loop=True, blend=0.07)
 
-    # --- aSEQ5_MKID: his back against the planks, arms flung out along them, the shoes braced in front, screaming up ---
-    c = M(BASE, P(loc=(0, 0.06, -0.055), hips=(-8, 0, 0), spine=(-2, 3, 0), chest=(4, 4, 0), neck=(-4, 0, 0), head=(-13, -5, 0),
+    # --- aSEQ5_MKID: he leans back on the planks, worn out: the shoulders and both PALMS flat against them, arms spread, the
+    # shoes braced in front. His head is turned to the mutant, over us at his right, and so are his eyes; mouth open, he
+    # pants, one heave after the other: the chest fills, shoulders and head come up with it, and sink again ---
+    # (the hair stands out a hand's breadth behind his shoulders: the neck brings the head forward, clear of the planks)
+    c = M(BASE, P(loc=(0, 0.060, -0.050), hips=(-6, 0, 0), spine=(-1, 3, 0), chest=(4, 4, -3), neck=(17, 0, -4), head=(-24, -5, -8),
                   ikL=(0.05, -0.15, 0.015, -8, 20), ikR=(0.07, -0.12, 0.015, -8, 32), kneeL=(0.5, -1, 0), kneeR=(0.5, -1, 0),
-                  clavL=(0, -8, 0), clavR=(0, -10, 0), hL=(0.315, 0.0, -0.015), hR=(0.30, -0.02, 0.08), elbowL=(0, 0.6, -1), elbowR=(0, 0.6, -1)),
-          grip(WIDE, SOFT), face(25, 0.012, (24, 6), 0, 20), hair(False))
+                  clavL=(0, -8, 0), clavR=(0, -10, 0), hL=(0.300, 0.075, -0.03), hR=(0.285, 0.070, 0.07), elbowL=(0, 0.3, -1), elbowR=(0, 0.3, -1),
+                  fingL=(1, 0.12, 0.10), palmL=(0, 1, 0), fingR=(0.8, 0.12, 0.65), palmR=(0, 1, 0)),
+          grip(((-4, 6, 8), (-12, 2, 4))), fan(HAND, 12), face(18, 0.012, (16, -20), 0, 20), hair(False))
 
-    def shiver(t):
-        w = math.sin(2 * math.pi * 3 * t)
-        return P(head=(1.6 * w, 1.2 * math.sin(2 * math.pi * 2 * t), 0), chest=(0.8 * w, 0, 0), jaw=(4 * math.sin(2 * math.pi * 2 * t), 0, 0))
-    clip('cornered', 'aSEQ5_MKID', 0.6, layer(lambda t: c, shiver), 'Cornered at the fence', loop=True, events=[(0.2, 'scream')])
+    def pant(t):
+        """In through the open mouth, quicker than out."""
+        w = 0.5 - 0.5 * math.cos(2 * math.pi * (t ** 0.8))
+        return M(P(chest=(-6.5 * w, 0, 0), spine=(2.0 * w, 0, 0), neck=(1.5 * w, 0, 0), head=(-1.5 * w, 0, 1.5 * w), clavL=(0, -9 * w, 0), clavR=(0, -9 * w, 0), loc=(0, 0, 0.007 * w)), {'jaw': (9 * w, 0, 0)})
+    clip('cornered', 'aSEQ5_MKID', 0.8, layer(lambda t: c, pant), 'Cornered at the fence', loop=True, events=[(0.2, 'scream')])
 
     # --- aSEQ6_LEGS: down on his heels, small, the arms over his head ---
     d = M(BASE, P(loc=(0, 0.06, -0.235), hips=(30, 0, 0), spine=(16, 0, 0), chest=(12, 0, 0), neck=(8, 0, 0), head=(8, 0, 0),
