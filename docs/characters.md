@@ -57,68 +57,43 @@ hair that `core3d.dynamics` swings after the body moves.
 
 ## The ninja
 
-`blender/characters/ninja.py`, 28,700 triangles, 2.09 m.
+`blender/characters/ninja.py`, 38,250 triangles, 2.12 m, 16 clips. Remade from nothing in round 8, from the pictures
+of 1996 alone, on the kit he shares with the kid and the mutant (`core3d/people.py`).
 
-From aSEQ1_NINJA, aSEQ9..12_NINJA, aSEQ22_NINJA, gSEQ7_NINJA and gSEQ18_ATTACK: a superhero's build,
-enormous shoulders and chest over a narrow waist and long thin legs; a skin-tight navy suit that covers the
-head; a red scarf wound round the neck and rolled round the face, over a dark mask with two red eyes, its two
-long ends flying from a knot at the nape; a red sash knotted at the front left; the
-forearms and hands wound in bandages; a long sword on the back, the hilt over the right shoulder.
-
-- **Body and legs**: a bare body (`bare_body`, chest 1.12) painted as suit, a seam down the back; the
-  forearms carry a bandage pattern: a 3 cm strip wound round the arm's axis, edges darker, each turn
-  overlapping the last (`wraps()` in the module). The hands are wound the same way.
-- **The head** is the suit's navy mask all over, lying close, with a tall oval where the face looks out. He
-  has no red hood.
-- **The scarf** is a thick loose loop of red cloth round the neck (two turns, tubes of 4 cm along rings in the
-  hood's field), lying on the shoulders and standing up over the chin, knotted behind the neck where its two
-  ends fly from. When he ducks his head between his shoulders the loop rings his face, which is what aSEQ14
-  and aSEQ16 draw. The first two versions read those pictures as a red hood; aSEQ7_HEAD, aSEQ11 and aSEQ12
-  show the dark head above the scarf.
-- **The chest** is smooth: muscle 0.6 and three passes of blur. At 1.5 every pec and ab was a lump and the cel
-  shading drew each of them; 1996 draws the chest in a few broad shapes.
-- **The sword** is drawn long and broad (blade 1.1 m, 6 cm wide): at its true size it was a hair on the screen.
-- **Tails and sash ends** are ribbons (`core3d.locks`, made for Sean's hair in CORE 3D) on bone chains, so
-  the wind and the body's motion swing them. The sash's ends stop at the body (they went through his thigh); the scarf's ends fly free (stopped at the
-  body they lay pinned down his back whatever the wind), and the sash band stands 2 cm off the suit. Every clip has its wind
-  (`windy(x, y, up)`): in 1996 the ends always fly to the right of the screen, so which side of him the wind
-  comes from depends on where the shot's camera stands.
-- **The eyes** are the kit's eyes with a glowing texture: two red points in the dark of the mask.
-- **The sword** comes in three objects, because the story needs it in two places: `Ninja_sword` (in its
-  sheath on the back, from above the right shoulder to the left hip, 3.5 cm off the back), `Ninja_sheath`
-  (the empty sheath) and `Ninja_blade` (grip and blade on the right hand's prop bone). A clip says which
-  is shown (`props.sword` in its JSON: `back`, `hand`, or `draw`, which switches at the clip's `draw` event).
+- **Build**: a superhero's: shoulders like a yoke, a small waist, long legs, big wrapped fists. The planes that catch
+  the light (shoulders, chest, thighs, calves) are cut out as flat shapes in the paint, as he is drawn.
+- **Scarf and sash**: solid cloth; the loop of the scarf stands round his face as a hood in the charge. The tails hang
+  on chains. In 1996 they always fly to the right of the screen: the wind is +x seen from the front, -x from behind.
+- **The sword** comes in three objects: `Ninja_sword` (sheathed on his back), `Ninja_sheath` (empty) and `Ninja_blade`
+  (on the right hand's prop bone). A clip says which show (`props.sword`: `back`, `hand`, `draw`).
 
 ## The kid
 
-`blender/characters/kid.py`, 25,600 triangles, 1.43 m.
-
-From aSEQ3_CHASE, aSEQ4_CHASE, aSEQ5_MKID: a small boy with a big cartoon head (`HEAD_K = 1.32`), a wild
-shock of orange-yellow hair, big blue eyes, a raspberry sweatshirt with long sleeves, jeans, chunky brown
-shoes.
-
-- **The hair** is two layers: a scalp shell painted as hair under the hairline, and 80 locks swept up and
-  back from the crown and round the back. Without the shell the skull showed through between the locks
-  from behind.
-- **The face** has its brows lifted (`scowl = -1.2`): the kid is afraid in every picture he is in.
-- **The shoes** are Sean's high-tops from CORE 3D (`core3d/sean_sculpt.py`), scaled short and wide.
+`blender/characters/kid.py`, 34,165 triangles, 1.42 m, 6 clips. Remade from nothing in round 8, from aSEQ3_CHASE,
+aSEQ4_CHASE and aSEQ5_MKID: a small face under a big mop of yellow hair, big oval eyes, the chin on the collar, a wine-red
+sweater, light blue trousers, brown shoes too big for him. The street's pictures draw him half as big again and the alley's
+do not: the shots scale him, not the model.
 
 ## The mutant
 
-`blender/characters/mutant.py`, 33,300 triangles, 2.20 m.
+`blender/characters/mutant.py`, 50,400 triangles, 2.20 m. Made again from nothing, from the separated pictures in
+`docs/frames/mutant/` only (the sections further down that name `HEAD_K`, `hunch` or the gauntlets' `bucket` tell of
+the versions before it).
 
-From aSEQ3..5, aANGRY, aSEQ13..17, aSEQ21: a giant hunched so far (`hunch = 30`) that the small head sits
-low between mountains of shoulder; olive skin, every muscle drawn; a dark violet vest open over the chest,
-padded over the shoulders, with a collar behind the neck; a blue helmet with a yellow face like a skull,
-red eyes and blue discs over the ears; huge grey gauntlets, a blue cuff on the right one; dark trousers,
-brown boots.
+A giant bent under his own shoulders, the small head out in front of them: olive skin with every muscle drawn, a
+violet vest hanging open on a strip of chest and belly, a skull of a face under a blue hood, thin legs, big tan shoes.
 
-- **The vest** is a shell 3 cm off the torso *and* the deltoid masses, open where the torso faces forward,
-  stopped at mid upper arm. Its first version was a shell off the torso only: the shoulders came through.
-- **Vest weights.** The collar rises behind the head, so its vertices found the head as the nearest bone and
-  flew off with every nod. The vest may only follow torso, clavicles and upper arms; what finds none of
-  those follows the chest (`vest_weights`).
-- **The gauntlets** are the kit's hand field made fat (`fat = 1.8`) with a cone for the cuff.
+- **The face** (aANGRY, aSEQ17) is a ghoul's: no nose but the two holes of it, a heavy brow, lipless jaws. A yellow
+  stripe runs from the crown to the chin, the hood blue beside it, a disc over each ear. The jaw is a bone (`jaw`, +X
+  opens it: 42 degrees in the roar) with two rows of teeth and a tongue behind it; `brow` slides up and down, `eye.L/R`
+  turn. `face(brow, jaw, look)` sets all of them.
+- **The arms**: bare deltoid balls, grey gloves with four fingers' worth of joints (`grip()`), the blue bracelet with
+  its dial on the left wrist only.
+- **The vest** hangs on the trunk; its front panels are bones (`vest.L/R`, `vest(o)` throws them open), the collar's
+  points go with them.
+- **The claw at the lens** (aSEQ13, aSEQ21_CUT) is the wrist turned a quarter round its own axis: `hrotL=(-60, -90, 0)`.
+- **His head in aANGRY** is in profile while his body is turned only part of the way there. Turned by the neck alone,
+  the collar's right point stood in front of his mouth.
 
 ## The second version
 
@@ -163,6 +138,8 @@ demo has. [Checking](checking.md).
 
 ## Ninja, eighth pass
 
+(History: this is the model before the remake of round 8.)
+
 Read again from aSEQ1_NINJA, aSEQ7_BODY/HEAD, aSEQ11, aSEQ12 and gSEQ20:
 
 - A wedge: `torso_field(waist=0.7, lats=1.35)` (new parameters, 1.0 for the others), arms 1.8/1.9, shoulders 0.375.
@@ -175,6 +152,8 @@ Read again from aSEQ1_NINJA, aSEQ7_BODY/HEAD, aSEQ11, aSEQ12 and gSEQ20:
   crosses the hip; the tails leave it straight out behind him so a side wind cannot carry them through him.
 
 ## Kid, ninth pass (redrawn from aSEQ5_MKID)
+
+(History: this is the model before the remake of round 8.)
 
 Colours counted on the close picture and written through `tools/look/paint.py --exposure 1.1` (a texture's
 colour is squared twice on its way to the screen). Hair: a smooth yellow mop over the whole top of the head

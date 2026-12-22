@@ -195,7 +195,7 @@ const chase: Shot = {
     // (tucked up only in the first leap over the edge; after that he is off the ground in full stride, as drawn.
     // Against the pictures: 110 rows tall, his feet 20 rows over the lamp's pool at the most.)
     const tucked = up > 0.15 && at < 30;
-    if (kp) c.kid.show().place(kp.x, kp.y + up + sink, kp.z, kp.yaw - 0.45 * near, mix(1.5, 1.68, near)).pose(tucked ? 'hop' : 'run', c.ticks / 57.1 / (tucked ? 0.6 : 0.42), c.dt);
+    if (kp) c.kid.show().place(kp.x, kp.y + up + sink, kp.z, kp.yaw - 0.45 * near, mix(1.4, 1.46, near)).pose(tucked ? 'hop' : 'run', c.ticks / 57.1 / (tucked ? 0.6 : 0.42), c.dt);
     // (the sprites of 1996 carry their shadows: a black oval on the ground under each of them)
     if (kp) c.kid.shadow(kp.y);
     const mp = follow(mutPath, s);
@@ -215,11 +215,12 @@ const chase: Shot = {
     const towards = mp ? Math.atan2(-mp.x, -mp.z) : 0;
     // (round 6: where he bounds - pictures 33-37 - his feet are clear of the ground and show; he sat in it to the hips)
     const clear = 0.45 * smooth(32.5, 34, at) * (1 - smooth(37, 38.5, at));
-    if (mp) c.mutant.show().place(mp.x, mp.y - under + clear, mp.z, mix(mp.yaw - (lunge ? 0.75 : 0.35) * smooth(0.66, 0.72, s), towards, at > 30 ? smooth(0, 0.6, rise) : 0),
+    // (the lunge is drawn from the side, going to the right)
+    if (mp) c.mutant.show().place(mp.x, mp.y - under + clear, mp.z, mix(lunge ? 1.15 : mp.yaw - 0.35 * smooth(0.66, 0.72, s), towards, at > 30 ? smooth(0, 0.6, rise) : 0),
       // (pictures 32-37: he comes up and stands hunched, facing us, the arms hanging in front of him - not
       // running with them flung wide)
       // (as big on the screen wherever he stands: he is drawn taller than ours, so further off and bigger)
-      mix(1.3, 0.2 * -mp.z, smooth(0.66, 0.74, s))).pose(lunge ? 'lunge' : at >= 30 && at < 38 ? 'bound' : 'run', c.ticks / 57.1 / 0.62, c.dt);
+      mix(1.3, 0.2 * -mp.z, smooth(0.66, 0.74, s)) * (lunge ? 1.18 : 1)).pose(lunge ? 'lunge' : at >= 30 && at < 38 ? 'bound' : 'run', c.ticks / 57.1 / 0.62, c.dt);
     if (mp) c.mutant.shadow(mp.y, 0.8);
   },
 };
@@ -235,7 +236,7 @@ const tower: Shot = {
     c.stage.look({ sky: '#141232', fog: 0.005, fogColor: '#2c2e66', key: [-0.3, -0.5, -0.8], keyColor: '#9a9aff', keyPower: 1.4, rimColor: '#c0c8ff', rimPower: 2.8,
       ambient: '#3a3870', ambientPower: 0.8, bloom: 0.4, grain: 0, 
       // (round 6, counted on gSEQ7_NINJA: his chest is #140828 and the legs #00001c - bluer than the intro's purple)
-      cast: [0.55, 1, 0.7], castAdd: [0.085, 0.045, 0.058] });
+      cast: [0.4, 0.5, 0.5], castAdd: [0.03, 0.006, 0.03], castWarm: 0.6 });
     const row = drawOf(c.frame, 147)?.y ?? 532;
     // rows of the 800-row picture: the centre of the screen is row + 128; he is 2.09 m from sole to crown
     // his crown is at row 70 of the picture and his soles near row 720: he is drawn long in the leg, and from crown
@@ -257,8 +258,9 @@ const tower: Shot = {
       return mix(h0, h1, (r - r0) / (r1 - r0));
     };
     const top = high(row), foot = high(row + 256);
+    // (at the end nearer: his arms and shoulders from edge to edge of the picture)
+    const seen = (top - foot) * mix(0.8, 1, smooth(180, 360, row + 128));
     const h = at.y + (top + foot) / 2;
-    const seen = top - foot;
     c.ninja.show().place(at.x, at.y, at.z, 0).pose('cross', c.ticks / 57.1 / 2.4, c.dt);
     // from in front of him and round to his left, level: his left shoulder near and big at the right of the
     // picture, the head turned away to the left (aSEQ7_HEAD)
@@ -268,14 +270,12 @@ const tower: Shot = {
     // (he stands left of the middle of the picture: the camera and its aim are a fifth of the view to his left)
     const off = seen * mix(0.02, 0.2, smooth(150, 330, row + 128));        // (at the top he is in the middle)
     const sx = Math.cos(a) * off, sz = -Math.sin(a) * off;
-    // (round 6, gSEQ7_BACK at his feet: we look DOWN on them - the ground fills the picture to the cars along its
-    // top; by his sash the view is level, the houses behind him)
-    // (and at his chest and head we look UP at him: houses fill the picture behind him to its foot, no ground)
-    const down = 0.55 * smooth(300, 520, row + 128) - 0.45 * (1 - smooth(170, 360, row + 128));
-    c.stage.shoot(V(at.x + Math.sin(a) * d + sx, h - 0.05 + down, at.z + Math.cos(a) * d + sz), V(at.x + sx, h, at.z + sz), 0.374);
-    // gSEQ7_BACK: the town stands in mist, as the ruins at the end do: banks of it between the rows of houses,
-    // drifting, the far rows pale in it
-    c.fx.fogBank.show(V(at.x - 10, -4, at.z - 52), c.m.time / 1000, 0.5, true, 1.0);
+    // How far the camera tilts is read off 1996's own scroll of the backdrop: the kerb in front of the houses is row
+    // 576 of gSEQ7_BACK, the screen shows 256 rows of it from its own row, and that is where the kerb is here.
+    const back = drawOf(c.frame, 132)?.y ?? 480;
+    const kerb = Math.atan2(h - at.y, 109 + d);                       // below the level, from here
+    const down = Math.tan(kerb - ((576 - back - 128) / 256) * 0.374) * d;
+    c.stage.shoot(V(at.x + Math.sin(a) * d + sx, h + down, at.z + Math.cos(a) * d + sz), V(at.x + sx, h, at.z + sz), 0.374);
   },
 };
 
@@ -298,8 +298,9 @@ const air: Shot = {
     // 1996: while gSEQ11_MBLURR scrolls (its rows count down) he shoots up through the streaks; then he is
     // out above the cloud sea, slows, turns and begins to fall
     const blur = drawOf(c.frame, 174);
-    const out = smooth(5.0, 6.5, t);
-    const y = mix(-100 + t * 14, 8 + 4 * Math.sin(Math.min(1, Math.max(0, t - 5.5) / 4) * Math.PI * 0.5), out);
+    // (cut where 1996 cuts: the streaks go and the cloud is there from one picture to the next)
+    const clouds = drawOf(c.frame, 175);
+    const y = clouds ? 8 + 4 * Math.sin(Math.min(1, Math.max(0, t - 5.5) / 4) * Math.PI * 0.5) : Math.min(-26, -100 + t * 14);
     // 1996 plays the 30 pictures like this: 0-2 over and over for 4.3 s (drawn in on himself, shooting up), then
     // 3 to 28 once (he opens his arms, holds them out, begins to flail), then 24-28 over and over (wheeling his
     // left arm right round, pedalling, twice a second). Three clips, each as long as its pictures.
@@ -322,16 +323,19 @@ const air: Shot = {
     // foot of the picture)
     // (and he hangs in the lower left of the picture, his feet out of it)
     // (round 5, boxes.ts: he hung 40 pixels left of the sprite and 35 rows short of it at head and foot)
-    c.stage.shoot(at.add(V(0.35, 1.2, 3.0)), at.add(V(0.3 + 0.15 * turning, -0.25, 0)), 0.85);
+    c.stage.shoot(at.add(V(0.45, 0.8, 3.0)), at.add(V(0.40 + 0.15 * turning, -0.02, 0)), 0.85);
     // the streaks rush down past him
     const st = c.stage.scene.getMaterialByName('unlit_streaks') as StandardMaterial | null;
     const tex = st?.emissiveTexture as Texture | null;
     if (tex) tex.vOffset = (blur ? blur.y : 0) / 256;
     // (1996 has no white lines: only the soft blue streaks)
     c.fx.speedLines(false, V(0, y, 0), t, 30 * (1 - turning));
-    // the cloud sea: volumetric, he bursts out of its top; the beam of moonlight falls on it behind him
-    const sea = c.fx.cloudSea.show();
-    sea.time = c.m.time / 1000;
+    // the mountain of cloud behind him, its peak in the moon, the light fanning down from it (stormsky.ts, `crown`)
+    if (clouds) {
+      const sky = c.fx.cloudSea.show();
+      sky.time = c.m.time / 1000;
+      sky.crown = clouds.y;
+    }
   },
 };
 

@@ -66,10 +66,17 @@ def porthole(E, c, r, y_face, depth=0.25):
     """A round vent in a wall facing -y: a deep ring of stone, dark inside, three slats across."""
     x, _, z = c
     # (gSEQ4_LAYER1: the ring is as dark as the wall, a shade lighter on its lower lip - not pale stone)
-    E.torus((x, y_face - 0.04, z), r, 0.07, 'stucco_dark', axis=(0, 1, 0), segs=28, rsegs=8)
-    E.cyl((x, y_face + depth, z), (x, y_face - 0.01, z), r - 0.04, 'void', segs=24)
-    for k in (-0.5, 0, 0.5):
-        E.box((x, y_face - 0.03, z + k * r * 0.9), (2 * r * math.sqrt(max(0.0, 1 - (k * 0.9) ** 2)) - 0.06, 0.04, 0.06), 'iron', rot=(20, 0, 0))
+    # (round 8: taller than wide; behind it the wall goes on in the dark, crossed by slats that hang loose in it)
+    hi = 1.22
+    n = 30
+    P = lambda a, k=1.0: (x + r * k * math.cos(a), z + r * k * hi * math.sin(a))
+    for i in range(n):
+        (x0, z0), (x1, z1) = P(math.tau * i / n), P(math.tau * (i + 1) / n)
+        E.cyl((x0, y_face - 0.03, z0), (x1, y_face - 0.03, z1), 0.062, 'dressed' if z0 < z - 0.35 * r else 'stucco', segs=8)
+        (x0, z0), (x1, z1) = P(math.tau * i / n, 0.97), P(math.tau * (i + 1) / n, 0.97)
+        E.quad([(x, y_face - 0.012, z), (x0, y_face - 0.012, z0), (x1, y_face - 0.012, z1), (x1, y_face - 0.012, z1)], 'iron', double=True)
+    for k, a in ((-0.62, 4), (-0.28, -7), (0.10, 3), (0.42, 9), (0.70, -3)):
+        E.box((x, y_face - 0.035, z + k * r * hi), (2 * r * math.sqrt(max(0.0, 1 - k * k)) - 0.05, 0.03, 0.10), 'stucco', rot=(24, a, 0))
 
 
 def sewer_arch(E, cx, y_face, w, h):

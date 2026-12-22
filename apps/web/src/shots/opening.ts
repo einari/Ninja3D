@@ -76,7 +76,7 @@ const intro: Shot = {
       rimColor: '#ff5a8a', rimPower: 1.4 + lightning * 3, ambient: '#2c3878', ambientPower: 0.36 + lightning * 1.5,
       exposure: 1.1, contrast: 1.15, bloom: 0.35, grain: 0, vignette: 1.5, near: 0.2, far: 30000, ...PURPLE,
       // (aSEQ1_NINJA: wraps and all in the purples #1f0023, #270f2b, #3b1f3f; only the scarf and sash red)
-      castWarm: 0.08, castAdd: [0.075, 0.018, 0.04] });
+      castWarm: 0, castAdd: [0.06, 0.008, 0.032], cast: [0.45, 0.5, 0.5], skinAdd: [-0.6, -0.6, -0.4] });
     // Blender azimuth (from +x towards +y) of the camera's axis: pans right as the far layer scrolls
     const az = END_YAW + (358 - far) / F;
     const dir = (a: number): Vector3 => V(Math.cos(a), 0, -Math.sin(a));

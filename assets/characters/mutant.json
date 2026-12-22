@@ -4,8 +4,8 @@
   "title": "The mutant",
   "description": "A giant under a blue helmet with a yellow face. Laughs a lot, until he stops.",
   "file": "characters/mutant.glb",
-  "height": 2.198,
-  "triangles": 28392,
+  "height": 2.197,
+  "triangles": 50370,
   "animations": [
     {
       "name": "stance",

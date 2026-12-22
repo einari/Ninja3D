@@ -25,7 +25,7 @@ DROP = 110.0       # how far below him the plain lies
 
 
 def build(E):
-    T.flat(E, 'rock', '#4a1e2a')
+    T.flat(E, 'rock', '#46332f', unlit=True)      # (red-brown on their tops whatever the light: gSEQ1_LAYER3)
     T.flat(E, 'rock_dark', '#24101a')
     # (the skull is the rocks' own dark purple-grey, #23131b with #1f070b in its hollows: not bone white, not red)
     T.flat(E, 'bone', '#4e3c46', unlit=True)

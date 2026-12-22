@@ -62,15 +62,14 @@ def materials(E):
     T.painted(E, 'pink_wall', '#7f7791', dark='#776a8a', light='#8a7a94', tile=8, scale=2, seed=6, amount=0.5, streaks=0.25, unlit=True)
     T.painted(E, 'tenement', '#00415f', dark='#000041', light='#104a6a', tile=6, scale=3, seed=7, amount=0.5, streaks=0.3, unlit=True)
     T.painted(E, 'ruin', '#004177', dark='#003a6c', light='#00527f', tile=10, scale=3, seed=9, amount=0.5, unlit=True)
-    T.flat(E, 'ruin_far', '#657f9d', unlit=True)
-    T.flat(E, 'ruin_mid', '#3a6a8d', unlit=True)
-    T.flat(E, 'plume', '#8397ad', unlit=True)
-    T.flat(E, 'plume_hi', '#a2b2c4', unlit=True)
-    T.flat(E, 'haze_ground', '#527397', unlit=True)
+    T.flat(E, 'ruin_far', '#4a6f92', unlit=True)
+    T.flat(E, 'ruin_mid', '#275a80', unlit=True)
+    E.mat('plume', color='#ffffff', image=glow_image(), unlit=True, roughness=1.0)
+    T.flat(E, 'haze_ground', '#3a658a', unlit=True)
     T.flat(E, 'haze_near', '#527397', unlit=True)
     T.painted(E, 'concrete', '#004177', dark='#003a6c', light='#00527f', tile=4, scale=4, seed=11, amount=0.5, unlit=True)
     T.flat(E, 'metal', '#00527f', unlit=True)
-    T.flat(E, 'post', '#7a7a9a')
+    T.flat(E, 'post', '#b4aecb', unlit=True)       # (white in the lamp's own light)
     T.flat(E, 'dark', '#0a0a18')
     T.flat(E, 'door', '#6a5a7a')
     T.flat(E, 'door_d', '#2a2038')
@@ -86,7 +85,8 @@ def materials(E):
     T.flat(E, 'car_bar_blue', '#2030a0')
     T.flat(E, 'tyre', '#0e0e1c')
     T.flat(E, 'cable', '#00003a', unlit=True)
-    T.flat(E, 'pipe', '#3a3048')
+    T.flat(E, 'pipe', '#8f86ac', unlit=True)
+    T.flat(E, 'pipe_dark', '#6f5277', unlit=True)
     T.flat(E, 'cloth', '#00003a', unlit=True)
     T.flat(E, 'win_lit', '#e8c060', unlit=True)
     T.flat(E, 'win_cold', '#8ab0e0', unlit=True)
@@ -149,10 +149,25 @@ def build(E):
 
     tenement(E, rnd)
     lamp_post(E, (2.2, 9.6, 0))
-    E.cyl((2.2, 9.4, 0.15), (3.0, 6.0, 0.25), 0.16, 'pipe', segs=10)
-    E.cyl((3.0, 6.0, 0.25), (4.6, 0.5, 0.15), 0.16, 'pipe', segs=10)
-    E.cyl((3.0, 6.0, 0.25), (3.0, 6.0, 0.25), 0.22, 'pipe', segs=10)
-    E.sphere((3.0, 6.0, 0.25), 0.24, 'pipe', segs=(10, 6))
+    # the pipe that has come down from the wall: from the foot of the lamp, where it is white, out to the bottom right
+    way = [(2.2, 9.4, 0.18), (2.55, 7.4, 0.24), (2.9, 5.6, 0.22), (3.2, 3.4, 0.18), (3.6, 1.0, 0.14)]
+    for n, (a, b) in enumerate(zip(way, way[1:])):
+        m = 'pipe' if n < 2 else 'pipe_dark'
+        E.cyl(a, b, 0.17, m, segs=14)
+        q = [a[k] + (b[k] - a[k]) * 0.94 for k in range(3)]
+        E.cyl(q, b, 0.23, m, segs=14)                                 # its flanges
+    E.sphere(way[2], 0.25, 'pipe', segs=(12, 8))
+    # two mounds of purple in front at the left, smooth as they are painted
+    for x, y, r, h in ((-3.3, 3.5, 2.5, 0.50), (-1.9, 5.3, 1.7, 0.34)):
+        bm = bmesh.new()
+        bmesh.ops.create_uvsphere(bm, u_segments=36, v_segments=14, radius=1.0)
+        uv = bm.loops.layers.uv.new('UVMap')
+        for v in bm.verts:
+            v.co = (x + v.co.x * r, y + v.co.y * r * 0.62, ground(x, y) - 0.02 + v.co.z * h * (1 + 0.12 * math.sin(3 * v.co.x + x)))
+        for fc in bm.faces:
+            for lp in fc.loops:
+                lp[uv].uv = (lp.vert.co.x / 3, lp.vert.co.y / 3)
+        T.obj(E, f'mound{int(r * 10)}', bm, 'cobble', smooth=True)
 
     overpass(E, rnd)
     middle(E, rnd)
@@ -446,13 +461,27 @@ def ruins(E, rnd):
             E.cyl((cx, y, -26 + h), (cx, y, -26 + h + rnd.uniform(15, 60)), rnd.uniform(1.0, 2.4), mat, segs=6)
         if rnd.random() < 0.3:
             E.box((x + w * 0.2, y, -26 + h + 2.5), (w * 0.5, d * 0.5, 5), mat)
-    for (px, pz, r) in ((-100, 40, 72), (-160, 12, 62), (-45, 8, 62), (-98, 92, 42), (-134, 68, 48), (-70, 64, 48), (-215, -8, 56), (10, -12, 52), (-265, -16, 46), (-185, 44, 44)):
-        E.sphere((px, 400, pz), r, 'plume', segs=(20, 12))
-    for (px, pz, r) in ((-98, 42, 44), (-92, 74, 26), (-116, 16, 32)):
-        E.sphere((px, 385, pz), r, 'plume_hi', segs=(18, 10))
-    for k in range(5):
-        x = -200 + k * 18 + rnd.uniform(-3, 3)
-        y = 372 + rnd.uniform(-6, 6)
-        w = rnd.uniform(4, 9)
-        # (their tops far out of every picture: a top in sight is a pale patch with a hard edge in the sky)
-        E.quad([(x - w - 300, y, 760), (x + w - 300, y, 760), (x + w * 1.6 + 80, y + 4, -24), (x - w * 1.6 + 80, y + 4, -24)], 'shaft', double=True)
+    # the lit cloud behind it (gSEQ3_LAYER3): one great picture of light in haze, melting into the sky all round
+    E.quad_uv([(-430, 420, -60), (230, 420, -60), (230, 420, 930), (-430, 420, 930)], [(0, 0), (1, 0), (1, 1), (0, 1)], 'plume')
+
+
+def glow_image():
+    """gSEQ3_LAYER3: light in haze. Palest round the tall chimney, swirls of cloud over it, strokes of light down to the left."""
+    import numpy as np
+    W, H = 1024, 1536
+    ys, xs = np.mgrid[0:H, 0:W]
+    u, v = xs / W, ys / H * 2.54                                       # (v from the bottom, 1 at 390 m)
+    n = T.warped(W, H, 6, 41, warp=1.8, octaves=5)
+    n2 = T.warped(W, H, 12, 47, warp=1.4, octaves=4)
+    dx, dy = (u - 0.50) / 0.40, (v - 0.30) / 0.60
+    r = np.sqrt(dx ** 2 + np.where(dy > 0, dy, dy * 1.6) ** 2)
+    glow = np.clip(1.05 - r + 0.55 * (n - 0.5), 0, 1)
+    curl = np.clip((n2 - 0.52) * 4, 0, 1)
+    k = np.clip(glow ** 1.15 * (0.62 + 0.75 * curl), 0, 1)
+    ray = np.clip(1 - np.abs((u - 0.50) + (0.30 - v) * 0.95 - 0.02) / 0.05, 0, 1) * (v < 0.36) * np.clip(v / 0.36, 0, 1)
+    k = np.clip(k + 0.22 * ray, 0, 1)
+    edge = np.clip(np.minimum(np.minimum(u, 1 - u) / 0.12, (1.3 - v) / 0.3), 0, 1)
+    k = (np.round(k * edge * 14) / 14 * 0.6 + k * edge * 0.4)[..., None]
+    sky, mid, pale = T.rgb('#0c4068'), T.rgb('#4a769c'), T.rgb('#b6c4d6')
+    col = np.where(k < 0.45, sky + (mid - sky) * (k / 0.45), mid + (pale - mid) * ((k - 0.45) / 0.55))
+    return T.image('t_plume', col)

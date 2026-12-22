@@ -29,6 +29,16 @@ Marks: `[ ]` open · `[~]` a version is in, only checked in stills · `[x]` done
 - Blender MCP: the built-in MCP extension was switched off in `~/.pi/agent/settings.json`; fixed; needs a pi
   restart before the tools show. Until then `tools/blender/live.py` (socket 9876).
 
+## Round 8 (mutant, kid and ninja remade; environments refitted)
+
+- [~] Mutant, kid, ninja made anew; alley, its open end, the tower, the plank wall and the clouds rebuilt (docs/sets.md).
+      Compared with 1996 in stills across the whole demo; **not yet watched playing from end to end**.
+- [~] Street: the far city stands in lit haze, the pipe, the pale lamp post and the purple mounds are in; the bridge's haunches
+      and the ruin's edge are still straighter than the broken ones of 1996.
+- [ ] `turn` (80 s): 1996 has the patrol car behind the ninja and the ground dark; `stand` (115 s): the ninja is larger there.
+- [ ] Charge (105-110 s): his shoulders and arms are heavier in 1996, the head smaller against them.
+- [ ] End (130 s): the kid lies further off and the cut ring of the mutant's neck is in the middle of the foreground.
+
 ## A. Environments (first)
 
 - [ ] A1 **Shading and depth everywhere**: things must read as solid — walls against ground, near against far.
@@ -108,6 +118,9 @@ Marks: `[ ]` open · `[~]` a version is in, only checked in stills · `[x]` done
       a clip of its own (`hop`/`vault`), not the run. Find the pictures, make the clip, use it there.
 
 ## D. Mutant
+
+> The mutant was made again from scratch after these were written (new mesh, rig and 14 clips; the shots refitted).
+> D-legs, D-vest, D-watch, D-stance, D-surprise, D-face, D-round7, D0..D3 are about the versions before it.
 
 - [x] D-legs **Stray trouser lump between the mutant's legs** (fixed round 7: trunk cut off below the hips, a slot cut between the thighs; check from below in a wide stance) (seen in Blender, front view, rest pose): a flap/blob of
       the trousers hangs in the crotch between the thighs, with a dark notch above it - a piece of the pants shell

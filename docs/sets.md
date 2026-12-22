@@ -19,10 +19,10 @@ gratings, drainpipes, and `cityscape()`, rows of dark blocks with a few lit wind
 
 | Set | Paintings | Triangles | Built |
 |---|---|---|---|
-| `alley` | gSEQ4_LAYER1, gSEQ5_BACK, gSEQ6_BACK, gSEQ8_BACK, gSEQ9_LAYER1, gSEQ13_BACK, gSEQ22_BACK | 11,700 | the alley and its end wall, the door under the lamp, the fence, the street beyond the pillar |
+| `alley` | gSEQ4_LAYER1, gSEQ5_BACK, gSEQ6_BACK, gSEQ8_BACK, gSEQ9_LAYER1, gSEQ13_BACK, gSEQ22_BACK | 23,500 | the alley and its end wall, the door under the lamp, the fence, the street beyond the pillar, the dead city at its open end, the plank wall of the face-off |
 | `wasteland` | gSEQ1_LAYER1..3 | 18,000 | the plain, the city, the rocks, the skull on a pole (the storm: `render/stormsky.ts`) |
-| `street` | gSEQ3_LAYER1..3 | 59,600 | the lamp, the tenement and its neon, the overpass, the ruined city |
-| `tower` | gSEQ7_BACK, gSEQ7_NINJA | 12,200 | his low wall, the car park, rows of tenements, the haze |
+| `street` | gSEQ3_LAYER1..3 | 290,000 | the lamp, the tenement and its neon, the overpass, the ruined city |
+| `tower` | gSEQ7_BACK, gSEQ7_NINJA | 16,300 | the open ground, the dead city to its roofs, the spires behind |
 | `sky` | gSEQ11_MBLURR, gSEQ11_CLOUDS, the fight's grounds | 32,500 | the tube of streaks, the cloud sea, the charged blue |
 
 ## Seven paintings, one alley
@@ -132,3 +132,15 @@ saloon on the far hill; the street by the alley a wrecked patrol car.
   head (city.ts `down`).
 - End of the alley: key `[0.3, -0.22, -0.92]` (from beyond the pillars, low), sky `#161f5a`.
 - `Effects.splats([[x, y, z, yaw, w, h], ...])`: blood on walls, drawn into a small texture.
+
+## Round 8
+
+- **One dead city** (`sets/ruined.py`): gSEQ7_BACK, gSEQ9_LAYER1 and gSEQ22_BACK show the same buildings, so they are built
+  once, placed in the pixels of the painting, in two counted palettes (`ALLEY` in the fog, `TOWER` clearer). This replaces
+  the older boxes, car park and rows of tenements described above. The scene's fog does not touch it (`render/sets.ts`).
+- **The tower's camera** tilts by 1996's own scroll of the backdrop: the kerb is row 576 of gSEQ7_BACK, and the shot puts
+  it where the screen of 1996 has it.
+- **The alley**: a door frame with cut corners, oval vents with loose slats, ledges, a grating of bent bars, broad fence
+  planks with tyres heaped behind, the dead motor and open cartons; the wall the kid runs past has its pier, slot and pipe.
+- **The face-off, the laugh and the cut** stand at `at_face`, 60 m to the side, before the planks of gSEQ13_BACK.
+- **The clouds he rises before** (`StormSky.crown`): gSEQ11_CLOUDS as a mountain of cloud with rays from its peak.

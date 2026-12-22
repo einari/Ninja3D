@@ -289,8 +289,10 @@ def islands_keep(ob, min_frac=0.2):
 # ---------------------------------------------------------------------------
 
 def activate(*obs):
+    bpy.context.view_layer.update()        # (an object just removed is still listed, as None, until then)
     for o in bpy.context.view_layer.objects:
-        o.select_set(False)
+        if o is not None:
+            o.select_set(False)
     for o in obs:
         o.select_set(True)
     bpy.context.view_layer.objects.active = obs[-1]

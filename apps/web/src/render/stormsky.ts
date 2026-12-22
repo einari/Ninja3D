@@ -60,6 +60,11 @@ export class StormSky {
    * is the azimuth (Blender's, radians) of the painting's left edge. `show()` sets it back to 0.
    */
   painted = 0;
+  /**
+   * The cloud mountain of gSEQ11_CLOUDS he rises in front of: its peak in the moon, the light fanning down from
+   * it. The number is the row of the painting at the top of the 256-row screen; null: off. `show()` turns it off.
+   */
+  crown: number | null = null;
 
   constructor(readonly scene: Scene) {
     Effect.ShadersStore['stormSkyVertexShader'] = VERT;
@@ -71,7 +76,7 @@ export class StormSky {
     const m = (new ShaderMaterial('stormSky', scene, { vertex: 'stormSky', fragment: 'stormSky' }, {
       attributes: ['position'],
       uniforms: ['world', 'viewProjection', 'eye', 'time', 'flash', 'moon', 'shade', 'haze', 'moonDir', 'breaks', 'nBreaks',
-        'layer', 'shaftDir', 'beam', 'breakRadius', 'painted'],
+        'layer', 'shaftDir', 'beam', 'breakRadius', 'painted', 'crown'],
       samplers: ['noise'],
     }));
     m.disableDepthWrite = true;
@@ -97,6 +102,7 @@ export class StormSky {
       e.setFloat3('beam', this.beam[0]!, this.beam[1]!, this.beam[2]!);
       e.setFloat('breakRadius', this.breakRadius);
       e.setFloat('painted', this.painted);
+      e.setFloat2('crown', this.crown === null ? 0 : 1, this.crown ?? 0);
     });
     this.mesh.material = m;
     this.mesh.setEnabled(false);
@@ -104,6 +110,7 @@ export class StormSky {
 
   show(on = true): this {
     this.painted = 0;
+    this.crown = null;
     this.mesh.setEnabled(on);
     return this;
   }
@@ -197,6 +204,7 @@ uniform vec4 layer;
 uniform vec4 shaftDir;
 uniform vec3 beam;
 uniform float painted;
+uniform vec2 crown;
 uniform sampler3D noise;
 
 float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
@@ -327,8 +335,71 @@ vec3 paintedSky(vec3 dir) {
   return col + flash * vec3(0.5, 0.55, 0.8) * (over > 0.0 ? 0.25 : 0.9);
 }
 
+/** Billows of a cloud's face at a place of the painting: large heaps with smaller ones on them */
+float heaps(vec2 p) {
+  vec3 q = vec3(p / 210.0, 0.37 + time * 0.0015);
+  vec2 w = texture(noise, q * 0.9 + 0.13).rr - 0.5;
+  q.xy += w * 0.22;
+  return texture(noise, q).g * 0.62 + texture(noise, q * 2.3 + 0.4).g * 0.27 + texture(noise, q * 5.1 + 0.7).g * 0.11;
+}
+
+/**
+ * gSEQ11_CLOUDS (320 x 320), in its own pixels, y down: a mountain of cloud against a plain night blue (#05143c),
+ * its peak at (134, 70) white in the moon, its right shoulder falling in steps, a bank of paler cloud across its
+ * foot; from the peak three rays fan down to the left, a dark one between two lit.
+ */
+vec3 cloudCrown(vec3 dir) {
+  // (the camera of the shot: along -z, 0.27 rad down, 256 rows in 0.85 rad)
+  vec3 f = vec3(0.0, -0.2667, -0.9638), u = vec3(0.0, 0.9638, -0.2667);
+  float d = max(dot(dir, f), 0.05);
+  vec2 p = vec2(160.0 + 283.0 * dir.x / d, crown.y + 128.0 - 283.0 * dot(dir, u) / d);
+  vec2 drift = vec2(time * 1.1, 0.0);
+  float edgeN = texture(noise, vec3((p + drift) / 260.0, 0.6)).r - 0.5;
+  float edgeF = texture(noise, vec3((p + drift) / 90.0, 0.2)).g - 0.5;
+  // the skyline of the mountain, row by column
+  float x = p.x + 16.0 * edgeN;
+  float ridge = 400.0;
+  ridge = mix(ridge, 70.0, smoothstep(-70.0, 122.0, x) * 0.985 + 0.015 * step(118.0, x));
+  if (x > 146.0) ridge = 70.0 + 28.0 * smoothstep(146.0, 160.0, x) + 14.0 * smoothstep(192.0, 204.0, x) + 44.0 * smoothstep(203.0, 236.0, x)
+    + 18.0 * smoothstep(262.0, 300.0, x) + 34.0 * smoothstep(296.0, 330.0, x);
+  float inside = p.y - ridge + 26.0 * edgeF;
+  float body = smoothstep(-2.0, 7.0, inside);
+  vec3 night = mix(scr(5.0, 20.0, 60.0), scr(4.0, 16.0, 50.0), smoothstep(0.35, 0.7, texture(noise, vec3((p + drift) / vec2(420.0, 160.0), 0.9)).r));
+  // the face of it, lit from the peak: by the slope of its billows towards the light
+  float h = heaps(p + drift);
+  float hx = heaps(p + drift + vec2(3.0, 0.0)) - h, hy = heaps(p + drift + vec2(0.0, 3.0)) - h;
+  vec2 toPeak = normalize(vec2(126.0, 40.0) - p);
+  float slope = clamp(0.5 - dot(vec2(hx, hy), toPeak) * 6.5, 0.0, 1.0);
+  float near = exp(-length((p - vec2(134.0, 78.0)) * vec2(1.0, 0.72)) / 74.0);
+  float low = smoothstep(150.0, 250.0, p.y + 0.12 * p.x);
+  vec3 dark = mix(scr(9.0, 30.0, 78.0), scr(25.0, 46.0, 92.0), low);
+  vec3 lit = mix(scr(38.0, 58.0, 108.0), scr(112.0, 126.0, 146.0), clamp(near * 1.5, 0.0, 1.0));
+  float crest = smoothstep(0.46, 0.90, slope) * smoothstep(0.30, 0.66, h) * (0.22 + 0.78 * clamp(near * 2.2 + 0.25 * low, 0.0, 1.0));
+  vec3 cloud = mix(dark, lit, crest);
+  // the snow-white peak
+  float cap = smoothstep(26.0, 8.0, inside) * smoothstep(34.0, 14.0, abs(p.x - 134.0));
+  cloud = mix(cloud, scr(108.0, 122.0, 138.0), cap * (0.75 + 0.25 * slope));
+  // long wisps lying across its foot
+  float wisp = texture(noise, vec3((p + drift * 1.6) / vec2(300.0, 74.0) + vec2(0.0, p.x / 700.0), 0.52)).g;
+  cloud = mix(cloud, scr(48.0, 62.0, 106.0), smoothstep(0.56, 0.74, wisp) * low * 0.7);
+  vec3 col = mix(night, cloud, body);
+  // the rays
+  float s = (p.y - 95.0) / 225.0;
+  float soft = 1.2 + 5.0 * clamp(s, 0.0, 1.0);
+  float e0 = mix(100.0, -92.0, s), e1 = mix(150.0, 53.0, s), e2 = mix(163.0, 95.0, s), e3 = mix(178.0, 145.0, s);
+  float left = smoothstep(e0 - soft, e0 + soft, p.x) * smoothstep(e1 + soft, e1 - soft, p.x);
+  float right = smoothstep(e2 - soft, e2 + soft, p.x) * smoothstep(e3 + soft, e3 - soft, p.x);
+  float start = smoothstep(66.0, 100.0, p.y);
+  float dust = 0.85 + 0.3 * (texture(noise, vec3(p.x / 90.0 + p.y / 200.0, p.y / 700.0 - time * 0.01, 0.3)).r - 0.5);
+  float foot = smoothstep(160.0, 260.0, p.y);
+  col += (left * (0.016 + 0.040 * foot) + right * (0.050 + 0.030 * foot)) * vec3(0.86, 0.95, 1.18) * start * dust;
+  // (the shot's vignette and contrast take this much of it again)
+  return col * 1.3;
+}
+
 void main() {
   vec3 dir = normalize(vWorld - eye);
+  if (crown.x > 0.0) { gl_FragColor = vec4(cloudCrown(dir), 1.0); return; }
   if (painted > 0.0) { gl_FragColor = vec4(paintedSky(dir), 1.0); return; }
   float FAR = shaftDir.w;
   float el = dir.y;

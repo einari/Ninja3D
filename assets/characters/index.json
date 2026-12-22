@@ -4,9 +4,9 @@
       "id": "ninja",
       "name": "Ninja",
       "title": "The ninja",
-      "description": "Masked, a red scarf round his face, and very quiet. He walks out of the fog when somebody needs help.",
+      "description": "Watches over the city of 2035, and has a sword as long as himself.",
       "file": "characters/ninja.glb",
-      "height": 2.113,
+      "height": 2.121,
       "animations": [
         "stand",
         "cross",
@@ -32,7 +32,7 @@
       "title": "The kid",
       "description": "Out too late in 2035. Runs fast, but not fast enough.",
       "file": "characters/kid.glb",
-      "height": 1.423,
+      "height": 1.422,
       "animations": [
         "run",
         "hop",
@@ -48,7 +48,7 @@
       "title": "The mutant",
       "description": "A giant under a blue helmet with a yellow face. Laughs a lot, until he stops.",
       "file": "characters/mutant.glb",
-      "height": 2.198,
+      "height": 2.197,
       "animations": [
         "stance",
         "run",

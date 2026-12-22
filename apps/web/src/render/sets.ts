@@ -111,7 +111,9 @@ export class Sets {
       }
     }
     // fog banks and the farthest ruins are painted pale already: the scene's fog would darken them twice
-    for (const m of root.getChildMeshes(false)) if (m.material && /^(fog|ruin_far|sky)/.test(m.material.name)) m.material.fogEnabled = false;
+    // (the dead city behind the alley and the tower too: sets/ruined.py has the counted colours, paler with distance)
+    const own = id === 'alley' || id === 'tower' ? /^(unlit_)?(fog|ruin_|win_|sky|aura)/ : /^(fog|ruin_far|sky)/;
+    for (const m of root.getChildMeshes(false)) if (m.material && own.test(m.material.name)) m.material.fogEnabled = false;
     const meshes = root.getChildMeshes(false);
     const casters: AbstractMesh[] = [];
     const painted: AbstractMesh[] = [];
