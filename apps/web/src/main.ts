@@ -6,6 +6,7 @@ import type { Director } from './director.ts';
 import { Stage } from './render/stage.ts';
 import { Screen2D } from './screen2d.ts';
 import { asset } from './shared/asset.ts';
+import { StoryClock, Tune } from './music.ts';
 import { fetchBytes, loadWorld } from './world.ts';
 
 const SEEK_STEP_MS = 5000;
@@ -25,84 +26,28 @@ const status = document.getElementById('status')!;
 const hud = document.getElementById('hud')!;
 const canvas = document.getElementById('view') as HTMLCanvasElement;
 const screen = new Screen2D(document.getElementById('screen') as HTMLCanvasElement);
-const audio = new Audio();
 
-/**
- * Demo time in ms. The opening logos are silent and run on the wall clock. Once the demo reaches
- * PlayModule() the music is the clock. When the music ends it restarts as a soundtrack only.
- */
+const tune = new Tune();
+const story = new StoryClock(tune);
+/** Demo time in ms: the story's own clock (music.ts), or a fixed moment when frozen. */
 const clock = {
-  wallDemoMs: 0,
-  wallAt: 0,
-  followsMusic: false,
-  musicStartMs: 0,
   frozen: FREEZE,
-  now(): number {
-    if (this.frozen) return this.wallDemoMs;
-    if (this.followsMusic) return this.musicStartMs + audio.currentTime * 1000;
-    return this.wallDemoMs + (performance.now() - this.wallAt);
-  },
-  restartAt(demoMs: number): void {
-    this.wallDemoMs = demoMs;
-    this.wallAt = performance.now();
-    this.followsMusic = false;
-  },
+  now: (): number => story.time,
 };
 
 const stage = new Stage(canvas, LOW);
 let graphics: Uint8Array;
 let runner: ReturnType<typeof createRunner>;
 let director: Director;
-let isMusicStarted = false;
 let musicStartDemoMs = 0;
 let last = performance.now();
-
-function startMusic(timeMs: number, musicStartMs: number): void {
-  isMusicStarted = true;
-  if (clock.frozen) return;
-  const offset = (timeMs - musicStartMs) / 1000;
-  const length = Number.isFinite(audio.duration) ? audio.duration : Infinity;
-  const isFirstPass = offset < length;
-  // (past the end of the tune there is none: it is played once)
-  if (!isFirstPass) return;
-  audio.currentTime = offset;
-  audio.play().then(() => {
-    if (isFirstPass) {
-      clock.musicStartMs = musicStartMs;
-      clock.followsMusic = true;
-    }
-  }, (e: Error) => {
-    hud.hidden = false;
-    hud.textContent = `music: ${e.message}`;
-  });
-}
-
-/**
- * The music is played once. (The module's last pattern jumps back to order 27, and MIDAS went round the last
- * eight patterns for as long as the credits stood; here the credits are told once and end on the tune's last
- * note - shots/credits.ts - so the tune ends there too.) The clock runs on by itself after it.
- */
-audio.addEventListener('ended', () => {
-  // On from where the tune really stopped, not from the length the file claims: a browser that reads the length
-  // of the Ogg longer than what it plays ended the tune some seconds early, and the clock then leapt over those
-  // seconds - the last page of the credits among them.
-  clock.restartAt(clock.followsMusic ? clock.musicStartMs + audio.currentTime * 1000 : clock.now());
-});
-// (and should the tune stall or fail on the way, the clock goes on by itself from where it was)
-for (const ev of ['error', 'stalled', 'abort'] as const) {
-  audio.addEventListener(ev, () => {
-    if (clock.followsMusic && (audio.error || audio.networkState === HTMLMediaElement.NETWORK_NO_SOURCE)) clock.restartAt(clock.now());
-  });
-}
 
 /** Scenes are deterministic, so seeking is replaying the demo from zero without showing it. */
 function seek(timeMs: number): void {
   const target = Math.max(0, timeMs);
-  audio.pause();
-  isMusicStarted = false;
   runner = createRunner(graphics);
   runner.advanceTo(target);
-  clock.restartAt(target);
+  story.set(target);
   if (MOVING) {
     beforeAt = target - 1000 / 60;
     before = createRunner(graphics);
@@ -112,9 +57,11 @@ function seek(timeMs: number): void {
 let before: ReturnType<typeof createRunner> | undefined;
 let beforeAt = 0;
 let odd = false;
+let musicError = '';
 
 function frame(): void {
   const now = performance.now();
+  if (!clock.frozen) story.tick(now);
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   odd = !odd;
@@ -122,7 +69,6 @@ function frame(): void {
   const time = r === runner ? clock.now() : beforeAt;
   if (r === runner) runner.advanceTo(time);
   const m = r.m;
-  if (!isMusicStarted && m.musicStartMs !== null && time >= m.musicStartMs) startMusic(time, m.musicStartMs);
   const frac = Math.max(0, Math.min(1, (time - m.time) / TICK_MS));
   try {
     director.update(m, frac, dt);
@@ -136,12 +82,14 @@ function frame(): void {
 }
 
 async function boot(): Promise<void> {
-  const music = fetchBytes(asset('original/music.ogg')).then((b) => {
-    audio.src = URL.createObjectURL(new Blob([b], { type: 'audio/ogg' }));
+  const music = fetchBytes(asset('original/music.ogg')).then((b) => tune.load(b)).catch((e: Error) => {
+    // (without its music the demo still runs)
+    musicError = `music: ${e.message}`;
   });
   const world = await loadWorld(stage);
   graphics = world.graphics;
   musicStartDemoMs = world.musicStartDemoMs;
+  story.musicStart = musicStartDemoMs;
   director = world.director;
   await music;
   if (params.has('cam')) stage.override = params.get('cam')!.split(',').map(Number);
@@ -150,11 +98,12 @@ async function boot(): Promise<void> {
 
 function start(): void {
   overlay.remove();
-  hud.hidden = !params.has('hud');
+  hud.hidden = !params.has('hud') && !musicError;
+  if (musicError) hud.textContent = musicError;
   seek(START_S === null ? 0 : musicStartDemoMs + START_S * 1000);
   last = performance.now();
   stage.engine.runRenderLoop(frame);
-  (window as unknown as { ninja3d: object }).ninja3d = { ready: true, seek: (s: number) => seek(musicStartDemoMs + s * 1000), clock, stage, get actors() { return director.base; }, get m() { return runner.m; } };
+  (window as unknown as { ninja3d: object }).ninja3d = { ready: true, story, tune, seek: (s: number) => seek(musicStartDemoMs + s * 1000), clock, stage, get actors() { return director.base; }, get m() { return runner.m; } };
 }
 
 addEventListener('keydown', (event) => {
@@ -170,12 +119,8 @@ addEventListener('keydown', (event) => {
   if (event.key === 'ArrowRight') seek(clock.now() + SEEK_STEP_MS);
   if (event.key === 'ArrowLeft') seek(clock.now() - SEEK_STEP_MS);
   if (event.key === ' ') {
-    const now = clock.now();
     clock.frozen = !clock.frozen;
-    if (clock.frozen) {
-      clock.wallDemoMs = now;
-      audio.pause();
-    } else seek(now);
+    story.pause();
   }
 });
 

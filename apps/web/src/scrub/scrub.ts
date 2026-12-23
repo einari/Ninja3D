@@ -12,6 +12,8 @@ import { createRunner } from '../demo/demo.ts';
 import { TICK_MS } from '../demo/machine.ts';
 import type { Director } from '../director.ts';
 import { Stage } from '../render/stage.ts';
+import { CREDITS } from '../shots/credits.ts';
+import { StoryClock, Tune } from '../music.ts';
 import { Screen2D } from '../screen2d.ts';
 import { asset } from '../shared/asset.ts';
 import { fetchBytes, loadWorld } from '../world.ts';
@@ -38,7 +40,8 @@ const mixIn = $<HTMLInputElement>('mix');
 const track = $('track');
 const headEl = $('head');
 const hoverEl = $('hover');
-const audio = new Audio();
+const tune = new Tune();
+const story = new StoryClock(tune);
 
 const stage = new Stage(canvas);
 let graphics: Uint8Array;
@@ -147,30 +150,17 @@ function seek(t: number): void {
   now = Math.max(t0, Math.min(t1, t));
   jumped = true;
   dirty = 3;
-  if (playing) syncAudio(true);
+  story.set(now);
 }
 
 function setPlaying(on: boolean): void {
   playing = on;
   playBtn.innerHTML = on ? '&#10074;&#10074;' : '&#9654;';
-  if (on) syncAudio(true);
-  else {
-    audio.pause();
+  story.set(now);
+  if (!on) {
     dirty = 3;
     writeHash();
   }
-}
-
-/** Music along when playing at speed 1 (any other speed is silent, the timeline is the clock) */
-function syncAudio(force = false): void {
-  const want = playing && soundBox.checked && speed === 1 && now >= musicStart && Number.isFinite(audio.duration) && rel(now) < audio.duration;
-  if (!want) {
-    if (!audio.paused) audio.pause();
-    return;
-  }
-  const off = rel(now);
-  if (force || audio.paused || Math.abs(audio.currentTime - off) > 0.12) audio.currentTime = off;
-  if (audio.paused) audio.play().catch(() => (soundBox.checked = false));
 }
 
 function writeHash(): void {
@@ -187,14 +177,12 @@ function frame(): void {
   const dt = Math.min(0.1, (wall - lastFrame) / 1000);
   lastFrame = wall;
   if (playing) {
-    // with the music the music is the clock; else the wall clock at the chosen speed
-    if (!audio.paused && soundBox.checked) now = musicStart + audio.currentTime * 1000;
-    else now += dt * 1000 * speed;
+    // the story's own clock; the music along with it at speed 1 (any other speed is silent)
+    now = story.tick(wall, speed, soundBox.checked);
     if (now >= t1) {
       now = t1;
       setPlaying(false);
     }
-    syncAudio();
   }
   const fillFor = playing ? FILL_BUDGET_MS / 2 : FILL_BUDGET_MS;
   if (!playing && dirty <= 0) {
@@ -302,7 +290,6 @@ addEventListener('keydown', (ev) => {
   else if (k >= '1' && k <= '4') setLayout(['side', 'stack', 'over', 'wipe'][Number(k) - 1]);
   else if (k === 's' || k === 'S') {
     soundBox.checked = !soundBox.checked;
-    syncAudio(true);
   } else return;
   if (!playing && k !== ' ') writeHash();
   ev.preventDefault();
@@ -311,10 +298,8 @@ addEventListener('keydown', (ev) => {
 playBtn.addEventListener('click', () => setPlaying(!playing));
 speedSel.addEventListener('change', () => {
   speed = Number(speedSel.value);
-  syncAudio(true);
   speedSel.blur();
 });
-soundBox.addEventListener('change', () => syncAudio(true));
 layoutSel.addEventListener('change', () => {
   setLayout(layoutSel.value);
   layoutSel.blur();
@@ -326,24 +311,30 @@ addEventListener('resize', () => {
 });
 
 try {
-  const music = fetchBytes(asset('original/music.ogg')).then((b) => {
-    audio.src = URL.createObjectURL(new Blob([b], { type: 'audio/ogg' }));
+  const music = fetchBytes(asset('original/music.ogg')).then((b) => tune.load(b)).catch(() => {
+    soundBox.checked = false;
   });
   const world = await loadWorld(stage);
   graphics = world.graphics;
   director = world.director;
   musicStart = world.musicStartDemoMs;
+  story.musicStart = musicStart;
   t0 = 0;
+  // (to where the credits are black: the last page stands on after the tune)
+  spans[spans.length - 1].end = spans[spans.length - 1].start + CREDITS.out;
   t1 = musicStart + spans[spans.length - 1].end * 1000;
   runners = new Runners(t1);
   buildTrack();
-  await music.catch(() => undefined);
+  await music;
   const p = new URLSearchParams(location.hash.slice(1));
   seek(p.has('t') ? musicStart + Number(p.get('t')) * 1000 : musicStart);
   stage.engine.resize();
   stage.engine.runRenderLoop(frame);
   (window as unknown as { scrub: object }).scrub = {
     seek: (s: number) => seek(musicStart + s * 1000),
+    story,
+    tune,
+    play: setPlaying,
     get time() { return rel(now); },
     get ready() { return runners.ready; },
     stage,

@@ -55,6 +55,7 @@ lamp would show (`#1d2a6c`), and the night of each shot's light brings it back d
 
 ## The music
 
-`assets/original/music.ogg` is the module in `NINJA2.001`, rendered once with libopenmpt by the 2D port. It is the
-clock: once the demo reaches `PlayModule()` the runner follows `audio.currentTime`, and the demo's 57.1
-ticks a second are laid on it. The silent title cards before it run on the wall clock.
+`assets/original/music.ogg` is the module in `NINJA2.001`, rendered once with libopenmpt by the 2D port. The
+demo's 57.1 ticks a second are laid on a clock of its own (`StoryClock` in `apps/web/src/music.ts`), and the tune,
+decoded whole (`Tune`), follows that clock. It was the other way round until round 24, and the credits hung: Safari
+takes this file for sixteen seconds shorter than it is, stopped there, and leapt over a page.
