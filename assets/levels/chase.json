@@ -1,0 +1,643 @@
+{
+ "id": "chase",
+ "title": "The chase",
+ "music": "street",
+ "floor": -8,
+ "period": 240.0,
+ "look": {
+  "sky": "#141c4c",
+  "fogColor": "#1a2560",
+  "fog": 0.012,
+  "key": [
+   -0.45,
+   -0.75,
+   0.5
+  ],
+  "keyColor": "#c8d4ff",
+  "keyPower": 2.8,
+  "ambient": "#7c88d0",
+  "ground": "#3a3a70",
+  "ambientPower": 2.1,
+  "rimPower": 0,
+  "bloom": 0.3,
+  "exposure": 1.25,
+  "contrast": 1.08,
+  "vignette": 0.4,
+  "grain": 0,
+  "fill": 0.35,
+  "castDark": 0.5,
+  "near": 0.03,
+  "far": 700,
+  "inkFar": 45,
+  "over": 0.75,
+  "hue": 0.4,
+  "clouds": {
+   "layers": [
+    "#0c1240",
+    "#141c56",
+    "#1c2a6c",
+    "#283c84",
+    "#223070"
+   ],
+   "edge": "#7088d8",
+   "moon": "#e8ecff",
+   "moonDir": [
+    0.5,
+    0.5,
+    -0.7
+   ],
+   "stars": 0.6,
+   "strength": 1.0
+  }
+ },
+ "marks": {
+  "start": {
+   "p": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "yaw": 1.571
+  }
+ },
+ "lamps": [
+  {
+   "pos": [
+    20.637,
+    3.0,
+    9.4
+   ],
+   "color": "#ff50c0",
+   "power": 2.0,
+   "range": 9,
+   "flicker": 0.0,
+   "fire": 0.0
+  },
+  {
+   "pos": [
+    12.706,
+    2.75,
+    -6.1
+   ],
+   "color": "#ffd060",
+   "power": 2.0,
+   "range": 9.0,
+   "flicker": 0.0,
+   "fire": 0.0
+  },
+  {
+   "pos": [
+    18.741,
+    3.0,
+    -9.4
+   ],
+   "color": "#ff50c0",
+   "power": 2.0,
+   "range": 9,
+   "flicker": 0.0,
+   "fire": 0.0
+  },
+  {
+   "pos": [
+    23.881,
+    2.75,
+    -6.1
+   ],
+   "color": "#ffd060",
+   "power": 2.0,
+   "range": 9.0,
+   "flicker": 0.0,
+   "fire": 0.0
+  },
+  {
+   "pos": [
+    36.95,
+    2.75,
+    -6.1
+   ],
+   "color": "#ffd060",
+   "power": 2.0,
+   "range": 9.0,
+   "flicker": 0.0,
+   "fire": 0.0
+  },
+  {
+   "pos": [
+    6.0,
+    4.82,
+    3.75
+   ],
+   "color": "#dce4ff",
+   "power": 1.9,
+   "range": 13,
+   "flicker": 0.0,
+   "fire": 0.0,
+   "cone": 1
+  },
+  {
+   "pos": [
+    26.0,
+    4.82,
+    -3.75
+   ],
+   "color": "#ffd890",
+   "power": 1.9,
+   "range": 13,
+   "flicker": 0.0,
+   "fire": 0.0,
+   "cone": 1
+  },
+  {
+   "pos": [
+    19.628,
+    0.98,
+    -5.9
+   ],
+   "color": "#ff7a2c",
+   "power": 2.1,
+   "range": 11.0,
+   "flicker": 0.35,
+   "fire": 0.56
+  },
+  {
+   "pos": [
+    49.975,
+    2.75,
+    6.1
+   ],
+   "color": "#ffd060",
+   "power": 2.0,
+   "range": 9.0,
+   "flicker": 0.0,
+   "fire": 0.0
+  },
+  {
+   "pos": [
+    55.1,
+    3.0,
+    9.4
+   ],
+   "color": "#ffc860",
+   "power": 2.0,
+   "range": 9,
+   "flicker": 0.0,
+   "fire": 0.0
+  },
+  {
+   "pos": [
+    60.314,
+    2.75,
+    6.1
+   ],
+   "color": "#ffd060",
+   "power": 2.0,
+   "range": 9.0,
+   "flicker": 0.0,
+   "fire": 0.0
+  },
+  {
+   "pos": [
+    48.0,
+    4.6,
+    -5.0
+   ],
+   "color": "#ff50c0",
+   "power": 2.8,
+   "range": 13,
+   "flicker": 0.0,
+   "fire": 0.0
+  },
+  {
+   "pos": [
+    60.0,
+    2.75,
+    -6.1
+   ],
+   "color": "#ffd060",
+   "power": 2.0,
+   "range": 9.0,
+   "flicker": 0.0,
+   "fire": 0.0
+  },
+  {
+   "pos": [
+    65.8,
+    3.0,
+    -9.4
+   ],
+   "color": "#ff50c0",
+   "power": 2.0,
+   "range": 9,
+   "flicker": 0.0,
+   "fire": 0.0
+  },
+  {
+   "pos": [
+    73.8,
+    2.75,
+    -6.1
+   ],
+   "color": "#ffd060",
+   "power": 2.0,
+   "range": 9.0,
+   "flicker": 0.0,
+   "fire": 0.0
+  },
+  {
+   "pos": [
+    46.0,
+    4.82,
+    3.75
+   ],
+   "color": "#ffd890",
+   "power": 1.9,
+   "range": 13,
+   "flicker": 0.0,
+   "fire": 0.0,
+   "cone": 1
+  },
+  {
+   "pos": [
+    66.0,
+    4.82,
+    -3.75
+   ],
+   "color": "#dce4ff",
+   "power": 1.9,
+   "range": 13,
+   "flicker": 0.7,
+   "fire": 0.0,
+   "cone": 1
+  },
+  {
+   "pos": [
+    51.288,
+    0.98,
+    5.9
+   ],
+   "color": "#ff7a2c",
+   "power": 2.1,
+   "range": 11.0,
+   "flicker": 0.35,
+   "fire": 0.56
+  },
+  {
+   "pos": [
+    57.628,
+    0.98,
+    5.9
+   ],
+   "color": "#ff7a2c",
+   "power": 2.1,
+   "range": 11.0,
+   "flicker": 0.35,
+   "fire": 0.56
+  },
+  {
+   "pos": [
+    50.024,
+    0.98,
+    -5.9
+   ],
+   "color": "#ff7a2c",
+   "power": 2.1,
+   "range": 11.0,
+   "flicker": 0.35,
+   "fire": 0.56
+  },
+  {
+   "pos": [
+    71.619,
+    0.98,
+    -5.9
+   ],
+   "color": "#ff7a2c",
+   "power": 2.1,
+   "range": 11.0,
+   "flicker": 0.35,
+   "fire": 0.56
+  },
+  {
+   "pos": [
+    90.374,
+    2.75,
+    6.1
+   ],
+   "color": "#ffd060",
+   "power": 2.0,
+   "range": 9.0,
+   "flicker": 0.0,
+   "fire": 0.0
+  },
+  {
+   "pos": [
+    95.632,
+    3.0,
+    9.4
+   ],
+   "color": "#7ab0ff",
+   "power": 2.0,
+   "range": 9,
+   "flicker": 0.0,
+   "fire": 0.0
+  },
+  {
+   "pos": [
+    100.034,
+    3.0,
+    -9.4
+   ],
+   "color": "#ffc860",
+   "power": 2.0,
+   "range": 9,
+   "flicker": 0.0,
+   "fire": 0.0
+  },
+  {
+   "pos": [
+    86.0,
+    4.82,
+    3.75
+   ],
+   "color": "#dce4ff",
+   "power": 1.9,
+   "range": 13,
+   "flicker": 0.0,
+   "fire": 0.0,
+   "cone": 1
+  },
+  {
+   "pos": [
+    106.0,
+    4.82,
+    -3.75
+   ],
+   "color": "#ffd890",
+   "power": 1.9,
+   "range": 13,
+   "flicker": 0.0,
+   "fire": 0.0,
+   "cone": 1
+  },
+  {
+   "pos": [
+    137.026,
+    2.75,
+    6.1
+   ],
+   "color": "#ffd060",
+   "power": 2.0,
+   "range": 9.0,
+   "flicker": 0.0,
+   "fire": 0.0
+  },
+  {
+   "pos": [
+    144.941,
+    3.0,
+    9.4
+   ],
+   "color": "#ffc860",
+   "power": 2.0,
+   "range": 9,
+   "flicker": 0.0,
+   "fire": 0.0
+  },
+  {
+   "pos": [
+    143.239,
+    3.0,
+    -9.4
+   ],
+   "color": "#7ab0ff",
+   "power": 2.0,
+   "range": 9,
+   "flicker": 0.0,
+   "fire": 0.0
+  },
+  {
+   "pos": [
+    126.0,
+    4.82,
+    3.75
+   ],
+   "color": "#ffd890",
+   "power": 1.9,
+   "range": 13,
+   "flicker": 0.0,
+   "fire": 0.0,
+   "cone": 1
+  },
+  {
+   "pos": [
+    146.0,
+    4.82,
+    -3.75
+   ],
+   "color": "#dce4ff",
+   "power": 1.9,
+   "range": 13,
+   "flicker": 0.0,
+   "fire": 0.0,
+   "cone": 1
+  },
+  {
+   "pos": [
+    150.677,
+    0.98,
+    -5.9
+   ],
+   "color": "#ff7a2c",
+   "power": 2.1,
+   "range": 11.0,
+   "flicker": 0.35,
+   "fire": 0.56
+  },
+  {
+   "pos": [
+    170.461,
+    2.75,
+    6.1
+   ],
+   "color": "#ffd060",
+   "power": 2.0,
+   "range": 9.0,
+   "flicker": 0.0,
+   "fire": 0.0
+  },
+  {
+   "pos": [
+    178.665,
+    2.75,
+    6.1
+   ],
+   "color": "#ffd060",
+   "power": 2.0,
+   "range": 9.0,
+   "flicker": 0.0,
+   "fire": 0.0
+  },
+  {
+   "pos": [
+    185.182,
+    3.0,
+    9.4
+   ],
+   "color": "#7ab0ff",
+   "power": 2.0,
+   "range": 9,
+   "flicker": 0.0,
+   "fire": 0.0
+  },
+  {
+   "pos": [
+    185.164,
+    3.0,
+    -9.4
+   ],
+   "color": "#ffc860",
+   "power": 2.0,
+   "range": 9,
+   "flicker": 0.0,
+   "fire": 0.0
+  },
+  {
+   "pos": [
+    190.223,
+    2.75,
+    -6.1
+   ],
+   "color": "#ffd060",
+   "power": 2.0,
+   "range": 9.0,
+   "flicker": 0.0,
+   "fire": 0.0
+  },
+  {
+   "pos": [
+    196.741,
+    2.75,
+    -6.1
+   ],
+   "color": "#ffd060",
+   "power": 2.0,
+   "range": 9.0,
+   "flicker": 0.0,
+   "fire": 0.0
+  },
+  {
+   "pos": [
+    166.0,
+    4.82,
+    3.75
+   ],
+   "color": "#dce4ff",
+   "power": 1.9,
+   "range": 13,
+   "flicker": 0.0,
+   "fire": 0.0,
+   "cone": 1
+  },
+  {
+   "pos": [
+    186.0,
+    4.82,
+    -3.75
+   ],
+   "color": "#ffd890",
+   "power": 1.9,
+   "range": 13,
+   "flicker": 0.0,
+   "fire": 0.0,
+   "cone": 1
+  },
+  {
+   "pos": [
+    193.499,
+    0.98,
+    5.9
+   ],
+   "color": "#ff7a2c",
+   "power": 2.1,
+   "range": 11.0,
+   "flicker": 0.35,
+   "fire": 0.56
+  },
+  {
+   "pos": [
+    204.794,
+    2.75,
+    6.1
+   ],
+   "color": "#ffd060",
+   "power": 2.0,
+   "range": 9.0,
+   "flicker": 0.0,
+   "fire": 0.0
+  },
+  {
+   "pos": [
+    220.976,
+    3.0,
+    9.4
+   ],
+   "color": "#ffc860",
+   "power": 2.0,
+   "range": 9,
+   "flicker": 0.0,
+   "fire": 0.0
+  },
+  {
+   "pos": [
+    225.259,
+    3.0,
+    -9.4
+   ],
+   "color": "#ffc860",
+   "power": 2.0,
+   "range": 9,
+   "flicker": 0.0,
+   "fire": 0.0
+  },
+  {
+   "pos": [
+    206.0,
+    4.82,
+    3.75
+   ],
+   "color": "#ffd890",
+   "power": 1.9,
+   "range": 13,
+   "flicker": 0.7,
+   "fire": 0.0,
+   "cone": 1
+  },
+  {
+   "pos": [
+    226.0,
+    4.82,
+    -3.75
+   ],
+   "color": "#dce4ff",
+   "power": 1.9,
+   "range": 13,
+   "flicker": 0.0,
+   "fire": 0.0,
+   "cone": 1
+  },
+  {
+   "pos": [
+    230.869,
+    0.98,
+    -5.9
+   ],
+   "color": "#ff7a2c",
+   "power": 2.1,
+   "range": 11.0,
+   "flicker": 0.35,
+   "fire": 0.56
+  }
+ ],
+ "things": [],
+ "triangles": 303688
+}

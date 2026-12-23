@@ -64,8 +64,7 @@ def _loft(E, mat, stations, M, n=14, power=3.2, smooth=True):
     bm.faces.new(list(reversed(rings[0])))
     bm.faces.new(rings[-1])
     verts = [v for r in rings for v in r]
-    # (the skin was wound for x growing: seen from outside it must turn the other way)
-    E._finish_piece(bm, verts, mat, 'box', M, flip=True)
+    E._finish_piece(bm, verts, mat, 'box', M)
     if smooth:
         E.smooth(mat, False)
 

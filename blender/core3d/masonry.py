@@ -95,9 +95,10 @@ def both(*fs):
 
 # ------------------------------------------------------------------ walls
 
-def wall(E, f, x0, x1, z0, z1, y, depth, mat, edge=None, cell=0.14, tile=None, seed=1, stones=None, back=False, rim_x=0.6):
+def wall(E, f, x0, x1, z0, z1, y, depth, mat, edge=None, cell=0.14, tile=None, seed=1, stones=None, back=False, rim_x=0.6, merge=False):
     """The shape f > 0 as a wall with its face at ``y``, ``depth`` thick.  ``stones``: (material,
-    test(x, z)) sets loose stones into the broken parts of the edge where the test holds."""
+    test(x, z)) sets loose stones into the broken parts of the edge where the test holds.
+    ``merge``: the squares of the flat face made into large pieces (the levels, which have hundreds of walls)"""
     nx, nz = int(math.ceil((x1 - x0) / cell)) + 2, int(math.ceil((z1 - z0) / cell)) + 2
     xs, zs = x0 + (np.arange(nx + 1) - 1) * cell, z0 + (np.arange(nz + 1) - 1) * cell
     X, Z = np.meshgrid(xs, zs)
@@ -143,6 +144,8 @@ def wall(E, f, x0, x1, z0, z1, y, depth, mat, edge=None, cell=0.14, tile=None, s
             for k in range(len(poly)):
                 if marks[k] == 1 and marks[(k + 1) % len(poly)] == 2 and poly[k] != poly[(k + 1) % len(poly)]:
                     rim.append((poly[k].co.copy(), poly[(k + 1) % len(poly)].co.copy()))
+    if merge:
+        bm.normal_update()                    # (without its normals nothing is ever dissolved)
     bmesh.ops.dissolve_limit(bm, angle_limit=0.02, use_dissolve_boundaries=False, verts=bm.verts, edges=bm.edges)
     front = [[v.co.copy() for v in fc.verts] for fc in bm.faces]
     bm.free()
