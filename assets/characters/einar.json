@@ -1,0 +1,149 @@
+{
+  "id": "einar",
+  "name": "Einar",
+  "title": "Einar",
+  "description": "Programmer. Started this in 1996. Still not done.",
+  "file": "characters/einar.glb",
+  "height": 1.704,
+  "triangles": 29576,
+  "animations": [
+    {
+      "name": "stand",
+      "title": "Waits",
+      "source": "game",
+      "loop": true,
+      "events": [],
+      "duration": 3.0
+    },
+    {
+      "name": "walk",
+      "title": "Walks",
+      "source": "game",
+      "loop": true,
+      "events": [],
+      "duration": 0.933
+    },
+    {
+      "name": "run",
+      "title": "Runs",
+      "source": "game",
+      "loop": true,
+      "events": [],
+      "duration": 0.5
+    },
+    {
+      "name": "hop",
+      "title": "Leaps",
+      "source": "game",
+      "loop": true,
+      "events": [],
+      "blend": 0.07,
+      "duration": 0.6
+    },
+    {
+      "name": "fall",
+      "title": "Falls",
+      "source": "game",
+      "loop": true,
+      "events": [],
+      "blend": 0.14,
+      "duration": 0.5
+    },
+    {
+      "name": "slide",
+      "title": "Slides under",
+      "source": "game",
+      "loop": true,
+      "events": [],
+      "blend": 0.06,
+      "duration": 0.4
+    },
+    {
+      "name": "trip",
+      "title": "Stumbles",
+      "source": "game",
+      "loop": false,
+      "events": [],
+      "blend": 0.05,
+      "duration": 0.7
+    },
+    {
+      "name": "fists",
+      "title": "Fists up",
+      "source": "game",
+      "loop": true,
+      "events": [],
+      "blend": 0.1,
+      "duration": 0.7
+    },
+    {
+      "name": "punch",
+      "title": "Punches",
+      "source": "game",
+      "loop": false,
+      "events": [],
+      "blend": 0.06,
+      "duration": 0.733
+    },
+    {
+      "name": "throw",
+      "title": "Throws",
+      "source": "game",
+      "loop": false,
+      "events": [],
+      "blend": 0.08,
+      "duration": 0.8
+    },
+    {
+      "name": "wind",
+      "title": "Draws back",
+      "source": "game",
+      "loop": true,
+      "events": [],
+      "blend": 0.1,
+      "duration": 0.6
+    },
+    {
+      "name": "hurt",
+      "title": "Is hit",
+      "source": "game",
+      "loop": false,
+      "events": [],
+      "blend": 0.04,
+      "duration": 0.5
+    },
+    {
+      "name": "die",
+      "title": "Falls dead",
+      "source": "game",
+      "loop": false,
+      "events": [],
+      "blend": 0.05,
+      "duration": 0.9
+    },
+    {
+      "name": "afraid",
+      "title": "Afraid",
+      "source": "game",
+      "loop": true,
+      "events": [],
+      "duration": 0.5
+    },
+    {
+      "name": "cheer",
+      "title": "Is glad",
+      "source": "game",
+      "loop": true,
+      "events": [],
+      "duration": 0.7
+    },
+    {
+      "name": "laugh",
+      "title": "Laughs",
+      "source": "game",
+      "loop": true,
+      "events": [],
+      "duration": 0.5
+    }
+  ]
+}

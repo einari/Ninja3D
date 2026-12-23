@@ -38,7 +38,8 @@ from core3d import showcase  # noqa: E402
 from core3d.rig import Solver, build_armature  # noqa: E402
 from core3d.shapes import Builder, make_material  # noqa: E402
 
-ALL = ['ninja', 'kid', 'mutant']
+TEAM = ['eivind', 'jack', 'joachim', 'mikael', 'olepetter', 'kim', 'stein', 'einar', 'sigurd', 'roar', 'chester', 'jan']   # one body, a table of numbers: characters/cast.py
+ALL = ['ninja', 'kid', 'mutant', *TEAM]
 OUT_BLEND = os.path.join(HERE, 'out')
 SRC = os.path.join(HERE, 'characters')            # the characters' own Blender files: the source
 OUT_ASSETS = os.path.join(ROOT, 'assets', 'characters')
@@ -189,8 +190,10 @@ def hand_made(cid):
 
 def build(cid, args):
     reset_scene()
-    mod = importlib.import_module(f'characters.{cid}')
+    mod = importlib.import_module('characters.cast' if cid in TEAM else f'characters.{cid}')
     importlib.reload(mod)
+    if cid in TEAM:
+        mod = mod.character(cid)
     s = mod.skeleton()
     script = args.get('generate') or args.get('reuse')          # is anything made by the script this time?
     keep = []
