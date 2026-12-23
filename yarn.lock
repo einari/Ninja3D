@@ -12,6 +12,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@babylonjs/havok@npm:^1.3.14":
+  version: 1.3.14
+  resolution: "@babylonjs/havok@npm:1.3.14"
+  dependencies:
+    "@types/emscripten": "npm:^1.39.6"
+  checksum: 10c0/3b93ddc6e4952a8b69dc2fc28782207a3a3e530a705dbd84cf8a41a1dc96b5859d2e9edf052fc5b16c99dae8f33450b66a21c21ab0da4d1837a117c98a03b4c5
+  languageName: node
+  linkType: hard
+
 "@babylonjs/loaders@npm:^9.39.0":
   version: 9.40.0
   resolution: "@babylonjs/loaders@npm:9.40.0"
@@ -43,6 +52,7 @@ __metadata:
   resolution: "@ninja3d/web@workspace:apps/web"
   dependencies:
     "@babylonjs/core": "npm:^9.39.0"
+    "@babylonjs/havok": "npm:^1.3.14"
     "@babylonjs/loaders": "npm:^9.39.0"
     vite: "npm:^8.4.0"
   languageName: unknown
@@ -197,6 +207,13 @@ __metadata:
   version: 0.23.0
   resolution: "@tootallnate/quickjs-emscripten@npm:0.23.0"
   checksum: 10c0/2a939b781826fb5fd3edd0f2ec3b321d259d760464cf20611c9877205aaca3ccc0b7304dea68416baa0d568e82cd86b17d29548d1e5139fa3155a4a86a2b4b49
+  languageName: node
+  linkType: hard
+
+"@types/emscripten@npm:^1.39.6":
+  version: 1.41.6
+  resolution: "@types/emscripten@npm:1.41.6"
+  checksum: 10c0/b51a730b6cb2848ac5e3f0536707bf656b6887be21f20e96b01e74a59ed52319dd0942f49b1072b1ca6d38df19e2d633f540df54d6ba1f7216be14af7373a41f
   languageName: node
   linkType: hard
 

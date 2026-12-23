@@ -39,6 +39,9 @@ the credits. Drag the track to scrub; space plays (with the music at speed 1, S)
 `,` `.` one tick, `[` `]` jump scene by scene. Scenes with the mutant in them are marked under the track; the URL
 follows the playhead (`/scrub/#t=78.3`).
 
+**The game** is at `/game/` (and one click from the start screen): third person, as the Ninja, the Mutant or Sean of CORE 3D,
+free to go anywhere in four levels, against both casts; and a chase over three lanes, for the Kid too, with somebody behind. [How it is made](docs/the-game.md).
+
 The viewer is at `/viewer/` (and one click from the start screen): turn the characters, play every clip, see
 the pictures of 1996 each clip was made after, and stand them in any of the places, seen from the cameras of
 its paintings or flown round freely (`/viewer/?place=alley#mutant`).
@@ -61,6 +64,7 @@ The full write-up is in [docs/](docs/README.md). In short:
 - [The look](docs/the-look.md), [characters](docs/characters.md), [animation](docs/animation.md), [sets](docs/sets.md), [logos](docs/logos.md):
   everything built with Blender, by scripts, from the pictures.
 - [Shots](docs/shots.md): the director, cameras, light, fades and effects.
+- [The game](docs/the-game.md): third person, four levels and a chase, both casts.
 - [Checking](docs/checking.md) and [lessons learned](docs/lessons-learned.md).
 
 ## Building the assets

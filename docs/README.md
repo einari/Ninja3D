@@ -32,6 +32,12 @@ with pictures side by side.
 | [Logos](logos.md) | How are the title cards, the NINJA logos and the credits set as real lettering? |
 | [Shots](shots.md) | How is each scene filmed? Light, fades, flashes, the cut, effects |
 
+## The game
+
+| Page | Answers |
+|---|---|
+| [The game](the-game.md) | How do the demo's cast and Core's meet in a third-person fighting game? Levels, foes, tools |
+
 ## Working on it
 
 | Page | Answers |

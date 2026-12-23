@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="asset-root" content="../">
+<title>Ninja 2 × Core: the game</title>
+<link rel="stylesheet" href="../src/game/style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="hud" hidden>
+  <svg id="lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <div id="wounds" aria-hidden="true"></div>
+  <div id="cross" aria-hidden="true"></div>
+  <div id="bars">
+    <div class="bar life"><i></i><b></b></div>
+    <div class="bar power"><i></i><span></span></div>
+  </div>
+  <div id="goals"></div>
+  <canvas id="map" width="180" height="180" aria-hidden="true"></canvas>
+  <div id="boss" hidden><span></span><div class="bar"><i></i></div></div>
+  <div id="run" hidden>
+    <div class="sum"></div>
+    <div class="lead"><span></span><span></span><div class="bar"><i></i></div></div>
+    <div class="gifts"></div>
+  </div>
+  <div id="say" aria-live="polite"></div>
+  <div id="hint"></div>
+  <div id="fps"></div>
+</div>
+<div id="blink"></div>
+<main id="menu" class="panel"></main>
+<script type="module" src="../src/game/main.ts"></script>
+</body>
+</html>

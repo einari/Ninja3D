@@ -63,6 +63,14 @@ export const Toon = {
   celMid: 0.9,
   /** How far `add` goes down with the tone (`Look.castDeep`): 0 not at all, 1 the shadows go black */
   deep: 0,
+  /**
+   * The game's lamps, all of them that are near, worked out here instead of by Babylon's lights (which are eight at most, and so
+   * went on and off as one walked): for each its place and reach, its colour, its cone (cosines of the inner and outer edge; 0: it
+   * shines all round). `many` has to be on before the first material is made; the demo leaves it off, and its shaders as they were.
+   */
+  many: false,
+  lamps: Array.from({ length: 48 }, () => new Vector4()),
+  lampCount: 0,
   tint: new Color3(1, 1, 1),
   /** Added to the people's colours after the tint (`Look.castAdd`) */
   add: new Color3(0, 0, 0),
@@ -91,6 +99,7 @@ export const Toon = {
   },
 };
 
+const LAMPS = 16;
 /** How many paints a figure may have mixed anew for a shot (`Repaint`). */
 const PAINTS = 16;
 
@@ -116,6 +125,8 @@ class ToonPlugin extends MaterialPluginBase {
   paints: Vector4[] | null = null;
   /** How far this one figure is sunk into the night (0..1): dimmed and greyed towards blue, warm paint and all; 2 more: towards brown and purple */
   night = 0;
+  /** Seen from inside it is raw and red: a body cut in two (the game) */
+  raw = false;
 
   constructor(material: StandardMaterial, public cel = false) {
     super(material, 'Toon', 300, undefined, true, true);
@@ -141,6 +152,7 @@ class ToonPlugin extends MaterialPluginBase {
         { name: 'toonN', size: 4, type: 'vec4' },
         { name: 'toonQ', size: 4, type: 'vec4' },
         ...Array.from({ length: PAINTS * 3 }, (_, i) => ({ name: `toonP${i}`, size: 4, type: 'vec4' })),
+        ...(Toon.many ? ['toonLN', ...Array.from({ length: LAMPS * 3 }, (_, i) => `toonL${i}`)] : []).map((name) => ({ name, size: 4, type: 'vec4' })),
         { name: 'toonCutO', size: 4, type: 'vec4' },
         { name: 'toonCutW', size: 4, type: 'vec4' },
         { name: 'toonCutP0', size: 4, type: 'vec4' },
@@ -152,7 +164,8 @@ class ToonPlugin extends MaterialPluginBase {
       ],
       fragment: 'uniform vec4 toonA; uniform vec4 toonB; uniform vec4 toonC; uniform vec4 toonD; uniform vec4 toonE; uniform vec4 toonF; uniform vec4 toonN; uniform vec4 toonQ; uniform vec4 toonCutO; uniform vec4 toonCutW;'
         + ' uniform vec4 toonCutP0; uniform vec4 toonCutS0; uniform vec4 toonCutP1; uniform vec4 toonCutS1; uniform vec4 toonCutP2; uniform vec4 toonCutS2;'
-        + Array.from({ length: PAINTS * 3 }, (_, i) => ` uniform vec4 toonP${i};`).join(''),
+        + Array.from({ length: PAINTS * 3 }, (_, i) => ` uniform vec4 toonP${i};`).join('')
+        + (Toon.many ? ' uniform vec4 toonLN;' + Array.from({ length: LAMPS * 3 }, (_, i) => ` uniform vec4 toonL${i};`).join('') : ''),
     };
   }
 
@@ -171,11 +184,15 @@ class ToonPlugin extends MaterialPluginBase {
     ubo.updateFloat4('toonE', Toon.skin.r, Toon.skin.g, Toon.skin.b, this.cel ? Toon.deep : Toon.hue);
     ubo.updateVector4('toonF', Toon.bolt);
     const n = this.cel && this.paints ? this.paints.length / 3 : 0;
-    ubo.updateFloat4('toonN', n, 0, 0, 0);
+    ubo.updateFloat4('toonN', n, this.raw ? 1 : 0, 0, 0);
     const pool = this.cel || !Toon.pool ? null : [1, 3, 5].map((i) => lightFor(parseInt(Toon.pool!.slice(i, i + 2), 16) / 255, Toon.exposure, Toon.contrast));
     ubo.updateFloat4('toonQ', pool?.[0] ?? 0, pool?.[1] ?? 0, pool?.[2] ?? 0, pool ? 1 : 0);
     for (let i = 0; i < n * 3; i++) ubo.updateVector4(`toonP${i}`, this.paints![i]!);
     for (let i = n * 3; i < PAINTS * 3; i++) ubo.updateFloat4(`toonP${i}`, 0, 0, 0, 0);
+    if (Toon.many) {
+      ubo.updateFloat4('toonLN', Toon.lampCount, 0, 0, 0);
+      for (let i = 0; i < LAMPS * 3; i++) ubo.updateVector4(`toonL${i}`, Toon.lamps[i]!);
+    }
     const k = Toon.cut;
     ubo.updateFloat4('toonCutO', k.origin.x, k.origin.y, k.origin.z, this.cel ? k.radius : 0);
     ubo.updateFloat4('toonCutW', k.width, k.lows[0], k.lows[1], k.lows[2]);
@@ -215,6 +232,9 @@ class ToonPlugin extends MaterialPluginBase {
           vec3 tShade = mix(vec3(1.0), mix(vec3(1.15, 0.72, 0.5), vec3(1.55, 0.92, 0.4), smoothstep(0.72, 0.82, baseColor.g)), tOlive * clamp((1.0 - q) / 0.64, 0.0, 1.0));
           diffuseBase = toonC.w > 0.5 ? mix(toonC.rgb, vec3(1.0), tWarm) * q * tShade : tC * q;
           if (toonC.w < 0.5) toonOver = tLamp * tLamp * toonC.x * tOver / (1.0 + tOver / 5.0);
+          ${Toon.many ? `vec3 tMany = vec3(0.0);
+          ${Array.from({ length: LAMPS }, (_, i) => `if (toonLN.x > ${i}.5) tMany += toonLamp(vPositionW, normalW, toonL${i * 3}, toonL${i * 3 + 1}, toonL${i * 3 + 2});`).join('\n          ')}
+          if (toonC.w > 0.5) diffuseBase += tMany * 0.5; else toonOver += tMany;` : ''}
           toonPool = smoothstep(0.1, 0.9, tOver) * clamp((tLamp.r - tLamp.b) * 0.9, 0.0, 1.0);
 #ifdef SPECULARTERM
           float sL = dot(specularBase, vec3(0.3333));
@@ -226,6 +246,15 @@ class ToonPlugin extends MaterialPluginBase {
         float toonTone = 1.0;
         vec3 toonOver = vec3(0.0);
         float toonPool = 0.0;
+        ${Toon.many ? `vec3 toonLamp(vec3 p, vec3 n, vec4 P, vec4 C, vec4 D) {
+          vec3 l = P.xyz - p;
+          float d2 = dot(l, l), x = d2 / (P.w * P.w);
+          if (x >= 1.0) return vec3(0.0);
+          l /= sqrt(d2);
+          float a = (1.0 - x) * (1.0 - x) / (1.0 + 0.11 * d2) * clamp(dot(n, l) * 0.86 + 0.14, 0.0, 1.0);
+          if (D.x > 0.0) a *= mix(0.12, 1.0, smoothstep(D.y, D.x, l.y));
+          return C.rgb * a;
+        }` : ''}
         // a paint mixed anew: the nearer this spot's paint is to one of the list, the more of that one it gets
         void toonMix(vec3 g, float l, vec4 from, vec4 to, vec4 shade, float t, inout vec4 sum, inout float near) {
           vec3 a = normalize(g + 0.03) - normalize(from.rgb + 0.03);
@@ -268,6 +297,7 @@ class ToonPlugin extends MaterialPluginBase {
         if (toonC.w > 0.5 && toonN.x < 0.5) color.rgb += toonE.rgb * smoothstep(0.02, 0.12, baseColor.r - baseColor.b) * smoothstep(0.02, 0.06, baseColor.g);
         if (toonD.w > 1.5) color.rgb = mix(color.rgb, (0.18 * color.rgb * vec3(1.0, 0.6, 0.6) + vec3(0.42, 0.22, 0.30) * dot(color.rgb, vec3(0.3, 0.59, 0.11))), toonD.w - 2.0);
         else if (toonD.w > 0.0) color.rgb = mix(color.rgb, vec3(0.5, 0.52, 0.8) * dot(color.rgb, vec3(0.3, 0.59, 0.11)), toonD.w);
+        if (toonN.y > 0.5 && dot(vNormalW, vEyePosition.xyz - vPositionW) < 0.0) color.rgb = vec3(0.42, 0.0, 0.012);
         if (toonCutO.w > 0.0) {
           vec3 cq = vPositionW - toonCutO.xyz;
           if (dot(cq, cq) < toonCutO.w * toonCutO.w) {
@@ -416,6 +446,16 @@ export function nightOf(meshes: AbstractMesh[], k: number): void {
   for (const m of meshes) {
     const t = m.material?.pluginManager?.getPlugin('Toon') as ToonPlugin | null | undefined;
     if (t) t.night = k;
+  }
+}
+
+/** What is seen of the inside of these is red (they are cut open by a clip plane). Give them materials of their own first. */
+export function redInside(meshes: AbstractMesh[]): void {
+  for (const m of new Set(meshes.map((x) => x.material))) {
+    const t = m?.pluginManager?.getPlugin('Toon') as ToonPlugin | null | undefined;
+    if (!m || !t) continue;
+    m.backFaceCulling = false;
+    t.raw = true;
   }
 }
 

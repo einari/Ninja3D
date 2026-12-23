@@ -30,6 +30,28 @@ Marks: `[ ]` open · `[~]` a version is in, only checked in stills · `[x]` done
 - Blender MCP: the built-in MCP extension was switched off in `~/.pi/agent/settings.json`; fixed; needs a pi
   restart before the tools show. Until then `tools/blender/live.py` (socket 9876).
 
+## Round 24 (leftovers, credits, mutant-up, timing) and the game
+
+- [x] Credits hung on one page and leapt over the next: the story has its own clock now (`apps/web/src/music.ts`), the tune follows it. Every page fades out whole.
+- [x] `mutant-up`: camera nearer and higher, looking down; his body fills the vest, his arms are in it (clip `rise`).
+- [x] Timing of all scenes measured again against 1996; laugh, cut, walk away, street and flight refitted.
+- [x] The game at `/game/`: see [the game](the-game.md). (Asked for as first person; then: camera behind him, actions on keys, not mouse buttons.)
+- [x] The game, second round: camera like Super Mario 64's, never leaning; street lamps with cones; loose things to push, cut, smash, carry and throw; sword away and fists;
+  the Ninja shoots up, tumbles and falls (the demo's `leap`, `tuck`, `fall`, `tumble`, `land`), also off a roof; Xbox controller and its screen; sounds for all of it.
+- [x] The game, third round: crates, cars and tyres can no longer be seen into; carrying done anew for all of them; the Mutant can be played; the four stand in a circle on the start
+  screen (controller, keys, mouse); the chase after *Subway Surfers*, two streets, each runner with somebody else behind him.
+- [ ] The game: walls of tyres, cars, stalls and burning drums are still fixed. The controller was tested with a simulated one only.
+
+## Round 23 (the skull, and what round 22 left)
+
+- [x] Skull on its stake (intro) sculpted anew after gSEQ1_LAYER3 (`skull` in blender/sets/wasteland.py): long cranium tipped back, sky through both sockets, jaw hanging open
+  with a hooked chin, stake spreading like a root; light and black laid on as paint from the camera's side.
+- [x] City chase: the mutant in 1996's colours (`MUTANT.far`, `MUTANT.chase`), clear blue far off, teal near; he leaps over the edge (`LIFT`) with a black shadow under him.
+- [x] `ninja-close` has a clip of its own (`rush`): round sloping shoulders, hanging arms, fist before the belly; the scarf's knot with two loose points (prop `knot`).
+- [x] `surprise`: body more upright, vest closer, the collar's folded corner with its black inside (`flap_piece` in mutant.py, prop `flap`; made for that one camera).
+- [x] (round 24) Left: the lunge at the end of the city chase hides his face (1996 shows it, lower down); in `surprise` the chest shows where 1996 has only throat;
+  `ninja-close`: the two arms swing less apart than in aSEQ16.
+
 ## Round 22 (chase, cut, alley fence, wrecks, tumble)
 
 - [x] City chase: the ground to the left is one visible slope (two hollows hide the runners: behind the crest, behind the slabs); boy and mutant run ON it. The near masses of the street are in the ink buffer (`world.ts`), so nothing behind them shows through; the pier stands on a footing.
@@ -40,9 +62,9 @@ Marks: `[ ]` open · `[~]` a version is in, only checked in stills · `[x]` done
 - [x] `tumble`: the arms are one straight line turning through the shoulders, the chest with it.
 - [x] Wrecks in `ruined.py`: six kinds of car, damage by name (`harm`).
 - [x] Fog bank one thick mass; credits laid over 1996's pages line on line; caught, surprise, charge refitted.
-- [ ] Mutant far off in the chase is greyer than 1996's clear blue, and has no shadow under his leap.
-- [ ] `ninja-close`: his shoulders are still wider and squarer than aSEQ16's round ones; no loose points to the scarf's knot.
-- [ ] `surprise`: the lapel standing at the right of the picture (its black inside) is missing.
+- [x] (round 23) Mutant far off in the chase is greyer than 1996's clear blue, and has no shadow under his leap.
+- [x] (round 23) `ninja-close`: his shoulders are still wider and squarer than aSEQ16's round ones; no loose points to the scarf's knot.
+- [x] (round 23) `surprise`: the lapel standing at the right of the picture (its black inside) is missing.
 
 ## Round 21 (upwards flight, sockets, laugh, belt and scarf, intro back, street, colours everywhere)
 

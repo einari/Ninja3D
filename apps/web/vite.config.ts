@@ -14,6 +14,7 @@ export default defineConfig({
       input: {
         demo: resolve(import.meta.dirname, 'index.html'),
         viewer: resolve(import.meta.dirname, 'viewer/index.html'),
+        game: resolve(import.meta.dirname, 'game/index.html'),
         scrub: resolve(import.meta.dirname, 'scrub/index.html'),
       },
     },
