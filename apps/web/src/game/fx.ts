@@ -13,6 +13,11 @@ const KINDS: Record<string, Spray> = {
   dust: { n: 16, size: [0.25, 0.8], speed: [0.4, 2.2], life: [0.35, 0.9], spread: 1.5, gravity: 0.3, color: c4('#8a88a0', 0.34), to: c4('#6a6880', 0), soft: true },
   fire: { n: 60, size: [0.25, 1.0], speed: [2, 10], life: [0.15, 0.5], spread: 3, gravity: 3, color: c4('#a05c18'), to: c4('#500800', 0), add: true, soft: true },
   smoke: { n: 30, size: [0.6, 1.8], speed: [0.6, 3.5], life: [0.8, 2.2], spread: 3, gravity: 1.2, color: c4('#30283a', 0.4), to: c4('#18141e', 0), soft: true },
+  china: { n: 26, size: [0.03, 0.09], speed: [1.5, 6], life: [0.35, 0.9], spread: 1.1, gravity: -11, color: c4('#f8f4ec'), to: c4('#b8b0a8') },
+  coffee: { n: 60, size: [0.03, 0.14], speed: [1.5, 6.5], life: [0.35, 0.9], spread: 0.8, gravity: -11, color: c4('#5a2c10'), to: c4('#241006') },
+  bits: { n: 22, size: [0.03, 0.09], speed: [1.5, 6], life: [0.3, 0.8], spread: 1.1, gravity: -11, color: c4('#5468c8'), to: c4('#20284c') },
+  chips: { n: 18, size: [0.02, 0.07], speed: [1.5, 5], life: [0.3, 0.7], spread: 1.1, gravity: -9, color: c4('#ffc850'), to: c4('#a06a20') },
+  paper: { n: 26, size: [0.05, 0.12], speed: [1, 4.5], life: [0.6, 1.5], spread: 1.3, gravity: -2.5, color: c4('#f4f2ea'), to: c4('#c8c4bc', 0) },
   meat: { n: 14, size: [0.05, 0.14], speed: [1, 5], life: [0.4, 0.9], spread: 1.2, gravity: -10, color: c4('#d84858'), to: c4('#802030') },
 };
 
@@ -22,6 +27,8 @@ export class Fx {
   private readonly rings: { m: Mesh; t: number; life: number; r: number }[] = [];
   private readonly stains: Mesh[] = [];
   private nextStain = 0;
+  private readonly red: StandardMaterial;
+  private readonly brown: StandardMaterial;
   /** How hard the view shakes (0..1), fading */
   shake = 0;
 
@@ -33,6 +40,10 @@ export class Fx {
     m.zOffset = -3;
     m.metadata = { noGlow: true };
     m.backFaceCulling = false;
+    this.red = m;
+    this.brown = m.clone('stainCoffee');
+    this.brown.emissiveColor = Color3.FromHexString('#2a1206');
+    this.brown.metadata = { noGlow: true };
     for (let i = 0; i < 40; i++) {
       const b = new Mesh(`stain${i}`, scene);
       const pos = [0, 0, 0], idx: number[] = [];
@@ -86,9 +97,10 @@ export class Fx {
     p.manualEmitCount = Math.round(KINDS[kind]!.n * amount);
   }
 
-  /** Blood on the ground */
-  stain(x: number, y: number, z: number, size: number): void {
+  /** Blood on the ground, or coffee */
+  stain(x: number, y: number, z: number, size: number, coffee = false): void {
     const m = this.stains[this.nextStain++ % this.stains.length]!;
+    m.material = coffee ? this.brown : this.red;
     m.position.set(x, y + 0.012, z);
     m.rotation.y = Math.random() * 6.28;
     m.scaling.setAll(size);

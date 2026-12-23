@@ -1,5 +1,6 @@
 import type { Game } from './game.ts';
 import { Nav } from './nav.ts';
+import { isMonkey } from './team.ts';
 import { LEAD, NAME, type Runner } from './runner.ts';
 
 const $ = <T extends Element>(s: string): T => document.querySelector<T>(s)!;
@@ -183,6 +184,7 @@ export class Hud {
     const p = g.player;
     this.root.classList.toggle('sean', p.who === 'sean');
     this.root.classList.toggle('mutant', p.who === 'mutant');
+    this.root.classList.toggle('monkey', isMonkey(p.who));
     this.cross.hidden = p.charge <= 0;
     const h = Math.max(0, p.health / 100);
     this.life.style.transform = `scaleX(${h})`;

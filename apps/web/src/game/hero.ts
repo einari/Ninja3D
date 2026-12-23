@@ -13,6 +13,7 @@ import {
 import { turnOf } from './moves.ts';
 import type { Stage } from '../render/stage.ts';
 import { Figure, type Kind } from './figure.ts';
+import { isMonkey } from './team.ts';
 
 type V3 = [number, number, number];
 /**
@@ -83,6 +84,8 @@ export class Hero {
   readonly reach: number;
   private readonly eye: number;
   readonly blades: AbstractMesh[];
+  /** Sigurd's */
+  private readonly mug: AbstractMesh[];
   private readonly trail: Mesh;
   private readonly trailData: { base: Vector3; tip: Vector3; age: number }[] = [];
   trailColor = new Color3(0.75, 0.88, 1);
@@ -137,8 +140,10 @@ export class Hero {
     this.eye = (this.right.pu.y + this.left.pu.y) / 2 + 0.24;
     this.long = Vector3.Distance(this.left.pu, this.left.pf) + Vector3.Distance(this.left.pf, this.left.ph);
     this.palm = Vector3.Distance(this.left.ph, f.bone('middle1.L')!.absolutePosition);
-    this.wide = kind.id === 'mutant' ? 1.9 : 1;
-    this.size = kind.id === 'mutant' ? 1.25 : 1;
+    // (the monkeys are built smaller than the ninja: his arms are 0.56 m long)
+    this.size = kind.id === 'mutant' ? 1.25 : isMonkey(kind.id) ? this.long / 0.56 : 1;
+    this.wide = kind.id === 'mutant' ? 1.9 : isMonkey(kind.id) ? this.size : 1;
+    this.mug = f.meshes.filter((m) => /_mug\b/i.test(`${m.name} ${m.parent?.name}`));
 
     // the blade, as it lies in the fist: its far end, its flat
     this.blades = f.meshes.filter((m) => m.isEnabled(true) && /_blade\b|Sean_Blade/i.test(`${m.name} ${m.parent?.name}`));
@@ -427,6 +432,10 @@ export class Hero {
 
   showBlade(on: boolean): void {
     for (const m of this.blades) if (!/_aura$/.test(m.material?.name ?? '')) m.setEnabled(on);
+  }
+
+  showMug(on: boolean): void {
+    for (const m of this.mug) if (m.isEnabled(false) !== on) m.setEnabled(on);
   }
 
   show(on: boolean): void {

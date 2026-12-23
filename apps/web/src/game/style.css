@@ -14,6 +14,7 @@ html, body { margin: 0; height: 100%; background: #000; color: var(--pale); over
 .bar.power.full i { background: linear-gradient(#fff, #7ab8ff); }
 .sean .bar.power i { background: linear-gradient(#ffb0ec, #c02c9c); }
 .mutant .bar.power i { background: linear-gradient(#fff08a, #c8a010); }
+.monkey .bar.power i { background: linear-gradient(#d2f08a, #4c8c58); }
 .bar.power span { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: #000; z-index: 2; }
 #goals { position: absolute; left: 30px; top: 24px; font-size: 15px; line-height: 1.7; letter-spacing: 0.02em; }
 #goals .done { opacity: 0.5; }
@@ -63,11 +64,16 @@ button small { display: block; font-weight: 500; opacity: 0.85; font-size: 13px;
 .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; }
 .row > button { flex: 0 1 auto; }
 .levels > button { flex: 1 1 150px; max-width: 290px; }
-.pick { display: grid; justify-items: center; gap: 10px; margin: auto 0 16px; text-align: center; text-shadow: 0 2px 0 #000, 0 0 8px #000; }
-.pick strong { font-size: clamp(24px, 3.4vw, 40px); font-style: italic; font-weight: 900; line-height: 1; }
-.pick p { min-height: 1.4em; }
+.start h1 { font-size: clamp(26px, 3.9vw, 54px); }
+.who { width: min(300px, 26vw); margin-top: 18px; text-shadow: 0 2px 0 #000, 0 0 8px #000; }
+.who strong { font-size: clamp(24px, 3.4vw, 40px); font-style: italic; font-weight: 900; line-height: 1; }
+.pick { display: grid; justify-items: center; gap: 8px; margin: auto 0 14px; text-align: center; text-shadow: 0 2px 0 #000, 0 0 8px #000; }
 .four { display: flex; gap: 10px; align-items: center; justify-content: center; }
 .four > button { min-width: 110px; text-align: center; }
+.four.many { flex-wrap: wrap; gap: 6px; }
+.four.many > button { min-width: 0; padding: 8px 12px; }
+.lifts { display: flex; gap: 10px; align-items: center; font-size: 13px; }
+button.lift { padding: 6px 16px; font-size: 14px; }
 .four > span { font-size: 13px; opacity: 0.75; padding: 0 6px; }
 button:disabled { opacity: 0.4; cursor: default; }
 table.sum { border-spacing: 22px 4px; font-size: 19px; text-align: left; }

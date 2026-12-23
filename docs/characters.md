@@ -240,3 +240,18 @@ corners - use it for a head that roars or is cut off. `Look.skinAdd` lightens sk
 - **Ninja**: the crossed arms and the fingers traced from aSEQ7_HEAD; a narrower face, thin red eyes under a scowl, a thinner scarf. `raise` has the prop `sheath: false`.
 - **Mutant**: `face(..., fright, pain)`; the depth of `furrow.L` and `furrow.R` tells the shader how much of each (render/wrinkles.ts). `cut` is keyed picture by picture.
 - **Kid**: `cornered` leans less, so that his head stays before the planks.
+
+## The team ("the monkeys")
+
+Twelve more for the game, after the drawings on DiMaga's first web site: Eivind, Jack, Joachim, Mikael, Ole Petter, Kim, Stein, Einar, Sigurd, Roar,
+Chester, and Jan the villain. Sigurd had no drawing: he is made after his photo, with long hair, leather jacket, chains with keys, and a mug.
+
+| `blender/characters/` | |
+|---|---|
+| `team.py` | one body, head, hair and set of clothes, all of it in numbers (`BASE`), in the style of the kid: big head, four fingers |
+| `cast.py` | the numbers of each: hair, face, clothes, prints on the shirts, how he stands |
+| `team_things.py` | chains and Sigurd's mug (an object of its own, `Sigurd_mug`: gone from his hand when he throws it) |
+| `team_moves.py` | sixteen clips for all of them: stand, walk, run, hop, fall, slide, trip, fists, punch, throw, wind, hurt, die, afraid, cheer, laugh |
+
+About 29,500 triangles each (Sigurd 46,700 with his chains), 1.6 to 1.8 m, some 2.2 MB a file. `tools/build-models.sh characters sigurd --generate` makes one of them again.
+Their arms are 0.44 m long, the ninja's 0.56: positions of hands made for him are scaled by that (`Hero.size`).

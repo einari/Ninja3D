@@ -3,25 +3,32 @@ import { Chase } from './chase.ts';
 import type { Hero, Hold, Load } from './hero.ts';
 import type { Foe } from './foes.ts';
 import type { Game } from './game.ts';
-import { during, FISTS, FLASH, HOLDS, HURL, LIFT, mix, MOVES, QUAKE, READY, SPIN, SWORD, THROW, type Move } from './moves.ts';
+import { during, FISTS, FLASH, HOLDS, HURL, LIFT, LOB, mix, MOVES, QUAKE, READY, SPIN, SWORD, THROW, VOLLEY, type Move } from './moves.ts';
 import { Body } from './solid.ts';
 import { sound } from './sound.ts';
+import { isMonkey, MATES, TEAM, type Monkey } from './team.ts';
 import { Things, type Thing } from './things.ts';
 
-export type Fighter = 'ninja' | 'sean' | 'mutant';
+export type Fighter = 'ninja' | 'sean' | 'mutant' | Monkey;
 
 /** The ninja without his sword, nobody near: his arms hang */
 const RELAX: Hold = { ...READY.ninja!, r: [0.33, -0.76, 0.12], blade: [0.1, 0.25, 0.95], edge: [0, -1, 0.2], l: [-0.33, -0.76, 0.12], fingers: [0.05, -0.97, 0.2], palm: [0.95, 0, 0.1], turn: 0, curl: 0.6 };
 
-const ABOUT = {
+interface About { walk: number; run: number; jump: number; jumps: number; eye: number; reach: number }
+/** The monkeys are all alike in this */
+const MONKEY: About = { walk: 4.7, run: 7.9, jump: 7.7, jumps: 1, eye: 1.5, reach: 2.2 };
+const ABOUT: Record<Fighter, About> = {
   ninja: { walk: 4.4, run: 7.2, jump: 7.2, jumps: 2, eye: 1.7, reach: 2.9 },
   sean: { walk: 4.9, run: 8.4, jump: 8.0, jumps: 1, eye: 1.62, reach: 2.4 },
   // (slow, but little of what hits him gets through)
   mutant: { walk: 4.3, run: 7.0, jump: 7.4, jumps: 1, eye: 1.72, reach: 2.7 },
+  ...(Object.fromEntries(TEAM.map((id) => [id, MONKEY])) as Record<Monkey, About>),
 };
 /** What is carried over the head; the rest before the chest */
 const HIGH = /crate|drum|tyre/;
-const SAID: Record<Fighter, { hurt: () => string; die: string; throw: () => string; rate: number }> = {
+interface Said { hurt: () => string; die: string; throw: () => string; rate: number }
+const SAID: Record<Fighter, Said> = {
+  ...(Object.fromEntries(TEAM.map((id) => [id, { hurt: () => `Sean_Damage${1 + Math.floor(Math.random() * 4)}`, die: 'Sean_Die', throw: () => 'swish', rate: MATES[id].pitch }])) as Record<Monkey, Said>),
   ninja: { hurt: () => 'punch', die: 'Sean_Die', throw: () => 'swish', rate: 0.8 },
   sean: { hurt: () => `Sean_Damage${1 + Math.floor(Math.random() * 4)}`, die: 'Sean_Die', throw: () => `Sean_Throw${1 + Math.floor(Math.random() * 3)}`, rate: 1 },
   mutant: { hurt: () => `Rasta_Damage${1 + Math.floor(Math.random() * 2)}`, die: 'Rasta_Die', throw: () => 'swish', rate: 0.9 },
@@ -31,7 +38,9 @@ const SAID: Record<Fighter, { hurt: () => string; die: string; throw: () => stri
 export class Player {
   readonly body: Body;
   readonly hero: Hero;
-  readonly about: (typeof ABOUT)['ninja'];
+  readonly about: About;
+  /** One of the team: bare hands, and something to throw */
+  readonly monkey: boolean;
   /** Which way the camera looks, and up or down */
   yaw = 0;
   pitch = -0.2;
@@ -90,9 +99,10 @@ export class Player {
 
   constructor(readonly game: Game, readonly who: Fighter, hero: Hero, at: Vector3, yaw: number) {
     this.about = ABOUT[who];
+    this.monkey = isMonkey(who);
     this.hero = hero;
     this.body = new Body(game.place.solid, who === 'mutant' ? 0.35 : 0.33, who === 'mutant' ? 1.8 : 1.72, 0.5);
-    this.armed = who !== 'mutant';
+    this.armed = who !== 'mutant' && !this.monkey;
     this.hold = this.strokeFrom = READY[who]!;
     this.body.more = (x, z, top) => game.things.floor(x, z, top);
     this.chase = new Chase(this);
@@ -165,7 +175,7 @@ export class Player {
   }
 
   get throwing(): boolean {
-    return this.stroke === THROW;
+    return this.stroke === THROW || this.stroke === LOB;
   }
 
   /** Flat on the ground, or flying: nothing else can be done */
@@ -176,7 +186,7 @@ export class Player {
   /** What came of it: hurt, warded off, or turned back on whoever struck */
   hurt(damage: number, from: Vector3, by?: Foe): 'hit' | 'block' | 'parry' | 'miss' {
     const g = this.game;
-    if (this.dead || g.over || this.hurtT < 0.35 || (this.dashT >= 0 && this.dashT < 0.26) || this.stroke === FLASH || this.stroke === SPIN) return 'miss';
+    if (this.dead || g.over || this.hurtT < 0.35 || (this.dashT >= 0 && this.dashT < 0.26) || this.stroke === FLASH || this.stroke === SPIN || this.stroke === VOLLEY) return 'miss';
     const d = from.subtract(this.body.pos);
     d.y = 0;
     d.normalize();
@@ -205,7 +215,7 @@ export class Player {
     this.body.vel.subtractInPlace(d.scale(by ? 4 : 3));
     g.fx.shake = Math.max(g.fx.shake, 0.55);
     g.wound(Math.atan2(Vector3.Dot(d, this.side), Vector3.Dot(d, new Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw)))));
-    sound.play(SAID[this.who].hurt(), { volume: 1, rate: this.who === 'mutant' ? 1 : 0.75 });
+    sound.play(SAID[this.who].hurt(), { volume: 1, rate: this.who === 'mutant' ? 1 : this.monkey ? SAID[this.who].rate : 0.75 });
     if (this.health <= 0) this.die();
     return 'hit';
   }
@@ -312,7 +322,7 @@ export class Player {
         else {
           if (v > 3) sound.play(v > 9 ? 'E_Sean_Land' : 'step', { volume: Math.min(1, v / 9) });
           if (v > 9) { g.fx.burst('dust', b.pos); g.input.rumble(0.4, 0.1, 100); }
-          if (v > 13.9 && this.who === 'sean') this.hurt(8, b.pos.add(this.ahead));
+          if (v > 13.9 && (this.who === 'sean' || this.monkey)) this.hurt(8, b.pos.add(this.ahead));
         }
         this.dropT = -1;
         this.fly = null;
@@ -361,7 +371,7 @@ export class Player {
   private soar(dt: number, want: Vector3): void {
     const b = this.body, g = this.game;
     if (this.who === 'mutant') return this.bound(want);
-    if (this.who !== 'ninja') return void (g.input.pressed('fly') && g.say('SEAN CANNOT FLY'));
+    if (this.who !== 'ninja') return void (g.input.pressed('fly') && g.say(`${isMonkey(this.who) ? MATES[this.who].name.toUpperCase() : 'SEAN'} CANNOT FLY`));
     if (g.input.pressed('fly') && b.grounded && !this.fly && this.flyCool <= 0 && !this.helpless && !this.stroke) {
       if (this.carry) this.drop();
       this.guard = false;
@@ -476,7 +486,7 @@ export class Player {
     if (this.who === 'ninja' && this.armed && this.onBack !== this.helpless) { this.onBack = this.helpless; this.hero.arm(!this.onBack); }
     if (this.helpless || this.climb) return;
     this.wantSword = inp.pressed('sword') ? 0.7 : this.wantSword - dt;
-    if (this.who === 'mutant') this.wantSword = 0;
+    if (this.who === 'mutant' || this.monkey) this.wantSword = 0;
     if (this.wantSword > 0 && !this.bladeAway && !this.stroke && this.charge <= 0) {
       this.wantSword = 0;
       if (this.carry) this.drop();
@@ -527,12 +537,12 @@ export class Player {
 
   /** He turns to where he runs; in a fight to whom he fights */
   private turn(dt: number, want: Vector3): void {
-    if (this.flatT >= 0) return;
+    if (this.flatT >= 0 || this.stroke === VOLLEY) return;
     let to = this.facing, rate = 13;
     if (this.stroke === HURL) { const foe = this.game.nearest(17, this.facing, 0.7, 5); if (foe) to = Math.atan2(foe.body.pos.x - this.body.pos.x, foe.body.pos.z - this.body.pos.z); }
     else if (this.stroke === SWORD || this.stroke === LIFT) { if (want.lengthSquared() > 0.5) to = Math.atan2(want.x, want.z); }
     else if (this.stroke || this.guard || this.charge > 0) {
-      if (this.charge > 0 || this.stroke === THROW) { const a = this.aim; to = Math.atan2(a.x, a.z); }
+      if (this.charge > 0 || this.throwing) { const a = this.aim; to = Math.atan2(a.x, a.z); }
       else {
         const foe = this.mark(this.guard ? 9 : 3.8, want);
         if (foe) to = Math.atan2(foe.body.pos.x - this.body.pos.x, foe.body.pos.z - this.body.pos.z);
@@ -616,19 +626,26 @@ export class Player {
       } else this.queued = true;
     }
     const mutant = this.who === 'mutant';
-    if (inp.pressed('special') && calm && !this.armed && !mutant && !this.stroke) g.say('DRAW YOUR SWORD FIRST');
-    if (inp.pressed('special') && calm && (this.armed || (mutant && !this.carry)) && this.meter >= 50 && !this.bladeAway && this.stroke !== FLASH && this.stroke !== SPIN && this.stroke !== QUAKE) {
+    if (inp.pressed('special') && calm && !this.armed && !mutant && !this.monkey && !this.stroke) g.say('DRAW YOUR SWORD FIRST');
+    if (inp.pressed('special') && calm && (this.armed || ((mutant || this.monkey) && !this.carry)) && this.meter >= 50 && !this.bladeAway && this.stroke !== FLASH && this.stroke !== SPIN && this.stroke !== QUAKE && this.stroke !== VOLLEY) {
       this.meter -= 50;
-      this.begin(mutant ? QUAKE : this.who === 'ninja' ? FLASH : SPIN);
+      this.begin(this.monkey ? VOLLEY : mutant ? QUAKE : this.who === 'ninja' ? FLASH : SPIN);
       this.charge = 0;
       this.face(near);
       if (this.who === 'ninja') {
         g.slow(0.1, 1.0);
         sound.play('Intro_Slash', { volume: 0.9 });
-      } else sound.play(mutant ? 'Rasta_ComeOn' : 'Sean_Charging');
+      } else sound.play(mutant ? 'Rasta_ComeOn' : 'Sean_Charging', { rate: this.monkey ? 1.3 : 1 });
     }
     // the ninja wards off; Sean draws back for a throw
-    if (this.who === 'ninja' || !this.armed) {
+    if (this.monkey) {
+      // the monkeys draw back too, with what they have in their hand; full hands, or none on the ground: nothing
+      if (!calm || this.carry) this.charge = 0;
+      else if (!this.stroke) {
+        if (inp.held.has('second')) this.charge += dt;
+        else if (this.charge > 0) this.begin(LOB);
+      }
+    } else if (this.who === 'ninja' || !this.armed) {
       const on = calm && !this.carry && inp.held.has('second') && (!this.stroke || this.strokeT > (this.stroke.cut?.[1] ?? 0));
       if (on && !this.guard) { this.guardT = 0; if (this.stroke && this.stroke !== FLASH) this.stroke = undefined; }
       this.guard = on && !this.stroke;
@@ -663,6 +680,20 @@ export class Player {
         this.hero.showBlade(false);
         sound.play(`Sean_Throw${1 + Math.floor(Math.random() * 3)}`);
       }
+    } else if (m === LOB) {
+      if (passed(0.175)) {
+        g.toss(this.aim, this.charge > 0.6);
+        this.charge = 0;
+        sound.play('SwooshOut', { volume: 0.55, rate: 1.4 });
+      }
+    } else if (m === VOLLEY) {
+      this.facing += dt * 4 * Math.PI;
+      for (let i = 0; i < 14; i++) if (passed(0.12 + i * 0.062)) {
+        const near = g.foes.filter((f) => f.alive && Vector3.Distance(f.chest, this.eye) < 16 && g.place.solid.sees(this.eye, f.chest));
+        const foe = i % 2 ? near[(i >> 1) % Math.max(1, near.length)] : undefined;
+        g.toss(foe ? foe.chest.subtract(this.eye).normalize() : new Vector3(Math.sin(this.facing), 0.12, Math.cos(this.facing)).normalize(), true);
+        if (i % 2) sound.play('swish', { rate: 1.4, vary: 0.3, volume: 0.8 });
+      }
     } else if (m === SPIN) {
       if (passed(0.25)) { sound.play('Pal_FlamesSpread', { volume: 0.8 }); }
       for (let t = 0.3; t <= 1.1; t += 0.2) if (passed(t)) g.storm(t > 1.05);
@@ -671,7 +702,7 @@ export class Player {
       else if (passed(m.cut[0] - 0.02)) sound.play(this.who === 'sean' ? 'Weapon_Flair' : 'swish', { volume: this.who === 'sean' ? 0.55 : 1, rate: m.name === 'over' ? 0.8 : 1.05, vary: 0.15 });
       if (this.strokeT >= m.cut[0] && this.strokeT <= m.cut[1] + 0.02) this.cut(m);
     }
-    if (this.queued && this.strokeT >= m.next && !this.bladeAway && !this.carry && m !== SPIN && m !== FLASH && m !== QUAKE && m !== SWORD && m !== LIFT && m !== HURL) {
+    if (this.queued && this.strokeT >= m.next && !this.bladeAway && !this.carry && m !== SPIN && m !== FLASH && m !== QUAKE && m !== VOLLEY && m !== LOB && m !== SWORD && m !== LIFT && m !== HURL) {
       this.row = (this.row + 1) % 3;
       this.begin(this.set[this.row]!);
       this.face(near);
@@ -687,7 +718,7 @@ export class Player {
 
   /** The three blows he has now */
   private get set(): Move[] {
-    return MOVES[this.armed || this.who === 'mutant' ? this.who : 'fists']!;
+    return MOVES[(this.armed && !this.monkey) || this.who === 'mutant' ? this.who : 'fists']!;
   }
 
   private face(foe: Foe | null): void {
@@ -786,6 +817,7 @@ export class Player {
   private clip(v: number): { name: string; rate?: number; loop?: boolean; from?: number; blend?: number } {
     const ninja = this.who === 'ninja', b = this.body, fig = this.hero.figure;
     if (this.who === 'mutant') return this.mutant(v);
+    if (this.monkey) return this.mate(v);
     if (this.dead) return ninja ? { name: 'land', from: 1.0, rate: fig.clip === 'land' && fig.time > 2.0 ? 0 : 1.1, loop: false, blend: 0.18 } : { name: 'death', loop: false, blend: 0.08 };
     if (this.flatT >= 0) return { name: 'land', from: 0.276, rate: this.flatT < 0.5 ? 2 : 2.2, loop: false, blend: 0.04 };
     if (this.fly) {
@@ -819,6 +851,19 @@ export class Player {
     return { name: 'stand', loop: true, blend: 0.18 };
   }
 
+  private mate(v: number): { name: string; rate?: number; loop?: boolean; from?: number; blend?: number } {
+    const b = this.body, m = this.stroke, c = m?.clip?.[this.who];
+    if (this.dead) return { name: 'die', loop: false, blend: 0.08 };
+    if (m && c) return { name: c.name, from: c.from ?? 0, rate: c.rate, loop: false, blend: 0.05 };
+    if (this.dashT >= 0) return { name: 'run', rate: 2, loop: true, blend: 0.05 };
+    if (this.climb) return { name: 'hop', loop: true, blend: 0.08 };
+    if (!b.grounded && this.airT > 0.09) return { name: b.vel.y > -3 ? 'hop' : 'fall', loop: true, blend: 0.12 };
+    if (this.charge > 0 && v < 0.7) return { name: 'wind', loop: true, blend: 0.1 };
+    if (m && v < 3.2 && m !== LIFT) return { name: 'fists', loop: true, blend: 0.08 };
+    if (v > 0.7) return v < 2.6 ? { name: 'walk', rate: Math.max(0.7, v / 1.6), loop: true, blend: 0.14 } : { name: 'run', rate: 0.35 + v / 9, loop: true, blend: 0.12 };
+    return { name: 'stand', loop: true, blend: 0.2 };
+  }
+
   /** What he has in his arms, and how far he has it back or out as he throws it */
   private get load(): Load | undefined {
     const t = this.carry;
@@ -848,11 +893,15 @@ export class Player {
     const rest: Hold = idle ?? (this.armed ? ready : FISTS);
     if (m) this.hold = during(m, this.strokeT, this.strokeFrom, rest);
     else this.hold = mix(this.hold, rest, 1 - Math.exp(-dt * (this.guard ? 26 : 13)));
+    // (the mug is gone for a moment after each throw; there is always another)
+    this.mugT = m === LOB && this.strokeT > 0.17 ? 0.35 : m === VOLLEY ? 0.35 : this.mugT - dt;
+    this.hero.showMug(this.mugT <= 0 && !this.carry);
     const hands = !this.dead && !own && !this.carry && m !== HURL && (m || idle) ? this.hold : null;
     const lean = this.dead ? 0 : this.dashT >= 0 ? 0.42 : this.body.grounded && !m ? Math.max(0, v - 5) * 0.035 : 0;
     this.lean += (lean - this.lean) * (1 - Math.exp(-dt * 14));
     this.hero.pose(this.body.pos.add(new Vector3(0, -this.lift, 0)), this.facing, this.lean, hands, dt, this.load, this.carry?.root);
   }
   private airT = 0;
+  private mugT = 0;
   private lean = 0;
 }

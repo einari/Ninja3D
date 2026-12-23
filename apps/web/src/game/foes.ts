@@ -13,7 +13,7 @@ interface Attack {
   to: number;
   damage: number;
   kind: 'blow' | 'throw' | 'leap';
-  what?: 'meat' | 'wheel' | 'blade';
+  what?: 'meat' | 'wheel' | 'blade' | 'case';
   rate?: number;
   /** Seconds before the next */
   rest: number;
@@ -87,6 +87,15 @@ export const FOES: Record<string, FoeDef> = {
       { clip: 'jump', at: 0.2, from: 4, to: 14, damage: 28, kind: 'leap', rest: 2.4, sound: 'Rasta_Jump' },
     ],
     sounds: { hurt: 'Rasta_Damage2', die: 'Rasta_Die', laugh: 'Rasta_Laugh', see: 'Rasta_ComeOn' },
+  },
+  // the monkeys' boss: his deadline was yesterday
+  jan: {
+    title: 'Jan', hp: 7, speed: 4.2, idle: 'stand', walk: 'run', pace: 5.2, hurt: 'hurt', laugh: 'laugh', poise: 2, radius: 0.4, score: 300,
+    attacks: [
+      { clip: 'punch', at: 0.31, from: 0, to: 2.1, damage: 12, kind: 'blow', rest: 1.4, rate: 0.8, sound: 'Sean_Throw2', lunge: 2.6 },
+      { clip: 'throw', at: 0.4, from: 3.4, to: 18, damage: 13, kind: 'throw', what: 'case', rest: 2.0, rate: 0.9, sound: 'Willy_Throw' },
+    ],
+    sounds: { hurt: 'Scotty_Damage', die: 'Scotty_Death', see: 'Manolo_Scream' },
   },
   // the one of the two whom the player has not chosen
   sean: {

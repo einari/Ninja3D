@@ -1,4 +1,5 @@
 import type { Hold } from './hero.ts';
+import { TEAM } from './team.ts';
 
 type V3 = [number, number, number];
 /** A moment of a stroke: when (seconds), and what of the hold has changed by then */
@@ -101,6 +102,7 @@ const HOOKS: Move[] = [
 export const QUAKE: Move = { name: 'quake', bare: true, keys: [], clip: { mutant: { name: 'slam', rate: 1.0 } }, length: 1.0, next: 1.0, damage: 6 };
 
 READY.mutant = FISTS;
+for (const id of TEAM) READY[id] = FISTS;
 export const MOVES: Record<string, Move[]> = {
   mutant: HOOKS,
   fists: BLOWS,
@@ -154,6 +156,15 @@ export const THROW: Move = {
     { t: 0.28, r: [-0.16, -0.24, 0.62], blade: [-0.9, -0.1, 0.4], edge: [-0.4, -0.1, -0.8] },
   ],
 };
+
+/** The monkeys': whatever they have to throw, one after the other */
+export const LOB: Move = { name: 'lob', bare: true, keys: [], clip: {}, length: 0.44, next: 0.44, damage: 2 };
+/** and all of it at once, whirling round */
+export const VOLLEY: Move = { name: 'volley', bare: true, keys: [], clip: {}, length: 1.05, next: 1.05, damage: 3 };
+for (const id of TEAM) {
+  LOB.clip![id] = { name: 'throw', rate: 1.6, from: 0.12 };
+  VOLLEY.clip![id] = { name: 'throw', rate: 0.75 };
+}
 
 export const SPIN: Move = {
   name: 'spin', clip: { sean: { name: 'super_attack', rate: 0.5 } }, length: 1.3, next: 1.3, damage: 6, cut: [0.3, 1.1],

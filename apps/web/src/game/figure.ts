@@ -18,10 +18,11 @@ import {
 import '@babylonjs/loaders/glTF';
 import { asset } from '../shared/asset.ts';
 import type { CharacterJson, ClipInfo } from '../render/actors.ts';
+import { TEAM } from './team.ts';
 import { ownMaterials, redInside, toonMeshes } from '../render/toon.ts';
 
 /** Who comes from where: the people of Ninja 2 from this project's own files, those of Core from assets/core3d */
-const HERE = new Set(['ninja', 'mutant', 'kid']);
+const HERE = new Set<string>(['ninja', 'mutant', 'kid', ...TEAM, 'jan']);
 
 export interface Kind {
   id: string;

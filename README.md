@@ -39,7 +39,7 @@ the credits. Drag the track to scrub; space plays (with the music at speed 1, S)
 `,` `.` one tick, `[` `]` jump scene by scene. Scenes with the mutant in them are marked under the track; the URL
 follows the playhead (`/scrub/#t=78.3`).
 
-**The game** is at `/game/` (and one click from the start screen): third person, as the Ninja, the Mutant or Sean of CORE 3D,
+**The game** is at `/game/` (and one click from the start screen): third person, as the Ninja, the Mutant, Sean of CORE 3D or one of DiMaga's own team,
 free to go anywhere in four levels, against both casts; and a chase over three lanes, for the Kid too, with somebody behind. [How it is made](docs/the-game.md).
 
 The viewer is at `/viewer/` (and one click from the start screen): turn the characters, play every clip, see
@@ -75,7 +75,7 @@ without Blender. To rebuild, with Blender 5 (`$BLENDER`, default `/Applications/
 ```sh
 node tools/raw/dump.ts                       # pictures of 1996 -> raw/pictures, assets/sheets
 node tools/raw/timeline.ts                   # the scene time table -> raw/timeline.json
-tools/build-models.sh characters             # ninja, kid, mutant -> assets/characters (about 1 min each)
+tools/build-models.sh characters             # ninja, kid, mutant and the team -> assets/characters (about 1 min each)
 tools/build-models.sh characters ninja --reuse-mesh   # only the animation, keep the sculpt
 tools/build-models.sh sets                   # alley (and the tower scene in it), wasteland, street, sky -> assets/sets
 uv run --with potracer --with pillow --with numpy python tools/trace/trace.py   # drawn lettering -> assets/vector

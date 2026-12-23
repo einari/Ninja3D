@@ -10,11 +10,16 @@ import { Pieces } from './pieces.ts';
 import { Place } from './place.ts';
 import { Player, type Fighter } from './player.ts';
 import { sound } from './sound.ts';
+import { isMonkey, MATES } from './team.ts';
 import { Things } from './things.ts';
+import { isToy, makeToy, TOYS } from './toys.ts';
 
 export type Hardness = 'easy' | 'normal' | 'hard';
 
-/** Something thrown: meat, a wheel, a blade */
+/** Where Jan stands instead of a Manolo */
+const JAN = /^(alleys_foe_manolo_(3|6|14)|eastcity_foe_manolo_(3|7|10)|rooftops_foe_manolo_(3|8|11)|swamp_foe_manolo_(3|7|11))$/;
+
+/** Something thrown: meat, a wheel, a blade, or what the monkeys and Jan have about them (toys.ts) */
 export class Shot {
   readonly m: TransformNode;
   readonly v = new Vector3();
@@ -55,6 +60,8 @@ export class Shot {
       }
     } else if (this.what === 'meat') this.v.y -= 9 * dt;
     else if (this.what === 'wheel') this.v.y -= 14 * dt;
+    // (what he throws himself goes straight for a while: it is aimed)
+    else if (isToy(this.what) && !(this.mine && this.t < 0.4)) this.v.y -= TOYS[this.what].g * dt;
     const from = m.position.clone();
     const to = from.add(this.v.scale(dt));
     // walls
@@ -73,7 +80,11 @@ export class Shot {
       }
     }
     m.position.copyFrom(to);
-    m.rotation.y += dt * (own ? 26 : 9);
+    if (isToy(this.what)) {
+      const [x, y, z] = TOYS[this.what].spin;
+      if (this.what === 'pencil') m.rotation.set(-Math.atan2(this.v.y, Math.hypot(this.v.x, this.v.z)), Math.atan2(this.v.x, this.v.z), 0);
+      else m.rotation.addInPlaceFromFloats(x * dt, y * dt, z * dt);
+    } else m.rotation.y += dt * (own ? 26 : 9);
     if (this.what === 'meat') m.rotation.x += dt * 7;
     // people
     if (this.mine) {
@@ -84,11 +95,12 @@ export class Shot {
         if (h > f.def.radius + (this.charged ? 0.75 : 0.4) || to.y < f.body.pos.y - 0.1 || to.y > f.body.pos.y + f.fig.height + 0.2) continue;
         this.hits.add(f);
         const way = Vector3.Cross(Vector3.UpReadOnly, this.v).normalize().add(new Vector3(0, 0.15, 0));
-        const r = f.hit(own ? (this.charged ? 5 : 2) : 3, from, way, true);
+        const toy = isToy(this.what);
+        const r = toy ? f.hit(this.charged ? 3 : 2, from, null, this.charged, this.charged ? 7 : 4) : f.hit(own ? (this.charged ? 5 : 2) : 3, from, way, true);
         const at = new Vector3(f.body.pos.x, to.y, f.body.pos.z);
-        g.fx.burst('blood', at, this.v.normalizeToNew());
+        if (!toy) g.fx.burst('blood', at, this.v.normalizeToNew());
         if (own) g.fx.burst('magic', at);
-        sound.play('Weapon_Impact', { at, volume: 0.9 });
+        sound.play(toy ? 'punch' : 'Weapon_Impact', { at, volume: 0.9 });
         p.gain(r === 'kill' ? 14 : 6);
         g.stop(0.04);
         if (own && !this.charged && !this.returning) { this.turn(); return; }
@@ -117,6 +129,13 @@ export class Shot {
 
   private end(at: Vector3): void {
     this.dead = true;
+    if (isToy(this.what)) {
+      const g = this.game, t = TOYS[this.what];
+      for (const k of t.burst) g.fx.burst(k, at, this.v.normalizeToNew().scale(-0.35).add(new Vector3(0, 0.35, 0)), this.charged ? 1.3 : 0.9);
+      sound.play(t.sound[0], { at, rate: t.sound[1], vary: 0.15 });
+      if (t.wet) { const y = g.place.solid.floor(at.x, at.z, at.y + 0.2); if (at.y - y < 2.5) g.fx.stain(at.x, y, at.z, 0.45, true); }
+      if (this.mine) g.things.blast(at, 0.9, 0.5);
+    }
     if (this.what === 'meat') { this.game.fx.burst('meat', at); sound.play('splat', { at, volume: 0.6 }); }
     if (this.what === 'wheel') { this.game.fx.burst('dust', at); sound.play('Wood_Impact', { at, volume: 0.7 }); }
     if (this.what === 'blade') this.game.fx.burst('spark', at);
@@ -203,7 +222,7 @@ export class Game {
     this.stage.castShadows(this.place.meshes.filter((m) => !/^(unlit_|far_)|soft|haze|glow/.test(m.material?.name ?? '')));
     this.start = this.place.mark('start')!;
 
-    const list = [...this.place.marks('foe_').map((m) => ({ kind: m.name.split('_')[1]!, ...m }))];
+    const list = [...this.place.marks('foe_').map((m) => ({ kind: JAN.test(`${id}_${m.name}`) ? 'jan' : m.name.split('_')[1]!, ...m }))];
     const rival = who === 'ninja' ? 'sean' : 'ninja';
     const bossMark = this.place.marks('boss_')[0];
     let bossKind = bossMark ? bossMark.name.split('_')[1]!.replace('rival', rival) : '';
@@ -216,7 +235,7 @@ export class Game {
     for (const k of kinds) if (FOES[k]) this.pieces.prepare(await this.roster.load(k), k === bossKind ? 1 : 2);
 
     const mine = await this.roster.load(who);
-    const hero = new Hero(this.stage, mine, { ninja: 'raise', sean: 'idle', mutant: 'stand' }[who]);
+    const hero = new Hero(this.stage, mine, isMonkey(who) ? 'fists' : ({ ninja: 'raise', sean: 'idle', mutant: 'stand' } as const)[who]);
     this.stage.lightPeople(hero.figure.meshes);
     this.stage.castShadows(hero.figure.meshes);
     this.stage.ink?.add(hero.figure.meshes);
@@ -255,7 +274,7 @@ export class Game {
     // everything drawn once before the curtain goes up: the graphics card gets its programs now, not at the first blow
     const front = this.player.eye.add(this.player.look.scale(6));
     this.pieces.warm(front, true);
-    for (const k of ['blood', 'splash', 'spark', 'magic', 'heal', 'dust', 'fire', 'smoke', 'meat']) this.fx.burst(k, front, Vector3.UpReadOnly, 0.05);
+    for (const k of ['blood', 'splash', 'spark', 'magic', 'heal', 'dust', 'fire', 'smoke', 'meat', 'paper', ...(isMonkey(who) ? TOYS[MATES[who].toy].burst : [])]) this.fx.burst(k, front, Vector3.UpReadOnly, 0.05);
     this.fx.ring(front, 1);
     this.fx.stain(front.x, front.y - 1, front.z, 0.5);
     this.stage.camera.maxZ = this.place.info.look.far ?? 900;
@@ -281,7 +300,7 @@ export class Game {
     if (this.kid) { this.forget(this.kid.fig.meshes); this.kid.fig.dispose(); this.kid = null; }
     for (const h of this.hearts) h.m.dispose();
     this.hearts.length = 0;
-    for (const g of this.gates) g.m.dispose();
+    for (const g of this.gates) g.m.dispose(false, true);
     this.gates.length = 0;
     this.forget(this.player.hero.figure.meshes);
     this.player.hero.dispose();
@@ -585,7 +604,8 @@ export class Game {
       return m;
     };
     const add = (m: Mesh, mat: StandardMaterial): Mesh => { m.material = mat; m.parent = root; m.isPickable = false; return m; };
-    if (what === 'meat') {
+    if (isToy(what)) makeToy(sc, what, root);
+    else if (what === 'meat') {
       const m = add(MeshBuilder.CreateIcoSphere('m', { radius: 0.15, subdivisions: 2 }, sc), paint('shot_meat', '#c04a50'));
       m.scaling.set(1.2, 0.8, 1);
       const b = add(MeshBuilder.CreateCylinder('b', { height: 0.4, diameter: 0.06 }, sc), paint('shot_bone', '#efe6d0'));
@@ -631,9 +651,22 @@ export class Game {
     s.v.copyFrom(to.subtract(from).scale(1 / t));
     if (what === 'meat') s.v.y += 4.5 * t;
     if (what === 'wheel') s.v.y += 7 * t;
+    if (isToy(what)) s.v.y += (TOYS[what].g / 2) * t;
     s.m.rotation.set(what === 'wheel' ? 0.2 : 0, 0, 0);
     this.shots.push(s);
     if (what === 'blade') sound.play('Weapon_Flair', { at: from });
+  }
+
+  /** What the monkeys have in their hands goes off along `aim`; drawn far back it hits harder */
+  toss(aim: Vector3, charged: boolean): void {
+    const p = this.player;
+    if (!isMonkey(p.who)) return;
+    const what = MATES[p.who].toy;
+    const s = new Shot(this, what, this.take(what), p.eye.add(aim.scale(0.55)).add(p.right.scale(0.2)), 2, null, charged);
+    s.mine = true;
+    s.v.copyFrom(aim.scale(charged ? 32 : 25));
+    s.m.rotation.set(0, Math.random() * 6, 0);
+    this.shots.push(s);
   }
 
   throwBlade(charged: boolean): void {

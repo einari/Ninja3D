@@ -93,6 +93,7 @@ class Sound {
     make('sheathe', 0.42, (t, n) => n() * 1.7 * Math.exp(-(((t - 0.13) / 0.08) ** 2)) + (Math.sin(2 * Math.PI * 520 * t) * 0.5 + n() * 1.4) * (t > 0.25 ? Math.exp(-(t - 0.25) * 48) : 0));
     make('crackle', 2.2, (t, n) => { const r = n() * 0.28; const p = Math.sin(t * 9301.7) * 43758.5; return r + (p - Math.floor(p) > 0.9985 ? (Math.random() - 0.5) * 2.4 : 0); });
     make('hum', 2.0, (t) => (Math.sin(2 * Math.PI * 100 * t) * 0.5 + Math.sin(2 * Math.PI * 200 * t) * 0.3 + Math.sin(2 * Math.PI * 400 * t) * 0.08) * 0.35);
+    make('china', 0.45, (t, n) => ([3120, 4310, 5890, 7340].reduce((s, f, i) => s + Math.sin(2 * Math.PI * f * t) * Math.exp(-t * (14 + 7 * i)), 0) * 0.22 + n() * 2.4 * Math.exp(-t * 60)) + [0.06, 0.11, 0.17].reduce((s, a, i) => s + (t > a ? Math.sin(2 * Math.PI * (4700 + 900 * i) * t) * 0.16 * Math.exp(-(t - a) * 40) : 0), 0));
     make('ring', 1.1, (t) => Math.sin(2 * Math.PI * 1320 * t) * 0.3 * Math.exp(-t * 4) + Math.sin(2 * Math.PI * 1980 * t) * 0.2 * Math.exp(-t * 5));
   }
 

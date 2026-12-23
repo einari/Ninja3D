@@ -196,16 +196,16 @@ export class Input {
     for (const a of [...this.padHeld]) if (!now.has(a)) { this.padHeld.delete(a); this.release(a); }
   }
 
-  /** The controller in the menus: a direction, 'ok', 'back' or 'start', once for each push (a direction held goes on) */
-  menu(dt: number): '' | 'up' | 'down' | 'left' | 'right' | 'ok' | 'back' | 'start' | 'before' | 'after' {
+  /** The controller in the menus: a direction, 'ok', 'back' or 'start', LB and RB, or a trigger for the other floor, once for each push (a direction held goes on) */
+  menu(dt: number): '' | 'up' | 'down' | 'left' | 'right' | 'ok' | 'back' | 'start' | 'before' | 'after' | 'floor' {
     const p = this.pad;
     const b = (i: number): boolean => !!p?.buttons[i]?.pressed;
     const [x, y] = this.stick(p?.axes[0], p?.axes[1]);
-    const now = b(0) ? 'ok' : b(1) ? 'back' : b(9) ? 'start' : b(4) ? 'before' : b(5) ? 'after' : b(12) || y < -0.6 ? 'up' : b(13) || y > 0.6 ? 'down' : b(14) || x < -0.6 ? 'left' : b(15) || x > 0.6 ? 'right' : '';
+    const now = b(0) ? 'ok' : b(1) ? 'back' : b(9) ? 'start' : b(6) || b(7) ? 'floor' : b(4) ? 'before' : b(5) ? 'after' : b(12) || y < -0.6 ? 'up' : b(13) || y > 0.6 ? 'down' : b(14) || x < -0.6 ? 'left' : b(15) || x > 0.6 ? 'right' : '';
     if (now) this.by = 'pad';
     this.menuT -= dt;
     if (now === this.menuHeld) {
-      if (!now || this.menuT > 0 || /ok|back|start|before|after/.test(now)) return '';
+      if (!now || this.menuT > 0 || /ok|back|start|before|after|floor/.test(now)) return '';
       this.menuT = 0.13;
       return now;
     }

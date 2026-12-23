@@ -74,6 +74,8 @@ export class Place {
       const n = m.name;
       if (/^collide/.test(n)) {
         solid.push(m);
+        // (never drawn: its paint would only stay behind)
+        m.material?.dispose();
         m.setEnabled(false);
         continue;
       }

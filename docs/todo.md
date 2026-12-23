@@ -759,3 +759,9 @@ the 5 fps sheets only.
   so the blend from `cower` never moved when the demo played through (seeking to the scene hid it). Now in at
   once. Played from 80 s into the end scene in headless Chrome: eyelids shut, head on the ground.
 - Book (`docs/frames/`) remade for 0-144 s after round 6.
+
+## The monkeys' floor (user)
+- [x] Eleven of DiMaga's team to play, Jan among the villains; Sigurd with leather, chains and coffee mugs to throw.
+- [x] A second floor on the start screen with the DiMaga sign turning in the middle; both floors endless under a lamp and its cone.
+- Checked: bots won all four levels with Sigurd, Kim, Jack and Chester; the chase with Jan behind; menus by simulated controller; 60 pictures a second; the demo's stills unchanged.
+- OPEN: the monkeys borrow Sean's cries (each at a pitch of his own); nobody has listened to the new sounds yet (mug, coffee).

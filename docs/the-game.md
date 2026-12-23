@@ -1,11 +1,12 @@
 # The game
 
 `/game/`: a third-person fighting game (the camera goes behind your fighter) with the people of this demo and of CORE 3D, apart from the demo and
-beside it. You are the Ninja, Sean or the Mutant. Every level is open from the start: find the kid, beat the boss, or just
+beside it. You are the Ninja, Sean, the Mutant or one of the eleven **monkeys**, DiMaga's own team. Every level is open from the start: find the kid, beat the boss, or just
 go about and fight. The gates lead from level to level. And there is **the chase**, where one only runs, for all of them and the Kid too (below).
 
-On the start screen the four stand in a circle on a roof; whoever is chosen, the camera goes round to him: left and right on the row of names, LB and RB
-anywhere, a click beside him. The Kid does not fight: with him only the chase can be chosen.
+The start screen has two floors (`hall.ts`): the four fighters below, the monkeys above, with the DiMaga sign of 1996 turning slowly in their middle. On each they
+stand in a circle on a ground without an end, under one lamp whose cone of light goes over softly into the dark. The light on the people is white: the floor's colour is only in its ground and in the far side of the cone. Whoever is chosen, the camera goes round to him: left
+and right on the row of names, LB and RB anywhere, a click beside him; the button under the names, LT or RT, Page Up or Page Down go to the other floor. The Kid does not fight: with him only the chase can be chosen.
 
 | Key | Xbox | The Ninja | Sean |
 |---|---|---|---|
@@ -21,6 +22,12 @@ anywhere, a click beside him. The Kid does not fight: with him only the chase ca
 The **Mutant** has no sword and needs none: X hook, hook and both fists down; LB leaps at them and comes down hard; RT makes the ground jump round him (half the
 yellow bar); LT wards off with both arms. He is slower, feels blows less, and throws farther. The kid does not wait to be saved by him: he roars, and the kid runs.
 Where he would meet himself as the boss, the Ninja stands there.
+
+The **monkeys** (`team.ts`: Eivind, Jack, Joachim, Mikael, Ole Petter, Kim, Stein, Einar, Sigurd, Roar, Chester) fight with bare hands and with what they have about them
+(`toys.ts`): **Sigurd throws coffee mugs**, the programmers floppy disks, the other artists pencils, Jack mobile phones, Kim CDs. R, K or LT throws, held it draws back and
+hits harder; C, L or RT (half the green bar) whirls round and throws fourteen of them; X punches. They do not fly and do not ward off. There is always another mug.
+
+**Jan**, their boss, is one of the gang: three in each level, in the place of a Manolo (`JAN` in `game.ts`). He punches and throws his briefcase.
 
 Without the sword the strike is a **punch** (left, right, one from below); with his hands full it is a **throw**. Picking up needs
 the sword away. W A S D or the left stick walks, Shift or the stick pushed right out runs, M or View is the map, P, Esc or Menu
@@ -50,6 +57,7 @@ After *Subway Surfers*: three lanes, on and on, faster with every metre (9.5 to 
 | the Mutant | the Ninja |
 | Sean | Rastaman |
 | the Ninja | Sean |
+| any of the monkeys | Jan |
 
 | Key | Xbox | |
 |---|---|---|
@@ -118,13 +126,15 @@ behind you is not drawn. What stops a body is a material of its own (`collide`),
 | `runner.ts`, `course.ts` | the chase: running, being run after; what comes towards one |
 | `things.ts`, `slice.ts` | loose things: physics, cutting, smashing |
 | `input.ts`, `controls.ts` | keys, mouse and controller; the screen that says what does what |
+| `hall.ts` | the two floors of the start screen: lamp, cone, ground, sign |
+| `team.ts`, `toys.ts` | the monkeys: names, lines, what they throw and how it breaks |
 | `beams.ts` | light seen in the air |
 | `hero.ts`, `moves.ts` | his figure: clips move all of him; in a stroke his hands follow a list of positions and his trunk turns with them |
 | `foes.ts` | what each foe can do, and how he makes up his mind; two at most strike at once (three on Hard) |
 | `solid.ts`, `nav.ts` | walls and floors; the way through a level for the foes |
 | `place.ts`, `sky.ts`, `fire.ts`, `fx.ts`, `sound.ts`, `hud.ts` | the level, its sky, fires, blood and sparks, sound, bars and map |
 
-Core's people, sounds and music are copied in by `tools/sync-core.sh <path to Core3D>` (`assets/core3d/`), so this
+Core's people, sounds, music and the DiMaga sign are copied in by `tools/sync-core.sh <path to Core3D>` (`assets/core3d/`), so this
 repository builds by itself. Scotty, Fatsy and Willy never walked in Core: here Manolo lends them his legs.
 
 ## What went wrong on the way

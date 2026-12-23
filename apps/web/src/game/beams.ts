@@ -3,7 +3,7 @@ import type { Lamp } from './place.ts';
 import { fxMaterial } from './sky.ts';
 import type { Solid } from './solid.ts';
 
-const BEAM = `
+export const BEAM = `
 uniform vec3 color; uniform float gain; uniform vec3 eye;
 void main() {
   float k = vUV.y;                                   // 0 at the lamp, 1 at the ground
@@ -13,7 +13,7 @@ void main() {
   float a = pow(1.0 - k, 1.5) * smoothstep(0.0, 0.05, k) * pow(rim, 1.6) * dust * smoothstep(0.6, 5.0, distance(eye, vPos));
   gl_FragColor = vec4(color * a * gain, 1.0);
 }`;
-const HALO = `
+export const HALO = `
 uniform vec3 color; uniform float gain;
 void main() {
   float r = length(vUV - 0.5) * 2.0;
@@ -87,7 +87,7 @@ export class Beams {
   }
 }
 
-function cone(scene: Scene, h: number, r0: number, r1: number): Mesh {
+export function cone(scene: Scene, h: number, r0: number, r1: number): Mesh {
   const m = new Mesh('beam', scene), d = new VertexData();
   const pos: number[] = [], nor: number[] = [], uv: number[] = [], idx: number[] = [], N = 28, R = 6;
   for (let j = 0; j <= R; j++) for (let i = 0; i <= N; i++) {

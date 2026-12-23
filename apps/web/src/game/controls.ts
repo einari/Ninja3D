@@ -1,4 +1,5 @@
 import type { Fighter } from './player.ts';
+import { isMonkey, MATES } from './team.ts';
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
@@ -29,6 +30,16 @@ export function keyRows(who: Fighter | 'kid', run = false): [string, string][] {
     ['Q or I', 'lunge'],
     ...CAMERA,
   ];
+  if (isMonkey(who)) return [
+    ['W A S D', 'walk; with Shift: run'],
+    ['Space', 'jump high; hold to climb'],
+    ['F or J', 'punch, three in a row; hands full: throw'],
+    ['R or K', `throw ${MATES[who].many}; hold to draw back and throw harder`],
+    ['C or L', `whirl round and throw ${MATES[who].many} at everybody (half the green bar)`],
+    ['E or O', 'pick up or put down; help the kid, go through a gate'],
+    ['Q or I', 'dash'],
+    ...CAMERA,
+  ];
   const ninja = who === 'ninja';
   return [
     ['W A S D', 'walk; with Shift: run'],
@@ -50,6 +61,7 @@ interface Label { at: [number, number]; via: [number, number][]; text: [number, 
 export function padDrawing(who: Fighter | 'kid', run = false): string {
   const ninja = who === 'ninja';
   const mutant = who === 'mutant';
+  const mate = isMonkey(who) ? MATES[who] : null;
   const labels: Label[] = run || who === 'kid' ? [
     { at: [352, 122], via: [[270, 96]], text: [240, 92], side: 'end', key: 'LT', what: 'Look back', more: 'while it is held' },
     { at: [328, 240], via: [[270, 240]], text: [240, 236], side: 'end', key: 'Left stick', what: 'Left, right: change lanes', more: 'up: jump; down: slide' },
@@ -58,16 +70,16 @@ export function padDrawing(who: Fighter | 'kid', run = false): string {
     { at: [652, 279], via: [[690, 326], [730, 326]], text: [760, 322], side: 'start', key: 'A', what: 'Jump' },
     { at: [532, 226], via: [[532, 76]], text: [524, 62], side: 'start', key: 'Menu', what: 'Pause' },
   ] : [
-    { at: [352, 122], via: [[270, 96]], text: [240, 92], side: 'end', key: 'LT', what: ninja || mutant ? 'Ward off' : 'Throw the blade', more: mutant ? undefined : ninja ? 'at the last moment: turn it back' : 'hold to charge; no sword: ward off' },
+    { at: [352, 122], via: [[270, 96]], text: [240, 92], side: 'end', key: 'LT', what: mate ? `Throw ${mate.many}` : ninja || mutant ? 'Ward off' : 'Throw the blade', more: mate ? 'hold: throw harder' : mutant ? undefined : ninja ? 'at the last moment: turn it back' : 'hold to charge; no sword: ward off' },
     { at: [345, 160], via: [[270, 166]], text: [240, 162], side: 'end', key: 'LB', what: ninja ? 'Shoot up' : mutant ? 'Leap at them' : 'Not used', more: ninja || mutant ? 'and come down hard' : undefined },
     { at: [328, 240], via: [[270, 240]], text: [240, 236], side: 'end', key: 'Left stick', what: 'Walk', more: 'pushed all the way: run' },
     { at: [402, 318], via: [[345, 326], [270, 326]], text: [240, 322], side: 'end', key: 'D-pad', what: 'Camera nearer, farther', more: 'left, right: turn it' },
-    { at: [648, 122], via: [[730, 96]], text: [760, 92], side: 'start', key: 'RT', what: ninja ? 'Cut through them all' : mutant ? 'The ground jumps' : 'Storm', more: mutant ? 'takes half the yellow bar' : ninja ? 'takes half the blue bar' : 'takes half the pink bar' },
+    { at: [648, 122], via: [[730, 96]], text: [760, 92], side: 'start', key: 'RT', what: mate ? 'Whirl and throw them all' : ninja ? 'Cut through them all' : mutant ? 'The ground jumps' : 'Storm', more: mate ? 'takes half the green bar' : mutant ? 'takes half the yellow bar' : ninja ? 'takes half the blue bar' : 'takes half the pink bar' },
     { at: [655, 160], via: [[730, 156]], text: [760, 152], side: 'start', key: 'RB', what: 'Dash' },
-    { at: [654, 210], via: [[730, 206]], text: [760, 202], side: 'start', key: 'Y', what: mutant ? 'Not used' : 'Sword away, or drawn' },
+    { at: [654, 210], via: [[730, 206]], text: [760, 202], side: 'start', key: 'Y', what: mutant || mate ? 'Not used' : 'Sword away, or drawn' },
     { at: [683, 243], via: [[730, 262]], text: [760, 258], side: 'start', key: 'B', what: 'Pick up, put down', more: 'the kid, the gates' },
     { at: [652, 279], via: [[690, 326], [730, 326]], text: [760, 322], side: 'start', key: 'A', what: 'Jump', more: ninja ? 'twice in the air; hold to climb' : 'hold to climb' },
-    { at: [612, 254], via: [[612, 470]], text: [600, 494], side: 'start', key: 'X', what: 'Strike', more: mutant ? 'three in a row; hands full: throw' : 'sword away: punch; hands full: throw' },
+    { at: [612, 254], via: [[612, 470]], text: [600, 494], side: 'start', key: 'X', what: mate ? 'Punch' : 'Strike', more: mutant || mate ? 'three in a row; hands full: throw' : 'sword away: punch; hands full: throw' },
     { at: [570, 346], via: [[570, 470]], text: [582, 494], side: 'end', key: 'Right stick', what: 'Turn the camera', more: 'pressed: behind him' },
     { at: [468, 226], via: [[468, 76]], text: [476, 62], side: 'end', key: 'View', what: 'Map' },
     { at: [532, 226], via: [[532, 76]], text: [524, 62], side: 'start', key: 'Menu', what: 'Pause' },

@@ -7,17 +7,20 @@ import type { Game, Hardness } from './game.ts';
 import { Place } from './place.ts';
 import type { Fighter } from './player.ts';
 import { sound } from './sound.ts';
+import { MATES, TEAM, type Monkey } from './team.ts';
 
 export type Who = Fighter | 'kid';
 export const STREETS = ['chase', 'chase_east'] as const;
 
 /** Who runs after whom */
-export const AFTER: Record<Who, string> = { kid: 'mutant', mutant: 'ninja', sean: 'rastaman', ninja: 'sean' };
-export const NAME: Record<string, string> = { kid: 'The kid', mutant: 'The mutant', ninja: 'The ninja', sean: 'Sean', rastaman: 'Rastaman' };
+const each = <T>(f: (id: Monkey) => T): Record<Monkey, T> => Object.fromEntries(TEAM.map((id) => [id, f(id)])) as Record<Monkey, T>;
+export const AFTER: Record<Who, string> = { kid: 'mutant', mutant: 'ninja', sean: 'rastaman', ninja: 'sean', ...each(() => 'jan') };
+export const NAME: Record<string, string> = { kid: 'The kid', mutant: 'The mutant', ninja: 'The ninja', sean: 'Sean', rastaman: 'Rastaman', jan: 'Jan', ...each((id) => MATES[id].name) };
 
 /** The clips of whoever runs: [name, rate at rest, rate for each m/s] */
 interface Legs { run: [string, number, number]; jump: string; slide: string; /** leant back so far, and so much lower, that he fits under what he slides under */ tilt?: number; sink?: number; trip: [string, number]; end: string; glad: string; tall: number; cry: () => string; pitch: number }
 const LEGS: Record<Who, Legs> = {
+  ...each((id): Legs => ({ run: ['run', 0.6, 0.05], jump: 'hop', slide: 'slide', trip: ['trip', 1], end: 'afraid', glad: 'cheer', tall: 1.7, cry: () => `Sean_Damage${1 + Math.floor(Math.random() * 4)}`, pitch: MATES[id].pitch })),
   kid: { run: ['run', 0.62, 0.045], jump: 'hop', slide: 'slide', trip: ['trip', 1], end: 'cower', glad: 'cheer', tall: 1.4, cry: () => 'Pal_SeanHuh', pitch: 1.35 },
   mutant: { run: ['run', 0.75, 0.055], jump: 'leap', slide: 'slide', tilt: -0.75, sink: 0.12, trip: ['trip', 1], end: 'beaten', glad: 'laugh', tall: 2.1, cry: () => `Rasta_Damage${1 + Math.floor(Math.random() * 2)}`, pitch: 0.9 },
   ninja: { run: ['charge', 0.55, 0.06], jump: 'tuck', slide: 'slide', tilt: -0.35, sink: 0.34, trip: ['trip', 1], end: 'crouch', glad: 'raise', tall: 1.85, cry: () => 'punch', pitch: 0.8 },
@@ -27,6 +30,7 @@ const LEGS: Record<Who, Legs> = {
 const HUNT: Record<string, { run: [string, number, number]; near: string; over: string; smash: boolean; glad: string; call: string; pitch: number }> = {
   mutant: { run: ['run', 0.6, 0.05], near: 'reach', over: 'leap', smash: true, glad: 'laugh', call: 'Rasta_Laugh', pitch: 0.8 },
   ninja: { run: ['rush', 0.6, 0.055], near: 'charge', over: 'tuck', smash: false, glad: 'raise', call: 'Weapon_Flair', pitch: 0.8 },
+  jan: { run: ['run', 0.6, 0.05], near: 'run', over: 'hop', smash: false, glad: 'laugh', call: 'Rasta_ComeOn', pitch: 1.25 },
   rastaman: { run: ['walk', 1.1, 0.06], near: 'walk', over: 'jump', smash: true, glad: 'laugh', call: 'Rasta_ComeOn', pitch: 1 },
   sean: { run: ['run', 0.5, 0.055], near: 'run', over: 'airborne', smash: false, glad: 'intro_pose', call: 'Weapon_Flair', pitch: 1 },
 };
