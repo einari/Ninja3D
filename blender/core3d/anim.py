@@ -101,7 +101,7 @@ def mirror(pose):
             for side, spec in v.items():
                 ms = {}
                 for kk, vv in spec.items():
-                    if kk in ('off', 'pos', 'pole'):
+                    if kk in ('off', 'pos', 'pole', 'rel', 'fing', 'palm'):
                         ms[kk] = (-vv[0], vv[1], vv[2])
                     elif kk == 'rot':
                         ms[kk] = (vv[0], -vv[1], -vv[2])
@@ -109,7 +109,7 @@ def mirror(pose):
                         ms[kk] = vv
                 d['R' if side == 'L' else 'L'] = ms
             out[k] = d
-        elif k == 'scale':
+        elif k in ('scale', 'flex'):
             out[k] = {mirror_name(b): s for b, s in v.items()}
         elif k == 'locs':
             out[k] = {mirror_name(b): (-x[0], x[1], x[2]) for b, x in v.items()}

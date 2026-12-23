@@ -60,6 +60,40 @@
       "loop": true,
       "events": [],
       "duration": 0.5
+    },
+    {
+      "name": "stand",
+      "title": "Waits",
+      "source": "kid/game",
+      "loop": true,
+      "events": [],
+      "duration": 2.0
+    },
+    {
+      "name": "slide",
+      "title": "Slides under",
+      "source": "kid/game",
+      "loop": true,
+      "events": [],
+      "blend": 0.06,
+      "duration": 0.4
+    },
+    {
+      "name": "trip",
+      "title": "Stumbles",
+      "source": "kid/game",
+      "loop": false,
+      "events": [],
+      "blend": 0.05,
+      "duration": 0.7
+    },
+    {
+      "name": "cheer",
+      "title": "Is glad",
+      "source": "kid/game",
+      "loop": true,
+      "events": [],
+      "duration": 0.7
     }
   ]
 }

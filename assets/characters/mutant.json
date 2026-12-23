@@ -4,8 +4,8 @@
   "title": "The mutant",
   "description": "A giant under a blue helmet with a yellow face. Laughs a lot, until he stops.",
   "file": "characters/mutant.glb",
-  "height": 2.216,
-  "triangles": 56183,
+  "height": 2.117,
+  "triangles": 68651,
   "animations": [
     {
       "name": "stance",
@@ -36,6 +36,23 @@
     {
       "name": "lunge",
       "title": "Lunges for the kid",
+      "source": "mutant/aSEQ3_CHASE",
+      "loop": true,
+      "events": [
+        {
+          "time": 0,
+          "name": "step"
+        },
+        {
+          "time": 0.31,
+          "name": "step"
+        }
+      ],
+      "duration": 0.617
+    },
+    {
+      "name": "spring",
+      "title": "Springs after him",
       "source": "mutant/aSEQ3_CHASE",
       "loop": true,
       "events": [
@@ -90,6 +107,9 @@
       "loop": false,
       "events": [],
       "blend": 0.02,
+      "props": {
+        "flap": true
+      },
       "duration": 2.4
     },
     {
@@ -114,8 +134,11 @@
       "source": "mutant/aSEQ15",
       "loop": false,
       "events": [],
-      "blend": 0.1,
-      "duration": 1.2
+      "blend": 0.03,
+      "props": {
+        "loom": true
+      },
+      "duration": 1.767
     },
     {
       "name": "roar",
@@ -124,11 +147,15 @@
       "loop": false,
       "events": [
         {
-          "time": 0.1,
+          "time": 0.02,
           "name": "roar"
         }
       ],
-      "duration": 1.0
+      "blend": 0.02,
+      "props": {
+        "loom": true
+      },
+      "duration": 1.767
     },
     {
       "name": "laugh",
@@ -159,6 +186,90 @@
       "loop": true,
       "events": [],
       "duration": 2.0
+    },
+    {
+      "name": "stand",
+      "title": "Stands ready",
+      "source": "mutant/game",
+      "loop": true,
+      "events": [],
+      "duration": 2.4
+    },
+    {
+      "name": "walk",
+      "title": "Walks",
+      "source": "mutant/game",
+      "loop": true,
+      "events": [
+        {
+          "time": 0,
+          "name": "step"
+        },
+        {
+          "time": 0.475,
+          "name": "step"
+        }
+      ],
+      "duration": 0.95
+    },
+    {
+      "name": "hook",
+      "title": "Strikes, right",
+      "source": "mutant/game",
+      "loop": false,
+      "events": [],
+      "blend": 0.05,
+      "duration": 0.75
+    },
+    {
+      "name": "hookl",
+      "title": "Strikes, left",
+      "source": "mutant/game",
+      "loop": false,
+      "events": [],
+      "blend": 0.05,
+      "duration": 0.75
+    },
+    {
+      "name": "slam",
+      "title": "Slams the ground",
+      "source": "mutant/game",
+      "loop": false,
+      "events": [
+        {
+          "time": 0.5,
+          "name": "slam"
+        }
+      ],
+      "blend": 0.05,
+      "duration": 1.0
+    },
+    {
+      "name": "leap",
+      "title": "Leaps",
+      "source": "mutant/game",
+      "loop": true,
+      "events": [],
+      "blend": 0.1,
+      "duration": 0.8
+    },
+    {
+      "name": "slide",
+      "title": "Slides under",
+      "source": "mutant/game",
+      "loop": true,
+      "events": [],
+      "blend": 0.07,
+      "duration": 0.4
+    },
+    {
+      "name": "trip",
+      "title": "Stumbles",
+      "source": "mutant/game",
+      "loop": false,
+      "events": [],
+      "blend": 0.05,
+      "duration": 0.75
     }
   ]
 }

@@ -220,7 +220,7 @@ def build(cid, args):
         solver = Solver(s)
         anims = mod.anims(s) if not args.get('no_anims') else []
         chains = getattr(mod, 'CHAINS', ())
-        body = Body(s, [o for o in obs if not o.name.endswith(('_cross', '_drape'))], skip=[b for c in chains for b in c.bones])
+        body = Body(s, [o for o in obs if not o.name.endswith(('_cross', '_drape', '_knot', '_flap', '_loom'))], skip=[b for c in chains for b in c.bones])
         contact = Collider(s, obs, chains) if chains and anims else None
         only = args.get('only')
         for i, a in enumerate(anims):

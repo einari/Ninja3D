@@ -473,6 +473,237 @@ def vest_field():
     return F
 
 
+# ``surprise`` seen from its camera (tools: the camera's place and rays in the chest's rest): the front corner of the collar's left side,
+# folded over beside the throat, as aANGRY draws it - a broad band coming forward from behind his neck, rolled over, the black
+# of its inside showing in the fold. A piece of its own, there only in that clip (the prop `flap`). Pixels of a 640 x 480 picture.
+EYE = np.array((0.919, -1.065, 1.861))
+_R = {k: (lambda d: d / np.linalg.norm(d))(np.array(v) - EYE) for k, v in {'o': (0.126, -0.383, 1.951), 'x': (0.331, -0.204, 1.997), 'y': (0.152, -0.357, 1.744)}.items()}
+_RX, _RY = (_R['x'] / (_R['x'] @ _R['o']) - _R['o']) / 320, (_R['y'] / (_R['y'] @ _R['o']) - _R['o']) / 240
+# how far from the eye the cloth is, at places of the picture
+FLAP_D = [(345, 295, 1.050), (345, 400, 1.055), (345, 545, 1.050), (395, 288, 1.000), (395, 390, 0.965), (395, 545, 0.945), (437, 262, 0.985), (437, 320, 0.945), (425, 400, 0.900), (430, 545, 0.865),
+          (520, 226, 0.955), (520, 300, 0.938), (500, 430, 0.880), (520, 545, 0.862), (602, 182, 1.025), (600, 270, 0.965), (600, 380, 0.900), (606, 545, 0.868)]
+FLAP_TOP = [(345, 296), (358, 288), (395, 279), (440, 262), (530, 222), (585, 192), (598, 186), (606, 200)]
+FLAP_SLOT = [(357, 314), (366, 301), (385, 296), (415, 301), (431, 316), (437, 340), (434, 385), (424, 438), (392, 452), (370, 474), (362, 545), (357, 545)]
+FLAP_DARK = [(438, 330), (470, 318), (520, 298), (560, 270), (600, 232), (604, 340), (590, 372), (425, 452), (434, 385)]
+
+
+def flap_piece():
+    q = np.array(FLAP_D)
+    xy = q[:, :2] / 100
+    A = np.linalg.norm(xy[:, None] - xy[None], axis=2)
+    A = np.block([[A, np.ones((len(q), 1)), xy], [np.ones((1, len(q))), np.zeros((1, 3))], [xy.T, np.zeros((2, 3))]])
+    c = np.linalg.solve(A, np.concatenate([q[:, 2], np.zeros(3)]))
+
+    def at(x, y, deep=0.0):
+        r = np.hypot(x / 100 - xy[:, 0], y / 100 - xy[:, 1])
+        d = r @ c[:len(q)] + c[len(q)] + c[len(q) + 1] * x / 100 + c[len(q) + 2] * y / 100
+        v = _R['o'] + _RX * (x - 320) + _RY * (y - 240)
+        return EYE + v / np.linalg.norm(v) * (d + deep)
+    bm = bmesh.new()
+    n, m = 40, 30
+    tx, ty = zip(*FLAP_TOP)
+    sheets = []
+    for deep in (0.0, 0.012):
+        rows = []
+        for i in range(n + 1):
+            x = 345 + 261 * i / n
+            top = np.interp(x, tx, ty)
+            rows.append([bm.verts.new(at(x, top + (545 - top) * j / m, deep)) for j in range(m + 1)])
+        sheets.append(rows)
+    for k, rows in enumerate(sheets):
+        for i in range(n):
+            for j in range(m):
+                f = [rows[i][j], rows[i][j + 1], rows[i + 1][j + 1], rows[i + 1][j]]
+                bm.faces.new(f if k == 0 else f[::-1])
+    rim = [(i, 0) for i in range(n)] + [(n, j) for j in range(m)] + [(i, m) for i in range(n, 0, -1)] + [(0, j) for j in range(m, 0, -1)]
+    for a, b in zip(rim, rim[1:] + rim[:1]):
+        bm.faces.new([sheets[0][a[0]][a[1]], sheets[0][b[0]][b[1]], sheets[1][b[0]][b[1]], sheets[1][a[0]][a[1]]])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    me = bpy.data.meshes.new('flap')
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new('flap', me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+def paint_flap(P, cr):
+    v = P - EYE
+    v = v / (v @ _R['o'])[:, None] - _R['o']
+    X, Y = 320 + v @ _RX / (_RX @ _RX), 240 + v @ _RY / (_RY @ _RY)
+    c = Coat(len(P), 'vest')
+
+    def dist(poly):
+        """Pixels to the edge of a polygon, negative inside"""
+        d, ins = np.full(len(X), 1e9), np.zeros(len(X), bool)
+        for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]):
+            ex, ey = x1 - x0, y1 - y0
+            t = np.clip(((X - x0) * ex + (Y - y0) * ey) / (ex * ex + ey * ey), 0, 1)
+            d = np.minimum(d, np.hypot(X - x0 - t * ex, Y - y0 - t * ey))
+            if y0 != y1:
+                ins ^= ((y0 > Y) != (y1 > Y)) & (X < ex * (Y - y0) / ey + x0)
+        return np.where(ins, -d, d)
+    dark, slot = dist(FLAP_DARK), dist(FLAP_SLOT)
+    c.lay('vest_deep', edge(dark, 0.8))
+    low = [(604, 232), (604, 340), (590, 372), (425, 452), (434, 385)]                                # the fold's lower edge, drawn
+    for (x0, y0), (x1, y1) in zip(low, low[1:]):
+        t = np.clip(((X - x0) * (x1 - x0) + (Y - y0) * (y1 - y0)) / ((x1 - x0)**2 + (y1 - y0)**2), 0, 1)
+        c.lay('vest_line', edge(np.hypot(X - x0 - t * (x1 - x0), Y - y0 - t * (y1 - y0)) - 0.9, 0.5))
+    c.lay('black', edge(slot, 0.8))
+    return c.a
+
+
+# aSEQ15, aSEQ17, seen from their camera (its place and rays in the chest's rest, as for the collar's corner above): the vest
+# stretched tight over his whole back and shoulders, from edge to edge of the picture and higher than his head, open in a
+# wedge down his front with its hem lying on the skin. The hanging vest stood round him like a bell there. It is worn in those
+# two clips in the vest's place (the prop `loom`). Pixels of a 640 x 480 picture, his right half; the left is its mirror.
+LOOM_EYE = np.array((0.0, -1.165, 1.668))
+_LF = np.array((0.0, 0.871, 0.100)) / np.hypot(0.871, 0.100)
+_LU = np.array((0.0, -_LF[2], _LF[1]))
+_LK = math.tan(0.4) / 240
+LOOM_HEM = [(320, 150), (285, 154), (245, 183), (218, 212), (190, 250), (150, 305), (112, 345), (112, 372), (100, 420), (80, 480), (62, 540), (45, 610)]
+LOOM_D = [(320, 150, 1.42), (285, 154, 1.34), (262, 172, 1.10), (245, 183, 0.99), (205, 232, 0.92), (150, 305, 0.93), (112, 345, 0.92), (112, 372, 0.92), (100, 420, 0.94), (80, 480, 0.96), (45, 610, 1.0),
+          (320, 60, 1.46), (320, -60, 1.50), (200, 60, 1.26), (180, 150, 1.03), (160, 200, 0.93), (60, 300, 0.93), (40, 420, 0.94), (0, 550, 1.04), (0, 200, 1.05), (0, 60, 1.16), (-90, 300, 1.16),
+          (-90, -60, 1.36), (-90, 610, 1.2), (100, -20, 1.32)]
+
+
+def _rbf(q):
+    q = np.array(q, float)
+    xy = q[:, :2] / 100
+    A = np.linalg.norm(xy[:, None] - xy[None], axis=2)
+    A = np.block([[A, np.ones((len(q), 1)), xy], [np.ones((1, len(q))), np.zeros((1, 3))], [xy.T, np.zeros((2, 3))]])
+    c = np.linalg.solve(A, np.concatenate([q[:, 2], np.zeros(3)]))
+    return lambda x, y: float(np.hypot(x / 100 - xy[:, 0], y / 100 - xy[:, 1]) @ c[:len(q)] + c[len(q)] + c[len(q) + 1] * x / 100 + c[len(q) + 2] * y / 100)
+
+
+def _along(pts, n):
+    """n + 1 points evenly along a line"""
+    p = np.array(pts, float)
+    s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
+    t = np.linspace(0, s[-1], n + 1)
+    return np.stack([np.interp(t, s, p[:, 0]), np.interp(t, s, p[:, 1])], 1)
+
+
+def _piece(name, bm):
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+def loom_piece():
+    d = _rbf(LOOM_D)
+    n, m = 56, 26
+    hem = _along(LOOM_HEM, n)
+    # (round the picture's edge, the same share of the way from the top's middle to the foot)
+    out = _along([(320, -60), (-90, -60), (-90, 610)], n)
+    bm = bmesh.new()
+    for sd in (1, -1):
+        def at(p, deep=0.0):
+            v = _LF + _LU * (240 - p[1]) * _LK + np.array((1.0, 0, 0)) * sd * (p[0] - 320) * _LK
+            return LOOM_EYE + v / np.linalg.norm(v) * (d(*p) + deep)
+        rows = []
+        for i in range(n + 1):
+            # (the hem rolled in, a thickness of cloth)
+            r = [bm.verts.new(at(hem[i], 0.030)), bm.verts.new(at(hem[i], 0.008))]
+            for j in range(m + 1):
+                u = (j / m) ** 1.35
+                r.append(bm.verts.new(at(hem[i] + (out[i] - hem[i]) * u)))
+            rows.append(r)
+        for i in range(n):
+            for j in range(m + 2):
+                f = [rows[i][j], rows[i + 1][j], rows[i + 1][j + 1], rows[i][j + 1]]
+                bm.faces.new(f if sd == -1 else f[::-1])
+        # behind his chest, wherever it does not fill the opening: the brown shade 1996 has along the hem
+        back = [[bm.verts.new(at((h[0] + (320 - h[0]) * u, h[1]), 1.27 - d(h[0] + (320 - h[0]) * u, h[1]))) for u in (0, 0.5, 1)] for h in hem]
+        for i in range(n):
+            for j in range(2):
+                f = [back[i][j], back[i + 1][j], back[i + 1][j + 1], back[i][j + 1]]
+                bm.faces.new(f if sd == 1 else f[::-1])
+    return _piece('loom', bm)
+
+
+def _dist(X, Y, poly, closed=True):
+    """Pixels to a line; for a closed one negative inside"""
+    d, ins = np.full(len(X), 1e9), np.zeros(len(X), bool)
+    for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1] if closed else poly[1:]):
+        ex, ey = x1 - x0, y1 - y0
+        t = np.clip(((X - x0) * ex + (Y - y0) * ey) / max(ex * ex + ey * ey, 1e-9), 0, 1)
+        d = np.minimum(d, np.hypot(X - x0 - t * ex, Y - y0 - t * ey))
+        if closed and y0 != y1:
+            ins ^= ((y0 > Y) != (y1 > Y)) & (X < ex * (Y - y0) / ey + x0)
+    return np.where(ins, -d, d) if closed else d
+
+
+def _curve(pts, n=8):
+    """A smooth line through points (Catmull-Rom)"""
+    p = np.array(pts, float)
+    p = np.concatenate([[2 * p[0] - p[1]], p, [2 * p[-1] - p[-2]]])
+    out = []
+    for a, b, c, e in zip(p, p[1:], p[2:], p[3:]):
+        for t in np.linspace(0, 1, n, endpoint=False):
+            out.append(tuple(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - e) * t**2 + (3 * b - a - 3 * c + e) * t**3)))
+    return out + [tuple(p[-2])]
+
+
+def paint_loom(P, cr):
+    v = P - LOOM_EYE
+    v = v / (v @ _LF)[:, None]
+    X, Y = 320 - np.abs(v[:, 0]) / _LK, 240 - (v @ _LU) / _LK
+    c = Coat(len(P), 'vest')
+    # his bare shoulder in the picture's top corner; the bands round the armhole and the hem; the purple of the collar's corner
+    c.lay('skin', edge(_dist(X, Y, _curve([(64, -4), (34, 6), (14, 26), (6, 60), (2, 124), (-12, 170)]) + [(-90, 170), (-90, -60), (64, -60)]), 0.8))
+    c.lay('band', edge(_dist(X, Y, _curve([(-90, 170), (-40, 200), (0, 234), (48, 282), (108, 316)]) + _curve([(100, 346), (84, 344), (40, 322), (0, 290), (-40, 262), (-90, 236)])), 0.8))
+    c.lay('band', edge(_dist(X, Y, _curve([(-90, 370), (-30, 400), (0, 428), (44, 452), (92, 462)]) + _curve([(74, 512), (30, 505), (-30, 480), (-90, 450)])), 0.8))
+    patch = _curve([(178, 150), (200, 153), (210, 168), (208, 190), (194, 212), (180, 236), (168, 242), (164, 226), (161, 190), (162, 162), (178, 150)])
+    c.lay('band', edge(_dist(X, Y, patch), 0.8))
+    lines = [patch,
+             _curve([(320, 62), (270, 64), (222, 82), (200, 110), (184, 128), (162, 146), (156, 176), (157, 212), (164, 240)]),
+             _curve([(215, 178), (217, 192), (208, 212), (192, 232), (160, 275), (118, 322), (103, 344), (104, 368), (92, 414), (68, 482)]),
+             _curve([(64, -4), (34, 6), (14, 26), (6, 60), (2, 124), (-12, 170)]),
+             [(38, 103), (63, 98)]]
+    for l in lines:
+        c.lay('black', edge(_dist(X, Y, l, False) - 1.0, 0.6))
+    c.lay('skin_brown', (np.linalg.norm(P - LOOM_EYE, axis=1) > 1.19) * edge(_dist(X, Y, LOOM_HEM + [(320, 610)]), 0.8))
+    return c.a
+
+
+# and in ``surprise`` the vest's other side, coming down in front of his chest: under the jaw aANGRY has the throat and nothing
+# of the breast (`flap`, with the collar's corner)
+PANEL = [(204, 345), (176, 372), (150, 412), (134, 460), (124, 545)], [(236, 345), (246, 380), (260, 420), (263, 480), (262, 545)]
+PANEL_D = [(204, 345, 1.215), (236, 345, 1.225), (150, 412, 1.20), (246, 390, 1.215), (134, 460, 1.17), (263, 480, 1.16), (200, 440, 1.14), (124, 545, 1.15), (262, 545, 1.13)]
+
+
+def panel_piece():
+    d = _rbf(PANEL_D)
+    a, b = (_along(p, 24) for p in PANEL)
+    bm = bmesh.new()
+
+    def at(p):
+        v = _R['o'] + _RX * (p[0] - 320) + _RY * (p[1] - 240)
+        return EYE + v / np.linalg.norm(v) * d(*p)
+    rows = [[bm.verts.new(at(p + (q - p) * j / 14)) for j in range(15)] for p, q in zip(a, b)]
+    for r, s in zip(rows, rows[1:]):
+        for j in range(14):
+            bm.faces.new([r[j], s[j], s[j + 1], r[j + 1]])
+    return _piece('panel', bm)
+
+
+def paint_panel(P, cr):
+    v = P - EYE
+    v = v / (v @ _R['o'])[:, None] - _R['o']
+    X, Y = 320 + v @ _RX / (_RX @ _RX), 240 + v @ _RY / (_RY @ _RY)
+    c = Coat(len(P), 'vest')
+    c.lay('black', edge(_dist(X, Y, [(233, 340), (246, 340), (247, 378), (243, 400), (237, 414), (231, 408), (237, 385)]), 0.8))
+    c.lay('black', edge(_dist(X, Y, _curve([(246, 380), (252, 420), (254, 480), (253, 545)]), False) - 0.9, 0.5))
+    return c.a
+
+
 def pants_field():
     F = Field((-0.36, -0.24, 0.10), (0.36, 0.26, 1.27), 0.0070, reach=0.05)
     F.add(Ell((0, 0.030, 1.150), (0.262, 0.200, 0.15)))
@@ -575,7 +806,7 @@ C = {k: ink(v) for k, v in dict(
     skin='#8a9040', skin_mid='#686414', skin_dark='#463700', skin_line='#2a2000', skin_brown='#453000',
     yellow='#e2e200', orange='#b87400', orange_line='#5a3000',
     blue='#005a92', blue_mid='#002a58', blue_dark='#001f46', navy='#000c40', rim='#0a74b0',
-    vest='#1a1840', vest_line='#06040f', band='#260a30', inside='#0c0818',
+    vest='#1a1840', vest_deep='#05052a', vest_line='#06040f', band='#260a30', inside='#0c0818',
     glove='#4a525c', glove_mid='#353446', glove_line='#1c1628',
     pants='#04182e', pants_line='#000812', shoe='#74400e', shoe_dark='#4a2606', sole='#301804', sock='#6e8094',
     black='#000000', red='#c80c04', tooth='#a0ac80', tooth_dark='#4c5438', tongue='#8c0800', tongue_lit='#c01404').items()}
@@ -1179,6 +1410,9 @@ def specs():
         ('cuff', cf, 1900, 1.2, lambda P, cr: paint_cuff(P, cr, dial), one('forearm.L'), 'body', False),
         ('vest', vest_field(), 6500, 0.8, paint_vest, w_vest, 'body', False),
         ('pants', pants_field(), 4200, 0.6, paint_pants, w_pants, 'body', False),
+        ('flap', flap_piece, 0, 1.6, paint_flap, one('chest'), 'body', False),
+        ('loom', loom_piece, 0, 0.95, paint_loom, one('chest'), 'body', False),
+        ('panel', panel_piece, 0, 1.0, paint_panel, one('chest'), 'body', False),
         ('shoe', shoe_field(), 1500, 0.8, paint_shoe, w_shoe, 'body', True),
         ('sock', sock_field(), 400, 0.5, flat('sock'), w_sock, 'body', True),
         ('teeth_up', up, 1000, 2.0, paint_teeth, w_teeth_up, 'mouth', False),
@@ -1193,6 +1427,8 @@ def build_mesh(s, ar, size=SIZE, log=print):
     for name, F, n, k, paint, weigh, mat, mir in specs():
         if F is None:
             ob, cr = eyeball(), None
+        elif callable(F):
+            ob, cr = F(), None
         else:
             hi = F.mesh(name + '_hi')
             islands_keep(hi, 0.05)
@@ -1232,6 +1468,19 @@ def build_mesh(s, ar, size=SIZE, log=print):
         obs.append(ob)
         if mir:
             obs.append(mirrored(ob, ob.name + '_R'))
+    # pieces of their own, put on and taken off by the clips (props): the vest, the vest of the close-ups, the collar's corner
+    loose = []
+    for part, names in (('vest', ['vest']), ('loom', ['loom']), ('flap', ['flap', 'panel'])):
+        them = [o for o in obs if o.name in names]
+        obs = [o for o in obs if o not in them]
+        if len(them) > 1:
+            activate(*them[1:], them[0])
+            bpy.ops.object.join()
+        o = them[0]
+        o.name = o.data.name = f'{NAME}_{part}'
+        o.parent = ar
+        o.modifiers.new('Armature', 'ARMATURE').object = ar
+        loose.append(o)
     activate(*obs[1:], obs[0])
     bpy.ops.object.join()
     ob = bpy.context.view_layer.objects.active
@@ -1239,14 +1488,14 @@ def build_mesh(s, ar, size=SIZE, log=print):
     ob.parent = ar
     md = ob.modifiers.new('Armature', 'ARMATURE')
     md.object = ar
-    return [ob], []
+    return [ob, *loose], []
 
 
 # ---------------------------------------------------------------------------
 # Clips, one for each group of pictures
 # ---------------------------------------------------------------------------
-from core3d.anim import Anim, add, flow, layer, spline, wave          # noqa: E402
-from core3d.moves import M, P, lie_back, run, smooth01          # noqa: E402
+from core3d.anim import Anim, add, blend, flow, layer, mirror, spline, wave          # noqa: E402
+from core3d.moves import M, P, gait, lie_back, run, smooth01          # noqa: E402
 
 FIST = ((62, 88, 62), (28, 38, 46))                 # fingers' three joints, thumb's
 CLAW = ((14, 52, 46), (4, 18, 26))
@@ -1330,7 +1579,7 @@ def anims(s):
            hands((-0.10, -1, 0.10), (-0.10, 0.30, 1), (0.05, -1, 0.12), (0.0, 0.12, 1)), grip(HALF, ((74, 88, 52), (8, 24, 28))),
            P(flex={'index1.R': 48, 'index2.R': 24, 'index3.R': 14}), face(-0.0065, 3, vee=12, lip=0.003))
     sw2 = add(sw, P(loc=(0, 0, -0.012), chest=(2, 0, -2), head=(-2, 0, 2)))
-    clip('stance', 'aSEQ13', 1.6, layer(spline((0, sq), (0.07, sq), (0.19, sw), (0.62, sw2), (1.0, sw)), heave(0.5, 1.5)), 'Squares up', blend=0.05)
+    clip('stance', 'aSEQ13', 1.6, layer(spline((0, sq), (0.05, sq), (0.16, sw), (0.62, sw2), (1.0, sw)), heave(0.5, 1.5), heave(0.35, 7)), 'Squares up', blend=0.05)
 
     # --- aSEQ4_CHASE: bent double, both arms stretched out after the boy, long loping strides (0299-0304) ---
     chase = M(HUNCH, P(loc=(0, 0.10, -0.10), hips=(16, 0, 0), spine=(16, 0, 0), chest=(16, 0, 0), neck=(-4, 0, 0), head=(-34, 0, 0),
@@ -1355,13 +1604,18 @@ def anims(s):
     steps = [(0, 'step'), (0.31, 'step')]
     clip('run', 'aSEQ4_CHASE', 0.617, lope(chase), 'Chases', loop=True, events=steps)
     # --- aSEQ3_CHASE, pictures 39-41: he throws himself after him, low (0286, 0287) ---
-    low = M(chase, P(loc=(0, 0.14, -0.36), hips=(24, 0, 0), spine=(18, 0, 0), chest=(16, 0, 0), head=(-42, 0, 0),
-                     hL=(0.10, -0.42, 0.66), hR=(0.10, -0.52, 0.54)))
+    # (Round 24: the back a dome, the head out low in front of it and turned to us, the near arm down before him)
+    low = M(chase, P(loc=(0, 0.16, -0.56), hips=(34, 0, 0), spine=(14, 0, 0), chest=(8, 0, 0), neck=(-10, 0, -16), head=(-50, 0, -34),
+                     hL=(0.10, -0.50, 0.50), hR=(0.02, -0.80, 0.02)))
     clip('lunge', 'aSEQ3_CHASE', 0.617, lope(low, 0.06, stride=1.15, lift=0.22, drop=0.04, bounce=0.05, lean=8), 'Lunges for the kid', loop=True, events=steps)
     # --- aSEQ3_CHASE, pictures 32-37: up over the mound facing us, the arms hanging in front (0284, 0285) ---
     bnd = M(HUNCH, P(loc=(0, 0.02, -0.06), hips=(6, 0, 0), spine=(8, 0, 0), chest=(12, 0, 0), head=(-24, 0, 0),
                      hL=(0.02, -0.26, -0.74), hR=(0.02, -0.26, -0.74), elbowL=(1, 0.5, 0), elbowR=(1, 0.5, 0)), grip(LIMP))
     bnd.pop('ik')
+    # --- pictures 41-45: up again, the chest high, the head up over the stretched arms (0288-0290) ---
+    spg = M(chase, P(loc=(0, 0.04, -0.06), hips=(8, 0, 0), spine=(8, 0, 0), chest=(6, 0, 0), neck=(-18, 0, -16), head=(-14, 0, -40), clavR=(0, 14, 0),
+                     hL=(0.04, -0.72, 0.16), hR=(0.04, -0.70, -0.14)), {'locs': {'head': (0, 0, 0.05)}})
+    clip('spring', 'aSEQ3_CHASE', 0.617, lope(spg, 0.06, stride=1.15, lift=0.32, drop=0.04, bounce=0.05, lean=6), 'Springs after him', loop=True, events=steps)
     clip('bound', 'aSEQ3_CHASE', 0.617, lope(bnd, 0.07, stride=0.75, lift=0.34, drop=0.06, bounce=0.05, lean=4, twist=5), 'Bounds over the mound', loop=True, events=steps)
 
     # --- aSEQ5_MKID: over his right shoulder, the arm going down after the boy (0306) ---
@@ -1380,13 +1634,13 @@ def anims(s):
     clip('loom', 'aSEQ6_LEGS', 2.3, layer(flow((0.0, lm, 'stop'), (0.76, lm, 'stop'), (0.83, l0), (0.93, lt), (1.0, lt, 'stop')), heave(1.2, 1.5)), 'Looms over the kid, then turns to look behind him')
 
     # --- aANGRY: the head turned to his right; the eyes fly open, then close to slits (0398-0409) ---
-    sp = M(HUNCH, P(hips=(2, 0, 0), spine=(4, 0, -4), chest=(4, 0, -4), neck=(-8, 0, -8), head=(-2, 0, -21), clavL=(0, 12, 0), clavR=(0, 12, 0)), {'locs': {'head': (0, -0.01, 0.075)}}, grip(HOOK), face(-0.002, -3, (0, 24), vee=5, lip=-0.003, low=-0.002), vest(30))
+    sp = M(HUNCH, P(hips=(0, 0, 0), spine=(-6, 0, -4), chest=(-8, 0, -4), neck=(6, 0, -8), head=(8, 0, -21), clavL=(0, 12, 0), clavR=(0, 12, 0)), {'locs': {'head': (0, -0.01, 0.075)}}, grip(HOOK), face(-0.002, -3, (0, 24), vee=5, lip=-0.003, low=-0.002), vest(8))
     a0 = M(sp)
     a1 = add(M(sp, face(0.002, -2, (0, 26), vee=0, lip=-0.003, low=-0.002)), P(head=(1, 0, 0)))
     a2 = add(M(sp, face(0.010, 5, (0, 28), vee=-3, lip=-0.008, low=-0.006)), P(head=(-3, 0, 0), loc=(0, 0, 0.008)))
     a3 = add(M(sp, face(-0.006, -3, (0, 14), vee=8, lip=-0.003, low=-0.002)), P(head=(1, 0, 0)))
     a4 = add(M(sp, face(-0.010, -3, (0, 6), vee=7, lip=-0.003, low=-0.002)), P(neck=(2, 0, 0), head=(2, 0, 0), loc=(0, -0.012, -0.006)))
-    clip('surprise', 'aANGRY', 2.4, spline((0, a0), (0.05, a0), (0.10, a1), (0.17, a2), (0.38, a2), (0.45, a3), (0.55, a4), (1.0, a4)), 'Hears something', blend=0.02)
+    clip('surprise', 'aANGRY', 2.4, spline((0, a0), (0.11, a0), (0.15, a1), (0.21, a2), (0.465, a2), (0.55, a3), (0.65, a4), (1.0, a4)), 'Hears something', blend=0.02, props={'flap': True})
 
     # --- aSEQ8: his back to us, the fists hanging (0410) ---
     tn = M(HUNCH, feet(0.10, 30, -0.10, 0.10), P(loc=(0, 0.02, -0.05), hips=(12, 0, 0), spine=(16, 0, 0), chest=(16, 0, 0), head=(-20, 0, 0),
@@ -1402,16 +1656,19 @@ def anims(s):
     rs = M(HUNCH, feet(0.2, 30), P(hips=(-6, 0, 0), spine=(-4, 0, 0), chest=(9, 0, 0), neck=(4, 0, 0), head=(20, 0, 0),
                                    clavL=(0, 6, 30), clavR=(0, 6, 30), hL=(0.12, 0.20, -0.72), hR=(0.12, 0.20, -0.72), scale={'upperarm.L': 0.001, 'upperarm.R': 0.001, 'clavicle.L': 0.78, 'clavicle.R': 0.78}), grip(FIST), face(-0.0045, 7, vee=10.2, lip=(0.0080, 0.0055), low=0.005), vest(9))
     rs2 = add(M(rs, face(-0.0055, 8, vee=14, lip=(0.0135, 0.0080), low=0.007)), P(chest=(-4, 0, 0), spine=(-2, 0, 0), head=(5, 0, 0), clavL=(0, -5, 0), clavR=(0, -5, 0)), vest(3))
-    clip('rise', 'aSEQ15', 1.2, spline((0, rs), (0.45, rs2), (1.0, rs)), 'Looms, growling', blend=0.1)
+    rs2 = M(rs2, P(chest=(7.8, 0, 0), spine=(-4.6, 0, 0), head=(21.5, 0, 0)))        # (he hardly heaves: the vest is made for the one camera)
+
+    def growl(a):
+        # the two pictures turn about, ten ticks a pair: ten shudders in the scene's 1.76 s
+        return lambda t: P(chest=(0.35 * a * math.sin(20 * math.pi * t), 0, 0), head=(0.9 * a * math.sin(20 * math.pi * t), 0, 0), jaw=(1.5 * a * math.sin(20 * math.pi * t + 1), 0, 0))
+    clip('rise', 'aSEQ15', 1.76, layer(spline((0, rs), (0.45, rs2), (1.0, rs)), growl(1.0)), 'Looms, growling', blend=0.03, props={'loom': True})
 
     # --- aSEQ17: he roars (0562) ---
     ro = M(rs, P(neck=(6, 0, 0), head=(9, 0, 0)), face(-0.0035, 40, vee=12, lip=(0.0300, 0.0110), low=0.002), vest(9))
     r0 = M(rs, face(-0.0045, 7, vee=13, lip=(0.0100, 0.0070), low=0.006))
 
-    def shudder(t):
-        k = smooth01(t / 0.2)
-        return P(head=(1.1 * k * math.sin(2 * math.pi * 7 * t), 0, 0.9 * k * math.sin(2 * math.pi * 5 * t)), jaw=(1.6 * k * math.sin(2 * math.pi * 9 * t), 0, 0))
-    clip('roar', 'aSEQ17', 1.0, layer(spline((0, r0), (0.16, ro), (0.55, add(ro, P(neck=(3, 0, 0)))), (1.0, ro)), shudder), 'Roars', events=[(0.1, 'roar')])
+    # (1996 has his mouth wide open from the first picture)
+    clip('roar', 'aSEQ17', 1.76, layer(spline((0, add(ro, P(jaw=(-9, 0, 0)))), (0.05, ro), (0.55, add(ro, P(neck=(3, 0, 0)))), (1.0, ro)), growl(1.5)), 'Roars', events=[(0.02, 'roar')], blend=0.02, props={'loom': True})
 
     # --- aSEQ21_LAUGH: nothing has happened to him. Chest out, the head level and straight ahead, a broad grin back to the ears, the eyes
     # narrow with it; the arms hang, bent and loose: the left forearm comes forward low, the right hand hangs by his hip (Round 21) ---
@@ -1446,5 +1703,62 @@ def anims(s):
     # --- gSEQ22_BACK: what is left of him, on his back ---
     dd = M(lie_back(s, hands=((0.75, 0.20, -0.30), (0.80, 0.20, 0.10)), head=(8, 0, 10), spread=0.16), P(hips=(-80, 0, 0), chest=(-6, 0, 0), ikL=(0.18, -0.80, -0.30, -58, 24), ikR=(0.12, -0.84, -0.30, -52, 30)), grip(LIMP), face(0.0, 12))
     clip('dead', 'gSEQ22_BACK', 2.0, lambda t: dd, 'Lies dead', loop=True)
-    order = ['stance', 'run', 'lunge', 'bound', 'reach', 'loom', 'surprise', 'turn', 'beaten', 'rise', 'roar', 'laugh', 'cut', 'dead']
+    # ------------------------------------------------------------ for the game only (docs/the-game.md): no picture of 1996 has these
+    # he stands ready, whoever comes: bent under his shoulders, the fists open and shut
+    sd = M(HUNCH, feet(0.18, 30, 0.04, -0.06), P(loc=(0, 0.02, -0.07), hips=(5, 0, 0), spine=(10, 0, 0), chest=(12, 0, 0), head=(-24, 0, 0),
+                                                hL=(0.16, -0.30, -0.62), hR=(0.16, -0.24, -0.66), elbowL=(1, 0.5, 0), elbowR=(1, 0.5, 0)), grip(HALF))
+    clip('stand', 'game', 2.4, layer(lambda t: sd, heave(1.5, 1), lambda t: P(head=(0, 0, 5 * wave(t)), hips=(0, 1.2 * wave(t), 0))), 'Stands ready', loop=True)
+
+    # heavy steps, the shoulders rolling over the legs, the arms swinging long
+    wbase = M(HUNCH, P(loc=(0, 0.02, -0.04), hips=(2, 0, 0), spine=(8, 0, 0), chest=(12, 0, 0), head=(-24, 0, 0)), grip(LIMP))
+    wbase.pop('ik'), wbase.pop('ika')
+    wcyc = gait(None, stride=0.86, lift=0.13, stance=0.60, bounce=0.028, drop=0.05, lean=5, twist=9, arm_swing=0.46, fore=0.20, reach=0.80, arm_lift=0.08, arm_out=0.24, toe_off=30, heel=-16, sway=0.045)
+
+    def tread(t):
+        p = add(wbase, wcyc(t), P(chest=(0, 4 * wave(t), 0), head=(0, -4 * wave(t), 0)))
+        for sd_, sx in (('L', 1), ('R', -1)):
+            p['ika'][sd_]['pole'] = (sx, 0.6, 0)
+            p['ik'][sd_]['pole'] = (0.4 * sx, -1, 0)
+        return p
+    clip('walk', 'game', 0.95, tread, 'Walks', loop=True, events=[(0, 'step'), (0.475, 'step')])
+
+    # a blow from far out: the right arm drawn back behind him, then all the way across, the whole trunk behind it
+    k0 = M(HUNCH, feet(0.24, 30, 0.14, -0.10), P(loc=(-0.03, 0.05, -0.12), hips=(8, 0, -14), spine=(8, 0, -14), chest=(8, 0, -26), neck=(0, 0, 8), head=(-22, 0, 34),
+                                                hR=(0.52, 0.30, -0.20), hL=(-0.02, -0.52, -0.20), elbowR=(0.7, 0.8, 0.4), elbowL=(1, 0.3, -0.3)), grip(FIST), face(-0.004, 8, vee=8, lip=0.006))
+    k1 = M(k0, feet(0.24, 30, -0.10, 0.18), P(loc=(0.04, -0.10, -0.16), hips=(10, 0, 14), spine=(10, 0, 14), chest=(12, 0, 26), neck=(0, 0, -6), head=(-24, 0, -30),
+                                             hR=(-0.04, -0.76, -0.12), hL=(0.34, 0.10, -0.44), elbowR=(1, 0.0, 0.1)), face(-0.004, 26, vee=11, lip=(0.018, 0.010)))
+    k2 = M(k1, P(loc=(0.05, -0.12, -0.18), spine=(12, 0, 18), chest=(16, 0, 36), hR=(-0.42, -0.50, -0.26)))
+    hook = flow((0.0, sd), (0.24, k0, 'stop'), (0.40, k1), (0.52, k2, 'stop'), (0.66, k2, 'stop'), (1.0, sd, 'stop'))
+    clip('hook', 'game', 0.75, hook, 'Strikes, right', blend=0.05)
+    clip('hookl', 'game', 0.75, lambda t: M(mirror(hook(t)), grip(FIST)), 'Strikes, left', blend=0.05)
+
+    # both fists up over his head, and down on the ground before him
+    m0 = M(HUNCH, feet(0.24, 32, 0.04, 0.04), P(loc=(0, 0.05, 0.01), hips=(-8, 0, 0), spine=(-10, 0, 0), chest=(-12, 0, 0), neck=(0, 0, 0), head=(4, 0, 0), clavL=(0, -24, 0), clavR=(0, -24, 0),
+                                               hL=(-0.10, -0.12, 0.72), hR=(-0.10, -0.12, 0.72), elbowL=(1, -0.3, 0.1), elbowR=(1, -0.3, 0.1)), grip(FIST), face(-0.004, 30, vee=11, lip=(0.022, 0.010)))
+    m1 = M(HUNCH, feet(0.30, 34, 0.10, 0.10), P(loc=(0, 0.10, -0.34), hips=(34, 0, 0), spine=(24, 0, 0), chest=(22, 0, 0), neck=(-4, 0, 0), head=(-44, 0, 0),
+                                               hL=(-0.10, -0.66, -0.40), hR=(-0.10, -0.66, -0.40), elbowL=(1, 0.2, 0.3), elbowR=(1, 0.2, 0.3)), grip(FIST), face(-0.005, 20, vee=12, lip=(0.018, 0.010)))
+    clip('slam', 'game', 1.0, flow((0.0, sd), (0.30, m0, 'stop'), (0.40, m0, 'stop'), (0.50, m1, 'stop'), (0.72, m1, 'stop'), (1.0, sd, 'stop')), 'Slams the ground', blend=0.05, events=[(0.5, 'slam')])
+
+    # off the ground: the knees drawn up, the arms spread, ready to come down on somebody
+    ar_ = M(HUNCH, P(loc=(0, 0, 0.06), hips=(10, 0, 0), spine=(8, 0, 0), chest=(6, 0, 0), head=(-20, 0, 0), ikL=(0.16, -0.16, 0.34, 20, 20), ikR=(0.16, 0.20, 0.22, 50, 20),
+                     clavL=(0, -10, 0), clavR=(0, -10, 0), hL=(0.52, -0.24, 0.24), hR=(0.52, -0.24, 0.24), elbowL=(0.6, 0.6, -0.6), elbowR=(0.6, 0.6, -0.6)), grip(CLAW), face(-0.003, 22, vee=8, lip=0.008))
+    clip('leap', 'game', 0.8, layer(lambda t: ar_, lambda t: P(chest=(1.5 * wave(t), 0, 0))), 'Leaps', loop=True, blend=0.10, floor=False)
+
+    # down on his seat and under it, one leg out ahead, an arm trailing
+    sl = M(HUNCH, P(loc=(0, 0.24, -0.66), hips=(-30, 0, -14), spine=(16, 0, 4), chest=(24, 0, 6), neck=(8, 0, 0), head=(-2, 0, 6),
+                    ikL=(0.04, -0.62, 0.02, -34, 8), ikR=(0.12, -0.22, 0.02, -6, 20), kneeL=(0.3, -0.6, 1), kneeR=(0.6, -0.5, 1),
+                    hL=(0.22, 0.30, -0.42), hR=(0.10, -0.62, -0.16), elbowL=(1, 0.6, 0.3), elbowR=(1, 0.3, -0.3)), grip(SPLAY), face(-0.002, 18, lip=0.004))
+    clip('slide', 'game', 0.4, layer(lambda t: sl, lambda t: P(chest=(1.2 * wave(t), 0, 0), loc=(0, 0, 0.005 * wave(t, 2)))), 'Slides under', loop=True, blend=0.07)
+
+    # caught on something: thrown forward, the arms wheel, the feet hurry after
+    runs = lope(chase)
+
+    def trip(t):
+        k = math.sin(math.pi * min(1, t * 1.15)) ** 1.3
+        a = 2 * math.pi * t * 1.5
+        p = runs((t * 1.6) % 1.0)
+        w = M(p, P(hL=(0.36, -0.46 * math.cos(a), 0.34 * math.sin(a)), hR=(0.36, 0.46 * math.cos(a), -0.34 * math.sin(a))), grip(SPLAY), face(0.005, 24, vee=-4, lip=0.010, fright=0.6))
+        return add(blend(p, w, min(1, k * 1.6)), P(loc=(0.05 * math.sin(a), 0, -0.10 * k), hips=(12 * k, 5 * math.sin(a) * k, 0), head=(-10 * k, 0, 0)))
+    clip('trip', 'game', 0.75, trip, 'Stumbles', blend=0.05)
+    order = ['stance', 'run', 'lunge', 'spring', 'bound', 'reach', 'loom', 'surprise', 'turn', 'beaten', 'rise', 'roar', 'laugh', 'cut', 'dead', 'stand', 'walk', 'hook', 'hookl', 'slam', 'leap', 'slide', 'trip']
     return sorted(out, key=lambda a: order.index(a.name))

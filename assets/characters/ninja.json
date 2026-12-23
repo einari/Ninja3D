@@ -5,7 +5,7 @@
   "description": "Watches over the city of 2035, and has a sword as long as himself.",
   "file": "characters/ninja.glb",
   "height": 2.129,
-  "triangles": 54122,
+  "triangles": 56374,
   "animations": [
     {
       "name": "stand",
@@ -169,6 +169,18 @@
       "duration": 0.633
     },
     {
+      "name": "rush",
+      "title": "Runs at him, close",
+      "source": "ninja/aSEQ16",
+      "loop": true,
+      "events": [],
+      "props": {
+        "sword": "back",
+        "knot": true
+      },
+      "duration": 0.633
+    },
+    {
       "name": "draw",
       "title": "Leaps with the sword",
       "source": "ninja/gSEQ18_ATTACK",
@@ -208,6 +220,30 @@
         "sheath": false
       },
       "duration": 2.0
+    },
+    {
+      "name": "slide",
+      "title": "Slides under",
+      "source": "ninja/game",
+      "loop": true,
+      "events": [],
+      "blend": 0.06,
+      "props": {
+        "sword": "back"
+      },
+      "duration": 0.4
+    },
+    {
+      "name": "trip",
+      "title": "Stumbles",
+      "source": "ninja/game",
+      "loop": false,
+      "events": [],
+      "blend": 0.05,
+      "props": {
+        "sword": "back"
+      },
+      "duration": 0.7
     }
   ]
 }

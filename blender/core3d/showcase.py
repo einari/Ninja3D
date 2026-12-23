@@ -17,7 +17,11 @@ def viewport(shading='MATERIAL', camera=False):
             if area.type != 'VIEW_3D':
                 continue
             sp = area.spaces.active
-            sp.shading.type = shading
+            # (which kinds there are depends on the build of Blender, and in the background there may be fewer)
+            try:
+                sp.shading.type = shading
+            except TypeError:
+                pass
             sp.overlay.show_extras = False
             r3 = sp.region_3d
             if camera:

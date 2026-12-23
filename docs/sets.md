@@ -188,7 +188,7 @@ saloon on the far hill; the street by the alley a wrecked patrol car.
 - `Sets.night(k)` darkens the place for one shot; the next `use()` undoes it.
 - Puddles: `PUDDLES` in shots/alley.ts, drawn by `render/water.ts` with one mirror for all.
 - Lamps on places: the toon shading stops at a lit surface's tone. `Toon.over = 1` lets a lamp go above it, which gives the spotlight its hot spot. It is added after Babylon cuts light times colour off at 1. `Stage.look()` puts it back to 0.
-- Wasteland: the skull is turned 64 degrees towards us (the camera stands to its right).
+- Wasteland: the skull is traced from gSEQ1_LAYER3 and built in the plane the camera passes it in, its face turned 40 degrees towards us; its light and shade are one picture projected from that side (`SKULL_LIT`).
 
 ## The alley, round 16
 

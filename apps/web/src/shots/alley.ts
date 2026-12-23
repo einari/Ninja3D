@@ -204,7 +204,7 @@ const caught: Shot = {
     // (aSEQ5: he is 135 rows of the 256 from hair to shoes, right of the middle)
     // (his hands lie ON the planks: turned a fifth of a radian and a fifth bigger, his right one went through them)
     const kp = k.add(OUT.scale(0.11));
-    c.kid.show().place(kp.x, 0, kp.z, KID_YAW - 0.06, cq[2]).pose('cornered', c.ticks / 57.1 / 0.8, c.dt);
+    c.kid.show().place(kp.x, 0, kp.z, KID_YAW - 0.06, cq[2]).pose('cornered', c.ticks / 57.1 / 0.525 + 0.62, c.dt);
     c.stage.shoot(cam, k.add(ALONG.scale(-1.62)).add(OUT.scale(0.0)).add(V(0, 1.06, 0)), 0.76);
   },
 };
@@ -266,7 +266,8 @@ const surprise: Shot = {
     // faces us and has turned his head right round to his right: under the jaw the throat goes down into the open
     // vest, the vest's right panel at the bottom left; behind the head the collar's back wall stands level at the
     // height of his eyes, its left side coming forward at the right with the black of its inside showing.)
-    c.mutant.show().place(MUT_DOOR.x - 2.6, 0, MUT_DOOR.z, 0.345 - 0.65).pose('surprise', clamp(c.ticks / 57.1 / 2.4), c.dt);
+    c.mutant.show().place(MUT_DOOR.x - 2.6, 0, MUT_DOOR.z, 0.345 - 0.65).size('upperarm.R', 0.01).pose('surprise', clamp(c.ticks / 57.1 / 2.4), c.dt);
+    // (his far shoulder stood beside his nose; aANGRY has only wall there: that arm is away)
     // (round 21: seen a third of a radian further round than before - the true profile, and the alley's wall
     // behind his face, dark grey-blue #141424 as aANGRY has it, where the inside of his vest had filled the picture)
     // (the lamp all but out, no cone)
@@ -331,7 +332,7 @@ const turn: Shot = {
     const N = V(tq[0]!, 0, tq[1]!);
     const M = V(tq[2]!, 0, tq[3]!);
     // (square to the mutant, as aSEQ8 and aSEQ9 have him: the clip of the next scene. `stand` twists him to one side)
-    c.ninja.show().place(N.x, 0, N.z, Math.atan2(M.x - N.x, M.z - N.z), tq[4]!).pose('crouch', c.ticks / 57.1 / 0.7, c.dt).paint(NINJA.turn, c.stage.current);
+    c.ninja.show().place(N.x, 0, N.z, Math.atan2(M.x - N.x, M.z - N.z), tq[4]!).pose('crouch', c.ticks / 57.1 / 0.56, c.dt).paint(NINJA.turn, c.stage.current);
     c.mutant.show().place(M.x, 0, M.z, Math.atan2(N.x - M.x, N.z - M.z), 1.34).pose('beaten', s * 0.5, c.dt).paint(MUTANT.turn, c.stage.current);
     // (the fence slants across to the near roof in this picture, `fence_turn` in blender/sets/alley.py: his back is to it still)
     cornered(c, c.ticks / 57.1 / 0.8, 1.02, V(1.42, 0, -5.62), Math.atan2(-0.918, -0.397));
@@ -465,7 +466,9 @@ const fight: Shot = {
         alley(c, blue);
         // (the vest and the shoulders fill the picture from edge to edge, the head small before them)
         const broad = scene === 'mutant-up' ? 1.2 : 1.08;
-        c.mutant.size('chest', broad).size('head', 0.95 / broad).pose(scene === 'mutant-up' ? 'rise' : 'roar', s, c.dt);
+        // (Round 24: the belly as broad as the chest over it - 1996 draws him a wedge, widest at the foot of the picture)
+        const belly = scene === 'mutant-up' ? 1.55 : 1.3;
+        c.mutant.size('spine', belly).size('chest', broad / belly).size('head', 0.95 / broad).pose(scene === 'mutant-up' ? 'rise' : 'roar', s, c.dt).settle();
         c.ninja.show(false);
         // aSEQ15: head and chest, head on, snarling; aSEQ17: closer, roaring
         c.stage.look({ ...NIGHT, sky: '#03020a', fog: 0, keyColor: '#e8e4ff', keyPower: 2.8, key: [-0.2, -0.66, -0.74], ambient: '#5a5890', ambientPower: 0.3, fill: 0.15,
@@ -481,8 +484,8 @@ const fight: Shot = {
         // (nothing of the alley behind him: 1996 fills the picture with the dark of his collar)
         c.sets.use(null);
         // (round 5: a wider lens from lower down - the chest down to the first of the belly is in the picture, as aSEQ15)
-        if (scene === 'mutant-up') faceCam(c, 1.05, 0.0, 0.8, -0.25, -0.13);
-        else faceCam(c, 0.7, 0.0, 0.62, -0.06, -0.035);
+        if (scene === 'mutant-up') faceCam(c, 1.05, 0.0, 0.8, -0.24, -0.165);
+        else faceCam(c, 0.7, 0.0, 0.62, -0.06, -0.066);
         break;
       }
       case 'ninja-up':
@@ -500,7 +503,7 @@ const fight: Shot = {
         c.fx.rush(true, secs + (close ? 7 : 0), close ? 2.2 : 1.8);
         const at = V(0, 60, 0);
         // (six pictures a cycle, 0.63 s, in 1996; the user wants him faster than that: 0.42)
-        c.ninja.place(at.x, at.y, at.z, 0).size('chest', close ? 1.2 : 1.12).size('neck', close ? 0.84 : 0.95).size('head', 0.88).size('upperarm.L', 1.25).size('upperarm.R', 1.25).pose('charge', secs / 0.42 + 0.5, c.dt).paint(NINJA.charge, c.stage.current);
+        c.ninja.place(at.x, at.y, at.z, 0).size('spine', close ? 1.22 : 1).size('chest', close ? 0.98 : 1.12).size('neck', close ? 0.88 : 0.95).size('head', 0.88).size('upperarm.L', close ? 1.15 : 1.25).size('upperarm.R', close ? 1.15 : 1.25).pose(close ? 'rush' : 'charge', secs / 0.42 + 0.5, c.dt).paint(NINJA.charge, c.stage.current);
         // The camera: a wide lens close in front of his chest, level with his face and aimed at the chest: what is near
         // (the fists) is big, and the head sits low between the shoulders.
         const hb = c.ninja.bone('chest');
@@ -509,7 +512,7 @@ const fight: Shot = {
         // (aSEQ14: shoulders from edge to edge of the picture, the fists at its foot, nothing of him under the sash;
         // aSEQ16: nearer still, the shoulders out of the picture. A longer lens from further off than before: the
         // wide one made a small body behind two big hands.)
-        const cq = close ? [0.42, 0.29, 3.0, 0.325] : [0.45, 0.17, 3.2, 0.48];
+        const cq = close ? [0.46, 0.33, 3.0, 0.325] : [0.45, 0.17, 3.2, 0.48];
         c.stage.shoot(V(ch.x, ch.y + cq[0], ch.z + cq[2]), V(ch.x, ch.y + cq[1], ch.z), cq[3]);
         break;
       }
@@ -546,10 +549,10 @@ const fight: Shot = {
         // wide the smear gets.
         const D = Math.PI / 180;
         const swings = [
-          { from: 0.0, to: 0.42, c: [300, -200], r: 337, a0: 152 * D, a1: 78 * D, w: 22 },      // from the top left down across to the right
-          { from: 0.42, to: 0.68, c: [100, -300], r: 482, a0: 58 * D, a1: 104 * D, w: 84 },      // back along the bottom, right to left
-          { from: 0.68, to: 0.82, c: [120, 900], r: 775, a0: -78 * D, a1: -101 * D, w: 20 },    // level across the middle to the left
-          { from: 0.82, to: 1.0, c: [50, -50], r: 285, a0: 80 * D, a1: 8 * D, w: 64 },          // up from the bottom and out to the right
+          { from: 0.0, to: 0.34, c: [300, -200], r: 337, a0: 152 * D, a1: 78 * D, w: 22 },      // from the top left down across to the right
+          { from: 0.42, to: 0.66, c: [100, -300], r: 482, a0: 58 * D, a1: 104 * D, w: 84 },      // back along the bottom, right to left
+          { from: 0.66, to: 0.74, c: [120, 900], r: 775, a0: -78 * D, a1: -101 * D, w: 20 },    // level across the middle to the left
+          { from: 0.71, to: 0.93, c: [50, -50], r: 285, a0: 80 * D, a1: 8 * D, w: 64 },          // up from the bottom and out to the right
         ] as const;
         c.fx.blade.setEnabled(false);
         c.fx.smear(false);
@@ -637,27 +640,27 @@ const laugh: Shot = {
     c.mutant.paint(MUTANT.laugh, c.stage.current);
     const secs = c.ticks / 57.1;
     if (!cutting) {
-      // (the two pictures change five times a second in 1996, a shudder; in the round he laughs twice a second)
-      c.mutant.size('head', 0.8).size('upperarm.L', 1.12).pose('laugh', secs, c.dt);
+      // (two pictures, six ticks each, turning about: a shake every 0.21 s; the clip holds two of them)
+      c.mutant.size('head', 0.8).size('upperarm.L', 1.12).pose('laugh', secs / 0.42 + 0.25, c.dt);
       cutCam(c, at);
       return;
     }
-    // 1996, eleven pictures 0.165 s apart, then the last two turn about: he stops laughing and sinks forward
+    // 1996, eleven pictures 0.1755 s (ten ticks) apart, then the last two turn about: he stops laughing and sinks forward
     // while thin red lines are drawn on him (pictures 1-8): one across both arms and the chest, one up across the
     // belly, one over his left shoulder; at picture 9 blood bursts out all along them and his hands fly open,
     // and it gushes until the cut to his head (gSEQ21_HEAD). He does not come apart here.
     // (by the clock, not by the picture: the last two pictures turning about made him jump)
-    const p = Math.min(secs / 0.165, 10.5);
+    const p = Math.min(secs / 0.1755, 10.5);
     // (1996 holds him quite still from picture 2 to picture 8, while the lines are drawn; at 9 the hands are open)
     const burst = smooth(9.0, 9.3, p);
-    const share = p < 9.0 ? 0.0578 * p : mix(0.52, 0.57, burst) + 0.43 * clamp((secs - 1.53) / 1.9);
+    const share = p < 9.0 ? 0.0578 * p : mix(0.52, 0.57, burst) + 0.43 * clamp((secs - 1.63) / 1.9);
     c.mutant.size('head', 0.78).pose('cut', share, c.dt);
     cutCam(c, at, 1);
     // One line, begun on his right arm at the left of the picture: over the arm (picture 3), across the vest to the
     // middle of the chest (4), its far side (5), along the vest's band (6), up into the armpit (7), and over the left
     // shoulder (8). From 5 to 7 another, up from the groin over the left hip.
     const grown = [step(p, [[2.5, 0], [3.2, 0.12], [4, 0.27], [5, 0.38], [6, 0.63], [7, 0.76], [8, 1]]), step(p, [[4.6, 0], [5, 0.25], [6, 0.62], [7, 1]])] as const;
-    c.fx.cuts.show(burst < 0.5 ? CUT_STILL : CUT_OPEN, grown, burst, Math.max(0, secs - 1.485), 1.62);
+    c.fx.cuts.show(burst < 0.5 ? CUT_STILL : CUT_OPEN, grown, burst, Math.max(0, secs - 1.58), 1.62);
   },
 };
 
@@ -792,15 +795,17 @@ const fog: Shot = {
     const dist0 = 2.09 / (2 * Math.tan(END_FOV / 2) * (rows0 / 256));
     const since = Math.max(0, (drift - 101) / 0.2503 / 57.1);          // seconds since he set off
     const CYCLE = 1.3, STRIDE = 1.45;                                   // the walk clip: seconds and metres a cycle
-    const gone = since / CYCLE * STRIDE;
+    // (Round 24, by 1996's pictures: two thirds his size after 2.3 s, less than half after 3.1, clear and dark all that way; the
+    // fog takes him in the last second)
+    const gone = since / CYCLE * STRIDE + 0.25 * since * since;
     // (the ink lets go of him as the fog takes him: its reach draws in to just short of where he is)
-    endView(c, 0.8, { inkFar: mix(16, dist0 + gone - 0.4, smooth(1.2, 2.6, gone)), fog: 0.03 });
+    endView(c, 0.8, { inkFar: mix(16, dist0 + gone - 0.9, smooth(2.3, 2.75, since)), fog: 0.03 });
     // (the fog that takes him is near; the ruins behind it stay to be seen through the bank, as in gSEQ22_BACK)
     c.sets.fogRuins(false);
     camera(c, 'end', END_FOV);
     const at = EYE(cam.x - 0.05, 0, cam.z + dist0 + gone);
-    c.ninja.show(gone < 4.7).place(at.x, 0, at.z, WESTWARD, 0.95);
-    if (walking) c.ninja.pose('walk', 0.1 + since / CYCLE, c.dt).dissolve(1 - smooth(1.5, 4.6, gone));
+    c.ninja.show(since < 3.7).place(at.x, 0, at.z, WESTWARD, 0.95);
+    if (walking) c.ninja.pose('walk', 0.1 + (since / CYCLE + gone / STRIDE) / 2, c.dt).dissolve(1 - smooth(2.6, 3.7, since));
     else c.ninja.pose('lookback', c.ticks / 57.1 / 4, c.dt);
     c.ninja.paint(NINJA.alley, c.stage.current);
     // What is left of the mutant (gSEQ22_LAYER1), in pieces across the foreground: at the lower left the fingers of a

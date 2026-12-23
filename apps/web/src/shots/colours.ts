@@ -71,6 +71,10 @@ const mutant = (c: Mutant): Repaint[] => {
 };
 
 export const MUTANT = {
+  /** aSEQ3_CHASE, far off beside the wreck: his vest a clear blue there, all else as near by */
+  far: mutant({ skin: ['#827d3c', '#4d2c00'], vest: ['#000079', '#000050'], band: ['#000060', '#000040'], glove: ['#304961', '#1c3048'], pants: ['#000428', '#000014'], shoe: ['#4d2c00', '#301a00'], hood: ['#004975', '#00284d'], yellow: ['#c89600', '#805c00'] }),
+  /** aSEQ3_CHASE, once he is up on our hill: the vest the blue of the night, no violet in it */
+  chase: mutant({ skin: ['#827d3c', '#3c3400'], vest: ['#00284d', '#000c30'], band: ['#00203f', '#000a28'], glove: ['#304961', '#14283c'], pants: ['#042045', '#000c30'], shoe: ['#4d2c00', '#301a00'], hood: ['#004975', '#00284d'], yellow: ['#d09000', '#805c00'] }),
   /** gSEQ5: over our shoulder, his arm at the kid */
   caught: mutant({ skin: ['#828230', '#344100'], vest: ['#002038', '#001428'], glove: ['#49515d', '#283034'], pants: ['#00262a', '#001c20'], shoe: ['#633300', '#371700'] }),
   /** gSEQ6: far off, bent under the lamp */

@@ -1,6 +1,6 @@
 // The city (gSEQ3), the chase up the street (aSEQ3_CHASE), the ninja on the tower (gSEQ7), the leap into
 // the clouds (gSEQ11).
-import { NINJA } from './colours.ts';
+import { MUTANT, NINJA } from './colours.ts';
 import { type SpotLight, StandardMaterial, Vector3 } from '@babylonjs/core';
 import { aSEQ11_NINJA } from '../demo/files.ts';
 import { clamp, drawOf, mix, pictureOf, smooth } from './progress.ts';
@@ -197,9 +197,9 @@ const chase: Shot = {
     const kidPath: Key[] = [P(0, -8.7, 24.2), P(1.6, -8.4, 21.0), P(4.9, -8.2, 19.6), P(8.1, -7.2, 16.6), P(10.6, -5.3, 12.2), P(13, -4.5, 9.9), P(14.6, -3.9, 8.2), P(16.5, -3.4, 7.1), P(19, -2.9, 7.0), P(22.3, -2.05, 7.1), P(24.0, -1.5, 7.6), P(25.0, -1.3, 8.0), P(26.2, -1.05, 7.8),
       P(27.2, -0.61, 5.8), P(28, -0.45, 5.8), P(29, -0.19, 5.8), P(30, 0.37, 5.8), P(32, 0.6, 5.8), P(33, 1.15, 5.8), P(35, 1.8, 5.8),
       P(37, 2.7, 5.8), P(39, 4.0, 5.8), P(41, 5.7, 5.8), P(45, 9.0, 5.8)];
-    const mutPath: Key[] = [P(9, -9.8, 25.2), P(11.4, -9.5, 23.2), P(13.2, -8.9, 21.0), P(14.6, -8.5, 19.6), P(16.2, -8.2, 18.0), P(17.9, -6.9, 15.4), P(19.0, -5.6, 12.8), P(20.0, -4.6, 10.5), P(21.3, -4.1, 8.7), P(23, -3.6, 7.6), P(28, -3.0, 7.4), P(31, -2.4, 7.4), P(32.5, -1.8, 7.5), P(34.5, -1.9, 7.5),
-      P(35.5, -1.75, 7.5), P(36.5, -1.2, 7.5), P(37.5, -0.6, 7.5), P(38.5, -0.6, 7.2), P(39.5, -0.25, 7.0), P(40.5, 0.35, 7.0), P(41.5, 1.6, 7.0), P(42.5, 2.4, 7.0),
-      P(45, 6.0, 7.0)];
+    const mutPath: Key[] = [P(9, -9.8, 25.2), P(11.4, -9.5, 23.2), P(13.2, -8.3, 18.8), P(14.6, -7.4, 16.0), P(16.2, -7.0, 14.6), P(17.9, -6.3, 13.0), P(19.0, -5.4, 11.4), P(20.0, -4.6, 9.8), P(21.3, -4.1, 8.7), P(23, -3.6, 7.6), P(28, -3.0, 7.4), P(31, -2.4, 7.4), P(32.5, -1.8, 7.5), P(34.5, -1.9, 7.5),
+      P(35.5, -1.75, 7.5), P(36.5, -1.2, 7.5), P(37.5, -0.6, 7.5), P(38.5, -0.6, 7.2), P(39.5, -0.25, 7.0), P(40.5, 0.35, 7.0), P(41.5, 1.7, 7.0), P(42.5, 2.9, 7.0),
+      P(43.5, 4.6, 7.0), P(45, 7.5, 7.0)];
     // (round 5: both measured again, picture by picture, by program - the sprites' own colours boxed in the 45
     // pictures against where our joints fall on the screen (/tmp/n3d/proj.mjs). The mutant stood 40 pixels too
     // far left while he came up; 1996 draws him taller and narrower than ours, so he stands 7 m off at 1.75; the kid's leaps are the 0.8 m first measured.)
@@ -231,31 +231,36 @@ const chase: Shot = {
     if (kp) c.kid.shadow(kp.y);
     const mp = follow(mutPath, s);
     // (pictures 39-41: he lunges, bent double)
-    const lunge = at >= 38 && at < 41;
+    const lunge = at >= 38 && at < 41, spring = at >= 41;
     // (pictures 32-35: he comes up over the edge facing us, chest first, as the kid did - from 1.6 m under where
     // our hill has him - and turns after the kid)
-    // (the top of his olive in the pictures: row 178 at picture 32, 154 at 33, 108 at 34, 76 from 35 on - he is
-    // hunched as he is in `loom`, that is 0.9 and 0.3 m under the ground at 32 and 33)
     // (Round 21: nor does he stand there all at once. Far off he runs up the other side of the hill: first the crown of
     // his head and his shoulders over the edge beside the wreck (picture 11), then the chest (12), then he is over it, in a
-    // leap (13-16), and down into the hollow)
-    const UNDER: [number, number][] = [[13.2, 0], [13.9, -0.5], [14.6, -1.2], [15.4, -1.15], [16.4, -0.4], [17.2, 0], [30, 1.6], [32.5, 0.9], [33.5, 0.3], [34.5, 0], [35.5, 0]];
-    let under = 0;
-    for (let i = 0; i + 1 < UNDER.length; i++) {
-      const [p0, h0] = UNDER[i]!, [p1, h1] = UNDER[i + 1]!;
-      if (at >= p0 && at < p1) under = mix(h0, h1, (at - p0) / (p1 - p0));
+    // leap (13-16), and down into the hollow. Round 23, read again picture by picture: over our edge he does not climb, he
+    // leaps - head and shoulders at 32, all of him at 34, highest at 35 with his soles over the wreck far off, down at 38
+    // into the lunge - and his shadow lies on the ground under him all the while)
+    const LIFT: [number, number][] = [[13.2, 0], [13.9, 0.5], [14.6, 1.0], [15.4, 0.95], [16.4, 0.3], [17.2, 0], [19.4, 0], [21, -1.8], [22, -2.3], [30, -1.8], [31.6, -0.9], [32.4, 0.0], [33.3, 0.9], [34.5, 1.65], [35.7, 2.2],
+      [36.9, 1.1], [37.9, 0.05], [38.2, 0]];
+    let lift = 0;
+    for (let i = 0; i + 1 < LIFT.length; i++) {
+      const [p0, h0] = LIFT[i]!, [p1, h1] = LIFT[i + 1]!;
+      if (at >= p0 && at < p1) lift = mix(h0, h1, (at - p0) / (p1 - p0));
     }
     const rise = 1 - smooth(36.8, 38.2, at);
     const towards = mp ? Math.atan2(-mp.x, -mp.z) : 0;
-    // (round 6: where he bounds - pictures 33-37 - his feet are clear of the ground and show; he sat in it to the hips)
-    const clear = 0.45 * smooth(32.5, 34, at) * (1 - smooth(37, 38.5, at));
     // (the lunge is drawn from the side, going to the right)
-    if (mp) c.mutant.show().place(mp.x, mp.y - under + clear, mp.z, mix(lunge ? 1.15 : mp.yaw - 0.35 * smooth(0.66, 0.72, s), towards, at > 30 ? smooth(0, 0.6, rise) : 0),
+    if (mp) c.mutant.show().place(mp.x, mp.y + lift, mp.z, mix(lunge ? 1.0 : spring ? 0.85 : mp.yaw - 0.35 * smooth(0.66, 0.72, s), towards + 0.4, at > 30 ? smooth(0, 0.6, rise) : 0),
       // (pictures 32-37: he comes up and stands hunched, facing us, the arms hanging in front of him - not
       // running with them flung wide)
       // (as big on the screen wherever he stands: he is drawn taller than ours, so further off and bigger)
-      mix(1.15, 0.2 * -mp.z, smooth(0.66, 0.74, s)) * (lunge ? 1.18 : 1)).pose(lunge ? 'lunge' : at >= 30 && at < 38 ? 'bound' : 'run', c.ticks / 57.1 / 0.62, c.dt);
-    if (mp) c.mutant.shadow(mp.y, 0.8);
+      mix(1.15, 0.22 * -mp.z, smooth(0.66, 0.74, s)) * (lunge ? 1.06 : spring ? 1.12 : 1)).pose(lunge ? 'lunge' : spring ? 'spring' : at >= 30 && at < 38 ? 'bound' : 'run', c.ticks / 57.1 / 0.62, c.dt)
+      .paint(at < 26 ? MUTANT.far : MUTANT.chase, c.stage.current);
+    // (over our edge there is a dip in the road under him: the shadow is drawn on this side of it, on the line from us to him;
+    // and black, as in 1996: the road is so dark that a soft one is not seen on it)
+    if (mp) {
+      const near = at > 26 ? 0.88 : 0.94, spot = { x: mp.x * near, z: mp.z * near };
+      c.mutant.shadow(streetGround(spot.x, -spot.z), at > 26 ? 0.95 : 1.2, spot, 1.3);
+    }
   },
 };
 

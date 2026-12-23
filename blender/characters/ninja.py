@@ -69,6 +69,9 @@ TAILS = {
 DRAPE = {
     'drapea': tail_points(V(0.040, -0.205, 1.760), (0.30, -0.22, -1), 3, 0.115),
     'drapeb': tail_points(V(0.075, -0.190, 1.750), (0.46, -0.10, -1), 3, 0.092),
+    # (aSEQ16: the two points of the knot on the hood)
+    'knota': [V(0.060, 0.156, 2.105), V(-0.010, 0.165, 2.140), V(-0.085, 0.180, 2.130), V(-0.165, 0.195, 2.142)],
+    'knotb': [V(0.050, 0.150, 2.055), V(-0.010, 0.160, 2.072), V(-0.065, 0.170, 2.062), V(-0.120, 0.180, 2.074)],
 }
 CHAINS = [
     Chain([f'scarfa{i}' for i in range(1, 5)], stiffness=[70, 55, 45, 40], damping=6.5, gravity=2.5, max_angle=1.25, collide=False),
@@ -241,6 +244,16 @@ def scarf_field():
     F.add(Fn(lining, F.lo, F.lo + F.n * F.v), 0.010)
     F.add(Ell(tuple(NAPE + V(0, 0.010, 0)), (0.040, 0.034, 0.034)), 0.010)
     F.cut(Cone(tuple(NAPE + V(0.055, 0.012, 0.03)), tuple(NAPE + V(-0.055, 0.018, -0.03)), 0.0045), 0.010)
+    return F
+
+
+def knot_field():
+    """aSEQ16: the scarf's knot on the crown of the hood, its two loose points blown to his right (only with the prop `knot`)."""
+    F = Field((-0.34, 0.00, 1.90), (0.20, 0.32, 2.36), 0.0040, reach=0.03)
+    F.add(Path([(0.030, 0.150, 1.985), (0.060, 0.150, 2.030), (0.072, 0.155, 2.085), (0.052, 0.158, 2.130)], (0.042, 0.026, 0.028, 0.026)))
+    F.add(Path([(0.025, 0.145, 2.020), (0.092, 0.145, 2.030)], 0.015), 0.008)
+    F.add(Path([(0.032, 0.145, 2.048), (0.098, 0.148, 2.058)], 0.013), 0.008)
+
     return F
 
 
@@ -843,6 +856,9 @@ def specs():
         ('sashb', ribbon('sashb', 0.055, 0.115, (80, 130), -1), 0, 0.5, paint_cloth, w_tail('sashb'), 'body', False),
         ('drapea', ribbon('drapea', 0.090, 0.150, (100, 78), 1), 0, 0.5, paint_cloth, w_scarf, 'body', False, 'drape'),
         ('drapeb', ribbon('drapeb', 0.080, 0.140, (80, 104), -1), 0, 0.5, paint_cloth, w_scarf, 'body', False, 'drape'),
+        ('knot', knot_field(), 1100, 0.6, paint_cloth, one('neck'), 'body', False, 'knot'),
+        ('knota', ribbon('knota', 0.050, 0.066, (92, 74), 1), 0, 0.5, paint_cloth, one('neck'), 'body', False, 'knot'),
+        ('knotb', ribbon('knotb', 0.036, 0.046, (88, 104), -1), 0, 0.5, paint_cloth, one('neck'), 'body', False, 'knot'),
         *sword_specs(),
         *cross_specs(),
     ]
@@ -861,7 +877,7 @@ def build_mesh(s, ar, size=SIZE, log=print):
 # ---------------------------------------------------------------------------
 # Clips, one for each group of pictures
 # ---------------------------------------------------------------------------
-from core3d.anim import Anim, add, flow, layer, wave              # noqa: E402
+from core3d.anim import Anim, add, blend, flow, layer, wave              # noqa: E402
 from core3d.moves import M, P, gait                              # noqa: E402
 
 SPREAD = ((-8, 12, 14), (-20, 4, 8))
@@ -1095,6 +1111,21 @@ def anims(s):
                          ikL=(0, 0.36 * c, 0.10 + 0.26 * max(0, -c), 24 + 30 * max(c, 0)), ikR=(0, -0.36 * c, 0.10 + 0.26 * max(0, c), 24 + 30 * max(-c, 0))), low(0.15, 0.17, 0.12, 0.05))
     clip('charge', 'aSEQ14', 0.633, charge, 'Runs at him', (26, 22, 26), loop=True)
 
+    # --- aSEQ16: nearer still: the shoulders round and sloping, the upper arms hanging from them, a fist before his belly, the
+    # other drawn back with the elbow out behind and that shoulder up; the scarf's knot stands on the hood ---
+    nfwd, nmid, naft = ((-0.20, -0.52, -0.17), (0.6, 0.3, -1.0)), ((-0.02, -0.24, -0.44), (0.6, 0.7, -0.5)), ((0.22, 0.10, -0.32), (0.6, 1.0, 0.3))
+
+    def rush(t):
+        a = 2 * math.pi * t
+        c, d = math.cos(a), math.sin(a)
+
+        def arm(q):
+            u, e = abs(q) ** 0.85, nfwd if q > 0 else naft
+            return [tuple(m + (x - m) * u for m, x in zip(nmid[i], e[i])) for i in (0, 1)]
+        (hL, eL), (hR, eR) = arm(c), arm(-c)
+        return M(charge(t), P(clavL=(0, -14 + 13 * c, 6 * c), clavR=(0, -14 - 13 * c, -6 * c), chest=(5, 5 * c, -10 * c), hL=hL, hR=hR, elbowL=eL, elbowR=eR), low(0.05, 0.17, 0.12, 0.0))
+    clip('rush', 'aSEQ16', 0.633, rush, 'Runs at him, close', (2, 30, -50), loop=True, props={'sword': 'back', 'knot': True})
+
     # --- gSEQ18_ATTACK: the sword out level over his right shoulder, the left hand flung open at us ---
     # (the body it was made on: bent over at us)
     tk0 = M(BASE, P(root=(4, 9, 6), hips=(5, 0, 14), spine=(14, 0, 4), chest=(20, 0, 4), neck=(14, 0, 0), head=(-44, 4, -4), clavL=(0, -26, 0), clavR=(0, -26, 0),
@@ -1107,7 +1138,7 @@ def anims(s):
                  hR=(-0.10, -0.16, 0.52), hL=(0.40, -0.52, 0.60), elbowR=(1, 0.0, 0.2), elbowL=(1, 0.2, -0.5), blade=(0.98, 0.10, -0.04, 0, 0.2, 1)),
            hands((0.10, -0.05, 1), (-0.05, -1, 0.25), (0, 0, 0), (0, -1, 0)), grip(OUTW, FIST), fan(HAND, 15), low(0.03, 0.10, 0.06))      # his left hand flat out against us, palm to us, fingers up; the right fist up on its wrist, the blade level
     d2 = M(d1, P(hL=(0.39, -0.56, 0.61), hR=(-0.11, -0.18, 0.52), chest=(8, -6, -13)))
-    clip('draw', 'gSEQ18_ATTACK', 1.1, flow((0.0, d0, 'stop'), (0.28, d1), (1.0, d2, 'stop')), 'Leaps with the sword', (-24, 14, 20), props=HELD, blend=0.05, floor=False)
+    clip('draw', 'gSEQ18_ATTACK', 1.1, flow((0.0, d0, 'stop'), (0.10, d1), (1.0, d2, 'stop')), 'Leaps with the sword', (-24, 14, 20), props=HELD, blend=0.05, floor=False)
 
     # --- aSEQ19: the cut ---
     s0 = M(gd, P(chest=(0, 0, -34), hR=(0.10, 0.02, 0.44), hL=(0.10, -0.46, 0.0), elbowR=(1, 0.3, 0.2), blade=(0.2, 0.7, 0.68, 0, -0.7, 0.7)), grip(HOOK, FIST))
@@ -1121,5 +1152,21 @@ def anims(s):
                    clavR=(0, -16, 0), hR=(0.22, -0.02, 0.28), elbowR=(1.0, 0.25, 0.0), hL=(0.52, -0.06, -0.22), elbowL=(0.5, 0.8, -0.2), hrotL=(-30, 0, 0), blade=(-0.72, 0.05, -0.70, -0.6, 0, 0.6)), grip(HOOK, FIST))
     clip('raise', 'gSEQ20_STAND', 2.0, layer(lambda t: rs, breath(0.9)), 'Raises the sword', (30, 8, 14), props={**HELD, 'sheath': False}, loop=True)          # (gSEQ20_STAND draws no sheath on his back)
 
-    order = ['stand', 'cross', 'walk', 'stride', 'lookback', 'crouch', 'leap', 'tuck', 'fall', 'tumble', 'land', 'guard', 'charge', 'draw', 'slash', 'raise']
+    # ------------------------------------------------------------ for the game only (docs/the-game.md): no picture of 1996 has these
+    # feet first under whatever is in the way, one leg drawn up, a hand on the ground behind him
+    sl = M(BASE, P(loc=(0, 0.16, -0.70), hips=(-44, 0, -16), spine=(16, 0, 6), chest=(20, 0, 8), neck=(18, 0, 0), head=(10, 0, 4),
+                   ikL=(0.03, -0.66, 0.03, -34, 6), ikR=(0.08, -0.20, 0.03, -8, 14), kneeL=(0.2, -0.6, 1), kneeR=(0.5, -0.5, 1),
+                   hL=(0.30, 0.22, -0.46), elbowL=(1, 0.6, 0.2), hR=(0.14, -0.50, 0.0), elbowR=(1, 0.3, -0.4)), low(0.05, 0.05, 0.05), grip(FIST))
+    clip('slide', 'game', 0.4, layer(lambda t: sl, lambda t: P(chest=(1.2 * wave(t), 0, 0), loc=(0, 0, 0.004 * wave(t, 2)))), 'Slides under', (10, 40, 10), loop=True, blend=0.06)
+
+    # caught on something: thrown forward, the arms wheel, the feet hurry after
+    def trip(t):
+        k = math.sin(math.pi * min(1, t * 1.15)) ** 1.3
+        a = 2 * math.pi * t * 1.6
+        p = charge((t * 1.6) % 1.0)
+        w = M(p, P(hL=(0.34, -0.42 * math.cos(a), 0.34 * math.sin(a)), hR=(0.34, 0.42 * math.cos(a), -0.34 * math.sin(a)), elbowL=(1, 0.3, -0.3), elbowR=(1, 0.3, -0.3)), grip(OUTW))
+        return add(blend(p, w, min(1, k * 1.6)), P(loc=(0.05 * math.sin(a), 0, -0.10 * k), hips=(14 * k, 6 * math.sin(a) * k, 0), spine=(10 * k, 0, 0), head=(-16 * k, 0, 0)))
+    clip('trip', 'game', 0.7, trip, 'Stumbles', (26, 22, 26), blend=0.05)
+
+    order = ['stand', 'cross', 'walk', 'stride', 'lookback', 'crouch', 'leap', 'tuck', 'fall', 'tumble', 'land', 'guard', 'charge', 'rush', 'draw', 'slash', 'raise', 'slide', 'trip']
     return sorted(out, key=lambda a: order.index(a.name))

@@ -30,13 +30,8 @@ def build(E):
     T.flat(E, 'rock', '#8a707c')
     T.flat(E, 'rock_side', '#6e3a46')
     T.flat(E, 'rock_deep', '#2c1d2c')
-    # (the skull is lit as the rocks are: the rocks' own dark purple-grey, #23131b with #1f070b in its hollows: not bone white, not red)
-    T.flat(E, 'bone', '#8e7078')
-    T.flat(E, 'bone_dark', '#583440')
-    E.smooth('bone')
-    T.flat(E, 'void', '#05030a')
+    # (the skull is lit as the rocks are: the rocks' own dark purple-grey, #23131b with #1f070b in its hollows: not bone white, not red: see SKULL_LIT)
     T.flat(E, 'post', '#5a2a6a')
-    T.flat(E, 'pole', '#2a1a1c')
     # gSEQ1_LAYER2: the plain is one dark navy (#001b43) with a few big paler and darker patches (#0b274b,
     # #00133a), the roads darker lines on it, the city the same navy a tone up. Unlit: the colours of the
     # painting itself (lit, the plain came out near black with the texture's cells drawn into stripes by the
@@ -76,12 +71,9 @@ def build(E):
     ridge(E)
 
     # --- the skull on a pole, the broken purple post
-    # the skull: as near as he is, big (a mutant's), on a short pole
+    # the skull: as near as he is, big (a mutant's), on a short stake
     sx, sy = -6.1, 0.0
-    # (a thin crooked stick; the skull in profile, looking to the left of the picture, its jaw hanging)
-    E.cyl((sx, sy, -0.4), (sx + 0.05, sy, 0.3), 0.028, 'pole', segs=8)
-    E.cyl((sx + 0.05, sy, 0.3), (sx + 0.01, sy, 0.74), 0.024, 'pole', segs=8)
-    skull(E, (sx - 0.01, sy, 0.9), 1.25)
+    skull(E, (sx + 0.03, sy, 0.27))
     # the broken purple post: a stump no higher than his shin, waisted (20 pixels of the 256)
     E.cyl((1.1, 0.9, -0.4), (1.1, 0.9, -0.12), 0.07, 'post', r2=0.04, segs=10)
     E.cyl((1.1, 0.9, -0.12), (1.1, 0.9, 0.0), 0.04, 'post', r2=0.075, segs=10)
@@ -275,55 +267,120 @@ def ridge(E):
         B.boulder(E, (x, y, z), (s * 1.5, s, s * 0.7), 'rock' if k % 3 == 0 else 'rock_side' if k % 3 == 1 else 'rock_deep', rnd)
 
 
-def skull(E, c, k=1.0):
-    from core3d import env  # noqa: F401
-    x, y, z = c
-    _skull(E, k)
+# The skull of gSEQ1_LAYER3, traced: 15 units to a pixel of 1996, x to the right and y down, from the corner of the piece looked at.
+# What the moon lights of it (its crown, the band from the brow down over the temple, the bridge of the nose, the snout with
+# the rim of the far eye) - all the rest is black -, and the red glints on the stake.
+SKULL_LIT = [
+    [(150, 308), (190, 270), (270, 205), (360, 150), (520, 150), (600, 180), (640, 235), (652, 340), (604, 380), (512, 380), (462, 356), (436, 330), (385, 306), (330, 294), (336, 314), (388, 336),
+     (424, 366), (426, 424), (362, 422), (326, 392), (290, 352), (256, 318), (226, 304)],
+    [(238, 372), (276, 384), (274, 440), (290, 470), (304, 506), (344, 508), (300, 524), (228, 512), (184, 566), (120, 562), (128, 508), (158, 456), (228, 462)],
+    [(110, 384), (184, 356), (184, 418), (136, 426)],
+]
+SKULL_RED = [
+    [(386, 616), (412, 584), (448, 590), (466, 630), (462, 690), (440, 730), (420, 690), (386, 690)],
+    [(450, 812), (468, 812), (466, 884), (450, 880)], [(418, 1204), (436, 1210), (434, 1226), (420, 1222)], [(404, 1262), (436, 1284), (432, 1346), (406, 1376)],
+    [(450, 1318), (478, 1322), (496, 1384), (470, 1380), (450, 1350)], [(446, 1404), (464, 1406), (460, 1422), (448, 1418)],
+]
 
 
-def _skull(E, k):
-    """In profile: the face towards -x (the left of the picture as the camera looks along +y). A big cranium, longer than
-    it is high, a heavy brow over a deep socket, a hole for a nose, long teeth, the jaw hanging open on its hinge."""
+def skull(E, foot, face=40.0):
+    """The skull on its stake, one piece of bone and wood (round 22 traced it anew; before, it was lumps on a pole). Built in the plane
+    of the picture as the camera passes it - it looks along +y there -, with its depth behind: a long cranium tipped back, the face
+    turned ``face`` degrees towards us so that both sockets show, and the sky through them; a thin jaw hanging open, its chin a hook;
+    the neck's last bones, a stake that spreads at its foot like a root. Lit and black are cut apart in the paint, as it is drawn."""
     import bmesh
-    from mathutils import Vector as Ve, noise as mn
+    import bpy
+    import numpy as np
+    from core3d.sculpt import Cone, Ell, Field, Path, apply_mod
+    K = 0.00073
+    cf, sf = math.cos(math.radians(face)), math.sin(math.radians(face))
 
-    TC, TS = math.cos(math.radians(64)), math.sin(math.radians(64))      # (the camera stands well to its right)
+    def at(X, Y, d=0.0):
+        """The place that shows at X, Y of the tracing, ``d`` metres nearer to us than the stake"""
+        return ((X - 440) * K, -d, (1115 - Y) * K)
 
-    def lump(c, r, mat, rot=0.0, segs=(26, 18), dent=()):
-        bm = bmesh.new()
-        bmesh.ops.create_uvsphere(bm, u_segments=segs[0], v_segments=segs[1], radius=1.0)
-        cs, sn = math.cos(math.radians(rot)), math.sin(math.radians(rot))
-        for v in bm.verts:
-            p = Ve((v.co.x * r[0], v.co.y * r[1], v.co.z * r[2]))
-            p = Ve((p.x * cs + p.z * sn, p.y, -p.x * sn + p.z * cs)) + Ve(c)
-            for (dx, dy, dz, dr, dd) in dent:
-                for sg in (-1, 1):
-                    q = p - Ve((dx, sg * dy, dz))
-                    f = math.exp(-(q.length / dr) ** 2)
-                    p -= Ve((-0.35, sg * 0.94, 0)) * dd * f
-            p += Ve((0, 0, 0.006)) * mn.noise(p * 22)
-            # turned towards us (round 10): both sockets show, as in gSEQ1_LAYER3
-            p = Ve((p.x * TC - p.y * TS, p.x * TS + p.y * TC, p.z))
-            v.co = Ve(base) + p * k
-        T.obj(E, f'skull{lump.n}', bm, mat)
-        lump.n += 1
-    lump.n = 0
-    base = (-6.11, 0.0, 0.9)
-    lump((0.045, 0, 0.035), (0.150, 0.092, 0.108), 'bone', rot=-10, dent=((0.03, 0.09, -0.02, 0.05, 0.02),))
-    lump((-0.075, 0, -0.030), (0.072, 0.066, 0.078), 'bone', rot=14, dent=((-0.105, 0.055, -0.018, 0.034, 0.045),))
-    lump((-0.085, 0, 0.030), (0.062, 0.074, 0.022), 'bone', rot=18)                                      # the brow
-    for sg in (-1, 1):
-        lump((-0.092, sg * 0.050, -0.012), (0.030, 0.022, 0.026), 'void', segs=(14, 10))                 # the sockets
-        lump((-0.045, sg * 0.066, -0.052), (0.052, 0.011, 0.013), 'bone', rot=10, segs=(14, 8))          # the cheekbones
-        lump((-0.012, sg * 0.056, -0.110), (0.016, 0.010, 0.052), 'bone', rot=-14, segs=(12, 8))         # the jaw's hinge
-    lump((-0.146, 0, -0.050), (0.012, 0.016, 0.020), 'void', segs=(10, 8))                               # the nose
-    lump((-0.060, 0, -0.092), (0.060, 0.045, 0.022), 'void', segs=(14, 8))                               # the dark of the mouth
-    lump((-0.082, 0, -0.176), (0.066, 0.050, 0.017), 'bone', rot=-16, segs=(18, 10))                     # the jaw
-    for i in range(6):
-        x = -0.140 + i * 0.019
-        for sg in (-1, 1):
-            y = sg * (0.018 + 0.030 * min(1, i / 2.5))
-            lump((x, y, -0.108), (0.0075, 0.007, 0.018), 'bone', segs=(8, 6))
-            lump((x + 0.004, y, -0.158 + 0.004 * i), (0.007, 0.007, 0.014), 'bone', segs=(8, 6))
-    for i in range(3):                                                                                    # what is left of the neck
-        lump((0.030 + 0.004 * i, 0, -0.105 - 0.036 * i), (0.026, 0.026, 0.015), 'bone_dark', segs=(12, 8))
+    def side(X, Y, f, s):
+        """The same for a thing ``s`` to the near (+) or the far (-) side of the face's middle at X, Y"""
+        u, y, z = at(X, Y)
+        return (u + s * sf, y - f * sf - s * cf, z)
+    F = Field((-0.30, -0.30, -0.36), (0.28, 0.26, 0.80), 0.0042, reach=0.05)
+    tip = (0, 9, 0)
+    F.add(Ell(at(478, 352), (0.176, 0.135, 0.146), tip))                                                # the cranium, long and low
+    F.add(Ell(at(560, 400), (0.110, 0.118, 0.112)), 0.03)                                                # its back, hanging
+    F.add(Ell(at(330, 330, 0.03), (0.100, 0.105, 0.075), (0, 30, 0)), 0.03)                              # the forehead
+    F.add(Ell(at(400, 500), (0.110, 0.080, 0.050)), 0.03)                                                # its base
+    F.cut(Ell(at(505, 470, 0.150), (0.075, 0.040, 0.055)), 0.02)                                         # the hollow of the temple
+    brow = lambda s, X, Y: side(X, Y, 0.115, s)
+    F.add(Path([brow(-0.085, 262, 326), brow(-0.040, 262, 308), brow(0.0, 250, 312), brow(0.045, 268, 312), brow(0.085, 300, 352)], [0.013, 0.017, 0.016, 0.016, 0.012]), 0.022)
+    for s in (-1, 1):                                                                                      # the cheekbones, round the sockets and back
+        q = 48 if s > 0 else -8
+        F.add(Path([brow(s * 0.092, 262 + q, 370), brow(s * 0.090, 262 + q, 450), brow(s * 0.062, 256 + q * 0.6, 506), brow(s * 0.020, 240, 512)], [0.013, 0.013, 0.018, 0.024]), 0.010)
+        F.add(Path([brow(s * 0.088, 262 + q, 476), side(350, 500, 0.02, s * 0.098), side(420, 480, -0.05, s * 0.095)], [0.013, 0.010, 0.012]), 0.010)
+    F.add(Ell(side(248, 522, 0.115, 0.0), (0.058, 0.060, 0.038), (0, -14, 0)), 0.016)
+    F.add(Ell(side(292, 556, 0.070, 0.0), (0.064, 0.056, 0.026), (0, 10, 0)), 0.016)                       # the snout
+    for n in range(7):                                                                                   # its teeth
+        a = math.radians(-75 + 25 * n)
+        p = side(262 - 50 * math.cos(a), 560, 0.105 + 0.026 * math.cos(a), 0.050 * math.sin(a))
+        F.add(Cone(p, (p[0] - 0.002, p[1], p[2] - 0.020), 0.0090, 0.0060), 0.003)
+    # the sockets: right through, along the way we look, wider behind so that the sky stays in them as the camera passes
+    F.cut(Cone(at(322, 434, 0.26), at(330, 436, -0.24), 0.031, 0.040), 0.006)
+    F.cut(Cone(at(302, 392, 0.26), at(306, 394, -0.24), 0.018, 0.026), 0.006)
+    F.cut(Cone(at(286, 446, 0.26), at(288, 446, -0.24), 0.026, 0.032), 0.006)
+    F.cut(Cone(at(204, 432, 0.26), at(200, 434, -0.24), 0.019, 0.028), 0.006)
+    F.add(Path([brow(0.0, 250, 316), brow(0.0, 238, 390), brow(0.0, 230, 490)], [0.015, 0.012, 0.014]), 0.010)                       # the bridge of the nose
+    # the jaw: two thin bars from behind the cheeks, a chin turned up into a hook, a tooth left in it
+    for s, bars in ((0.060, [(398, 556), (386, 640), (330, 682), (262, 726), (228, 716)]), (-0.060, [(392, 556), (396, 640), (352, 690), (290, 728), (252, 722)])):
+        F.add(Path([side(X - s / 0.06 * 24, Y, 0.10 * i / 4, s * (1 - 0.8 * (i / 4) ** 2)) for i, (X, Y) in enumerate(bars)], [0.012, 0.012, 0.012, 0.015, 0.018]), 0.006)
+    F.add(Path([side(246, 726, 0.11, 0), side(210, 716, 0.12, 0), side(196, 660, 0.12, 0)], [0.018, 0.017, 0.010]), 0.008)
+    F.add(Cone(side(262, 700, 0.10, 0.02), side(258, 664, 0.10, 0.02), 0.009, 0.006), 0.004)
+    # the neck's bones and the stake
+    F.add(Path([at(450, 520), at(446, 640), at(440, 780), at(438, 960), at(424, 1100), at(424, 1230), at(436, 1330), at(450, 1420), at(456, 1520)],
+               [0.036, 0.030, 0.029, 0.029, 0.033, 0.040, 0.058, 0.090, 0.130]), 0.012)
+    F.add(Ell(at(428, 618, 0.030), (0.034, 0.026, 0.030)), 0.006)
+    F.add(Ell(at(438, 692, 0.026), (0.030, 0.024, 0.024)), 0.006)
+    for X, Y, X1, Y1 in ((400, 1380, 300, 1440), (500, 1370, 600, 1440)):
+        F.add(Cone(at(X, Y, 0.03), at(X1, Y1, 0.06), 0.034, 0.016), 0.020)
+    F.warp(lambda x, y, z: np.where(z < 0.36, 0.0035 * np.sin(np.arctan2(y, x + 0.006) * 7 + 9 * z), 0.0), (-0.30, -0.30, -0.36), (0.28, 0.26, 0.40))   # the grain of the wood
+    hi = F.mesh('skull_hi', keep_largest=True)
+    apply_mod(hi, 'DECIMATE', ratio=0.16)
+
+    # the paint: laid on along the way we look
+    W, H = 384, 768
+    X, Y = np.meshgrid(np.linspace(40, 760, W), np.linspace(1560, 120, H))                              # (Blender's pictures start at the foot)
+
+    def inside(poly):
+        q, r = np.zeros(X.shape, bool), len(poly)
+        for a in range(r):
+            (x0, y0), (x1, y1) = poly[a], poly[(a + 1) % r]
+            if y0 != y1:
+                q ^= ((y0 > Y) != (y1 > Y)) & (X < (x1 - x0) * (Y - y0) / (y1 - y0) + x0)
+        return q
+
+    def soft(polys):
+        m = np.zeros(X.shape)
+        for p in polys:
+            m = np.maximum(m, inside(p).astype(float))
+        for _ in range(3):
+            m[1:-1, 1:-1] = (m[1:-1, 1:-1] * 4 + m[:-2, 1:-1] + m[2:, 1:-1] + m[1:-1, :-2] + m[1:-1, 2:]) / 8
+        return np.clip((m - 0.5) * 3 + 0.5, 0, 1)[..., None]
+    tone = lambda h: np.array([int(h[a:a + 2], 16) / 255 for a in (1, 3, 5)])
+    col = np.ones(X.shape + (3,)) * tone('#140c12')
+    for polys, h in ((SKULL_LIT, '#9a7a84'), (SKULL_RED, '#6e3a46')):
+        m = soft(polys)
+        col = col * (1 - m) + tone(h) * m
+    img = bpy.data.images.new('t_skull', W, H, alpha=False)
+    img.pixels = np.concatenate([col, np.ones(X.shape + (1,))], axis=2).astype(np.float32).ravel().tolist()
+    img.pack()
+    E.mat('skull', color='#ffffff', image=img, roughness=1.0)
+    bm = bmesh.new()
+    bm.from_mesh(hi.data)
+    bpy.data.objects.remove(hi)
+    uv = bm.loops.layers.uv.new('UVMap')
+    for f in bm.faces:
+        for lp in f.loops:
+            x, _, z = lp.vert.co
+            lp[uv].uv = ((x / K + 440 - 40) / 720, (1560 - (1115 - z / K)) / 1440)
+    for v in bm.verts:
+        v.co = (v.co.x + foot[0], v.co.y + foot[1], v.co.z + foot[2])
+    T.obj(E, 'skull', bm, 'skull')
+

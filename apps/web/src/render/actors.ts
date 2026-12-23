@@ -29,7 +29,7 @@ export interface ClipInfo {
   loop: boolean;
   events?: { time: number; name: string }[];
   blend?: number;
-  props?: { sword?: 'back' | 'hand' | 'draw'; cross?: boolean; sheath?: boolean; drape?: boolean };
+  props?: { sword?: 'back' | 'hand' | 'draw'; cross?: boolean; sheath?: boolean; drape?: boolean; knot?: boolean; flap?: boolean; loom?: boolean };
 }
 
 export interface CharacterJson {
@@ -100,6 +100,11 @@ export class Actor {
   private readonly sleeve: AbstractMesh[];
   /** The loose end of the scarf over his chest, drawn only while he flies (aSEQ11) */
   private readonly drape: AbstractMesh[];
+  private readonly knot: AbstractMesh[];
+  private readonly flap: AbstractMesh[];
+  /** The mutant's vest, and the one stretched over his back in the close-ups (aSEQ15, aSEQ17), worn in its place */
+  private readonly vest: AbstractMesh[];
+  private readonly loom: AbstractMesh[];
 
   constructor(readonly ch: Character, name = ch.id) {
     const scene = ch.container.scene;
@@ -122,6 +127,11 @@ export class Actor {
     this.swordHand = this.meshes.filter((m) => has(m, /_(sheath|blade)\b/));
     this.sleeve = this.meshes.filter((m) => has(m, /_cross\b/));
     this.drape = this.meshes.filter((m) => has(m, /_drape\b/));
+    this.knot = this.meshes.filter((m) => has(m, /_knot\b/));
+    this.flap = this.meshes.filter((m) => has(m, /_flap\b/));
+    this.vest = this.meshes.filter((m) => has(m, /_vest\b/));
+    this.loom = this.meshes.filter((m) => has(m, /_loom\b/));
+    for (const m of [...this.flap, ...this.loom]) m.setEnabled(false);
     this.root.setEnabled(false);
     // Everyone who stands on the ground has his shadow under him (see `shadow`), unless a shot placed it itself;
     // not in the air, not lying down, not where there is no ground
@@ -193,6 +203,14 @@ export class Actor {
     return this;
   }
 
+  /** The sizes put on now, and every joint worked out with them: for a camera that is set by where a joint is. */
+  settle(): this {
+    for (const [name, k] of this.sizes) this.bones.get(name)?.scaling.setAll(k);
+    this.root.computeWorldMatrix(true);
+    for (const n of this.root.getChildTransformNodes(false)) n.computeWorldMatrix(true);
+    return this;
+  }
+
 
   /** Where and which way: `yaw` 0 looks along +z (towards a camera at +z). */
   place(x: number, y: number, z: number, yaw = 0, scale = 1): this {
@@ -210,14 +228,14 @@ export class Actor {
   private blobOn = false;
   /** Shadows under the people (a shot without a ground switches them off for its frame; the stage's look puts them back) */
   static shadows = true;
-  static readonly NO_SHADOW = new Set(['lie', 'dead', 'tuck', 'fall', 'tumble', 'charge', 'leap', 'cut', 'slash', 'draw']);
+  static readonly NO_SHADOW = new Set(['lie', 'dead', 'tuck', 'fall', 'tumble', 'charge', 'rush', 'leap', 'cut', 'slash', 'draw']);
 
   /**
    * The shadow under his feet, as the sprites of 1996 have it: a dark soft-edged oval on the ground at
    * `groundY`, under where he is, smaller and paler the higher he is above it (a leap). Asked for every frame
    * by the shots that draw one; `show()` takes it away again.
    */
-  shadow(groundY: number, size = 1): this {
+  shadow(groundY: number, size = 1, spot?: { x: number; z: number }, dark = 0.62): this {
     const scene = this.root.getScene();
     if (!this.blob) {
       const tex = new DynamicTexture(`${this.root.name}:blob`, 128, scene, true);
@@ -244,10 +262,10 @@ export class Actor {
     }
     const up = Math.max(0, this.root.position.y - groundY);
     const k = size * this.root.scaling.x * this.ch.info.height * (1 - 0.35 * Math.min(1, up / 1.5));
-    this.blob.position.set(this.root.position.x, groundY + 0.03, this.root.position.z);
+    this.blob.position.set(spot?.x ?? this.root.position.x, groundY + 0.03, spot?.z ?? this.root.position.z);
     this.blob.scaling.set(k * 0.85, 1, k * 0.38);
     this.blob.rotation.y = 0;
-    this.blob.visibility = 0.62 * (1 - 0.4 * Math.min(1, up / 1.5));
+    this.blob.visibility = dark * (1 - 0.4 * Math.min(1, up / 1.5));
     this.blobOn = true;
     return this;
   }
@@ -372,10 +390,15 @@ export class Actor {
     return this;
   }
 
+  /** The pieces a clip puts on or takes off: the sword and its sheath, the sleeves of the crossed arms, loose ends of cloth */
   private sword(clip: ClipInfo, share: number): void {
+    for (const m of this.flap) m.setEnabled(clip.props?.flap === true);
+    for (const m of this.loom) m.setEnabled(clip.props?.loom === true);
+    for (const m of this.vest) m.setEnabled(clip.props?.loom !== true);
     if (!this.swordBack.length) return;
     for (const m of this.sleeve) m.setEnabled(clip.props?.cross === true);
     for (const m of this.drape) m.setEnabled(clip.props?.drape === true);
+    for (const m of this.knot) m.setEnabled(clip.props?.knot === true);
     const mode = clip.props?.sword ?? 'back';
     const at = (clip.events?.find((e) => e.name === 'draw')?.time ?? 0) / clip.duration;
     const inHand = mode === 'hand' || (mode === 'draw' && share >= at);

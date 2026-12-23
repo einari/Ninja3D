@@ -524,7 +524,7 @@ def build_mesh(s, ar, size=SIZE, log=print):
 # ---------------------------------------------------------------------------
 # Clips, one for each group of pictures
 # ---------------------------------------------------------------------------
-from core3d.anim import Anim, add, layer, wave                  # noqa: E402
+from core3d.anim import Anim, add, blend, layer, wave                  # noqa: E402
 from core3d.moves import M, P, lie_back, run                    # noqa: E402
 
 SOFT = ((30, 46, 34), (8, 16, 20))
@@ -603,5 +603,39 @@ def anims(s):
     a = M(BASE, P(loc=(0, 0, -0.03), hips=(8, 0, 0), spine=(6, 0, 4), chest=(6, 0, 8), head=(-8, 0, 30), hL=(0.22, -0.02, -0.20), hR=(0.20, -0.14, -0.18),
                   ikL=(0.02, 0.05, 0, 0, 14), ikR=(0.02, -0.08, 0, 0, 14)), grip(WIDE, FIST), face(9, 0.014, (0, 12), 0, 12))
     clip('afraid', 'aSEQ3_CHASE', 0.5, layer(lambda t: a, lambda t: M(trail(t, 0.4), P(chest=(1.6 * wave(t), 0, 0), loc=(0, 0, 0.004 * wave(t))))), 'Afraid', loop=True)
-    order = ['run', 'hop', 'cornered', 'cower', 'lie', 'afraid']
+
+    # ------------------------------------------------------------ for the game only (docs/the-game.md): no picture of 1996 has these
+    # he stands and waits, one hand on his hip, the weight on one leg, a foot tapping
+    st = M(BASE, P(loc=(0.02, 0, -0.012), hips=(2, -3, 4), spine=(-1, 2, 0), chest=(-3, 2, 2), neck=(2, 0, 0), head=(-2, 3, 4),
+                   ikL=(0.03, -0.02, 0, 0, 20), ikR=(0.06, 0.03, 0, 0, 34), hL=(0.10, -0.02, -0.21), elbowL=(1, 0.7, 0), hR=(0.10, -0.05, -0.27)), grip(FIST, SOFT), face(4, 0.006, (0, 0), 0, 4), hair(False))
+
+    def fidget(t):
+        w = wave(t)
+        return M(P(chest=(1.4 * w, 0, 0), head=(-1.0 * w, 0, 5 * wave(t * 0.5)), loc=(0, 0, 0.004 * w), ikR=(0, 0, 0, -9 * max(0, wave(t, 4)))), trail(t, 0.25))
+    clip('stand', 'game', 2.0, layer(lambda t: st, fidget), 'Waits', loop=True)
+
+    # feet first under whatever is in the way: leaning far back, one leg stretched out ahead, one hand trailing on the ground
+    sl = M(BASE, P(loc=(0, 0.10, -0.285), hips=(-46, 0, -10), spine=(10, 0, 4), chest=(16, 0, 6), neck=(16, 0, 0), head=(12, 0, 4),
+                   ikL=(0.02, -0.30, 0.02, -34, 6), ikR=(0.05, -0.12, 0.03, -8, 12), kneeL=(0.2, -0.6, 1), kneeR=(0.4, -0.5, 1),
+                   hL=(0.15, 0.12, -0.24), elbowL=(1, 0.6, 0.2), hR=(0.16, -0.16, 0.20), elbowR=(1, 0.2, -0.4)), grip(WIDE), face(12, 0.010, (6, 0), 0, 8), hair(True))
+    clip('slide', 'game', 0.4, layer(lambda t: sl, lambda t: M(trail(t, 0.8), P(chest=(1.5 * wave(t), 0, 0), loc=(0, 0, 0.004 * wave(t, 2))))), 'Slides under', loop=True, blend=0.06)
+
+    # his foot has caught on something: thrown forward, the arms wheel, the feet hurry after
+    def trip(t):
+        k = math.sin(math.pi * min(1, t * 1.15)) ** 1.3
+        p = sprint((t * 2) % 1.0)
+        a = 2 * math.pi * t * 1.6
+        w = M(p, P(hL=(0.17, -0.20 * math.cos(a), 0.18 * math.sin(a) + 0.04), hR=(0.17, 0.20 * math.cos(a), -0.18 * math.sin(a) + 0.04)), grip(WIDE), face(20, 0.016, (8, 0), 0, 24))
+        q = blend(p, w, min(1, k * 1.6))
+        return add(q, P(loc=(0.03 * math.sin(a), 0, -0.05 * k), hips=(16 * k, 6 * math.sin(a) * k, 0), spine=(12 * k, 0, 0), head=(-20 * k, 0, 0)))
+    clip('trip', 'game', 0.7, trip, 'Stumbles', blend=0.05)
+
+    # both fists up, hopping from one foot to the other
+    ch = M(BASE, P(hips=(-3, 0, 0), chest=(-6, 0, 0), head=(-6, 0, 0), clavL=(0, -16, 0), clavR=(0, -16, 0), hL=(0.13, -0.05, 0.24), hR=(0.13, -0.05, 0.24), elbowL=(1, -0.2, -0.3), elbowR=(1, -0.2, -0.3)), grip(FIST), face(16, 0.014, (0, 0), 0, 0), hair(False))
+
+    def cheer(t):
+        u = abs(math.sin(2 * math.pi * t))
+        return add(ch, P(loc=(0, 0, 0.09 * u - 0.03), ikL=(0.02, 0, 0.10 * max(0, wave(t)), 20 * u), ikR=(0.02, 0, 0.10 * max(0, -wave(t)), 20 * u), chest=(0, 5 * wave(t), 0), head=(0, -5 * wave(t), 0)), trail(t, 0.7))
+    clip('cheer', 'game', 0.7, cheer, 'Is glad', loop=True)
+    order = ['run', 'hop', 'cornered', 'cower', 'lie', 'afraid', 'stand', 'slide', 'trip', 'cheer']
     return sorted(out, key=lambda a: order.index(a.name))

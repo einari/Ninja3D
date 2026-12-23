@@ -21,9 +21,12 @@
         "land",
         "guard",
         "charge",
+        "rush",
         "draw",
         "slash",
-        "raise"
+        "raise",
+        "slide",
+        "trip"
       ]
     },
     {
@@ -39,7 +42,11 @@
         "cornered",
         "cower",
         "lie",
-        "afraid"
+        "afraid",
+        "stand",
+        "slide",
+        "trip",
+        "cheer"
       ]
     },
     {
@@ -48,11 +55,12 @@
       "title": "The mutant",
       "description": "A giant under a blue helmet with a yellow face. Laughs a lot, until he stops.",
       "file": "characters/mutant.glb",
-      "height": 2.216,
+      "height": 2.117,
       "animations": [
         "stance",
         "run",
         "lunge",
+        "spring",
         "bound",
         "reach",
         "loom",
@@ -63,7 +71,15 @@
         "roar",
         "laugh",
         "cut",
-        "dead"
+        "dead",
+        "stand",
+        "walk",
+        "hook",
+        "hookl",
+        "slam",
+        "leap",
+        "slide",
+        "trip"
       ]
     }
   ]
