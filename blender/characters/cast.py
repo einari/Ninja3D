@@ -164,7 +164,7 @@ CAST = {
         thing='floppy', stance=dict(pose='hip', brow=0.004)),
     # a dark wave over a high forehead; heavy straight brows; big, round, a small pout
     'einar': dict(
-        name='Einar', title='Einar', about='Programmer. Started this in 1996. Still not done.', **DARK, **FAIR,
+        name='Einar', title='Einar', about='Programmer. Just one more small fix. He said that in 1996, too.', **DARK, **FAIR,
         leg=0.02, girth=1.0, belly=0.75, shoulders=0.014, neck=7.8, skull=14.4, jaw=13.6, chinw=1.25, cheek=1.12, jowl=0.9,
         browp=(19.6, 7), root=(19.0, 3.5), tip=(22.6, -3.6), base=(19.2, -4.8), lip=(20.2, -7.4), mouth=-8.8, low=(19.6, -10.6), chin=(19.4, -13.8), under=(11, -18), nose=1.08,
         back=-12.5, top=21.0, eye=(5.7, 2.8), eye_r=3.8, lid=0.16, browu=3.3, browt=1.7, browa=0.4, mw=3.5, smile=-0.4, lips=1.35, iris='#4a6070',

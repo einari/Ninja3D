@@ -15,7 +15,7 @@ export const MATES: Record<Monkey, Mate> = {
   olepetter: { name: 'Ole Petter', text: 'Graphic artist. The hair takes an hour. It is worth it', toy: 'pencil', many: 'pencils', pitch: 1.06 },
   kim: { name: 'Kim', text: 'Musician. Four channels are plenty', toy: 'cd', many: 'CDs', pitch: 1.03 },
   stein: { name: 'Stein', text: 'Programmer. It compiles. That is why he grins', toy: 'floppy', many: 'floppy disks', pitch: 0.98 },
-  einar: { name: 'Einar', text: 'Programmer. Started this in 1996. Still not done', toy: 'floppy', many: 'floppy disks', pitch: 0.94 },
+  einar: { name: 'Einar', text: 'Programmer. Just one more small fix. He said that in 1996, too', toy: 'floppy', many: 'floppy disks', pitch: 0.94 },
   sigurd: { name: 'Sigurd', text: 'Hard rock, black leather, black coffee. Throws the mug. Duck', toy: 'mug', many: 'coffee mugs', pitch: 0.85 },
   roar: { name: 'Roar', text: 'Programmer. The hair arrives a second before he does', toy: 'floppy', many: 'floppy disks', pitch: 1.08 },
   chester: { name: 'Chester', text: 'Graphic artist. Has seen you coming. Was not impressed', toy: 'pencil', many: 'pencils', pitch: 0.88 },
