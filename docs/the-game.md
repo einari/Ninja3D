@@ -4,6 +4,8 @@
 beside it. You are the Ninja, Sean, the Mutant or one of the eleven **monkeys**, DiMaga's own team. Every level is open from the start: find the kid, beat the boss, or just
 go about and fight. The gates lead from level to level. And there is **the chase**, where one only runs, for all of them and the Kid too (below).
 
+![The start screen: the fighters, the levels, difficulty](images/game-menu.jpg)
+
 The start screen has two floors (`hall.ts`): the four fighters below, the monkeys above, with the DiMaga sign of 1996 turning slowly in their middle. On each they
 stand in a circle on a ground without an end, under one lamp whose cone of light goes over softly into the dark. The light on the people is white: the floor's colour is only in its ground and in the far side of the cone. Whoever is chosen, the camera goes round to him: left
 and right on the row of names, LB and RB anywhere, a click beside him; the button under the names, LT or RT, Page Up or Page Down go to the other floor. The Kid does not fight: with him only the chase can be chosen.
@@ -33,6 +35,8 @@ Without the sword the strike is a **punch** (left, right, one from below); with 
 the sword away. W A S D or the left stick walks, Shift or the stick pushed right out runs, M or View is the map, P, Esc or Menu
 pauses. The buttons of the mouse do nothing. The menus work by controller and by arrow keys, and **Controls** (start menu and pause) draws the
 controller with every button named (`controls.ts`). For tests: `/game/?play&who=sean&level=swamp` starts at once.
+
+![The first level, Year 2035: the Ninja in the alley, minimap top right](images/game-play.jpg)
 
 ## The camera (`chase.ts`)
 

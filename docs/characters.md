@@ -117,6 +117,8 @@ proportion. What changed:
 
 ## How they are checked
 
+![The viewer at /viewer/#mutant: turn him, play any of his clips](images/viewer.jpg)
+
 `tools/preview/preview.sh <id> views` renders each character in Blender's workbench from four sides and
 the head close, and puts them on one sheet; `anims` renders six moments of every clip. Those sheets were
 looked at next to the contact sheets of 1996 after every change. The viewer takes a frozen pose and a

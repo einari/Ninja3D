@@ -47,6 +47,14 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@ninja3d/site@workspace:tools/site":
+  version: 0.0.0-use.local
+  resolution: "@ninja3d/site@workspace:tools/site"
+  dependencies:
+    marked: "npm:^16.0.0"
+  languageName: unknown
+  linkType: soft
+
 "@ninja3d/web@workspace:apps/web":
   version: 0.0.0-use.local
   resolution: "@ninja3d/web@workspace:apps/web"
@@ -949,6 +957,15 @@ __metadata:
   version: 7.18.3
   resolution: "lru-cache@npm:7.18.3"
   checksum: 10c0/b3a452b491433db885beed95041eb104c157ef7794b9c9b4d647be503be91769d11206bb573849a16b4cc0d03cbd15ffd22df7960997788b74c1d399ac7a4fed
+  languageName: node
+  linkType: hard
+
+"marked@npm:^16.0.0":
+  version: 16.4.2
+  resolution: "marked@npm:16.4.2"
+  bin:
+    marked: bin/marked.js
+  checksum: 10c0/fc6051142172454f2023f3d6b31cca92879ec8e1b96457086a54c70354c74b00e1b6543a76a1fad6d399366f52b90a848f6ffb8e1d65a5baff87f3ba9b8f1847
   languageName: node
   linkType: hard
 

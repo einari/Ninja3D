@@ -1,0 +1,13 @@
+{
+  "name": "@ninja3d/site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Renders README.md and docs/ as HTML pages for GitHub Pages",
+  "scripts": {
+    "start": "node build.ts"
+  },
+  "dependencies": {
+    "marked": "^16.0.0"
+  }
+}

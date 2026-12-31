@@ -4,9 +4,13 @@ Three tools, used after every change: the comparison sheet, the preview sheets, 
 
 ## 1996 beside 3D
 
+The scrubber (`/scrub/`) is the same check as a tool: drag through the whole demo with both pictures on one timeline.
+
+![The scrubber at 1:18.30, side by side](images/scrubber.jpg)
+
 ```sh
 yarn dev                                   # in one terminal
-node tools/compare/compare.ts              # docs/images/compare.png, 23 moments of the story
+node tools/compare/compare.ts              # docs/images/compare.png (kept in the docs as compare.jpg), 23 moments of the story
 node tools/compare/compare.ts /tmp/x.png 95 101 105     # only these seconds
 ```
 

@@ -8,6 +8,10 @@ They follow the method of CORE 3D (`DiMaga/Core3D`), which did the same for a ga
 running, measure everything against it, build the new with scripts, and check the new against the old
 with pictures side by side.
 
+The result runs at https://einari.github.io/Ninja3D/.
+
+![The demo, 1:18 in](images/demo-head.jpg)
+
 ## Start here
 
 | Page | Answers |
@@ -44,6 +48,7 @@ with pictures side by side.
 |---|---|
 | [Checking](checking.md) | How do we know the 3D one tells the same story at the same time? |
 | [Lessons learned](lessons-learned.md) | What went wrong, and what that teaches |
+| [Publishing](publishing.md) | How do the app and these pages get onto GitHub Pages? |
 
 ## The pipeline in one picture
 
