@@ -134,7 +134,7 @@ def cucumber(p):
     mx = lambda v: np.array((-v.x, v.y, v.z))
     c, up, out = mx(c), mx(up), mx(out)
     side = np.cross(up, out)
-    R, LO, HI = 0.056, -0.10, 0.48
+    R, LO, HI = 0.056, -0.28, 0.30
     MID = (LO + HI) / 2
 
     def at(x, y, z):
@@ -152,7 +152,7 @@ def cucumber(p):
         body = r - R * taper + bump
         stalk = np.hypot(np.hypot(o, s) - 0.0, np.maximum(0.0, np.maximum(LO - 0.035 - u, u - (LO + 0.01)))) - 0.011      # (the stub of the stalk)
         return np.minimum(body, stalk)
-    F = Field(c - 0.22, c + 0.62, 0.0030, reach=0.03)
+    F = Field(c - 0.42, c + 0.42, 0.0034, reach=0.03)
     F.add(Fn(sd, F.lo, F.lo + F.n * F.v))
 
     def paint(P, cr):
@@ -193,19 +193,19 @@ def torus(name, c, axis, R, wire, seg=(18, 6)):
 
 
 def rings(p):
-    """Silver piercings: a hoop through his right eyebrow (on the left of the picture) and one in each earlobe"""
+    """Silver piercings: a hoop through his left eyebrow (on the right of the picture) and one in each earlobe"""
     F, hd = p.head(), p.hd
     bf, bu = p.browp
     ex, eu = p.eye
-    x = 6.0
-    y = p.front(F, x, eu + p.browu - 0.8) + 1.3              # (the brow's lower edge, cm forward)
-    c = hd(-x, y, eu + p.browu - 0.9)
+    x = 8.2
+    y = p.front(F, x, eu + p.browu - 0.8) + 1.6              # (the brow's lower edge, cm forward)
+    c = hd(x, y, eu + p.browu - 0.9)
     E, N, R = p.ear_frame()
     k = p.ear
     lobe = Vector(E) - Vector((0, 0, 0.043 * k + 0.004))
     grey = p.flat('steel')
     mir = lambda v: Vector((-v.x, v.y, v.z))
-    out = [('brow_ring', lambda: torus('brow_ring', c, (0.35, -1.0, 0.0), 0.0150, 0.0048), 0, 0.6, grey, one('head'), 'body', False)]
+    out = [('brow_ring', lambda: torus('brow_ring', c, (0.7, -0.8, 0.0), 0.0150, 0.0048), 0, 0.6, grey, one('head'), 'body', False)]
     for sd, sg in (('L', 1), ('R', -1)):
         at = lobe if sg > 0 else mir(lobe)
         ax = Vector((0.3, 1.0, 0.0)) if sg > 0 else Vector((-0.3, 1.0, 0.0))
