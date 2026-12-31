@@ -5,7 +5,7 @@
   "description": "FunCom. Style in leather, a cucumber in his fist. Throw it, and it comes back.",
   "file": "characters/badla.glb",
   "height": 1.708,
-  "triangles": 33224,
+  "triangles": 33624,
   "animations": [
     {
       "name": "stand",

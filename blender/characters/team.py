@@ -70,7 +70,7 @@ class Person:
         mixh = lambda a, b, k: '#' + ''.join(f'{int(int(a[i:i + 2], 16) * (1 - k) + int(b[i:i + 2], 16) * k):02x}' for i in (1, 3, 5))
         c.update(skin_lit=mixh(self.skin, '#fff0d0', 0.30), white='#eceee6', black='#05060a', mouth='#180608', tongue='#9c2c20', tooth='#f0ecdc', steel='#b8c0cc', steel_d='#606878', heart='#c81824',
                  shave=self.shavec or mixh(self.skin, self.hair_dark, 0.62), stub=mixh(self.skin, self.hair_dark, 0.50), collar=self.collar_c or self.top_c, tie=self.tie or '#b01020',
-                 under_d=mixh(self.under_c, '#000000', 0.30), cuke='#2f7d1c', cuke_d='#164a0e', cuke_l='#7dc03c', cuke_y='#c8d65a')
+                 under_d=mixh(self.under_c, '#000000', 0.30), cuke='#1c5a12', cuke_d='#12400e', cuke_l='#8cc84a', cuke_y='#c9d86a')
         self.C = type('Coat', (Paint,), {'C': {k: ink(v) for k, v in c.items()}})
 
     def hd(self, x, f, u):

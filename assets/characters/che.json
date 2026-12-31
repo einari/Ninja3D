@@ -5,7 +5,7 @@
   "description": "FunCom. Laughs with all his teeth. Nobody stands near him for long. Nobody knows why.",
   "file": "characters/che.glb",
   "height": 1.703,
-  "triangles": 37176,
+  "triangles": 37124,
   "animations": [
     {
       "name": "stand",
