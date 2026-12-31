@@ -137,7 +137,8 @@ CI (`.github/workflows/pages.yml`) runs the same on every push to `main` before 
 
 ```sh
 yarn typecheck
-yarn test       # runs the demo to the credits; every scene has a shot, every clip and mark it asks for exists
+yarn test       # runs the demo to the credits (every scene has a shot, every clip and mark it asks for exists),
+                # the chase's courses always have a way through, the story's clock survives bad music
 ```
 
 ## Credits

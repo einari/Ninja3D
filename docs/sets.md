@@ -19,10 +19,14 @@ gratings, drainpipes, and `cityscape()`, rows of dark blocks with a few lit wind
 
 | Set | Paintings | Triangles | Built |
 |---|---|---|---|
-| `alley` | gSEQ4_LAYER1, gSEQ5_BACK, gSEQ6_BACK, gSEQ8_BACK, gSEQ9_LAYER1, gSEQ13_BACK, gSEQ22_BACK | 23,500 | the alley and its end wall, the door under the lamp, the fence, the street beyond the pillar, the dead city at its open end, the plank wall of the face-off |
-| `wasteland` | gSEQ1_LAYER1..3 | 18,000 | the plain, the city, the rocks, the skull on a pole (the storm: `render/stormsky.ts`) |
-| `street` | gSEQ3_LAYER1..3 | 290,000 | the lamp, the tenement and its neon, the overpass, the ruined city |
-| `sky` | gSEQ11_MBLURR, gSEQ11_CLOUDS, the fight's grounds | 32,500 | the tube of streaks, the cloud sea, the charged blue |
+| `alley` | gSEQ4_LAYER1, gSEQ5_BACK, gSEQ6_BACK, gSEQ8_BACK, gSEQ9_LAYER1, gSEQ13_BACK, gSEQ22_BACK | 92,000 | the alley and its end wall, the door under the lamp, the fence, the street beyond the pillar, the dead city at its open end, the plank wall of the face-off |
+| `wasteland` | gSEQ1_LAYER1..3 | 36,000 | the plain, the city, the rocks, the skull on a pole (the storm: `render/stormsky.ts`) |
+| `street` | gSEQ3_LAYER1..3 | 310,000 | the lamp, the tenement and its neon, the overpass, the ruined city |
+| `sky` | gSEQ11_MBLURR, gSEQ11_CLOUDS, the fight's grounds | 2,600 | the tube of streaks, the cloud sea, the charged blue |
+
+The places of the demo are these four. The places of [the game](the-game.md) (alleys, East City, rooftops, the
+swamp, two chase streets) are a separate kind, *levels*: built by `blender/build_level.py` into `assets/levels/`, open
+to walk in from any side, and not tied to any painting.
 
 ## Seven paintings, one alley
 

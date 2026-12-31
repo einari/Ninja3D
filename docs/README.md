@@ -12,6 +12,15 @@ The result runs at https://einari.github.io/Ninja3D/.
 
 ![The demo, 1:18 in](images/demo-head.jpg)
 
+## The four apps
+
+| | |
+|---|---|
+| `/` | the demo, told again in 3D (key C: the picture of 1996 beside it) |
+| `/scrub/` | the whole demo, 1996 and 3D side by side on one timeline ([checking](checking.md)) |
+| `/viewer/` | the cast, every clip, the pictures each was made after, in any of the places ([characters](characters.md)) |
+| `/game/` | third person, four levels and a chase, both casts ([the game](the-game.md)) |
+
 ## Start here
 
 | Page | Answers |

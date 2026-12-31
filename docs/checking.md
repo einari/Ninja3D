@@ -54,7 +54,7 @@ tools/build-models.sh sets alley --preview # every camera mark of the set
 The character sheets are compared with the contact sheets of 1996 in `assets/sheets/`; the set renders with
 the paintings in `raw/pictures/` (see the alley's picture in [sets](sets.md)).
 
-`node tools/shot/shot.ts '<url>' /tmp/out 'ready:||wait:2000||shot:a||eval:<js>'` opens the app in headless
+`node tools/shot/shot.ts '<url>' /tmp/out 'wait:2000,shot:a,eval:<js>'` opens the app in headless
 Chrome, takes screenshots and evaluates expressions; `window.ninja3d` exposes the machine (`m`), the stage
 and the clock. That is how the black title card was explained: `eval:` of the stage's brightness said 0
 while the logo was there, lit, in front of the camera.
@@ -74,6 +74,13 @@ yarn test
 - every mark a shot asks for exists in the set's JSON.
 
 The last two catch the commonest mistake of all: renaming a clip or a mark in Blender and not in the shots.
+
+Two more files belong to the game and the clock:
+
+- `course.test.ts`: the chase's generated courses always have a way through (60 seeds, three difficulties), the
+  first stretch is clear, and there are discs and gifts;
+- `music.test.ts`: the story's clock (`StoryClock`) never hangs or leaps whatever the music does: a tune that ends
+  early, one that stalls, a page that stood still.
 
 ## Frame time
 

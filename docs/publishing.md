@@ -27,5 +27,5 @@ node tools/shot/shot.ts 'http://localhost:5190/game/' /tmp/game 'wait:15000,shot
 node tools/shot/shot.ts 'http://localhost:5190/scrub/#t=78.3' /tmp/scrub 'wait:20000,shot:a'
 ```
 
-With software rendering a level takes about a minute to load: wait for it before the picture. The game itself is
-started by clicking **PLAY** (`button` with that text), since a key press alone does not.
+With software rendering a level takes about a minute to load: wait for it before the picture. The game starts
+at once, without the menu, with `/game/?play&who=sean&level=swamp`; from the menu it starts by clicking **PLAY**.

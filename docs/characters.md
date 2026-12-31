@@ -1,15 +1,17 @@
 # Characters
 
-Three people tell the story: the ninja, the kid, the mutant. Each is one Python module in
-`blender/characters/` that Blender runs headless:
+Three people tell the story of 1996: the ninja, the kid, the mutant. Each is one Python module in
+`blender/characters/` that Blender runs headless. The game adds more: the eleven monkeys and Jan, built the same way
+(see [the team](#the-team-the-monkeys) below), and Sean, Scotty and the others of CORE 3D, which are brought in
+ready-made from that project (`assets/core3d/characters/`, by `tools/sync-core.sh`) and not built here.
 
 ```sh
-tools/build-models.sh characters ninja            # sculpt, paint, skin, animate, export: about 35 s
+tools/build-models.sh characters ninja            # sculpt, paint, skin, animate, export: about a minute
 tools/preview/preview.sh ninja views               # workbench pictures from four sides and of the head
 ```
 
 Out come `assets/characters/<id>.glb` (mesh, skin, textures, clips) and `<id>.json` (height, triangles,
-and for every clip its title, length, loop, events and the picture group of 1996 it copies), plus
+and for every clip its title, length, loop, events and the picture group of 1996 it copies), exported
 from `blender/characters/<id>.blend`.
 
 ## The Blender file is the source
@@ -57,7 +59,7 @@ hair that `core3d.dynamics` swings after the body moves.
 
 ## The ninja
 
-`blender/characters/ninja.py`, 38,250 triangles, 2.12 m, 16 clips. Remade from nothing in round 8, from the pictures
+`blender/characters/ninja.py`, 56,374 triangles, 2.13 m, 19 clips. Remade from nothing in round 8, from the pictures
 of 1996 alone, on the kit he shares with the kid and the mutant (`core3d/people.py`).
 
 - **Build**: a superhero's: shoulders like a yoke, a small waist, long legs, big wrapped fists. The planes that catch
@@ -69,14 +71,14 @@ of 1996 alone, on the kit he shares with the kid and the mutant (`core3d/people.
 
 ## The kid
 
-`blender/characters/kid.py`, 34,165 triangles, 1.42 m, 6 clips. Remade from nothing in round 8, from aSEQ3_CHASE,
+`blender/characters/kid.py`, 34,165 triangles, 1.42 m, 10 clips. Remade from nothing in round 8, from aSEQ3_CHASE,
 aSEQ4_CHASE and aSEQ5_MKID: a small face under a big mop of yellow hair, big oval eyes, the chin on the collar, a wine-red
 sweater, light blue trousers, brown shoes too big for him. The street's pictures draw him half as big again and the alley's
 do not: the shots scale him, not the model.
 
 ## The mutant
 
-`blender/characters/mutant.py`, 50,400 triangles, 2.20 m. Made again from nothing, from the separated pictures in
+`blender/characters/mutant.py`, 68,651 triangles, 2.12 m, 23 clips. Made again from nothing, from the separated pictures in
 `docs/frames/mutant/` only (the sections further down that name `HEAD_K`, `hunch` or the gauntlets' `bucket` tell of
 the versions before it).
 

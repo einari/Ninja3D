@@ -56,10 +56,11 @@ Where 3D and 2D must agree, they are measured against each other, not tuned:
 
 ## Built anew: people
 
-Three characters: the ninja, the kid, the mutant. Each is a Python module in `blender/characters/` that
+Three characters tell the story: the ninja, the kid, the mutant. Each is a Python module in `blender/characters/` that
 sculpts the body as signed distance fields, paints it procedurally, retopologises it into a game mesh,
 skins it to a humanoid rig and animates it. The kit is CORE 3D's (`blender/core3d/`, copied, not
-rewritten). [Characters](characters.md), [animation](animation.md).
+rewritten). The game has more of them, built the same way (DiMaga's eleven monkeys and Jan) or brought in from CORE 3D
+(Sean and the rest). [Characters](characters.md), [animation](animation.md), [the game](the-game.md).
 
 ![The cast: the ninja, the kid, the mutant, from four sides](images/cast.jpg)
 

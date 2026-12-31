@@ -5,29 +5,62 @@
 Every animation in *Ninja 2* is a group of consecutive pictures. Every clip in Ninja 3D is made after one
 group and says so: its `source` in the character's JSON is the group's symbol.
 
-| Character | Clip | Source | 1996 |
+| Character | Clip | Source | What it shows (and, where written, what 1996 draws) |
 |---|---|---|---|
-| ninja | `stand` | aSEQ1_NINJA | 15 pictures in a loop on the rock, the wind in his tails |
-| | `cross` | aSEQ7_BODY | arms crossed on the tower |
-| | `walk` | aSEQ22_NINJA | walks away into the fog (also: the legs walking in, aSEQ6_LEGS) |
-| | `lookback` | aSEQ22_NINJA | its first picture, held six seconds: his back to us, looking over his shoulder |
-| | `charge` | aSEQ14, aSEQ16 | runs at the camera, hunched, the fists pumping |
-| | `crouch`, `leap` | aSEQ9_NINJA | 4 pictures twice (ready), then 14: down into a crouch, up like a shot, straight as a spear, out of the picture |
-| | `fall` | aSEQ11_NINJA | 30 pictures: arms spread in the air |
-| | `land` | aSEQ12_NINJA | 35: head first, flat on the ground, up, and he beckons |
-| | `guard` | aSEQ14 | he comes on, fists ready |
-| | `draw` | gSEQ18_ATTACK | the sword from the back, held before the eyes |
-| | `slash` | aSEQ19 | the cut (in 1996 only its white arc is drawn) |
-| | `raise` | gSEQ20_STAND | the sword raised over the beaten mutant |
-| kid | `run`, `afraid` | aSEQ3_CHASE | running for his life, leaning far forward |
-| | `held` | aSEQ5_MKID | held up by the collar, kicking |
-| | `lie` | gSEQ22_BACK | lying where he fell |
-| mutant | `run` | aSEQ4_CHASE | the lumbering chase |
-| | `hold` | aSEQ5_MKID | the kid in his right fist at arm's length |
-| | `surprise`, `turn` | aANGRY, aSEQ8 | he hears something, turns round |
-| | `stance`, `rise`, `roar` | aSEQ13, aSEQ15, aSEQ17 | the fight: he stands, growls, roars |
-| | `laugh`, `cut` | aSEQ21_LAUGH, aSEQ21_CUT | he laughs; the cut is drawn across him, he screams, he falls apart (see [shots](shots.md#the-cut-and-the-head)) |
-| | `dead` | gSEQ22_BACK | what is left |
+| ninja | `stand` | aSEQ1_NINJA | Stands above the city, breathing hard. 15 pictures in a loop on the rock, the wind in his tails |
+|  | `cross` | aSEQ7_BODY | Arms crossed. arms crossed on the tower |
+|  | `walk` | aSEQ22_NINJA | Walks. walks away into the fog (also: the legs walking in, aSEQ6_LEGS) |
+|  | `stride` | aSEQ6_LEGS | Steps in, turns to face him, stands astride |
+|  | `lookback` | aSEQ22_NINJA | Looks back. its first picture, held six seconds: his back to us, looking over his shoulder |
+|  | `crouch` | aSEQ9_NINJA | Ready to jump. 4 pictures twice (ready), then 14: down into a crouch, up like a shot, straight as a spear, out of the picture |
+|  | `leap` | aSEQ9_NINJA | Leaps. 4 pictures twice (ready), then 14: down into a crouch, up like a shot, straight as a spear, out of the picture |
+|  | `tuck` | aSEQ11_NINJA | Shoots up |
+|  | `fall` | aSEQ11_NINJA | Opens his arms. 30 pictures: arms spread in the air |
+|  | `tumble` | aSEQ11_NINJA | Wheels his arms |
+|  | `land` | aSEQ12_NINJA | Lands. 35: head first, flat on the ground, up, and he beckons |
+|  | `guard` | aSEQ14 | Ready to fight. he comes on, fists ready |
+|  | `charge` | aSEQ14 | Runs at him. runs at the camera, hunched, the fists pumping |
+|  | `rush` | aSEQ16 | Runs at him, close |
+|  | `draw` | gSEQ18_ATTACK | Leaps with the sword. the sword from the back, held before the eyes |
+|  | `slash` | aSEQ19 | Slashes. the cut (in 1996 only its white arc is drawn) |
+|  | `raise` | gSEQ20_STAND | Raises the sword. the sword raised over the beaten mutant |
+|  | `slide` | the game (no picture of 1996) | Slides under |
+|  | `trip` | the game (no picture of 1996) | Stumbles |
+| kid | `run` | aSEQ3_CHASE | Runs. running for his life, leaning far forward |
+|  | `hop` | aSEQ3_CHASE | Leaps |
+|  | `cornered` | aSEQ5_MKID | Cornered at the fence |
+|  | `cower` | aSEQ6_LEGS | Cowers |
+|  | `lie` | gSEQ22_BACK | Lies dead. lying where he fell |
+|  | `afraid` | aSEQ3_CHASE | Afraid. running for his life, leaning far forward |
+|  | `stand` | the game (no picture of 1996) | Waits |
+|  | `slide` | the game (no picture of 1996) | Slides under |
+|  | `trip` | the game (no picture of 1996) | Stumbles |
+|  | `cheer` | the game (no picture of 1996) | Is glad |
+| mutant | `stance` | aSEQ13 | Squares up. the fight: he stands, growls, roars |
+|  | `run` | aSEQ4_CHASE | Chases. the lumbering chase |
+|  | `lunge` | aSEQ3_CHASE | Lunges for the kid |
+|  | `spring` | aSEQ3_CHASE | Springs after him |
+|  | `bound` | aSEQ3_CHASE | Bounds over the mound |
+|  | `reach` | aSEQ5_MKID | Reaches for the kid |
+|  | `loom` | aSEQ6_LEGS | Looms over the kid, then turns to look behind him |
+|  | `surprise` | aANGRY | Hears something. he hears something, turns round |
+|  | `turn` | aSEQ8 | Stands over the kid, back to us. he hears something, turns round |
+|  | `beaten` | gSEQ20_STAND | Stands, cut |
+|  | `rise` | aSEQ15 | Looms, growling. the fight: he stands, growls, roars |
+|  | `roar` | aSEQ17 | Roars. the fight: he stands, growls, roars |
+|  | `laugh` | aSEQ21_LAUGH | Laughs. he laughs; the cut is drawn across him, he screams, he falls apart (see [shots](shots.md#the-cut-and-the-head)) |
+|  | `cut` | aSEQ21_CUT | Cut through. he laughs; the cut is drawn across him, he screams, he falls apart (see [shots](shots.md#the-cut-and-the-head)) |
+|  | `dead` | gSEQ22_BACK | Lies dead. what is left |
+|  | `stand` | the game (no picture of 1996) | Stands ready |
+|  | `walk` | the game (no picture of 1996) | Walks |
+|  | `hook` | the game (no picture of 1996) | Strikes, right |
+|  | `hookl` | the game (no picture of 1996) | Strikes, left |
+|  | `slam` | the game (no picture of 1996) | Slams the ground |
+|  | `leap` | the game (no picture of 1996) | Leaps |
+|  | `slide` | the game (no picture of 1996) | Slides under |
+|  | `trip` | the game (no picture of 1996) | Stumbles |
+
+The clips marked *the game* (`stand`, `walk`, `slide`, `trip`, the mutant's `hook` and `slam`, the kid's `cheer`) have no picture to copy; they exist for [the game](the-game.md). The eleven monkeys and Jan have sixteen of those each ([characters](characters.md#the-team-the-monkeys)).
 
 ![1996 above (aSEQ12_NINJA, 35 pictures), the clip `land` below](images/clip-land.jpg)
 
@@ -187,8 +220,8 @@ aANGRY's camera stands a quarter round to the front of the head, so the stripe a
 - **The ninja's charge** is bent forward with the shoulders up and the face lifted at the lens; the fists
   come an arm's length forward in turn. The shot puts a wide lens (1.15 rad) 0.7 to 1 m in front of his
   chest.
-- **The kid's `lie`** is a dead still pose on his back, arms out. He has eyelids on a bone `lids`, kept
-  shrunk to nothing by the page; `Actor.eyesShut()` lets them out.
+- **The kid's `lie`** is a dead still pose on his back, arms out. He has eyelids on a bone `lids`; the clip `lie`
+  lets them out.
 - **A bare body is taken from a box deep enough for it** (`bare_body(depth=...)`): the mutant's chest was
   sliced off flat half a metre in front of his hips, a plate with no pecs, and its inside showed through his
   open mouth.

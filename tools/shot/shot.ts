@@ -14,7 +14,7 @@
  */
 import puppeteer from 'puppeteer-core';
 
-const [url = 'http://localhost:5180/', prefix = '/tmp/ninja3d-shot', script = 'wait:3000,shot:a'] = process.argv.slice(2);
+const [url = 'http://localhost:5190/', prefix = '/tmp/ninja3d-shot', script = 'wait:3000,shot:a'] = process.argv.slice(2);
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 const browser = await puppeteer.launch({
