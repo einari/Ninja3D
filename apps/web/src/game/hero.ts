@@ -13,7 +13,8 @@ import {
 import { turnOf } from './moves.ts';
 import type { Stage } from '../render/stage.ts';
 import { Figure, type Kind } from './figure.ts';
-import { isMonkey } from './team.ts';
+import { isMonkey, MATES } from './team.ts';
+import { Aura } from './aura.ts';
 
 type V3 = [number, number, number];
 /**
@@ -86,6 +87,8 @@ export class Hero {
   readonly blades: AbstractMesh[];
   /** Sigurd's */
   private readonly mug: AbstractMesh[];
+  /** Che's flies and smell */
+  private readonly aura?: Aura;
   private readonly trail: Mesh;
   private readonly trailData: { base: Vector3; tip: Vector3; age: number }[] = [];
   trailColor = new Color3(0.75, 0.88, 1);
@@ -143,7 +146,8 @@ export class Hero {
     // (the monkeys are built smaller than the ninja: his arms are 0.56 m long)
     this.size = kind.id === 'mutant' ? 1.25 : isMonkey(kind.id) ? this.long / 0.56 : 1;
     this.wide = kind.id === 'mutant' ? 1.9 : isMonkey(kind.id) ? this.size : 1;
-    this.mug = f.meshes.filter((m) => /_mug\b/i.test(`${m.name} ${m.parent?.name}`));
+    if (isMonkey(kind.id) && MATES[kind.id].stinks) this.aura = new Aura(stage.scene, this.root, 1.7);
+    this.mug = f.meshes.filter((m) => /_(mug|cucumber)\b/i.test(`${m.name} ${m.parent?.name}`));
 
     // the blade, as it lies in the fist: its far end, its flat
     this.blades = f.meshes.filter((m) => m.isEnabled(true) && /_blade\b|Sean_Blade/i.test(`${m.name} ${m.parent?.name}`));
@@ -308,6 +312,7 @@ export class Hero {
     f.yaw = yaw;
     Quaternion.RotationYawPitchRollToRef(yaw, lean, 0, this.root.rotationQuaternion!);
     f.update(dt);
+    this.aura?.update(dt);
     this.stage.scene.animate();                 // (the clips' mixture reaches the joints only here)
     this.k += ((hold ? 1 : 0) - this.k) * Math.min(1, dt * (hold ? 30 : 11));
     if (hold) this.last = hold;
@@ -440,9 +445,11 @@ export class Hero {
 
   show(on: boolean): void {
     this.figure.show(on);
+    this.aura?.show(on);
   }
 
   dispose(): void {
+    this.aura?.dispose();
     this.trail.material?.dispose();
     this.trail.dispose();
     this.figure.dispose();

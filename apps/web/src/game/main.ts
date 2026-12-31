@@ -139,7 +139,7 @@ function showMenu(): void {
   const h = document.createElement('h1');
   h.innerHTML = 'NINJA 2 <em>× CORE</em>';
   const now = CAST.find((c) => c.id === settings.who)!;
-  const floor = floorOf(now.id), other = FLOORS[1 - floor]!;
+  const floor = floorOf(now.id);
   const four = FLOORS[floor]!.cast.map((c) => {
     const b = button(c.name.replace(/^The /, '').replace(/^./, (x) => x.toUpperCase()), '', () => choose(c.id), c.id === now.id ? 'on' : '');
     b.dataset.who = c.id;
@@ -150,7 +150,9 @@ function showMenu(): void {
   name.textContent = now.name;
   says.textContent = now.text;
   const pads = input.by === 'pad' ? ['LB', 'RB'] : ['', ''];
-  const lift = button(`${floor ? '▼' : '▲'} ${other.up}`, '', otherFloor, 'lift');
+  const lifts = box('lifts');
+  if (floor < FLOORS.length - 1) lifts.append(button(`▲ Up to ${FLOORS[floor + 1]!.name}`, '', () => toFloor(floor + 1), 'lift'));
+  if (floor > 0) lifts.append(button(`▼ Down to ${FLOORS[floor - 1]!.name}`, '', () => toFloor(floor - 1), 'lift'));
   const tag = (t: string): HTMLElement => { const x = document.createElement('span'); x.textContent = t; return x; };
   const level = (id: string): HTMLButtonElement => {
     const t = TITLES[id]!, run = street(id), best = settings.best[`${id}:${settings.who}`];
@@ -170,9 +172,8 @@ function showMenu(): void {
   demo.className = 'b'; demo.href = '../'; demo.textContent = 'To the demo';
   const bottom = box('', box('row levels', ...PLACES.map(level)), box('row', go, hard, button('Controls', '', () => showControls()), button('Settings', '', showOptions), demo));
   bottom.style.cssText = 'display:grid;gap:14px';
-  const lifts = box('lifts', lift);
   if (input.by === 'pad') lifts.append(tag('LT RT'));
-  menu.replaceChildren(h, box('who', name, says), box('pick', box(floor ? 'four many' : 'four', tag(pads[0]!), ...four, tag(pads[1]!)), lifts), bottom);
+  menu.replaceChildren(h, box('who', name, says), box('pick', box(FLOORS[floor]!.cast.length > 4 ? 'four many' : 'four', tag(pads[0]!), ...four, tag(pads[1]!)), lifts), bottom);
 }
 
 /** Somebody else steps forward: the camera goes round to him */
@@ -185,10 +186,11 @@ function choose(id: Who): void {
 }
 /** Whoever was chosen last on each floor */
 const stood: Who[] = FLOORS.map((f) => f.cast[0]!.id);
-function otherFloor(): void {
+function toFloor(to: number): void {
   const f = floorOf(settings.who);
+  if (to < 0 || to >= FLOORS.length || to === f) return;
   stood[f] = settings.who;
-  choose(stood[1 - f]!);
+  choose(stood[to]!);
   sound.play('SwooshIn', { volume: 0.4 });
 }
 const beside = (d: number): void => { const l = FLOORS[floorOf(settings.who)]!.cast; choose(l[(l.findIndex((c) => c.id === settings.who) + d + l.length) % l.length]!.id); sound.play('SelectBeep', { volume: 0.3 }); };
@@ -298,7 +300,7 @@ const stops = (): HTMLElement[] => [...menu.querySelectorAll<HTMLElement>('butto
 function steer(way: string): void {
   const all = stops(), at = document.activeElement as HTMLElement | null, i = at ? all.indexOf(at) : -1;
   if (way === 'before' || way === 'after') { if (mode === 'menu' && menu.querySelector('.four')) { const f = at?.dataset.who, k = i; beside(way === 'after' ? 1 : -1); (f ? menu.querySelector<HTMLElement>('.four .on') : k >= 0 ? menu.querySelector<HTMLElement>('.go') : null)?.focus(); } return; }
-  if (way === 'floor') { if (mode === 'menu' && menu.querySelector('.four')) { const f = at?.dataset.who; otherFloor(); menu.querySelector<HTMLElement>(f ? '.four .on' : '.go')?.focus(); } return; }
+  if (way === 'floorUp' || way === 'floorDown') { if (mode === 'menu' && menu.querySelector('.four')) { const f = at?.dataset.who; toFloor(floorOf(settings.who) + (way === 'floorUp' ? 1 : -1)); menu.querySelector<HTMLElement>(f ? '.four .on' : '.go')?.focus(); } return; }
   // (along the four of them each step is a choice, and after the last comes the first)
   if (at?.dataset.who && (way === 'left' || way === 'right')) { beside(way === 'right' ? 1 : -1); menu.querySelector<HTMLElement>('.four .on')?.focus(); return; }
   if (way === 'back') {
@@ -334,7 +336,7 @@ function steer(way: string): void {
 }
 addEventListener('keydown', (e) => {
   if (mode !== 'menu' && mode !== 'pause' && mode !== 'over') return;
-  const w = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', PageUp: 'floor', PageDown: 'floor' }[e.code];
+  const w = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', PageUp: 'floorUp', PageDown: 'floorDown' }[e.code];
   if (!w || (e.target instanceof HTMLInputElement && e.target.type === 'range' && /left|right/.test(w))) return;
   e.preventDefault();
   steer(w);
@@ -384,7 +386,7 @@ addEventListener('keydown', (e) => { if (mode === 'pause' && e.code === 'Escape'
 await sound.init();
 hall = new Hall(stage, roster, settings.who);
 // (a floor without its people is no sight: the monkeys, eleven of them, come in while one looks at the first)
-if (!query.has('play')) await (floorOf(settings.who) ? Promise.race([hall.load(1), new Promise((r) => setTimeout(r, 1500))]) : hall.load(0));
+if (!query.has('play')) await (floorOf(settings.who) ? Promise.race([hall.load(floorOf(settings.who)), new Promise((r) => setTimeout(r, 1500))]) : hall.load(0));
 void sound.preload(['SelectBeep', 'CancelBeep', 'Wood_Impact', 'Metal_Impact1', 'Metal_Impact2', 'Wheel_Bounce', 'Porch_Break', 'General_Crash', 'SwooshOut', 'Intro_Jump', 'Pal_SeanHuh', 'Sean_DieLand', 'Sean_Crouch', 'Pal_DoorClose', 'Pal_Foot1', 'Pal_Foot2', 'Pal_Foot3', 'Pal_Foot4', 'Manolo_Land', 'Scotty_DeathLand', 'Willy_DeathLand', 'Fatzy_Land', 'Weapon_Flair', 'Weapon_Hit', 'Weapon_Impact', 'Pickup_Health', 'Pal_Explode', 'Sean_Jump', 'Intro_Slash', ...'abcd'.split('').map((c) => `Sean_Jog_${c}`), 'Sean_Throw1', 'Sean_Throw2', 'Sean_Throw3', 'Manolo_Damage', 'Manolo_Death', 'Manolo_Uppercut', 'Scotty_SwingHit', 'Fatzy_Fly', 'Willy_Throw']);
 
 /** For tests: one step of the game with nothing drawn */
@@ -392,5 +394,5 @@ const run = (seconds: number, each?: () => void): void => { for (let t = 0; t < 
 Object.assign(window, { hall, game, runner, stage, roster, input, settings, hud, run, hold: (on: boolean) => (held = on) });
 if (query.has('play')) await begin(settings.who === 'kid' && !street(settings.level) ? STREETS[0] : settings.level);
 else showMenu();
-void hall.load(floorOf(settings.who)).then(() => hall.load(0)).then(() => hall.load(1));
+void hall.load(floorOf(settings.who)).then(() => hall.load(0)).then(() => hall.load(1)).then(() => hall.load(2));
 Object.assign(window, { ready: true });

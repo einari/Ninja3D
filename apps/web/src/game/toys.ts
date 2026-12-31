@@ -9,6 +9,8 @@ export const TOYS: Record<Toy, { g: number; spin: [number, number, number]; burs
   cd: { g: 2, spin: [0, 24, 0], burst: ['spark'], sound: ['china', 1.7] },
   phone: { g: 8, spin: [12, 2, 0], burst: ['bits', 'spark'], sound: ['tock', 0.8] },
   case: { g: 8, spin: [7, 3, 0], burst: ['paper'], sound: ['card', 0.8] },
+  // (a boomerang: no weight, it spins flat and comes back; game.ts)
+  cucumber: { g: 0, spin: [0, 22, 0], burst: ['bits'], sound: ['tock', 1.2] },
 };
 export const isToy = (what: string): what is Toy => what in TOYS;
 
@@ -45,6 +47,25 @@ export function makeToy(scene: Scene, what: Toy, root: TransformNode): void {
       }
       add(box(0.056, 0.056, 0.012), '#d3131d', [0, 0, z * (r - 0.004)]).rotation.z = Math.PI / 4;
     }
+  } else if (what === 'cucumber') {
+    // (big, so that one sees at once what it is: two pieces at a slight angle for the bend, pale stripes, warts, a yellow blossom end, a stalk)
+    for (const s of [1, -1]) {
+      const body = add(MeshBuilder.CreateCapsule('t', { radius: 0.095, height: 0.46, orientation: Vector3.Right(), tessellation: 18, subdivisions: 2 }, scene), '#2f7d1c', [s * 0.2, 0, 0]);
+      body.rotation.z = -s * 0.2;
+      for (const a of [0.4, 2.1, 3.7, 5.3]) {
+        const stripe = add(MeshBuilder.CreateCapsule('t', { radius: 0.02, height: 0.42, orientation: Vector3.Right(), tessellation: 8 }, scene), '#7dc03c', [0, 0, 0]);
+        stripe.parent = body;
+        stripe.position.set(0, Math.sin(a) * 0.088, Math.cos(a) * 0.088);
+      }
+      for (let i = 0; i < 9; i++) {
+        const w = add(MeshBuilder.CreateSphere('t', { diameter: 0.032, segments: 5 }, scene), '#164a0e');
+        w.parent = body;
+        const a = i * 2.4, x = -0.19 + (i % 5) * 0.095;
+        w.position.set(x, Math.sin(a) * 0.088, Math.cos(a) * 0.088);
+      }
+    }
+    add(MeshBuilder.CreateSphere('t', { diameter: 0.15, segments: 8 }, scene), '#c8d65a', [0.455, -0.04, 0]);
+    add(tube(0.09, 0.04), '#6a4a22', [-0.45, -0.045, 0]).rotation.z = Math.PI / 2 + 0.4;
   } else if (what === 'floppy') {
     add(box(0.26, 0.02, 0.27), '#2a3f9c');
     add(box(0.13, 0.026, 0.08), '#c4ccd8', [0.01, 0, -0.095]);

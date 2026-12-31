@@ -5,13 +5,14 @@ import { BEAM, cone, HALO } from './beams.ts';
 import { Figure, type Roster } from './figure.ts';
 import type { Who } from './runner.ts';
 import { fxMaterial } from './sky.ts';
-import { MATES, TEAM } from './team.ts';
+import { FUNCOM, MATES, MONKEYS } from './team.ts';
+import { Aura } from './aura.ts';
 
 export interface Role { id: Who; name: string; text: string; clip: string; glad: string; size: number }
 /** Who can be played, floor by floor */
-export const FLOORS: { title: string; up: string; cast: Role[] }[] = [
+export const FLOORS: { title: string; name: string; cast: Role[] }[] = [
   {
-    title: 'The fighters', up: 'Down to the fighters',
+    title: 'The fighters', name: 'the fighters',
     cast: [
       { id: 'ninja', name: 'The ninja', text: 'Long sword, wards off blows, jumps twice, shoots up into the air', clip: 'raise', glad: 'raise', size: 1.85 },
       { id: 'mutant', name: 'The mutant', text: 'Slow and strong: great fists, leaps at them, makes the ground jump', clip: 'stand', glad: 'laugh', size: 2.1 },
@@ -19,7 +20,8 @@ export const FLOORS: { title: string; up: string; cast: Role[] }[] = [
       { id: 'kid', name: 'The kid', text: 'Does not fight. Runs, faster than anybody after him', clip: 'stand', glad: 'cheer', size: 1.45 },
     ],
   },
-  { title: 'The monkeys', up: 'Up to the monkeys', cast: TEAM.map((id) => ({ id, name: MATES[id].name, text: MATES[id].text, clip: 'stand', glad: 'cheer', size: 1.72 })) },
+  { title: 'The monkeys', name: 'the monkeys', cast: MONKEYS.map((id) => ({ id, name: MATES[id].name, text: MATES[id].text, clip: 'stand', glad: 'cheer', size: 1.72 })) },
+  { title: 'FunCom', name: 'FunCom', cast: FUNCOM.map((id) => ({ id, name: MATES[id].name, text: MATES[id].text, clip: 'stand', glad: 'cheer', size: 1.72 })) },
 ];
 export const CAST: Role[] = FLOORS.flatMap((f) => f.cast);
 export const floorOf = (id: Who): number => Math.max(0, FLOORS.findIndex((f) => f.cast.some((c) => c.id === id)));
@@ -29,7 +31,7 @@ export const floorOf = (id: Who): number => Math.max(0, FLOORS.findIndex((f) => 
 const SIDE = Material.ClockWiseSideOrientation;
 const APART = 13, LAMP = 6.4;
 /** How far from the middle they stand; how wide the light falls */
-const RING = [1.75, 2.75], POOL = [6.6, 8.2];
+const RING = [1.75, 2.75, 1.7], POOL = [6.6, 8.2, 6.6];
 
 /** The plate's colour goes with the angle it is seen at, as in Core (Core3D, render/logo.ts): khaki, green, teal */
 const PLATE = `
@@ -54,7 +56,23 @@ void main() {
   gl_FragColor = vec4(lin(c) * gain, 1.0);
 }`;
 
-interface One { fig: Figure; angle: number; glad: number; c: Role }
+/** The FunCom plaque: its parts keep their own colour, and a gloss runs over them as it turns */
+const PLAQUE = `
+uniform vec3 base; uniform float gloss; uniform float gain; uniform vec3 eye;
+void main() {
+  vec3 n = normalize(vNormal), v = normalize(eye - vPos);
+  if (dot(n, v) < 0.0) n = -n;
+  float nv = dot(n, v);
+  vec3 h = normalize(normalize(vec3(eye.x * 0.8, eye.y + 1.2, eye.z * 0.8) - vPos) + v);
+  vec3 c = base * (0.55 + 0.45 * nv) + vec3(1.0, 0.97, 0.9) * pow(max(dot(n, h), 0.0), 120.0) * gloss;
+  gl_FragColor = vec4(lin(c) * gain, 1.0);
+}`;
+/** What the parts of the plaque are made of: colour (as drawn), how much it shines */
+const PLAQUE_PARTS: Record<string, [string, number]> = {
+  fc_board: ['#cfcabc', 0.5], fc_square: ['#1030c8', 0.7], fc_red: ['#ee2a08', 0.7], fc_helmet: ['#fafafa', 0.8], fc_letters: ['#1030c8', 0.7],
+};
+
+interface One { fig: Figure; angle: number; glad: number; c: Role; aura?: Aura }
 interface Floor { y: number; ring: number; pool: number; root: TransformNode; ones: One[]; light: ShaderMaterial[]; wait?: Promise<void> }
 
 /**
@@ -63,8 +81,8 @@ interface Floor { y: number; ring: number; pool: number; root: TransformNode; on
  */
 export class Hall {
   private readonly floors: Floor[];
-  private logo?: TransformNode;
-  private readonly plate: ShaderMaterial[] = [];
+  /** What turns in the middle of a floor: the DiMaga sign (monkeys), the Funcom plaque */
+  private readonly signs: { node: TransformNode; mats: ShaderMaterial[]; floor: number }[] = [];
   /** Where on the circle the camera is, how high they are, on which floor */
   private angle = 0;
   private tall = 1.8;
@@ -95,7 +113,7 @@ export class Hall {
     const ground = disc(scene, pool);
     ground.parent = root;
     const m = new StandardMaterial('hall', scene);
-    m.diffuseColor = Color3.FromHexString(i ? '#6d8a72' : '#7a6c9c');
+    m.diffuseColor = Color3.FromHexString(['#7a6c9c', '#6d8a72', '#6a7fae'][i]!);
     m.specularColor = Color3.Black();
     ground.material = m;
     ground.receiveShadows = true;
@@ -105,7 +123,7 @@ export class Hall {
     const light: ShaderMaterial[] = [];
     const mat = (code: string, name: string): ShaderMaterial => {
       const s = fxMaterial(scene, name, code, ['color', 'gain', 'eye'], { blend: 'add', twoSided: true });
-      s.setColor3('color', Color3.FromHexString(i ? '#d8ffd8' : '#ffe0f4'));
+      s.setColor3('color', Color3.FromHexString(['#ffe0f4', '#d8ffd8', '#d8e6ff'][i]!));
       light.push(s);
       return s;
     };
@@ -133,7 +151,7 @@ export class Hall {
     return (f.wait ??= (async () => {
       const cast = FLOORS[i]!.cast, first = cast.findIndex((c) => c.id === this.who);
       const order = cast.map((c, k) => ({ c, k })).sort((a, b) => +(b.k === first) - +(a.k === first));
-      const sign = i === 1 ? this.sign() : undefined;
+      const sign = i === 1 ? this.sign() : i === 2 ? this.plaque() : undefined;
       for (const { c, k } of order) {
         const fig = new Figure(await this.roster.load(c.id), `hall:${c.id}`), angle = (k * 2 * Math.PI) / cast.length;
         fig.place(new Vector3(Math.sin(angle) * f.ring, f.y, Math.cos(angle) * f.ring), angle);
@@ -142,8 +160,9 @@ export class Hall {
         this.stage.castShadows(fig.meshes);
         this.stage.lightPeople(fig.meshes);
         this.stage.ink?.add(fig.meshes);
+        const aura = id(c) && MATES[c.id as keyof typeof MATES]?.stinks ? new Aura(this.stage.scene, fig.root, 1.7) : undefined;
         fig.root.setEnabled(this.on && this.near(f) > 0);
-        f.ones.push({ fig, angle, glad: 0, c });
+        f.ones.push({ fig, angle, glad: 0, c, aura });
         await new Promise((r) => setTimeout(r, i ? 40 : 0));
       }
       await sign;
@@ -155,7 +174,8 @@ export class Hall {
     const scene = this.stage.scene, c = await LoadAssetContainerAsync(asset('core3d/logos/dimaga.glb'), scene);
     const grain = c.materials.map((m) => (m instanceof PBRMaterial ? m.albedoTexture : null)).find((x) => x);
     c.addAllToScene();
-    const root = (this.logo = new TransformNode('dimaga', scene));
+    const root = new TransformNode('dimaga', scene), mats: ShaderMaterial[] = [];
+    this.signs.push({ node: root, mats, floor: 1 });
     root.parent = this.floors[1]!.root;
     root.position.y = 2.36;
     root.scaling.setAll(0.98);
@@ -168,7 +188,34 @@ export class Hall {
       if (grain) s.setTexture('grain', grain);
       m.material = s;
       m.isPickable = false;
-      this.plate.push(s);
+      mats.push(s);
+    }
+  }
+
+  /** The Funcom viking helmet of 1994, as a plaque (blender/build_plaque.py), in the middle of their floor */
+  private async plaque(): Promise<void> {
+    const scene = this.stage.scene, c = await LoadAssetContainerAsync(asset('logos/funcom.glb'), scene);
+    c.addAllToScene();
+    const root = new TransformNode('funcom', scene), mats: ShaderMaterial[] = [], made = new Map<string, ShaderMaterial>();
+    this.signs.push({ node: root, mats, floor: 2 });
+    root.parent = this.floors[2]!.root;
+    root.position.y = 2.45;
+    root.scaling.setAll(0.72);
+    for (const n of c.rootNodes) (n as TransformNode).parent = root;
+    for (const m of c.meshes) {
+      if (!m.getTotalVertices()) continue;
+      const name = m.material?.name ?? 'fc_board', [hex, gloss] = PLAQUE_PARTS[name] ?? PLAQUE_PARTS.fc_board!;
+      let s = made.get(name);
+      if (!s) {
+        s = fxMaterial(scene, `funcom_${name}`, PLAQUE, ['base', 'gloss', 'gain', 'eye'], { twoSided: true });
+        const k = Color3.FromHexString(hex);
+        s.setVector3('base', new Vector3(k.r, k.g, k.b));
+        s.setFloat('gloss', gloss);
+        made.set(name, s);
+        mats.push(s);
+      }
+      m.material = s;
+      m.isPickable = false;
     }
   }
 
@@ -200,7 +247,7 @@ export class Hall {
 
   private seen(f: Floor, k: number): void {
     f.root.setEnabled(k > 0);
-    for (const o of f.ones) o.fig.show(k > 0);
+    for (const o of f.ones) { o.fig.show(k > 0); o.aura?.show(k > 0); }
   }
 
   update(dt: number, who: Who): void {
@@ -224,11 +271,11 @@ export class Hall {
     // (the light from the front goes round with the camera)
     const s = Math.sin(this.angle), c = Math.cos(this.angle), h = this.tall, y = this.rise;
     const away = Math.min(1, Math.abs(f.y - y) / 4);
-    const far = 3.1 + h * 1.85 + (level ? 0.5 : 0) + Math.min(1.4, Math.abs(d) * 0.9) + away * 1.6;
+    const far = 3.1 + h * 1.85 + (level === 1 ? 0.5 : 0) + Math.min(1.4, Math.abs(d) * 0.9) + away * 1.6;
     stage.key.direction.set(-s * 0.75 + c * 0.42, -0.75, -c * 0.75 - s * 0.42).normalize();
     stage.key.position = stage.key.direction.scale(-60).addInPlaceFromFloats(0, y, 0);
     // (he stands above the lists of the menu)
-    stage.shoot(new Vector3(s * (this.ring + far), y + h * 0.62 + 0.55, c * (this.ring + far)), new Vector3(s * (this.ring - 0.95), y + h * 0.12 + (level ? 0.22 : 0), c * (this.ring - 0.95)), 0.66);
+    stage.shoot(new Vector3(s * (this.ring + far), y + h * 0.62 + 0.55, c * (this.ring + far)), new Vector3(s * (this.ring - 0.95), y + h * 0.12 + (level === 1 ? 0.22 : 0), c * (this.ring - 0.95)), 0.66);
     let best = 0;
     for (const g of this.floors) {
       const k = this.near(g);
@@ -238,6 +285,7 @@ export class Hall {
         o.glad -= dt;
         o.fig.play(o.glad > 0 ? o.c.glad : o.c.clip, { loop: true, blend: 0.2 });
         o.fig.update(dt);
+        o.aura?.update(dt);
       }
       g.light.forEach((m, i) => { m.setFloat('time', this.t); m.setFloat('gain', k * (i ? 0.7 : 0.42)); m.setVector3('eye', stage.camera.position); });
       if (k > best) {
@@ -246,14 +294,15 @@ export class Hall {
         stage.spot.intensity = 1.35 * k;
       }
     }
-    if (this.logo) {
-      this.logo.rotation.y = this.t * 0.45;
-      for (const m of this.plate) { m.setVector3('eye', stage.camera.position); m.setFloat('gain', 0.25 + 0.75 * this.near(this.floors[1]!)); }
+    for (const g of this.signs) {
+      g.node.rotation.y = this.t * 0.45;
+      for (const m of g.mats) { m.setVector3('eye', stage.camera.position); m.setFloat('gain', 0.25 + 0.75 * this.near(this.floors[g.floor]!)); }
     }
   }
 }
 
 /** The ground: it gets thinner towards its rim until it is not there, so that nobody sees where it ends */
+const id = (c: Role): boolean => c.id in MATES;
 function disc(scene: Scene, pool: number): Mesh {
   const m = new Mesh('hallGround', scene), d = new VertexData();
   const pos: number[] = [], nor: number[] = [], col: number[] = [], idx: number[] = [], N = 72, R = 30, far = pool * 1.25;

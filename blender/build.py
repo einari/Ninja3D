@@ -38,7 +38,7 @@ from core3d import showcase  # noqa: E402
 from core3d.rig import Solver, build_armature  # noqa: E402
 from core3d.shapes import Builder, make_material  # noqa: E402
 
-TEAM = ['eivind', 'jack', 'joachim', 'mikael', 'olepetter', 'kim', 'stein', 'einar', 'sigurd', 'roar', 'chester', 'jan']   # one body, a table of numbers: characters/cast.py
+TEAM = ['eivind', 'jack', 'joachim', 'mikael', 'olepetter', 'kim', 'stein', 'einar', 'sigurd', 'roar', 'chester', 'jan', 'badla', 'che']   # one body, a table of numbers: characters/cast.py
 ALL = ['ninja', 'kid', 'mutant', *TEAM]
 OUT_BLEND = os.path.join(HERE, 'out')
 SRC = os.path.join(HERE, 'characters')            # the characters' own Blender files: the source

@@ -393,6 +393,58 @@
         "cheer",
         "laugh"
       ]
+    },
+    {
+      "id": "badla",
+      "name": "Badla",
+      "title": "Badla",
+      "description": "FunCom. Style in leather, a cucumber in his fist. Throw it, and it comes back.",
+      "file": "characters/badla.glb",
+      "height": 1.708,
+      "animations": [
+        "stand",
+        "walk",
+        "run",
+        "hop",
+        "fall",
+        "slide",
+        "trip",
+        "fists",
+        "punch",
+        "throw",
+        "wind",
+        "hurt",
+        "die",
+        "afraid",
+        "cheer",
+        "laugh"
+      ]
+    },
+    {
+      "id": "che",
+      "name": "Che",
+      "title": "Che",
+      "description": "FunCom. Laughs with all his teeth. Nobody stands near him for long. Nobody knows why.",
+      "file": "characters/che.glb",
+      "height": 1.703,
+      "animations": [
+        "stand",
+        "walk",
+        "run",
+        "hop",
+        "fall",
+        "slide",
+        "trip",
+        "fists",
+        "punch",
+        "throw",
+        "wind",
+        "hurt",
+        "die",
+        "afraid",
+        "cheer",
+        "laugh"
+      ]
     }
   ]
 }

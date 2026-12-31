@@ -213,6 +213,24 @@ CAST = {
         hairs=[dict(vols=[((0, 5.2, 7.6), (13.8, 15.2, 16.4))], low=[(0, 21.0), (20, 19.6), (38, 18.0), (54, 14.4), (66, 9.0), (90, 8.4), (112, 4.0), (140, -2.0), (180, -4.5)], comb='crop', ragged=0.5, teeth=6, deep=0.7, tris=3000)],
         top_c='#d8a820', top_d='#946c0c', top_l='#342402', collar_c='#20242c', collar='crew', sleeve='short', print=stripes, jeans='#3a4a3a', jeans_d='#223022', jeans_l='#0a120a',
         thing='pencil', stance=dict(pose='think', lid=0.0)),
+    # FunCom, mid-1990s: a broad open face and a wide grin, light eyes under a strong brow, no beard; dark waves swept over his forehead;
+    # a brown leather jacket over a knitted sweater, jeans, boots. A cucumber in his fist: he throws it and it comes back
+    'badla': dict(
+        name='Badla', title='Badla', about='FunCom. Style in leather, a cucumber in his fist. Throw it, and it comes back.',
+        hair='#3c2618', hair_dark='#1e120a', hair_line='#0c0604', brow='#2c1a10',
+        skin='#e6aa84', skin_dark='#b87450', line='#5a2c1c', lipc='#b86054',
+        leg=0.04, girth=0.55, belly=0.15, shoulders=0.012, neck=7.0, skull=14.4, jaw=12.4, chinw=1.2, cheek=1.12,
+        browp=(20.5, 8), root=(20.0, 4.6), tip=(24.2, -3.0), base=(20.4, -4.4), lip=(21.4, -7.0), mouth=-8.4, low=(20.6, -10.2), chin=(20.6, -14.4), under=(11, -18), nose=1.0,
+        back=-12.5, top=21.0, eye=(5.6, 2.8), eye_r=3.6, lid=0.30, browu=3.4, browt=1.3, browa=0.3, mw=5.4, smile=2.6, grin=1.4, lips=1.0, iris='#5a8cb8',
+        hairs=[dict(vols=[((0, 0.6, 9.8), (15.8, 15.0, 15.6)), ((-1.5, 9.0, 19.4), (11.8, 10.6, 7.4))],
+                    low=[(0, 13.2), (30, 12.8), (50, 11.4), (66, 8.4), (80, 4.6), (92, 5.8), (108, 4.4), (126, -2.2), (180, -5.0)], comb='side', ragged=0.55, teeth=5.0, deep=1.8,
+                    locks=[(((8, 5, 20), (12.5, 8, 17), (14.2, 6, 10), (14, 2, 6)), (2.6, 2.6, 2.2, 0.8)), (((6, -6, 22), (11, -9, 16), (13, -10, 8), (12, -11, 2)), (2.6, 2.6, 2.2, 0.8))], both=True,
+                    one=[(((-3, 7, 25.6), (1.5, 15, 25.2), (7, 20.2, 22.6), (10.5, 22.0, 17.0), (12.0, 21, 11.0)), (3.4, 3.2, 2.8, 2.2, 1.0)),
+                         (((2, 9, 25), (8, 17, 23.8), (12.8, 19.5, 18.5), (14.6, 16.5, 11.5)), (3.0, 2.8, 2.4, 0.9)),
+                         (((-6, 5, 25), (-2, 13, 26.4), (3, 19.6, 25), (6.5, 22, 21.6)), (3.0, 3.0, 2.4, 0.8))], soft=0.016)],
+        top_c='#6e4020', top_d='#3e2010', top_l='#1a0c04', jacket=True, collar='crew', under_c='#cbbd9c', under_k=0.0, knit=True,
+        jeans='#3e5f92', jeans_d='#26406a', jeans_l='#0c1a38', shoe='#3a2616', shoe_d='#1c110a', shoe_l='#080402', sole='#1a1410', belt='#1a1210',
+        thing='cucumber', stance=dict(pose='mug', brow=0.003)),
     # the villain: he signed the cheques. Tousled, tired, tight in the lips; a suit, a red tie
     'jan': dict(
         name='Jan', title='Jan', about='The boss. Your deadline was yesterday.', **DARK, **FAIR,
@@ -225,6 +243,29 @@ CAST = {
         top_c='#3c404c', top_d='#22252e', top_l='#08090c', jacket=True, collar='shirt', tie='#b01828', jeans='#343844', jeans_d='#1e212a', jeans_l='#07080a', shoe='#1a1412', shoe_d='#0a0606', shoe_l='#000000', sole='#0c0a0a',
         thing='case', stance=dict(pose='hip', brow=-0.003, worry=-8)),
 }
+
+
+# Che: long dark hair parted in the middle, the hair of Sigurd's kind; a long goatee that comes to a point; a pale denim jacket
+# open over a grey henley. A laugh with every tooth. And what hangs about him (flies, the smell) is not in the file: the game adds it.
+CAST['che'] = dict(
+    name='Che', title='Che', about='FunCom. Laughs with all his teeth. Nobody stands near him for long. Nobody knows why.',
+    hair='#1e1612', hair_dark='#0c0806', hair_line='#030202', brow='#120c08',
+    skin='#dca27c', skin_dark='#a8683f', line='#4a2414', lipc='#a85a4a',
+    leg=0.05, girth=0.20, shoulders=0.010, neck=6.4, skull=12.6, jaw=10.2, chinw=0.9, cheek=0.86,
+    browp=(20.6, 8.5), root=(20.2, 4.2), tip=(27.2, -2.4), base=(21.8, -4.2), lip=(22.2, -7.0), mouth=-8.6, low=(21.6, -10.4), chin=(21.4, -14.4), under=(11, -18), nose=1.16,
+    back=-12.0, top=21.5, eye=(5.4, 3.0), eye_r=3.5, lid=0.42, browu=3.7, browt=1.5, browa=0.3, mw=6.4, smile=3.2, grin=2.6, lips=0.8, iris='#3a2414',
+    hairs=[dict(vols=[((0, 0.2, 9.6), (15.0, 14.8, 16.0)), ((0, -4.2, -4.0), (17.0, 11.6, 24.0)), ((0, -6.0, -18.0), (15.4, 9.6, 15.0))],
+                low=[(0, 19.5), (16, 18.5), (32, 15.0), (48, 5.0), (60, -6.0), (74, -24.0), (100, -29.0), (180, -32.0)], comb='back', long=True, ragged=2.2, teeth=6.0, deep=1.2, tris=7000,
+                locks=[(((0.8, 6, 25), (7, 9, 22), (12.6, 3, 12), (15.4, -2, 0), (14.6, -4, -12), (15.6, -4, -22), (13.6, -5, -30)), (1.4, 2.2, 2.4, 2.4, 2.2, 1.6, 0.3)),
+                       (((1.0, 2, 26), (10, -1, 21), (15.6, -4, 8), (16.6, -7, -6), (16.6, -9, -18), (14.6, -10, -28), (15.4, -11, -34)), (1.4, 2.0, 2.3, 2.3, 2.1, 1.6, 0.3)),
+                       (((1.0, -3, 26), (9, -8, 20), (13.4, -12, 6), (13.6, -14, -8), (13.6, -15, -20), (11.6, -15, -30)), (1.4, 2.2, 2.5, 2.2, 1.6, 0.3))], both=True, soft=0.030)],
+    beard=[(((0, 21.2, -12.2), (0, 22.0, -15.0), (0, 21.0, -21.0), (0, 19.5, -28.0)), (3.3, 3.4, 2.4, 0.4)),
+           (((9.5, 8, -6.0), (9.0, 13, -11.0), (6.4, 18, -14.0), (3, 21, -15.5)), (1.8, 2.4, 2.6, 2.6)),
+           (((0.8, 22.8, -5.4), (3.0, 22.4, -5.8), (5.6, 20.4, -7.2), (6.6, 17.0, -8.4)), (1.2, 1.3, 1.2, 0.9))],
+    top_c='#d4dee8', top_d='#a2b0c2', top_l='#4a5a70', jacket=True, collar='crew', under_c='#7c7a74', under_k=0.0, knit=False,
+    jeans='#2c3448', jeans_d='#1a2030', jeans_l='#060a14', shoe='#2a2220', shoe_d='#120e0c', shoe_l='#040202', sole='#3a3632', belt='#1a1210',
+    rings=('brow', 'ear'),
+    thing='floppy', stance=dict(pose='hip', brow=0.003))
 
 
 def character(cid):

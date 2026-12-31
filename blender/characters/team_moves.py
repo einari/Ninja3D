@@ -21,7 +21,7 @@ def anims(p, s):
     out = []
     R = 0.44                                                   # his arm's length: hands are given in parts of it
     h = lambda x, y, z: (x * R, y * R, z * R)
-    held = p.thing == 'mug'
+    held = p.thing in ('mug', 'cucumber')
     hands = lambda l, r=None: grip(l, CUP if held else (r or l))
     BASE = M(P(ikL=(0.015, 0, 0, 0, 12), ikR=(0.015, 0, 0, 0, 12), kneeL=(0.3, -1, 0), kneeR=(0.3, -1, 0), elbowL=(0.7, 0.8, -0.1), elbowR=(0.7, 0.8, -0.1),
                hL=h(0.24, -0.12, -0.88), hR=h(0.24, -0.12, -0.88)), hands(SOFT), face())

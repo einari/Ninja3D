@@ -88,6 +88,8 @@ export class Player {
   private guardT = 0;
   charge = 0;
   bladeAway = false;
+  /** The cucumber is out and has not come back yet */
+  cucumberAway = false;
   private climb?: { from: Vector3; to: Vector3; t: number; long: number };
   private readonly safe = new Vector3();
   private safeT = 0;
@@ -640,7 +642,7 @@ export class Player {
     // the ninja wards off; Sean draws back for a throw
     if (this.monkey) {
       // the monkeys draw back too, with what they have in their hand; full hands, or none on the ground: nothing
-      if (!calm || this.carry) this.charge = 0;
+      if (!calm || this.carry || this.cucumberAway) this.charge = 0;
       else if (!this.stroke) {
         if (inp.held.has('second')) this.charge += dt;
         else if (this.charge > 0) this.begin(LOB);
@@ -691,7 +693,7 @@ export class Player {
       for (let i = 0; i < 14; i++) if (passed(0.12 + i * 0.062)) {
         const near = g.foes.filter((f) => f.alive && Vector3.Distance(f.chest, this.eye) < 16 && g.place.solid.sees(this.eye, f.chest));
         const foe = i % 2 ? near[(i >> 1) % Math.max(1, near.length)] : undefined;
-        g.toss(foe ? foe.chest.subtract(this.eye).normalize() : new Vector3(Math.sin(this.facing), 0.12, Math.cos(this.facing)).normalize(), true);
+        g.toss(foe ? foe.chest.subtract(this.eye).normalize() : new Vector3(Math.sin(this.facing), 0.12, Math.cos(this.facing)).normalize(), true, true);
         if (i % 2) sound.play('swish', { rate: 1.4, vary: 0.3, volume: 0.8 });
       }
     } else if (m === SPIN) {
@@ -801,6 +803,12 @@ export class Player {
     return this.game.place.solid.sees(this.eye, p.add(new Vector3(0, tall * 0.62, 0)));
   }
 
+  /** Badla's cucumber, in the hand again */
+  caughtBack(): void {
+    this.cucumberAway = false;
+    sound.play('Weapon_Flair', { volume: 0.4, rate: 1.6 });
+  }
+
   caught(): void {
     this.bladeAway = false;
     this.hero.showBlade(true);
@@ -895,7 +903,7 @@ export class Player {
     else this.hold = mix(this.hold, rest, 1 - Math.exp(-dt * (this.guard ? 26 : 13)));
     // (the mug is gone for a moment after each throw; there is always another)
     this.mugT = m === LOB && this.strokeT > 0.17 ? 0.35 : m === VOLLEY ? 0.35 : this.mugT - dt;
-    this.hero.showMug(this.mugT <= 0 && !this.carry);
+    this.hero.showMug(this.mugT <= 0 && !this.carry && !this.cucumberAway);
     const hands = !this.dead && !own && !this.carry && m !== HURL && (m || idle) ? this.hold : null;
     const lean = this.dead ? 0 : this.dashT >= 0 ? 0.42 : this.body.grounded && !m ? Math.max(0, v - 5) * 0.035 : 0;
     this.lean += (lean - this.lean) * (1 - Math.exp(-dt * 14));

@@ -32,9 +32,9 @@ BASE = dict(
     nose=1.0, back=-12.5, top=21.5,
     eye=(5.6, 3.2), eye_r=4.0, lid=0.10, browt=1.0, browa=0.0, browu=3.8, mw=4.4, smile=-2.0, grin=0.0, lips=1.0, lipc='#9c4a34',
     stubble=0.0, goatee=False, sideburn=None, shave=None, shavec=None,
-    top_c='#3a6a9a', top_d='#204468', top_l='#0c1c30', sleeve='long', collar='crew', print=None, collar_c=None, under_c='#e0e0d8',
+    top_c='#3a6a9a', top_d='#204468', top_l='#0c1c30', sleeve='long', collar='crew', print=None, collar_c=None, under_c='#e0e0d8', under_k=0.86, knit=False,
     jeans='#30486a', jeans_d='#1c3050', jeans_l='#081428', shoe='#d8d8d0', shoe_d='#9a9a98', shoe_l='#24242c', sole='#e8e8e0', belt='#1a1210',
-    thing='floppy', jacket=False, chains=False, tie=None,
+    thing='floppy', jacket=False, chains=False, tie=None, beard=(), rings=(),
     stance=dict(),
 )
 
@@ -69,7 +69,8 @@ class Person:
                                            'jeans', 'jeans_d', 'jeans_l', 'shoe', 'shoe_d', 'shoe_l', 'sole', 'belt')}
         mixh = lambda a, b, k: '#' + ''.join(f'{int(int(a[i:i + 2], 16) * (1 - k) + int(b[i:i + 2], 16) * k):02x}' for i in (1, 3, 5))
         c.update(skin_lit=mixh(self.skin, '#fff0d0', 0.30), white='#eceee6', black='#05060a', mouth='#180608', tongue='#9c2c20', tooth='#f0ecdc', steel='#b8c0cc', steel_d='#606878', heart='#c81824',
-                 shave=self.shavec or mixh(self.skin, self.hair_dark, 0.62), stub=mixh(self.skin, self.hair_dark, 0.50), collar=self.collar_c or self.top_c, tie=self.tie or '#b01020')
+                 shave=self.shavec or mixh(self.skin, self.hair_dark, 0.62), stub=mixh(self.skin, self.hair_dark, 0.50), collar=self.collar_c or self.top_c, tie=self.tie or '#b01020',
+                 under_d=mixh(self.under_c, '#000000', 0.30), cuke='#2f7d1c', cuke_d='#164a0e', cuke_l='#7dc03c', cuke_y='#c8d65a')
         self.C = type('Coat', (Paint,), {'C': {k: ink(v) for k, v in c.items()}})
 
     def hd(self, x, f, u):
@@ -256,6 +257,25 @@ class Person:
                     F.add(self.lock(pts, rs, sx, n if key == 'locks' else 0), h.get('soft', 0.012))
         F.cut(self.ell((0, (self.browp[0] - 0.6 + self.back) / 2, 4.0), (self.skull - 1.6, (self.browp[0] - self.back) / 2 - 2.4, 15.0)), 0.0)
         return F
+
+    def beard_field(self):
+        """Hair that hangs from the face: locks (x, f, u in cm) from the chin, the cheeks and the lip, mirrored when they are off the middle"""
+        hd = self.hd
+        lo, hi = np.minimum(hd(-14, 30, -34), hd(14, 0, -2)), np.maximum(hd(-14, 30, -34), hd(14, 0, -2))
+        F = Field(lo, hi, 0.0042, reach=0.04)
+        n = 0
+        for pts, rs in self.beard:
+            n += 1
+            for sx in ((1, -1) if abs(pts[0][0]) > 0.5 else (1,)):
+                F.add(self.lock(pts, rs, sx, n), 0.016)
+        return F
+
+    def paint_beard(self, P, cr):
+        x, f, u = self.local(P)
+        c = self.C(len(P), 'hair')
+        c.lay('hair_dark', edge(np.sin(u * 2.4 + 2.5 * np.sin(x * 0.7)) - 0.5, 0.9) * 0.3)
+        c.lay('hair_line', edge(0.0035 - cr(P), 0.0005) * 0.8)
+        return c.a
 
     def lock(self, pts, rs, sx, n):
         """A smooth strand through the points"""
@@ -578,8 +598,13 @@ class Person:
         X = np.abs(P[:, 0])
         plain = self.jacket
         c = self.C(len(P), 'under_c' if plain else 'top_c')
-        if plain and self.tie is None:
-            c.lay('black', np.ones(len(P)) * 0.86)
+        if plain and self.tie is None and self.under_k:
+            c.lay('black', np.ones(len(P)) * self.under_k)
+        if plain and self.knit:                         # a knitted sweater under the jacket: ribs, a rolled neck and hem
+            zz = P[:, 2] - L
+            c.lay('under_d', edge(np.abs(np.sin(P[:, 0] * 640)) - 0.16, 0.06) * 0.55)
+            c.lay('under_d', edge(np.abs(np.sin(zz * 520)) - 0.10, 0.05) * 0.5 * (zz < self.HEM + 0.07) * (zz > self.HEM - 0.02))
+            c.lay('under_d', edge(np.abs(np.hypot(P[:, 0], P[:, 1] - 0.012) - self.neck / 100 - 0.010) - 0.0125, 0.001) * (zz > 1.225 + 0.24 * (P[:, 1] - 0.01)) * 0.8)
         if not plain:
             Q = np.stack([X, P[:, 1], P[:, 2]], 1)
             t = self.arm_t(Q)
@@ -592,7 +617,7 @@ class Person:
             else:
                 e = {'short': 0.15, 'none': 0.03}[self.sleeve]
                 c.lay('top_l', (X > 0.18) * edge(np.abs(t - e + 0.012) - 0.0016, 0.0007))
-        c.lay('top_l' if not plain else 'black', edge(P[:, 2] - L - self.HEM - 0.004, 0.001) * (X < 0.22))
+        c.lay('top_l' if not plain else ('under_d' if self.knit else 'black'), edge(P[:, 2] - L - self.HEM - 0.004, 0.001) * (X < 0.22))
         z = P[:, 2] - L
         r = np.hypot(P[:, 0], P[:, 1] - 0.012)
         nk = self.neck / 100
@@ -758,6 +783,10 @@ class Person:
         out = [('head', self.head(), 6400, 1.5, self.paint_head, self.w_head, b, False)]
         for i, h in enumerate(self.hairs):
             out.append((f'hair{i}', self.hair_field(h), h.get('tris', 4600), 0.95, self.paint_hair(h), self.w_hair if h.get('long') else one('head'), b, False))
+        if self.rings:
+            out += team_things.rings(self)
+        if self.beard:
+            out.append(('beard', self.beard_field(), 2400, 0.9, self.paint_beard, one('jaw'), b, False))
         out += [
             ('top', self.shirt_field(), 1500 if self.jacket else 4600, 1.0, self.paint_top, self.w_top, b, False),
             ('hand', self.hand_field(), 2900, 1.0, self.paint_hand, self.w_hand, b, True),

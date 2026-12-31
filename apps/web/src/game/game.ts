@@ -47,15 +47,18 @@ export class Shot {
   update(dt: number): void {
     const g = this.game, p = g.player, m = this.m;
     this.t += dt;
-    const own = this.what === 'own';
+    const boom = this.what === 'cucumber';
+    const own = this.what === 'own' || boom;
     if (own) {
       if (!this.returning) {
         this.v.scaleInPlace(Math.exp(-dt * 1.5));
+        // (a boomerang goes out in a curve, to his left)
+        if (boom) { const a = dt * 1.5, c = Math.cos(a), s = Math.sin(a); this.v.set(this.v.x * c + this.v.z * s, this.v.y, -this.v.x * s + this.v.z * c); }
         if (this.t > (this.charged ? 0.95 : 0.7)) this.turn();
       } else {
         const d = p.eye.add(p.right.scale(0.3)).add(new Vector3(0, -0.3, 0)).subtract(m.position);
         const l = d.length();
-        if (l < 0.9 || this.t > 4) { this.dead = true; p.caught(); return; }
+        if (l < 0.9 || this.t > 4) { this.dead = true; if (boom) p.caughtBack(); else p.caught(); return; }
         this.v.copyFrom(d.scale(Math.min(34, 14 + this.t * 14) / l));
       }
     } else if (this.what === 'meat') this.v.y -= 9 * dt;
@@ -129,6 +132,7 @@ export class Shot {
 
   private end(at: Vector3): void {
     this.dead = true;
+    if (this.what === 'cucumber') this.game.player.cucumberAway = false;
     if (isToy(this.what)) {
       const g = this.game, t = TOYS[this.what];
       for (const k of t.burst) g.fx.burst(k, at, this.v.normalizeToNew().scale(-0.35).add(new Vector3(0, 0.35, 0)), this.charged ? 1.3 : 0.9);
@@ -658,7 +662,7 @@ export class Game {
   }
 
   /** What the monkeys have in their hands goes off along `aim`; drawn far back it hits harder */
-  toss(aim: Vector3, charged: boolean): void {
+  toss(aim: Vector3, charged: boolean, volley = false): void {
     const p = this.player;
     if (!isMonkey(p.who)) return;
     const what = MATES[p.who].toy;
@@ -667,6 +671,8 @@ export class Game {
     s.v.copyFrom(aim.scale(charged ? 32 : 25));
     s.m.rotation.set(0, Math.random() * 6, 0);
     this.shots.push(s);
+    // (his one cucumber is out: he has none until it is back, but for the volley, where each comes back to nobody in particular)
+    if (MATES[p.who].boomerang && !volley) p.cucumberAway = true;
   }
 
   throwBlade(charged: boolean): void {

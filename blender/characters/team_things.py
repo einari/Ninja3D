@@ -127,5 +127,40 @@ def mug(p):
     return [('mug', F, 900, 1.2, paint, one('hand.R'), 'body', False, 'mug')]
 
 
+def cucumber(p):
+    """A big green cucumber with a gentle bend, held upright in the right hand; a part of its own (``Badla_cucumber``): it is gone while it flies."""
+    H = p.HAND
+    c, up, out = H.pt(MUG[0], 0.045, MUG[1]), H.t, (H.n * 0.75 - H.d * 0.66).normalized()
+    mx = lambda v: np.array((-v.x, v.y, v.z))
+    c, up, out = mx(c), mx(up), mx(out)
+    side = np.cross(up, out)
+    R, LO, HI = 0.050, -0.10, 0.48
+
+    def at(x, y, z):
+        q = [x - c[0], y - c[1], z - c[2]]
+        return [q[0] * a[0] + q[1] * a[1] + q[2] * a[2] for a in (up, out, side)]
+
+    def sd(x, y, z):
+        u, o, s = at(x, y, z)
+        o = o - 1.1 * (u - 0.15) ** 2                                              # (the bend)
+        k = np.clip(u, LO + R, HI - R)
+        r = np.hypot(np.hypot(o, s), u - k)
+        bump = 0.0025 * np.sin(u * 95 + np.arctan2(s, o) * 7.0) * np.sin(np.arctan2(s, o) * 5.0 + u * 30)   # (warty)
+        return r - R * (1.0 - 0.08 * np.abs((u - 0.19) / 0.29) ** 2) - bump
+    F = Field(c - 0.22, c + 0.62, 0.0034, reach=0.03)
+    F.add(Fn(sd, F.lo, F.lo + F.n * F.v))
+
+    def paint(P, cr):
+        u, o, s = at(*P.T)
+        a = p.C(len(P), 'cuke')
+        ang = np.arctan2(s, o)
+        a.lay('cuke_l', edge(np.abs(np.sin(ang * 2.5 + u * 3.0)) - 0.22, 0.12) * 0.8)                       # pale stripes along it
+        a.lay('cuke_d', edge(np.abs(np.sin(u * 95 + ang * 7.0) * np.sin(ang * 5.0 + u * 30)) - 0.35, 0.1) * 0.75)   # dark warts
+        a.lay('cuke_y', edge((HI - 0.07) - u, 0.02))                                                      # the blossom end: yellow-green
+        a.lay('hair_dark', edge(u - (LO + 0.045), 0.01))                                                      # the stalk end: brown
+        return a.a
+    return [('cucumber', F, 1800, 1.2, paint, one('hand.R'), 'body', False, 'cucumber')]
+
+
 def thing(p):
-    return mug(p) if p.thing == 'mug' else []
+    return mug(p) if p.thing == 'mug' else cucumber(p) if p.thing == 'cucumber' else []

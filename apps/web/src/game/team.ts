@@ -1,11 +1,14 @@
 /** DiMaga's team, "the monkeys" (blender/characters/cast.py): eleven to play, and Jan, who is after them */
-export const TEAM = ['eivind', 'jack', 'joachim', 'mikael', 'olepetter', 'kim', 'stein', 'einar', 'sigurd', 'roar', 'chester'] as const;
+export const MONKEYS = ['eivind', 'jack', 'joachim', 'mikael', 'olepetter', 'kim', 'stein', 'einar', 'sigurd', 'roar', 'chester'] as const;
+/** The FunCom floor: Badla and Che, built the same way (blender/characters/cast.py) */
+export const FUNCOM = ['badla', 'che'] as const;
+export const TEAM = [...MONKEYS, ...FUNCOM] as const;
 export type Monkey = (typeof TEAM)[number];
 export const isMonkey = (id: string): id is Monkey => (TEAM as readonly string[]).includes(id);
 
 /** What they throw (toys.ts) */
-export type Toy = 'mug' | 'floppy' | 'pencil' | 'cd' | 'phone' | 'case';
-export interface Mate { name: string; text: string; toy: Toy; /** how it is called in the menus */ many: string; /** the pitch of his cries */ pitch: number }
+export type Toy = 'mug' | 'floppy' | 'pencil' | 'cd' | 'phone' | 'case' | 'cucumber';
+export interface Mate { name: string; text: string; toy: Toy; /** how it is called in the menus */ many: string; /** the pitch of his cries */ pitch: number; /** what he throws comes back, like a boomerang */ boomerang?: boolean; /** flies and a smell about him */ stinks?: boolean }
 
 export const MATES: Record<Monkey, Mate> = {
   eivind: { name: 'Eivind', text: 'Programmer. Thin, sharp, and faster than his own code', toy: 'floppy', many: 'floppy disks', pitch: 1.12 },
@@ -18,5 +21,7 @@ export const MATES: Record<Monkey, Mate> = {
   einar: { name: 'Einar', text: 'Programmer. Just one more small fix. He said that in 1996, too', toy: 'floppy', many: 'floppy disks', pitch: 0.94 },
   sigurd: { name: 'Sigurd', text: 'Hard rock, black leather, black coffee. Throws the mug. Duck', toy: 'mug', many: 'coffee mugs', pitch: 0.85 },
   roar: { name: 'Roar', text: 'Programmer. The hair arrives a second before he does', toy: 'floppy', many: 'floppy disks', pitch: 1.08 },
+  badla: { name: 'Badla', text: 'FunCom. Style in leather. Throws his cucumber, and it comes back', toy: 'cucumber', many: 'cucumbers', pitch: 0.92, boomerang: true },
+  che: { name: 'Che', text: 'FunCom. Laughs with all his teeth. Mind the flies, and the smell', toy: 'floppy', many: 'floppy disks', pitch: 0.82, stinks: true },
   chester: { name: 'Chester', text: 'Graphic artist. Has seen you coming. Was not impressed', toy: 'pencil', many: 'pencils', pitch: 0.88 },
 };
